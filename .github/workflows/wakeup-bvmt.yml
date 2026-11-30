@@ -2,16 +2,18 @@ name: Réveil Automatique BVMT (Hugging Face)
 
 on:
   schedule:
-    # Lundi au Vendredi à 07:15 UTC (08:15 Tunis) et 07:28 UTC (08:28 Tunis)
+    # Lundi au Vendredi : réveil à 08:15 & 08:28 Tunis (07:15 & 07:28 UTC)
     - cron: '15,28 7 * * 1-5'
+    # Maintien éveillé toutes les 20 min de 09:00 à 14:40 Tunis (08:00 à 13:40 UTC)
+    - cron: '*/20 8-13 * * 1-5'
   workflow_dispatch:
 
 jobs:
   wake-space:
     runs-on: ubuntu-latest
     steps:
-      - name: Réveiller le Space Hugging Face avant 08h30
+      - name: Réveiller et maintenir le Space Hugging Face actif
         run: |
           curl -s -L -m 30 "https://hf.space" > /dev/null || true
-          sleep 15
+          sleep 10
           curl -s -L -m 30 "https://hf.spacebvmt_api/index" > /dev/null || true
