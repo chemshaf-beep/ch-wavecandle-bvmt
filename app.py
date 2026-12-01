@@ -38,6 +38,7 @@ import time
 import datetime
 import re
 import json
+import csv
 import warnings
 import requests
 import pandas as pd
@@ -156,6 +157,114 @@ def _secondes_sommeil_hors_seance():
         return max(1, min(900, _cible_08h - _sec_jour))
     return 900
 
+_MEMO_CARNET_08H30 = {}
+_COLONNES_SURVEILLEES_CARNET = [
+    "Qt. A", "Achat", "Vente", "Qt.V",
+    "CTO", "VTO",
+    "Seuil.S. Haut", "Seuil.S. Bas", "Seuil.D. Haut", "Seuil.D. Bas",
+    "Heure"
+]
+
+def _enregistrer_mouvements_carnet_08h30(df_grille):
+    """Detecte et enregistre des 08h30 chaque changement sur les 11 colonnes du carnet et seuils."""
+    try:
+        if df_grille is None or getattr(df_grille, "empty", True):
+            return
+        tz_tn = datetime.timezone(datetime.timedelta(hours=1))
+        now_tn = datetime.datetime.now(tz_tn)
+        if now_tn.weekday() >= 5:
+            return
+        h_pc = now_tn.strftime("%H:%M:%S")
+        # Fenetre active : des 08:30:00 jusqu'a 15:00:00 (Tunis)
+        if not ("08:30:00" <= h_pc <= "15:00:00"):
+            return
+
+        date_str = now_tn.strftime("%d%m%Y")
+        date_slash = now_tn.strftime("%d/%m/%Y")
+        rep_carnet = os.path.join(_HIST_DIR, "carnet_ordres")
+        os.makedirs(rep_carnet, exist_ok=True)
+        fp_carnet = os.path.join(rep_carnet, f"carnet_ordres_{date_str}.csv")
+
+        # Amorcer _MEMO_CARNET_08H30 depuis le CSV existant en cas de redemarrage en cours de journee
+        if not _MEMO_CARNET_08H30 and os.path.isfile(fp_carnet) and os.path.getsize(fp_carnet) > 100:
+            try:
+                with open(fp_carnet, "r", encoding="utf-8-sig", errors="replace") as f_init:
+                    rd_c = csv.DictReader(f_init, delimiter=";")
+                    for r_c in rd_c:
+                        tk_c = str(r_c.get("Valeur") or "").strip().upper()
+                        if tk_c:
+                            _MEMO_CARNET_08H30[tk_c] = tuple(
+                                str(r_c.get(col, "")).strip() for col in _COLONNES_SURVEILLEES_CARNET
+                            )
+            except Exception:
+                pass
+
+        col_val = "SbeMarket SheetValeur" if "SbeMarket SheetValeur" in df_grille.columns else df_grille.columns[0]
+        nouvelles_lignes = []
+
+        for _, row in df_grille.iterrows():
+            val = str(row.get(col_val, "")).strip().upper()
+            if not val or val in ("NAN", "NONE", "CONFIG_SYSTEM"):
+                continue
+
+            etat_actuel = tuple(str(row.get(col, "")).strip() for col in _COLONNES_SURVEILLEES_CARNET)
+            etat_prec = _MEMO_CARNET_08H30.get(val)
+
+            if etat_prec is None:
+                # Premier releve a 08h30 : enregistrer l'etat initial du carnet et des seuils
+                _MEMO_CARNET_08H30[val] = etat_actuel
+                champs_modifies = "INIT_08H30"
+                etat_prec_str = ("",) * len(_COLONNES_SURVEILLEES_CARNET)
+            elif etat_actuel != etat_prec:
+                diffs = [
+                    f"{_COLONNES_SURVEILLEES_CARNET[idx]}:{etat_prec[idx]}->{etat_actuel[idx]}"
+                    for idx in range(len(_COLONNES_SURVEILLEES_CARNET))
+                    if etat_actuel[idx] != etat_prec[idx]
+                ]
+                _MEMO_CARNET_08H30[val] = etat_actuel
+                champs_modifies = " | ".join(diffs)
+                etat_prec_str = etat_prec
+            else:
+                continue
+
+            ligne_csv = [
+                date_slash, val, h_pc,
+                str(row.get("Heure", "")).strip(),
+                str(row.get("Etat", "")).strip(),
+                champs_modifies,
+                str(row.get("Qt. A", "")).strip(),
+                str(row.get("Achat", "")).strip(),
+                str(row.get("Vente", "")).strip(),
+                str(row.get("Qt.V", "")).strip(),
+                str(row.get("CTO", "")).strip(),
+                str(row.get("VTO", "")).strip(),
+                str(row.get("Seuil.S. Haut", "")).strip(),
+                str(row.get("Seuil.S. Bas", "")).strip(),
+                str(row.get("Seuil.D. Haut", "")).strip(),
+                str(row.get("Seuil.D. Bas", "")).strip(),
+                str(row.get("Dernier", "")).strip(),
+                str(row.get("Clôture", "")).strip(),
+                etat_prec_str[0], etat_prec_str[1], etat_prec_str[2], etat_prec_str[3],
+                etat_prec_str[4], etat_prec_str[5]
+            ]
+            nouvelles_lignes.append(";".join(ligne_csv))
+
+        if nouvelles_lignes:
+            ecrire_entete = (not os.path.isfile(fp_carnet)) or (os.path.getsize(fp_carnet) == 0)
+            with open(fp_carnet, "a", encoding="utf-8", newline="\n") as f_out:
+                if ecrire_entete:
+                    entetes = [
+                        "Date_Seance", "Valeur", "Heure_Python", "Heure", "Etat", "Changements_Detectes",
+                        "Qt. A", "Achat", "Vente", "Qt.V", "CTO", "VTO",
+                        "Seuil.S. Haut", "Seuil.S. Bas", "Seuil.D. Haut", "Seuil.D. Bas",
+                        "Dernier", "Cloture",
+                        "Prev_Qt_A", "Prev_Achat", "Prev_Vente", "Prev_Qt_V", "Prev_CTO", "Prev_VTO"
+                    ]
+                    f_out.write(";".join(entetes) + "\n")
+                f_out.write("\n".join(nouvelles_lignes) + "\n")
+    except Exception as _ex_c:
+        print(f"[⚠️ CARNET-08H30-ERR] {_ex_c}", flush=True)
+
 def _est_fenetre_active_bvmt():
     _tz_tn = datetime.timezone(datetime.timedelta(hours=1))
     _n = datetime.datetime.now(_tz_tn)
@@ -192,7 +301,7 @@ def verifier_et_nettoyer_fichiers_veille(date_jour_actuelle):
 
                 try:
                     os.remove(chemin_complet)
-                    if fn not in _PURGED_TEMP_LOGS: _PURGED_TEMP_LOGS.add(fn); print(f"[NETTOYAGE TEMPORAIRE] Fichier de la veille supprimé : {nom_f}")
+                    if nom_f not in _PURGED_TEMP_LOGS: _PURGED_TEMP_LOGS.add(nom_f); print(f"[NETTOYAGE TEMPORAIRE] Fichier de la veille supprimé : {nom_f}")
                 except Exception as e_del:
                     print(f"Impossible de supprimer {nom_f} : {e_del}")
     except Exception as e_net:
@@ -917,7 +1026,23 @@ def analyser_boucle_microstructure(df_final_cote, regime_actif, debut_calcul):
             prev_qte_validee = int(historique_volumes_qte.get(action, 0))
             prev_vol_valide = float(historique_volumes_montant.get(action, 0.0))
 
-            if qte_totale_seance <= prev_qte_validee:
+            h_check_clot = heure_brute_titre.strip()
+            est_marche_ferme_15h = (state_num_calcule == 0) or ("CLOTURE Marche ferme" in str(phase_reg)) or (h_check_clot >= "15:00:00")
+
+            if est_marche_ferme_15h:
+                # Securite 15h00 (Extinction Falcon) : aucune operation comptable generee apres fermeture
+                delta_qte = 0
+                delta_vol = 0.0
+                if int(qte_totale_seance) > prev_qte_validee:
+                    historique_volumes_qte[action] = int(qte_totale_seance)
+                    historique_volumes_montant[action] = float(vol_argent_seance)
+            elif prev_qte_validee == 0 and int(qte_totale_seance) > 0 and ("09:05:00" <= h_check_clot < "15:00:00") and (action not in historique_volumes_qte):
+                # Amorcage de securite apres redemarrage en cours de seance : on cale le compteur sans simuler un trade cumule
+                historique_volumes_qte[action] = int(qte_totale_seance)
+                historique_volumes_montant[action] = float(vol_argent_seance)
+                delta_qte = 0
+                delta_vol = 0.0
+            elif qte_totale_seance <= prev_qte_validee:
                 delta_qte = 0
                 delta_vol = 0.0
             else:
@@ -1317,6 +1442,7 @@ def compiler_et_sauvegarder_fichiers(df_final_cote, df_final_ordonne, liste_phas
                 historique_phase_precedente["EMPREINTE_GRILLE_RAM"] = empreinte_actuelle
                 with open(FICHIER_TEXTE_GRILLE, "w", encoding="utf-8-sig", errors="replace") as f_grille:
                     df_final_ordonne[ORDRE_COLONNES_VERROUILLES].to_csv(f_grille, sep="\t", index=False, lineterminator="\n")
+                    _enregistrer_mouvements_carnet_08h30(df_final_ordonne[ORDRE_COLONNES_VERROUILLES])
             except:
                 pass
 
@@ -1821,28 +1947,45 @@ def _sync_vers_repo_bvmt_principal(tk, headers, rel, b64):
             pass
     except Exception:
         pass
+def _fusionner_lignes_csv(lignes_a, lignes_b):
+    """Fusionne deux listes de lignes CSV sans doublon en conservant l'en-tete."""
+    lignes_a = [l for l in (lignes_a or []) if l.strip()]
+    lignes_b = [l for l in (lignes_b or []) if l.strip()]
+    if not lignes_a:
+        return lignes_b
+    if not lignes_b:
+        return lignes_a
+    header = lignes_a[0]
+    vus = set(lignes_a[1:])
+    ajouts = [l for l in lignes_b[1:] if l not in vus]
+    return [header] + lignes_a[1:] + ajouts
+
 def _fusionner_ram_vers_seance():
     try:
-        if not os.path.isfile(FICHIER_HISTO_RAMDISK) or os.path.getsize(FICHIER_HISTO_RAMDISK) <= 250:
+        if not os.path.isfile(FICHIER_HISTO_RAMDISK) or os.path.getsize(FICHIER_HISTO_RAMDISK) <= 100:
             return
-        if not os.path.isfile(FICHIER_HISTO_SEANCE) or os.path.getsize(FICHIER_HISTO_SEANCE) <= 250:
-            _fusionner_ram_vers_seance()
+        with open(FICHIER_HISTO_RAMDISK, "r", encoding="utf-8-sig", errors="replace") as f_new:
+            lignes_new = [l for l in f_new.read().splitlines() if l.strip()]
+        if len(lignes_new) <= 1:
+            return
+        os.makedirs(os.path.dirname(FICHIER_HISTO_SEANCE), exist_ok=True)
+        if not os.path.isfile(FICHIER_HISTO_SEANCE) or os.path.getsize(FICHIER_HISTO_SEANCE) <= 100:
+            tmp_fp = FICHIER_HISTO_SEANCE + ".tmp"
+            with open(tmp_fp, "w", encoding="utf-8", newline="\n") as f_out:
+                f_out.write("\n".join(lignes_new) + "\n")
+            os.replace(tmp_fp, FICHIER_HISTO_SEANCE)
             return
         with open(FICHIER_HISTO_SEANCE, "r", encoding="utf-8-sig", errors="replace") as f_old:
             lignes_old = [l for l in f_old.read().splitlines() if l.strip()]
-        with open(FICHIER_HISTO_RAMDISK, "r", encoding="utf-8-sig", errors="replace") as f_new:
-            lignes_new = [l for l in f_new.read().splitlines() if l.strip()]
-        if not lignes_old:
-            _fusionner_ram_vers_seance()
-            return
-        header = lignes_old
-        vus = set(lignes_old[1:])
-        ajouts = [l for l in lignes_new[1:] if l not in vus]
-        if ajouts:
-            with open(FICHIER_HISTO_SEANCE, "w", encoding="utf-8", newline="\n") as f_out:
-                f_out.write("\n".join(lignes_old + ajouts) + "\n")
-    except Exception:
-        pass
+        fusion = _fusionner_lignes_csv(lignes_old, lignes_new)
+        if len(fusion) > len(lignes_old):
+            tmp_fp = FICHIER_HISTO_SEANCE + ".tmp"
+            with open(tmp_fp, "w", encoding="utf-8", newline="\n") as f_out:
+                f_out.write("\n".join(fusion) + "\n")
+            os.replace(tmp_fp, FICHIER_HISTO_SEANCE)
+    except Exception as ex_fus:
+        print(f"[⚠️ FUSION-RAM-ERR] {ex_fus}", flush=True)
+
 _LAST_GH_PRUNE_DAY = ""
 
 def _purger_anciens_fichiers_github(tk, repo, headers, max_jours_garder=5):
@@ -1854,7 +1997,7 @@ def _purger_anciens_fichiers_github(tk, repo, headers, max_jours_garder=5):
         return
     _LAST_GH_PRUNE_DAY = jour_cle
     try:
-        dir_url = f"https://github.com{repo}/contents/Historique/bourse_historique_reel"
+        dir_url = f"https://api.github.com/repos/{repo}/contents/Historique/bourse_historique_reel"
         with urllib.request.urlopen(urllib.request.Request(dir_url, headers=headers), timeout=15) as r:
             items = json.loads(r.read().decode("utf-8"))
         if not isinstance(items, list):
@@ -1869,9 +2012,9 @@ def _purger_anciens_fichiers_github(tk, repo, headers, max_jours_garder=5):
                     seances_gh.append((dt_s, it["path"], it["sha"]))
                 except Exception:
                     pass
-        seances_gh.sort(key=lambda x: x, reverse=True)
+        seances_gh.sort(key=lambda x: x[0], reverse=True)
         for _, old_path, old_sha in seances_gh[max_jours_garder:]:
-            del_url = f"https://github.com{repo}/contents/{old_path}"
+            del_url = f"https://api.github.com/repos/{repo}/contents/{old_path}"
             body_del = json.dumps({"message": f"Nettoyage auto archive > {max_jours_garder}j : {old_path}", "sha": old_sha}).encode("utf-8")
             req_del = urllib.request.Request(del_url, data=body_del, headers=headers, method="DELETE")
             with urllib.request.urlopen(req_del, timeout=15):
@@ -1880,32 +2023,20 @@ def _purger_anciens_fichiers_github(tk, repo, headers, max_jours_garder=5):
     except Exception:
         pass
 def sync_github_cloud():
-    if not _est_fenetre_active_bvmt(): return
+    if not _est_fenetre_active_bvmt():
+        return
     global _LAST_GH_SYNC
     tk = os.environ.get("GH_TOKEN", "").strip() or globals().get("GH_TOKEN", "").strip()
     repo = (os.environ.get("GH_DATA_REPO", "") or os.environ.get("GH_REPO", "")).strip() or globals().get("GH_REPO", "").strip()
-    # Nettoyer GH_REPO au cas où il contiendrait une URL complète
     repo = repo.replace("https://github.com", "").replace("http://github.com", "").strip("/")
     if not tk or not repo:
         return
-    try:
-        if os.path.isfile(FICHIER_HISTO_RAMDISK) and os.path.getsize(FICHIER_HISTO_RAMDISK) > 250:
-            if not os.path.isfile(FICHIER_HISTO_SEANCE) or (time.time() - os.path.getmtime(FICHIER_HISTO_SEANCE)) >= 5.0:
-                _fusionner_ram_vers_seance()
-    except Exception:
-        pass
+    _fusionner_ram_vers_seance()
     if (time.time() - _LAST_GH_SYNC) < 120:
         return
     _LAST_GH_SYNC = time.time()
-    _tz_tn_sync = datetime.timezone(datetime.timedelta(hours=1))
-    _now_tn_sync = datetime.datetime.now(_tz_tn_sync)
-    if _now_tn_sync.weekday() < 5 and (_now_tn_sync.hour * 60 + _now_tn_sync.minute) >= 510:
-        try:
-            if os.path.isfile(FICHIER_HISTO_RAMDISK) and os.path.getsize(FICHIER_HISTO_RAMDISK) > 250:
-                _fusionner_ram_vers_seance()
-        except Exception:
-            pass
     date_jour = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=1))).strftime("%d%m%Y")
+    date_hier = (datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=1))) - datetime.timedelta(days=1)).strftime("%d%m%Y")
     headers = {
         "Authorization": f"Bearer {tk}",
         "Accept": "application/vnd.github+json",
@@ -1914,49 +2045,84 @@ def sync_github_cloud():
     }
     _purger_anciens_fichiers_github(tk, repo, headers, 5)
     for root, _, files in os.walk(_HIST_DIR):
-        if "Backup" in root: continue
+        if "Backup" in root:
+            continue
         for fn in files:
-            # Synchroniser uniquement le fichier de la séance du jour (évite de repousser les 38 archives)
-            date_hier = (datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=1))) - datetime.timedelta(days=1)).strftime("%d%m%Y")
             if not fn.endswith(".csv") or (date_jour not in fn and date_hier not in fn):
                 continue
             fp = os.path.join(root, fn)
+            if not os.path.isfile(fp) or os.path.getsize(fp) <= 100:
+                continue
+            with open(fp, "r", encoding="utf-8-sig", errors="replace") as f_loc:
+                lignes_locales = [l for l in f_loc.read().splitlines() if l.strip()]
+            if len(lignes_locales) <= 1:
+                continue
+
             rel = "Historique/" + os.path.relpath(fp, _HIST_DIR).replace("\\", "/")
             api_url = f"https://api.github.com/repos/{repo}/contents/{rel}"
             try:
                 sha = None
+                lignes_gh = []
                 try:
                     with urllib.request.urlopen(urllib.request.Request(api_url, headers=headers), timeout=10) as r:
-                        sha = json.loads(r.read().decode("utf-8")).get("sha")
+                        meta_gh = json.loads(r.read().decode("utf-8"))
+                        sha = meta_gh.get("sha")
+                        if meta_gh.get("content"):
+                            txt_gh = base64.b64decode(meta_gh["content"]).decode("utf-8-sig", errors="replace")
+                            lignes_gh = [l for l in txt_gh.splitlines() if l.strip()]
+                        elif meta_gh.get("download_url"):
+                            with urllib.request.urlopen(urllib.request.Request(meta_gh["download_url"], headers=headers), timeout=15) as r_raw:
+                                txt_gh = r_raw.read().decode("utf-8-sig", errors="replace")
+                                lignes_gh = [l for l in txt_gh.splitlines() if l.strip()]
                 except urllib.error.HTTPError as he:
-                    if he.code != 404: raise
-                st_fp = os.stat(fp); sig_fp = (st_fp.st_size, int(st_fp.st_mtime));
-                with open(fp, "rb") as f:
-                    b64 = base64.b64encode(f.read()).decode("ascii")
-                if not hasattr(sync_github_cloud, "_cache_b64"): sync_github_cloud._cache_b64 = {}
-                if sync_github_cloud._cache_b64.get((repo, rel)) == b64: continue
-                
-                if repo != "chemshaf-beep/ch-wavecandle-bvmt": _sync_vers_repo_bvmt_principal(tk, headers, rel, b64)
+                    if he.code != 404:
+                        raise
+
+                if len(lignes_gh) > 1:
+                    lignes_finales = _fusionner_lignes_csv(lignes_gh, lignes_locales)
+                    if len(lignes_finales) > len(lignes_locales):
+                        tmp_fp = fp + ".tmp"
+                        with open(tmp_fp, "w", encoding="utf-8", newline="\n") as fw:
+                            fw.write("\n".join(lignes_finales) + "\n")
+                        os.replace(tmp_fp, fp)
+                        if fn == os.path.basename(FICHIER_HISTO_SEANCE):
+                            shutil.copy2(fp, FICHIER_HISTO_RAMDISK)
+                else:
+                    lignes_finales = lignes_locales
+
+                contenu_final_bytes = ("\n".join(lignes_finales) + "\n").encode("utf-8")
+                b64 = base64.b64encode(contenu_final_bytes).decode("ascii")
+                if not hasattr(sync_github_cloud, "_cache_b64"):
+                    sync_github_cloud._cache_b64 = {}
+                if sync_github_cloud._cache_b64.get((repo, rel)) == b64:
+                    continue
+
+                if repo != "chemshaf-beep/ch-wavecandle-bvmt":
+                    _sync_vers_repo_bvmt_principal(tk, headers, rel, b64)
                 payload = {"message": f"Auto-save BVMT {rel}", "content": b64}
-                if sha: payload["sha"] = sha
-                urllib.request.urlopen(urllib.request.Request(api_url, data=json.dumps(payload).encode("utf-8"), headers=headers, method="PUT"), timeout=15).read()
-                if not hasattr(sync_github_cloud, "_cache_sig"): sync_github_cloud._cache_sig = {}; sync_github_cloud._cache_sig[(repo, rel)] = sig_fp; sync_github_cloud._cache_b64[(repo, rel)] = b64; print(f"[☁️ GITHUB-SYNC] {rel} sauvegardé sur GitHub ({os.path.getsize(fp)} octets).", flush=True)
+                if sha:
+                    payload["sha"] = sha
+                urllib.request.urlopen(
+                    urllib.request.Request(api_url, data=json.dumps(payload).encode("utf-8"), headers=headers, method="PUT"),
+                    timeout=15
+                ).read()
+                sync_github_cloud._cache_b64[(repo, rel)] = b64
+                print(f"[☁️ GITHUB-SYNC] {rel} sauvegarde sur GitHub ({len(lignes_finales)-1} ticks, {len(contenu_final_bytes)} octets).", flush=True)
             except Exception as ex_gh:
                 print(f"[⚠️ GITHUB-SYNC-ERR] ({api_url}) : {ex_gh}", flush=True)
 
 def boucle_synchro_github():
     time.sleep(10)
-    try: sync_github_cloud()
-    except Exception: pass
+    try:
+        sync_github_cloud()
+    except Exception:
+        pass
     while True:
         time.sleep(60 if _est_fenetre_active_bvmt() else _secondes_sommeil_hors_seance())
-        try: sync_github_cloud()
-        except Exception: pass
-    while True:
-        time.sleep(60 if _est_fenetre_active_bvmt() else _secondes_sommeil_hors_seance())
-        try: sync_github_cloud()
-        except Exception: pass
-
+        try:
+            sync_github_cloud()
+        except Exception:
+            pass
 class HandlerStationCloud(BaseHTTPRequestHandler):
     def log_message(self, *args): pass
     def do_GET(self):
@@ -2089,25 +2255,31 @@ def lancer_collecteur_bvmt():
         FICHIER_SYNTHESE_CLOTURE = os.path.join(REPERTOIRE_SYNTHESE, f"synthese_cloture_simulation_{DATE_JOUR_STR}.csv")
         FICHIER_ETAT_RAM = os.path.join(REPERTOIRE_JSON, f"bourse_state_RAM_simulation_{DATE_JOUR_STR}.json")
 
-    # Tirer la derniere version depuis GH_DATA_REPO (chemshaf-beep/ch-wavecandle-data) avant l'amorce RAM
+    # REGLE STARTUP : Tirer la derniere version depuis GH_DATA_REPO et fusionner avec tout fichier local existant
     try:
         _tk_boot = os.environ.get("GH_TOKEN", "").strip() or globals().get("GH_TOKEN", "").strip()
         _rp_boot = (os.environ.get("GH_DATA_REPO", "") or os.environ.get("GH_REPO", "")).strip() or globals().get("GH_REPO", "").strip()
-        _rp_boot = _rp_boot.replace("https://github.com", "").replace("http://github.com", "").strip("/")
+        _m_rp = re.search(r"([a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+)$", _rp_boot.replace(".git", "").strip("/")); _rp_boot = _m_rp.group(1) if _m_rp else ""
         if _tk_boot and _rp_boot:
             _rel_boot = f"Historique/bourse_historique_reel/{PREFIXE_LOG}{DATE_JOUR_STR}.csv"
             _u_boot = f"https://api.github.com/repos/{_rp_boot}/contents/{_rel_boot}"
             _h_boot = {"Authorization": f"Bearer {_tk_boot}", "Accept": "application/vnd.github.raw+json", "User-Agent": "CH-WaveCandle-HFT"}
             with urllib.request.urlopen(urllib.request.Request(_u_boot, headers=_h_boot), timeout=12) as _rb:
-                _raw_csv = _rb.read()
-                if len(_raw_csv) > 250:
+                _txt_gh_boot = _rb.read().decode("utf-8-sig", errors="replace")
+                _lignes_gh_boot = [l for l in _txt_gh_boot.splitlines() if l.strip()]
+                if len(_lignes_gh_boot) > 1:
                     os.makedirs(os.path.dirname(FICHIER_HISTO_SEANCE), exist_ok=True)
-                    with open(FICHIER_HISTO_SEANCE, "wb") as _fw:
-                        _fw.write(_raw_csv)
-                    print(f"[☁️ PULL-BOOT] Derniere version recuperee depuis {_rp_boot} ({len(_raw_csv)} octets).")
+                    _lignes_loc_boot = []
+                    if os.path.isfile(FICHIER_HISTO_SEANCE):
+                        with open(FICHIER_HISTO_SEANCE, "r", encoding="utf-8-sig", errors="replace") as _fr:
+                            _lignes_loc_boot = [l for l in _fr.read().splitlines() if l.strip()]
+                    _lignes_merged_boot = _fusionner_lignes_csv(_lignes_gh_boot, _lignes_loc_boot)
+                    with open(FICHIER_HISTO_SEANCE, "w", encoding="utf-8", newline="\n") as _fw:
+                        _fw.write("\n".join(_lignes_merged_boot) + "\n")
+                    shutil.copy2(FICHIER_HISTO_SEANCE, FICHIER_HISTO_RAMDISK)
+                    print(f"[☁️ PULL-BOOT] Reprise securisee depuis {_rp_boot} ({len(_lignes_merged_boot)-1} ticks charges en RAM).")
     except Exception as _ep_boot:
         print(f"[!] Pull boot info : {_ep_boot}")
-
     if not os.path.exists(FICHIER_HISTO_RAMDISK) and os.path.isfile(FICHIER_HISTO_SEANCE) and os.path.getsize(FICHIER_HISTO_SEANCE) > 250:
         try:
             shutil.copy2(FICHIER_HISTO_SEANCE, FICHIER_HISTO_RAMDISK)
@@ -2207,7 +2379,17 @@ def lancer_collecteur_bvmt():
 
 
 import traceback
-import spaces, gradio as gr
+import gradio as gr
+try:
+    import spaces
+except ImportError:
+    class _DummySpaces:
+        @staticmethod
+        def GPU(*args, **kwargs):
+            def _dec(fn):
+                return fn
+            return _dec if not args or not callable(args) else args[0]
+    spaces = _DummySpaces()
 
 @spaces.GPU
 def _hf_gpu_ping():
@@ -2571,6 +2753,21 @@ def _get_live_dirs():
             dirs.append(d)
     return dirs
 
+_HASH_INDEX_CACHE = {}
+
+def _sha256_fichier_rapide(fp, sz, mt_ms):
+    cle = (fp, sz, mt_ms)
+    h_cached = _HASH_INDEX_CACHE.get(cle)
+    if h_cached:
+        return h_cached
+    h = hashlib.sha256()
+    with open(fp, "rb") as f_h:
+        for bloc in iter(lambda: f_h.read(65536), b""):
+            h.update(bloc)
+    digest = h.hexdigest()
+    _HASH_INDEX_CACHE[cle] = digest
+    return digest
+
 def _construire_index():
     hf, hmeta = [], {}
     for root, _, files in os.walk(_HIST_DIR):
@@ -2579,8 +2776,10 @@ def _construire_index():
             if fn.endswith(".csv"):
                 fp = os.path.join(root, fn)
                 rel = os.path.relpath(fp, _HIST_DIR).replace("\\", "/")
+                sz = os.path.getsize(fp)
+                mt_ms = int(os.path.getmtime(fp) * 1000)
                 hf.append(rel)
-                hmeta[rel] = {"size": os.path.getsize(fp), "mtime": int(os.path.getmtime(fp) * 1000)}
+                hmeta[rel] = {"size": sz, "mtime": mt_ms, "hash": _sha256_fichier_rapide(fp, sz, mt_ms)}
     lf = []
     vus = set()
     date_jour = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=1))).strftime("%d%m%Y")
@@ -3172,8 +3371,9 @@ def _rpc_data(payload_json: str):
 
         if cmd == "chat_get_media":
             mid = os.path.basename(str(b.get("media_id", "")).strip())
+            force_dl = bool(b.get("force", False))
             fp_m = os.path.join(_CHAT_MEDIA_DIR, mid)
-            if not os.path.isfile(fp_m):
+            if force_dl or not os.path.isfile(fp_m):
                 tk_g, repo_g = _hf_data_cfg()
                 if tk_g and repo_g and mid:
                     try:
