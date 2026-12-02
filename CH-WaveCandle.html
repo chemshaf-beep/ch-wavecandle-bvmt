@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fr">
 <script id="ch-bvmt-bridge-throttle">
 (function(){
@@ -26,7 +26,436 @@
 })();
 </script>
 <head>
-<style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }</style>
+  <meta name="ch-version" content="v02.12-1900" data-prev-version="v02.12-1900" />
+<style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
+/* HARMONISATION PROPORTIONNELLE CADRANS RADAR / BALADEUR (v02.12-1900) */
+#ch-radar-cockpit-box .rc-dials-row {
+  align-items: stretch !important;
+  padding-bottom: 10px !important;
+}
+#ch-radar-cockpit-box .rc-dials-row .ch-dial-side {
+  min-height: 74px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+}
+#ch-radar-cockpit-box.ch-scrubbing-radar #cgEmbeddedScrubRadar {
+  display: none !important;
+}
+
+
+/* POSITION BOUTON BALADEUR A CHEVAL SUR LA BORDURE INFERIEURE (v02.12-1900) */
+#ch-cockpit-gauge {
+  padding-bottom: 14px !important;
+  overflow: visible !important;
+}
+#cgEmbeddedScrubNorm {
+  position: absolute !important;
+  bottom: -12px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 49 !important;
+  margin: 0 !important;
+}
+
+
+/* RENDU COCKPIT ULTRA-REALISTE (VERRE BOMBE, LUNETTE BISEAUTEE, GRADUATIONS & JAUGES LED) - v02.12-1900 */
+#ch-cockpit-gauge, #ch-radar-cockpit-box .rc-dials-row {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.02) 48%, transparent 72%),
+    linear-gradient(180deg, #162238 0%, #090e1a 55%, #050811 100%) !important;
+  border: 1.5px solid rgba(96, 165, 250, 0.55) !important;
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.92),
+    0 0 22px rgba(56, 189, 248, 0.18),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.28),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.85),
+    inset 0 0 0 2px rgba(15, 23, 42, 0.9) !important;
+}
+
+#ch-cockpit-gauge .ch-dial-side, #ch-radar-cockpit-box .ch-dial-side {
+  position: relative !important;
+  background:
+    radial-gradient(circle at 50% 15%, rgba(255, 255, 255, 0.06) 0%, transparent 65%),
+    linear-gradient(180deg, #0c1322 0%, #060a13 100%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.28) !important;
+  box-shadow:
+    inset 0 3px 8px rgba(0, 0, 0, 0.9),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+    0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  overflow: hidden !important;
+}
+
+#cgCenterDial, #rcCenterDial {
+  position: relative !important;
+  background:
+    radial-gradient(circle at 50% 12%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.02) 45%, transparent 68%),
+    repeating-conic-gradient(from -90deg, rgba(148, 163, 184, 0.14) 0deg 1.5deg, transparent 1.5deg 15deg),
+    radial-gradient(circle at 50% 50%, #0d1628 52%, #050912 100%) !important;
+  box-shadow:
+    inset 0 4px 12px rgba(0, 0, 0, 0.95),
+    inset 0 0 14px rgba(16, 185, 129, 0.18),
+    0 0 14px rgba(0, 0, 0, 0.75) !important;
+  overflow: hidden !important;
+}
+
+/* Reflet vitre subtil sur les cadrans */
+#cgCenterDial::after, #rcCenterDial::after {
+  content: "" !important;
+  position: absolute !important;
+  top: -18% !important;
+  left: 8% !important;
+  width: 84% !important;
+  height: 52% !important;
+  border-radius: 50% !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0) 100%) !important;
+  pointer-events: none !important;
+}
+
+/* Barres LED segmentées réalistes */
+#ch-cockpit-gauge .ch-dial-arc, #ch-radar-cockpit-box .ch-dial-arc {
+  height: 4.5px !important;
+  border-radius: 3px !important;
+  mask-image: repeating-linear-gradient(90deg, #000 0px, #000 5px, transparent 5px, transparent 7px) !important;
+  -webkit-mask-image: repeating-linear-gradient(90deg, #000 0px, #000 5px, transparent 5px, transparent 7px) !important;
+  filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.55)) !important;
+}
+
+/* Chiffres numériques alignés avec léger éclat LED */
+#cgPrix, #rcPrix, #cgQte, #rcQte, #cgMnt, #rcMnt {
+  font-variant-numeric: tabular-nums !important;
+  text-shadow: 0 0 10px currentColor !important;
+}
+
+/* Bouton Baladeur façon interrupteur cockpit métallique */
+#cgEmbeddedScrubNorm, #cgEmbeddedScrubRadar {
+  background: linear-gradient(180deg, #1e293b 0%, #090d16 100%) !important;
+  border: 1.5px solid rgba(148, 163, 184, 0.65) !important;
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+}
+#cgEmbeddedScrubNorm.active, #cgEmbeddedScrubRadar.active {
+  background: linear-gradient(180deg, #422006 0%, #1c1004 100%) !important;
+  border-color: #facc15 !important;
+  box-shadow:
+    0 0 14px rgba(250, 204, 21, 0.55),
+    inset 0 1px 0 rgba(254, 240, 138, 0.4) !important;
+}
+
+
+/* BERCEAU INFERIEUR ALIGNE AU PIXEL PRES SANS REMONTÉE DE TRAIT (v02.12-1900) */
+#ch-cockpit-gauge::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 100% !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: 150px !important;
+  height: 13px !important;
+  background: linear-gradient(180deg, #060a13 0%, #050811 100%) !important;
+  border: 1.5px solid rgba(96, 165, 250, 0.55) !important;
+  border-top: none !important;
+  border-radius: 0 0 16px 16px !important;
+  box-shadow: 0 8px 14px rgba(0, 0, 0, 0.88) !important;
+  z-index: 47 !important;
+  pointer-events: none !important;
+}
+#ch-cockpit-gauge::after {
+  content: "" !important;
+  position: absolute !important;
+  bottom: -1.5px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: 147px !important;
+  height: 2px !important;
+  background: #060a13 !important;
+  z-index: 48 !important;
+  pointer-events: none !important;
+}
+#cgEmbeddedScrubNorm {
+  bottom: -10px !important;
+  z-index: 50 !important;
+}
+
+
+
+/* CONCEPTION COCKPIT BOISE VERNI & CADRANS IVOIRE EN MODE CLAIR (v02.12-1900) */
+body.theme-clair #ch-cockpit-gauge,
+body.theme-clair #ch-radar-cockpit-box .rc-dials-row {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(92, 58, 24, 0.16) 100%),
+    repeating-linear-gradient(
+      3deg,
+      rgba(120, 72, 28, 0.06) 0px,
+      rgba(120, 72, 28, 0.06) 2px,
+      rgba(255, 248, 235, 0.08) 2px,
+      rgba(255, 248, 235, 0.08) 6px,
+      rgba(92, 53, 18, 0.08) 6px,
+      rgba(92, 53, 18, 0.08) 9px
+    ),
+    linear-gradient(180deg, #eedcc3 0%, #dfc29b 52%, #cda778 100%) !important;
+  border: 1.5px solid #8c5a2b !important;
+  box-shadow:
+    0 10px 24px rgba(68, 40, 14, 0.24),
+    inset 0 1.5px 1px rgba(255, 252, 245, 0.85),
+    inset 0 -2px 6px rgba(92, 53, 18, 0.35) !important;
+}
+
+/* Dôme supérieur du radar / baladeur assorti en bois verni */
+body.theme-clair .rc-top-strip {
+  background:
+    repeating-linear-gradient(
+      3deg,
+      rgba(120, 72, 28, 0.06) 0px,
+      rgba(120, 72, 28, 0.06) 2px,
+      rgba(255, 248, 235, 0.08) 2px,
+      rgba(255, 248, 235, 0.08) 6px
+    ),
+    linear-gradient(180deg, #f5e7d3 0%, #e4c9a4 100%) !important;
+  border-color: #8c5a2b !important;
+  box-shadow: 0 -4px 12px rgba(68, 40, 14, 0.15) !important;
+}
+body.theme-clair #rcTicker { color: #3b210b !important; }
+body.theme-clair #rcTime { color: #5c3716 !important; }
+
+/* Berceau moulé inférieur assorti au bois verni */
+body.theme-clair #ch-cockpit-gauge::before {
+  background:
+    repeating-linear-gradient(
+      3deg,
+      rgba(120, 72, 28, 0.06) 0px,
+      rgba(120, 72, 28, 0.06) 2px,
+      rgba(255, 248, 235, 0.06) 2px,
+      rgba(255, 248, 235, 0.06) 6px
+    ),
+    linear-gradient(180deg, #d5b286 0%, #c69f6f 100%) !important;
+  border: 1.5px solid #8c5a2b !important;
+  border-top: none !important;
+  box-shadow: 0 6px 12px rgba(68, 40, 14, 0.22) !important;
+}
+body.theme-clair #ch-cockpit-gauge::after {
+  background: #cfa97a !important;
+}
+
+/* Bouton Baladeur façon touche ivoire & laiton */
+body.theme-clair #cgEmbeddedScrubNorm,
+body.theme-clair #cgEmbeddedScrubRadar {
+  background: linear-gradient(180deg, #fffdf9 0%, #ead8be 100%) !important;
+  border: 1.5px solid #8c5a2b !important;
+  color: #3b210b !important;
+  box-shadow: 0 3px 8px rgba(68, 40, 14, 0.25), inset 0 1px 0 #ffffff !important;
+}
+body.theme-clair #cgEmbeddedScrubNorm.active,
+body.theme-clair #cgEmbeddedScrubRadar.active {
+  background: linear-gradient(180deg, #fef3c7 0%, #fcd34d 100%) !important;
+  border-color: #b45309 !important;
+  color: #78350f !important;
+  box-shadow: 0 0 12px rgba(217, 119, 6, 0.4), inset 0 1px 0 #ffffff !important;
+}
+
+/* Cadrans intérieurs ivoire / crème encastrés dans le bois */
+body.theme-clair #ch-cockpit-gauge .ch-dial-side,
+body.theme-clair #ch-radar-cockpit-box .ch-dial-side {
+  background:
+    radial-gradient(circle at 50% 10%, #ffffff 0%, #fcf8f0 58%, #f2e8d7 100%) !important;
+  border: 1.5px solid #b08354 !important;
+  box-shadow:
+    inset 0 2px 6px rgba(68, 40, 14, 0.16),
+    inset 0 -1px 0 #ffffff,
+    0 1px 2px rgba(255, 250, 240, 0.85) !important;
+}
+
+body.theme-clair #cgCenterDial,
+body.theme-clair #rcCenterDial {
+  background:
+    radial-gradient(circle at 50% 10%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.25) 48%, transparent 70%),
+    repeating-conic-gradient(from -90deg, rgba(92, 53, 18, 0.08) 0deg 1.5deg, transparent 1.5deg 15deg),
+    radial-gradient(circle at 50% 50%, #fffdf9 45%, #efe3ce 100%) !important;
+  box-shadow:
+    inset 0 3px 8px rgba(68, 40, 14, 0.18),
+    0 2px 6px rgba(68, 40, 14, 0.12) !important;
+}
+
+body.theme-clair #cgCenterDial::after,
+body.theme-clair #rcCenterDial::after {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0) 100%) !important;
+}
+
+/* Typographie contrastée sur cadrans ivoire */
+body.theme-clair #ch-cockpit-gauge .ch-dial-lbl,
+body.theme-clair #ch-radar-cockpit-box .ch-dial-lbl {
+  color: #5c3d22 !important;
+  font-weight: 800 !important;
+}
+body.theme-clair #cgPrix, body.theme-clair #rcPrix,
+body.theme-clair #cgQte, body.theme-clair #rcQte,
+body.theme-clair #cgMnt, body.theme-clair #rcMnt {
+  text-shadow: none !important;
+}
+
+body.theme-clair #rcQte span[style*="#f8fafc"],
+body.theme-clair #cgQte span[style*="#f8fafc"],
+body.theme-clair #rcMnt div[style*="#f8fafc"],
+body.theme-clair #cgMnt div[style*="#f8fafc"] {
+  color: #291708 !important;
+}
+body.theme-clair #rcMnt div[style*="#94a3b8"],
+body.theme-clair #cgMnt div[style*="#94a3b8"] {
+  color: #6b4a2b !important;
+}
+body.theme-clair #rcMnt div[style*="#86efac"],
+body.theme-clair #cgMnt div[style*="#86efac"],
+body.theme-clair #rcMnt div[style*="#4ade80"],
+body.theme-clair #cgMnt div[style*="#4ade80"] {
+  color: #047857 !important;
+}
+body.theme-clair #rcMnt div[style*="#fca5a5"],
+body.theme-clair #cgMnt div[style*="#fca5a5"],
+body.theme-clair #rcMnt div[style*="#f87171"],
+body.theme-clair #cgMnt div[style*="#f87171"] {
+  color: #b91c1c !important;
+}
+
+body.theme-clair #rcQte span[style*="QTA"],
+body.theme-clair #cgQte span[style*="QTA"],
+body.theme-clair #rcQte span[style*="#4ade80"] {
+  background: #dcfce7 !important;
+  color: #15803d !important;
+  border-color: #16a34a !important;
+}
+body.theme-clair #rcQte span[style*="#f87171"] {
+  background: #fee2e2 !important;
+  color: #b91c1c !important;
+  border-color: #dc2626 !important;
+}
+
+body.theme-clair #ch-radar-cockpit-box.ch-scrubbing-radar .rc-live-pill {
+  background: #fef3c7 !important;
+  border-color: #b45309 !important;
+  color: #78350f !important;
+}
+
+body.theme-clair #ch-cockpit-gauge .ch-dial-arc,
+body.theme-clair #ch-radar-cockpit-box .ch-dial-arc {
+  filter: none !important;
+  opacity: 0.92 !important;
+}
+
+
+/* FORCE TEXTURE BOISEE SUR LE COMPTEUR AU REPOS EN MODE CLAIR (v02.12-1900) */
+html body.theme-clair #ch-cockpit-gauge {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(92, 58, 24, 0.16) 100%),
+    repeating-linear-gradient(
+      3deg,
+      rgba(120, 72, 28, 0.06) 0px,
+      rgba(120, 72, 28, 0.06) 2px,
+      rgba(255, 248, 235, 0.08) 2px,
+      rgba(255, 248, 235, 0.08) 6px,
+      rgba(92, 53, 18, 0.08) 6px,
+      rgba(92, 53, 18, 0.08) 9px
+    ),
+    linear-gradient(180deg, #eedcc3 0%, #dfc29b 52%, #cda778 100%) !important;
+  border: 1.5px solid #8c5a2b !important;
+  box-shadow:
+    0 10px 24px rgba(68, 40, 14, 0.24),
+    inset 0 1.5px 1px rgba(255, 252, 245, 0.85),
+    inset 0 -2px 6px rgba(92, 53, 18, 0.35) !important;
+}
+html body.theme-clair #ch-cockpit-gauge::after {
+  background: #cfa97a !important;
+  height: 3px !important;
+  bottom: -1.5px !important;
+}
+
+
+/* CONCEPTION COCKPIT BOIS FONCE PRECIEUX (NOYER FUME / ACAJOU VERNI) EN MODE SOMBRE (v02.12-1900) */
+html body:not(.theme-clair) #ch-cockpit-gauge,
+html body:not(.theme-clair) #ch-radar-cockpit-box .rc-dials-row {
+  background:
+    linear-gradient(180deg, rgba(255, 224, 185, 0.14) 0%, rgba(255, 210, 160, 0.02) 45%, rgba(10, 5, 2, 0.45) 100%),
+    repeating-linear-gradient(
+      3deg,
+      rgba(20, 10, 4, 0.28) 0px,
+      rgba(20, 10, 4, 0.28) 2px,
+      rgba(145, 92, 46, 0.12) 2px,
+      rgba(145, 92, 46, 0.12) 6px,
+      rgba(35, 18, 7, 0.26) 6px,
+      rgba(35, 18, 7, 0.26) 10px
+    ),
+    linear-gradient(180deg, #4b2e19 0%, #351f10 52%, #221208 100%) !important;
+  border: 1.5px solid #a16a38 !important;
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.92),
+    0 0 18px rgba(161, 106, 56, 0.22),
+    inset 0 1.5px 1px rgba(245, 208, 169, 0.28),
+    inset 0 -3px 8px rgba(10, 5, 2, 0.85) !important;
+}
+
+/* Dôme supérieur du radar / baladeur en bois foncé verni */
+html body:not(.theme-clair) .rc-top-strip {
+  background:
+    repeating-linear-gradient(
+      3deg,
+      rgba(20, 10, 4, 0.28) 0px,
+      rgba(20, 10, 4, 0.28) 2px,
+      rgba(145, 92, 46, 0.12) 2px,
+      rgba(145, 92, 46, 0.12) 6px
+    ),
+    linear-gradient(180deg, #54341d 0%, #382111 100%) !important;
+  border-color: #a16a38 !important;
+  box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.75) !important;
+}
+html body:not(.theme-clair) #rcTicker { color: #fef3c7 !important; }
+html body:not(.theme-clair) #rcTime { color: #e7d3b8 !important; }
+
+/* Berceau moulé inférieur assorti au bois foncé verni */
+html body:not(.theme-clair) #ch-cockpit-gauge::before {
+  background:
+    repeating-linear-gradient(
+      3deg,
+      rgba(20, 10, 4, 0.28) 0px,
+      rgba(20, 10, 4, 0.28) 2px,
+      rgba(145, 92, 46, 0.12) 2px,
+      rgba(145, 92, 46, 0.12) 6px
+    ),
+    linear-gradient(180deg, #271509 0%, #1c0e05 100%) !important;
+  border: 1.5px solid #a16a38 !important;
+  border-top: none !important;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.9) !important;
+}
+html body:not(.theme-clair) #ch-cockpit-gauge::after {
+  background: #251409 !important;
+  height: 3px !important;
+  bottom: -1.5px !important;
+}
+
+/* Cadrans intérieurs encastrés avec cerclage bronze chaud */
+html body:not(.theme-clair) #ch-cockpit-gauge .ch-dial-side,
+html body:not(.theme-clair) #ch-radar-cockpit-box .ch-dial-side {
+  border: 1px solid rgba(194, 138, 84, 0.42) !important;
+}
+
+/* Bouton Baladeur façon touche ébène & laiton en mode sombre */
+html body:not(.theme-clair) #cgEmbeddedScrubNorm,
+html body:not(.theme-clair) #cgEmbeddedScrubRadar {
+  background: linear-gradient(180deg, #3a2313 0%, #1a0e06 100%) !important;
+  border: 1.5px solid #a16a38 !important;
+  color: #f5deb3 !important;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(245, 208, 169, 0.25) !important;
+}
+html body:not(.theme-clair) #cgEmbeddedScrubNorm.active,
+html body:not(.theme-clair) #cgEmbeddedScrubRadar.active {
+  background: linear-gradient(180deg, #78350f 0%, #451a03 100%) !important;
+  border-color: #fbbf24 !important;
+  color: #fef3c7 !important;
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.5), inset 0 1px 0 rgba(254, 240, 138, 0.35) !important;
+}
+
+</style>
 <script id="ch-decoupled-backend-bridge">
 (function(){
   const HF_BACKEND = "https://hafdev-ch-wavecandle.hf.space";
@@ -1604,7 +2033,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
 
   window.fetch = async function(input, init) {
     const url = typeof input === 'string' ? input : (input && input.url ? input.url : '');
-    if (url.includes('/bvmt_api/index') || url.includes('/bvmt_api/files/') || url.includes('/api/index') || url.includes('/api/files/')) {
+    const isLocalWin = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost'); if (!isLocalWin && (url.includes('/bvmt_api/index') || url.includes('/bvmt_api/files/') || url.includes('/api/index') || url.includes('/api/files/'))) {
       const tk = sessionStorage.getItem("ch_bvmt_auth_token") || localStorage.getItem("ch_bvmt_auth_token") || "";
       if (!tk) {
         tracerDiag('AUTH_MISSING', 'Jeton de session absent pour ' + url);
@@ -1623,7 +2052,10 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
           }
         }
 
-        const payload = isIdx ? { token: tk, cmd: 'index' } : { token: tk, cmd: 'file', path: relPath };
+        window.__CH_LIVE_DELTA_CACHE = window.__CH_LIVE_DELTA_CACHE || {};
+        const isLiveDelta = !isIdx && (relPath.includes('Cache_Live/') || relPath.includes('temp_'));
+        const prevCache = isLiveDelta ? window.__CH_LIVE_DELTA_CACHE[relPath] : null;
+        const payload = isIdx ? { token: tk, cmd: 'index' } : (prevCache ? { token: tk, cmd: 'file', path: relPath, offset: prevCache.bytes } : { token: tk, cmd: 'file', path: relPath });
         const res = await appelerGradioApi('bvmt_data', payload);
 
         if (isIdx && res.status === 200 && res.data && window.CH_DisqueLocal) {
@@ -1633,11 +2065,22 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
           await window.CH_DisqueLocal.sauver(relPath, res.text);
         }
 
+        if (res.status === 200) {
+          window.__CH_401_STREAK = 0;
+        }
         if (res.status === 401 && sessionStorage.getItem(CLE_TK) !== 'gh_pages_admin') {
-          tracerDiag('AUTH_401', 'Session expirée ou refusée par le serveur (' + (res.err || '') + ')');
-          sessionStorage.removeItem(CLE_TK);
-          const ov = document.getElementById('portailAccueilOverlay');
-          if (ov) ov.style.display = 'flex';
+          window.__CH_401_STREAK = (window.__CH_401_STREAK || 0) + 1;
+          const tkBackup = localStorage.getItem(CLE_TK);
+          if (tkBackup && sessionStorage.getItem(CLE_TK) !== tkBackup) {
+            sessionStorage.setItem(CLE_TK, tkBackup);
+          }
+          if (window.__CH_401_STREAK >= 5) {
+            tracerDiag('AUTH_401', 'Session expirée après 5 échecs (' + (res.err || '') + ')');
+            sessionStorage.removeItem(CLE_TK);
+            localStorage.removeItem(CLE_TK);
+            const ov = document.getElementById('portailAccueilOverlay');
+            if (ov) ov.style.display = 'flex';
+          }
           return new Response(JSON.stringify(res), { status: 401 });
         }
         if (res.status !== 200) {
@@ -1646,7 +2089,16 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
         if (isIdx) {
           return new Response(JSON.stringify(res.data || {}), { status: res.status || 200, headers: { 'Content-Type': 'application/json' } });
         }
-        return new Response(res.text || '', { status: res.status || 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+        let finalTxt = res.text || '';
+        if (isLiveDelta && res.status === 200) {
+          if (res.delta && prevCache) {
+            finalTxt = prevCache.text + finalTxt;
+            window.__CH_LIVE_DELTA_CACHE[relPath] = { bytes: res.total_bytes || (prevCache.bytes + (res.text || '').length), text: finalTxt };
+          } else {
+            window.__CH_LIVE_DELTA_CACHE[relPath] = { bytes: res.total_bytes || new TextEncoder().encode(finalTxt).length, text: finalTxt };
+          }
+        }
+        return new Response(finalTxt, { status: res.status || 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
       } catch (e) {
         if (!window.location.hostname.endsWith('.hf.space')) {
           try {
@@ -1826,7 +2278,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v01.12-0325</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v02.12-1900</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -2309,7 +2761,7 @@ function construireElementsDessin() {
     if (d.type === 'SUPPORT' || d.type === 'RESISTANCE') {
       const rect = ((typeof gridRect !== 'undefined' && gridRect) ? gridRect : chart.getModel().getComponent('grid', 0).coordinateSystem.getRect());
       elems.push({
-        id: 'usr_draw_' + idx, type: 'group', clipPath: (typeof clipBox !== 'undefined' ? clipBox : undefined), silent: true, z: 110,
+        id: 'usr_draw_' + idx, type: 'group', clipPath: (typeof clipBox !== 'undefined' ? clipBox : undefined), silent: false, zlevel: 0, z: 10000,
         children: [
           { type: 'line', shape: { x1: rect.x, y1: y1, x2: rect.x + rect.width, y2: y1 }, style: { stroke: colLigne, lineWidth: 1.6, lineDash: Array.of(6, 4) } },
           { type: 'text', style: { text: (d.type === "RESISTANCE" ? "Résistance" : "Support") + " : " + Number(d.y1).toFixed(2) + " TND", x: rect.x + 8, y: y1 - 6, fill: colLigne, font: 'bold 11px Consolas', textAlign: 'left', textVerticalAlign: 'bottom' } }
@@ -2400,10 +2852,13 @@ function construireElementsDessin() {
         children.push({ type: 'line', shape: { x1: x2, y1: y2Plot - 8, x2: x2, y2: y2Plot + 8 }, style: { stroke: colLigne, lineWidth: 2 } });
       }
       if (estSelectionne) {
-        children.push({ type: 'circle', shape: { cx: x1, cy: y1, r: 6 }, style: { fill: '#FFFFFF', stroke: colLigne, lineWidth: 2.2 } });
-        children.push({ type: 'circle', shape: { cx: x2, cy: y2Plot, r: 6 }, style: { fill: '#FFFFFF', stroke: colLigne, lineWidth: 2.2 } });
+        const actH = window.__CH_ACTIVE_HANDLE;
+        const p1Act = actH && actH.idx === idx && actH.pointKey === 'p1';
+        const p2Act = actH && actH.idx === idx && actH.pointKey === 'p2';
+        children.push({ type: 'circle', shape: { cx: x1, cy: y1, r: p1Act ? 8 : 6 }, style: { fill: p1Act ? '#FACC15' : '#FFFFFF', stroke: p1Act ? '#0F172A' : colLigne, lineWidth: p1Act ? 2.6 : 2.2 } });
+        children.push({ type: 'circle', shape: { cx: x2, cy: y2Plot, r: p2Act ? 8 : 6 }, style: { fill: p2Act ? '#FACC15' : '#FFFFFF', stroke: p2Act ? '#0F172A' : colLigne, lineWidth: p2Act ? 2.6 : 2.2 } });
       } else {
-        children.push({ type: 'circle', shape: { cx: x1, cy: y1, r: 3.5 }, style: { fill: colLigne } });
+        children.push({ type: 'circle', shape: { cx: x1, cy: y1, r: 3 }, style: { fill: colLigne } });
       }
       if (!estMesure && dist >= 8) {
         children.push({
@@ -2429,6 +2884,14 @@ function construireElementsDessin() {
         }
       });
       if (gRectD && ((y1 < gRectD.y && y2 < gRectD.y) || (y1 > gRectD.y + gRectD.height && y2 > gRectD.y + gRectD.height))) return; elems.push({ id: 'usr_draw_' + idx, type: 'group', clipPath: gRectD ? { type: 'rect', shape: { x: gRectD.x, y: gRectD.y, width: gRectD.width, height: gRectD.height } } : undefined, silent: true, z: 110, children: children });
+    }
+  });
+  elems.forEach(g => {
+    if(!g) return;
+    g.zlevel = 0;
+    g.z = 10000;
+    if(Array.isArray(g.children)){
+      g.children.forEach(ch => { if(ch){ ch.zlevel = 0; ch.z = 10000; ch.z2 = 10000; } });
     }
   });
   return elems;
@@ -3097,7 +3560,7 @@ function dessinerGraphique(data) { if(document.getElementById("selHorizon")?.val
       { id: 'zoomX_slider', type: 'slider', show: true, xAxisIndex: 0, height: 12, bottom: 6, borderColor: '#333', fillerColor: 'rgba(0,229,255,0.15)', start: zoomXStart, end: zoomXEnd },
       Object.assign({ id: 'zoomY_slider', type: 'slider', show: true, orient: 'vertical', yAxisIndex: 0, top: 42, height: Math.max(260, (document.getElementById('chart-container')?.clientHeight || 520) - 92), right: 4, width: 36, borderColor: '#64748B', fillerColor: 'rgba(56,189,248,0.22)', handleSize: 22, minSpan: 12, backgroundColor: "rgba(148,163,184,0.08)", borderColor: "rgba(100,116,139,0.55)", fillerColor: "rgba(56,189,248,0.18)", handleSize: "100%", handleStyle: { color: "#38bdf8", borderColor: "#e0f2fe", borderWidth: 1 }, brushSelect: false, showDetail: false }, window.__CH_GET_INIT_Y_ZOOM(typeof bougies !== 'undefined' ? bougies : null))
     ],
-    xAxis: { type: 'value', min: 32400, max: 54000, interval: 3600, axisLine: { lineStyle: { color: '#333' } }, splitLine: { lineStyle: { color: '#1E1E1E' } }, axisLabel: { show: true, margin: 8, color: '#999', formatter: val => heureDepuisSec(val).slice(0,5) } },
+    xAxis: { type: 'value', min: 32400, max: 54000, splitNumber: 8, minInterval: 60, axisLine: { lineStyle: { color: '#333' } }, splitLine: { lineStyle: { color: '#1E1E1E' } }, axisLabel: { show: true, margin: 8, color: '#999', formatter: val => heureDepuisSec(val).slice(0,5) } },
     yAxis: { type: 'value', position: 'right', min: +(prixMin - margeY * 0.3).toFixed(2), max: +(prixMax + margeY).toFixed(2), axisLine: { lineStyle: { color: '#333' } }, splitLine: { lineStyle: { color: '#1E1E1E' } }, axisLabel: { color: '#999', formatter: val => val.toFixed(2) } },
     series: seriePrincipale.concat([creerSerieCamembertUnique(s, pieAutoV.pos)])
   }, true);
@@ -3213,7 +3676,7 @@ async function chargerDonnees(dateIso = "", ticker = "", strict = false) {
     parsed = parserLignesCsv(txt);
     if (parsed && parsed.ops && parsed.ops.length > 0) sChoisie._parsedCache = parsed;
   }
-  const data = construireObjetSeance(sChoisie, parsed.ops, parsed.tickers, ticker);
+  if (document.getElementById("chkAutoDernier")?.checked && parsed.ops.length > 0) { const opR = trouverDerniereOpChrono(parsed.ops); if (opR && opR.ticker) ticker = opR.ticker.trim(); } const data = construireObjetSeance(sChoisie, parsed.ops, parsed.tickers, ticker);
   globalData = data;
   const selT = document.getElementById('selTicker');
   if (selT.options.length === 0 && data.tickers) data.tickers.forEach(t => selT.add(new Option(t, t)));
@@ -3311,32 +3774,32 @@ async function rafraichirFluxLive(forcer = false) {
   if (!dirHandleLive && !timerSimulLive && window.location.protocol.startsWith('http')) {
     dirHandleLive = {
       values: async function* () {
-        const rL = await fetch('/bvmt_api/index', { cache: 'no-store' });
+        const rL = await fetch('/bvmt_api/index?live=1&t=' + Date.now(), { cache: 'no-store' });
         const dL = await rL.json();
         window.__srvUrlVerifiee = dL.url || '';
         if (dL.audit && window.__logDiag && !window.__auditLogged) { window.__auditLogged = true; window.__logDiag('AUDIT_CSV', 'Auto-réparation au démarrage : ' + dL.audit); }
         if (dL.err && window.__logDiag && window.__lastSrvErr !== dL.err) { window.__lastSrvErr = dL.err; window.__logDiag('SRV_ERR', dL.err); }
         for (const it of (dL.live || [])) {
-          yield { kind: 'file', name: it.Name, getFile: async () => ({ name: it.Name, size: it.Length, lastModified: it.Mtime, text: async () => (await fetch('/bvmt_api/files/bourse_historique_reel/' + encodeURIComponent(String(it.Name).replace(/^temp_/, '')) + '?t=' + Date.now())).text() }) };
+          yield { kind: 'file', name: it.Name, getFile: async () => ({ name: it.Name, size: it.Length, lastModified: it.Mtime, text: async () => (await fetch('/bvmt_api/files/Cache_Live/' + encodeURIComponent(String(it.Name)) + '?t=' + Date.now())).text() }) };
         }
       },
-      getFileHandle: async (nom) => ({ getFile: async () => ({ name: nom, text: async () => (await fetch('/bvmt_api/files/bourse_historique_reel/' + encodeURIComponent(String(nom).replace(/^temp_/, '')) + '?t=' + Date.now())).text() }) })
+      getFileHandle: async (nom) => ({ getFile: async () => ({ name: nom, text: async () => (await fetch('/bvmt_api/files/Cache_Live/' + encodeURIComponent(String(nom)) + '?t=' + Date.now())).text() }) })
     };
   }
   if (!dirHandleLive && !timerSimulLive) { const st = document.getElementById('statusText'); if (st) { st.style.color = '#00E5FF'; st.innerText = 'MODE LIVE : Cliquez sur [Dossier Live] pour lire votre flux temps réel ou choisissez une date puis cliquez sur [Replay Séance].'; } return; }
   if (!dirHandleLive && !timerSimulLive && window.location.protocol.startsWith('http')) {
     dirHandleLive = {
       values: async function* () {
-        const rL = await fetch('/bvmt_api/index', { cache: 'no-store' });
+        const rL = await fetch('/bvmt_api/index?live=1&t=' + Date.now(), { cache: 'no-store' });
         const dL = await rL.json();
         window.__srvUrlVerifiee = dL.url || '';
         if (dL.audit && window.__logDiag && !window.__auditLogged) { window.__auditLogged = true; window.__logDiag('AUDIT_CSV', 'Auto-réparation au démarrage : ' + dL.audit); }
         if (dL.err && window.__logDiag && window.__lastSrvErr !== dL.err) { window.__lastSrvErr = dL.err; window.__logDiag('SRV_ERR', dL.err); }
         for (const it of (dL.live || [])) {
-          yield { kind: 'file', name: it.Name, getFile: async () => ({ name: it.Name, size: it.Length, lastModified: it.Mtime, text: async () => (await fetch('/bvmt_api/files/bourse_historique_reel/' + encodeURIComponent(String(it.Name).replace(/^temp_/, '')) + '?t=' + Date.now())).text() }) };
+          yield { kind: 'file', name: it.Name, getFile: async () => ({ name: it.Name, size: it.Length, lastModified: it.Mtime, text: async () => (await fetch('/bvmt_api/files/Cache_Live/' + encodeURIComponent(String(it.Name)) + '?t=' + Date.now())).text() }) };
         }
       },
-      getFileHandle: async (nom) => ({ getFile: async () => ({ name: nom, text: async () => (await fetch('/bvmt_api/files/bourse_historique_reel/' + encodeURIComponent(String(nom).replace(/^temp_/, '')) + '?t=' + Date.now())).text() }) })
+      getFileHandle: async (nom) => ({ getFile: async () => ({ name: nom, text: async () => (await fetch('/bvmt_api/files/Cache_Live/' + encodeURIComponent(String(nom)) + '?t=' + Date.now())).text() }) })
     };
   }
   if (!dirHandleLive && !timerSimulLive) { const st = document.getElementById('statusText'); if (st) { st.style.color = '#00E5FF'; st.innerText = 'MODE LIVE : Cliquez sur [Dossier Live] pour lire votre flux temps réel ou choisissez une date puis cliquez sur [Replay Séance].'; } return; }
@@ -3354,11 +3817,11 @@ async function rafraichirFluxLive(forcer = false) {
         if (!dernierFichier || f.lastModified > dernierFichier.lastModified) dernierFichier = f;
       }
     }
-    if (!dernierFichier) return;
+    if (!dernierFichier && typeof seancesLocales !== "undefined" && seancesLocales.length > 0 && seancesLocales[0].handle) { dernierFichier = await seancesLocales[0].handle.getFile(); } if (!dernierFichier) return;
 
     let heureMarcheDs = "";
     try {
-      const dsF = await (await dirHandleLive.getFileHandle('DonneesSource.txt')).getFile();
+      if (!window.location.hostname.endsWith('.hf.space') && window.location.hostname !== '127.0.0.1' && window.location.hostname !== 'localhost') throw new Error('skip_ds_hf'); const dsF = await (await dirHandleLive.getFileHandle('DonneesSource.txt')).getFile();
       const lignesDs = (await dsF.text()).split(/\r?\n/).filter(l => l.trim().length > 0);
       if (lignesDs.length >= 2) {
         const ent = lignesDs[0].split(';').map(h => h.trim().replace(/"/g, '').toLowerCase());
@@ -3387,7 +3850,7 @@ async function rafraichirFluxLive(forcer = false) {
     const rawLiveCsv = await dernierFichier.text(); if (document.getElementById("selHorizon")?.value !== "LIVE") return; const parsed = parserLignesCsv(rawLiveCsv);
     let ticker = document.getElementById('selTicker').value || "";
     if (document.getElementById('chkAutoDernier').checked && parsed.ops.length > 0) {
-      const opRec = parsed.ops[parsed.ops.length - 1] || trouverDerniereOpChrono(parsed.ops);
+      const opRec = trouverDerniereOpChrono(parsed.ops);
       if (opRec && opRec.ticker) {
         ticker = opRec.ticker.trim();
         const selT0 = document.getElementById('selTicker');
@@ -3437,7 +3900,7 @@ function demarrerModeLive() {
     if (valAct && seancesLocales.some(s => s.date_iso === valAct)) selRep.value = valAct;
   }
   rafraichirFluxLive(true);
-  timerLive = setInterval(() => rafraichirFluxLive(false), parseInt(document.getElementById('selCadenceLive').value || "1000", 10));
+  const _isLoc = (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost"); const _cadRaw = parseInt(document.getElementById('selCadenceLive').value || "1000", 10); timerLive = setInterval(() => rafraichirFluxLive(false), _isLoc ? _cadRaw : Math.max(1500, _cadRaw));
 }
 
 document.getElementById('btnDossierRacine').onclick = async () => {
@@ -3570,7 +4033,33 @@ document.getElementById('selHorizon').onchange = e => {
 document.getElementById('selCadenceLive').onchange = () => { if (document.getElementById('selHorizon').value === 'LIVE') demarrerModeLive(); };
 document.getElementById('selSourceLive').onchange = () => { dernierTailleLive = ''; if (document.getElementById('selHorizon').value === 'LIVE') rafraichirFluxLive(true); };
 document.getElementById('btnPauseLive').onclick = e => { liveEnPause = !liveEnPause; e.target.innerText = liveEnPause ? "Reprendre" : "Pause"; if (!liveEnPause) rafraichirFluxLive(false); };
-document.getElementById('chkAutoDernier').onchange = () => { if (document.getElementById('selHorizon').value === 'LIVE') rafraichirFluxLive(true); };
+document.getElementById('chkAutoDernier').onchange = async () => {
+  const chk = document.getElementById('chkAutoDernier');
+  if (!chk || !chk.checked) return;
+  const hz = document.getElementById('selHorizon')?.value || 'UNIQUE';
+  if (hz === 'LIVE') {
+    dernierTailleLive = '';
+    requeteLiveEnCours = false;
+    await rafraichirFluxLive(true);
+    return;
+  }
+  if (typeof globalData !== 'undefined' && globalData && globalData.derniere_op_globale && globalData.derniere_op_globale.ticker) {
+    const tkDern = globalData.derniere_op_globale.ticker.trim();
+    const selT = document.getElementById('selTicker');
+    if (selT) {
+      const opt = Array.from(selT.options).find(o => o.value.trim().toUpperCase() === tkDern.toUpperCase());
+      if (opt && selT.value !== opt.value) {
+        selT.value = opt.value;
+        if (hz === 'UNIQUE' && typeof chargerDonnees === 'function') {
+          const dIso = (document.getElementById('txtDateSeance')?.value || '').split('/').reverse().join('-');
+          await chargerDonnees(dIso, opt.value, false);
+        } else {
+          selT.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      }
+    }
+  }
+};
 document.getElementById('selGranularite').onchange = () => {
   window.__CH_SAVED_PERIOD_ZOOM = null;
   if (typeof chart !== 'undefined' && chart) {
@@ -3671,8 +4160,31 @@ zr.on('mouseup', () => {
   rafraichirDessinsGraphique();
 });
 
+window.__CH_PANNING_GRAPH = false;
+window.addEventListener('mousedown', (e) => {
+  if (e.button !== 0) return;
+  const dom = (typeof chart !== 'undefined' && chart && chart.getDom) ? chart.getDom() : null;
+  if (dom && dom.contains(e.target)) {
+    const rDom = dom.getBoundingClientRect();
+    const hitPre = (typeof hitTestDrawing === "function" && typeof outilActif === "function" && outilActif() === "AUCUN")
+      ? hitTestDrawing(e.clientX - rDom.left, e.clientY - rDom.top, 26)
+      : null;
+    if (hitPre) {
+      window.__CH_HOVER_DRAWING = true;
+      window.__CH_PANNING_GRAPH = false;
+      if (typeof syncDrawZoomLock === "function") syncDrawZoomLock();
+    } else if (!estEditionOuSelectionDessin()) {
+      window.__CH_PANNING_GRAPH = true;
+    }
+  }
+}, true);
+window.addEventListener('mouseup', () => { window.__CH_PANNING_GRAPH = false; }, true);
+
 function estEditionOuSelectionDessin() {
-  return (typeof outilActif === 'function' && outilActif() !== 'AUCUN') || (typeof selectedDrawIdx !== 'undefined' && selectedDrawIdx !== -1) || (typeof dragTarget !== 'undefined' && dragTarget !== null);
+  if (typeof dragTarget !== 'undefined' && dragTarget !== null) return true;
+  if (window.__CH_HOVER_DRAWING) return true;
+  if (window.__CH_PANNING_GRAPH) return false;
+  return !!window.__CH_UI_WIDGET_ACTIVE || (typeof outilActif === 'function' && outilActif() !== 'AUCUN') || (typeof selectedDrawIdx !== 'undefined' && selectedDrawIdx !== -1);
 }
 function syncDrawZoomLock() {
   if (typeof chart === 'undefined' || !chart || typeof chart.getOption !== 'function') return;
@@ -3940,7 +4452,8 @@ async function demarrageAutomatiqueHttp() {
       getFile: async () => {
         const eng = window.__CH_DISK_ENGINE;
         if (eng && typeof eng.lire === 'function' && !cheminRel.includes('temp_')) {
-          const cachedTxt = await eng.lire(cheminRel);
+          const isLiveTmp = cheminRel.includes('Cache_Live/') || cheminRel.includes('temp_');
+          const cachedTxt = isLiveTmp ? null : await eng.lire(cheminRel);
           if (cachedTxt && cachedTxt.length > 10) {
             setTimeout(async () => {
               try {
@@ -3957,9 +4470,9 @@ async function demarrageAutomatiqueHttp() {
             return { name: nom, lastModified: mtime, size: cachedTxt.length, text: async () => cachedTxt };
           }
         }
-        const resp = await fetch('/bvmt_api/files/' + cheminRel);
+        const resp = await fetch('/bvmt_api/files/' + cheminRel + (cheminRel.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
         const txt = resp.ok ? await resp.text() : '';
-        if (txt && txt.length > 10 && eng && typeof eng.sauver === 'function') {
+        if (!cheminRel.includes('Cache_Live/') && !cheminRel.includes('temp_') && txt && txt.length > 10 && eng && typeof eng.sauver === 'function') {
           await eng.sauver(cheminRel, txt);
         }
         return { name: nom, lastModified: mtime, size: txt.length, text: async () => txt };
@@ -6287,7 +6800,21 @@ document.addEventListener("change", (e) => {
             };
 
             if (m.pdf_thumb) _MEDIA_CACHE.set(m.media_id + "_thumb", m.pdf_thumb);
-            if (!_MEDIA_CACHE.has(m.media_id + "_thumb")) { const idbTh = await _idbChatMedia("get", m.media_id + "_thumb"); if (idbTh && idbTh.data_url) _MEDIA_CACHE.set(m.media_id + "_thumb", idbTh.data_url); } if (_MEDIA_CACHE.has(m.media_id + "_thumb") || _MEDIA_CACHE.has(m.media_id)) {
+            _idbChatMedia("get", m.media_id + "_thumb").then(idbTh => {
+              if (idbTh && idbTh.data_url) _MEDIA_CACHE.set(m.media_id + "_thumb", idbTh.data_url);
+              if (_MEDIA_CACHE.has(m.media_id + "_thumb") || _MEDIA_CACHE.has(m.media_id)) {
+                afficherImgPdf(_MEDIA_CACHE.get(m.media_id + "_thumb"), _MEDIA_CACHE.get(m.media_id));
+              } else {
+                window.__CH_GET_CHAT_MEDIA_PERSIST(core, m.media_id, false).then(r => {
+                  if (r && r.status === 200) {
+                    if (r.data_url) _MEDIA_CACHE.set(m.media_id, r.data_url);
+                    if (r.pdf_thumb) _MEDIA_CACHE.set(m.media_id + "_thumb", r.pdf_thumb);
+                    afficherImgPdf(r.pdf_thumb, r.data_url);
+                  }
+                });
+              }
+            });
+            if (false) {
               afficherImgPdf(_MEDIA_CACHE.get(m.media_id + "_thumb"), _MEDIA_CACHE.get(m.media_id));
             } else {
               window.__CH_GET_CHAT_MEDIA_PERSIST(core, m.media_id, false).then(r => {
@@ -7541,10 +8068,22 @@ window.addEventListener("load", () => {
     zr.on("mousedown", function(params){
       const out = document.getElementById("selOutilDessin")?.value || "AUCUN";
       if(out !== "AUCUN" && out !== "free_hand_nav"){ hideEditBar(); return; }
-      const hit = findHitNative(params.offsetX, params.offsetY);
-      if(hit >= 0){
-        selDrawIdx = hit;
-        draggingDraw = true;
+      const hitHandle = (typeof window.hitTestDrawing === "function") ? window.hitTestDrawing(params.offsetX, params.offsetY, 26) : null;
+      if(hitHandle && hitHandle.pointKey !== "body" && hitHandle.pointKey !== "all"){
+        selDrawIdx = hitHandle.idx;
+        selectedDrawIdx = hitHandle.idx;
+        draggingDraw = false;
+        window.__CH_ACTIVE_HANDLE = { idx: hitHandle.idx, pointKey: hitHandle.pointKey };
+        window.__CH_HOVER_DRAWING = true;
+        window.__CH_PANNING_GRAPH = false;
+        if(typeof syncDrawZoomLock === "function") syncDrawZoomLock();
+        if(params.event && typeof params.event.stop === "function") params.event.stop();
+        if(typeof rafraichirDessinsGraphique === "function") rafraichirDessinsGraphique();
+        return;
+      }
+      let hit = findHitNative(params.offsetX, params.offsetY);
+      if(hit < 0 && hitHandle && typeof hitHandle.idx === "number") hit = hitHandle.idx;
+      if(hit >= 0){ selDrawIdx = hit; draggingDraw = true;
         didDragMove = false;
         const c = chart.convertFromPixel((typeof coordFinder !== 'undefined' ? coordFinder : { xAxisIndex: (typeof gIdx !== 'undefined' ? gIdx : 0), yAxisIndex: (typeof gIdx !== 'undefined' ? gIdx : 0) }), [params.offsetX, params.offsetY]);
         dragLastData = Array.isArray(c) ? [c.at(0), c.at(1)] : null;
@@ -7573,9 +8112,11 @@ window.addEventListener("load", () => {
         const tag = d.type === "RESISTANCE" ? "Résistance" : "Support";
         document.getElementById("chEditTraceLbl").textContent = tag + " : " + curY.toFixed(2) + " TND";
       } else if(dragLastData){
-        const dy = curY - Number(dragLastData.at(1));
-        d.y1 = Number(d.y1) + dy; d.y2 = Number(d.y2) + dy;
-        dragLastData = [c.at(0), curY];
+        const curX = Number(c.at(0)), dx = curX - Number(dragLastData.at(0)), dy = curY - Number(dragLastData.at(1));
+        d.x1 = Number(d.x1) + dx; d.x2 = Number(d.x2) + dx; d.y1 = Number(d.y1) + dy; d.y2 = Number(d.y2) + dy;
+        if(typeof d.cx === "number") d.cx = Number(d.cx) + dx; if(typeof d.cy === "number") d.cy = Number(d.cy) + dy;
+        if(typeof d.cx2 === "number") d.cx2 = Number(d.cx2) + dx; if(typeof d.cy2 === "number") d.cy2 = Number(d.cy2) + dy;
+        dragLastData = [curX, curY];
       }
       redrawNative();
     });
@@ -8187,9 +8728,29 @@ window.addEventListener("load", () => {
     return Math.hypot(px - (x1 + t*(x2 - x1)), py - (y1 + t*(y2 - y1)));
   }
 
+  function getDrawEndPixels(d, which){
+    const gIdx = (d && Number.isInteger(d.gridIdx)) ? d.gridIdx : 0;
+    const vx = which === 1 ? d.x1 : d.x2;
+    const vy = which === 1 ? (d.type === 'MESURE_TEMPS' ? d.y1 : d.y1) : (d.type === 'MESURE_TEMPS' ? d.y1 : d.y2);
+    let p = (typeof convDataToPixGrid === "function") ? convDataToPixGrid(gIdx, vx, vy) : null;
+    if(!Array.isArray(p) || isNaN(p[0]) || isNaN(p[1])){
+      try { p = chart.convertToPixel({ xAxisIndex: gIdx, yAxisIndex: gIdx }, [vx, vy]); } catch(_){}
+    }
+    return p;
+  }
+
   function hitTestDrawing(mx, my, hitRadius){
     if(!Array.isArray(dessinsUtilisateur)) return null;
-    for(let i = dessinsUtilisateur.length - 1; i >= 0; i--){
+    const prioIdx = (typeof selectedDrawIdx === "number" && selectedDrawIdx >= 0)
+      ? selectedDrawIdx
+      : ((typeof selDrawIdx === "number" && selDrawIdx >= 0) ? selDrawIdx : -1);
+    const order = [];
+    if(prioIdx >= 0 && prioIdx < dessinsUtilisateur.length) order.push(prioIdx);
+    for(let k = dessinsUtilisateur.length - 1; k >= 0; k--){
+      if(k !== prioIdx) order.push(k);
+    }
+    for(let oi = 0; oi < order.length; oi++){
+      const i = order[oi];
       const d = dessinsUtilisateur.at(i);
       if(!d || d.type === "SUPPORT" || d.type === "RESISTANCE") continue;
 
@@ -8224,21 +8785,39 @@ window.addEventListener("load", () => {
         }
       }
 
-      const p1 = convDataToPixGrid((typeof d !== 'undefined' && d && Number.isInteger(d.gridIdx) ? d.gridIdx : 0), d.x1, d.y1);
-    const p2 = convDataToPixGrid((typeof d !== 'undefined' && d && Number.isInteger(d.gridIdx) ? d.gridIdx : 0), d.x2, d.y2);
-      if(Array.isArray(p1) && Math.hypot(mx - p1.at(0), my - p1.at(1)) <= hitRadius) return { idx: i, pointKey: "p1" };
-      if(Array.isArray(p2) && Math.hypot(mx - p2.at(0), my - p2.at(1)) <= hitRadius) return { idx: i, pointKey: "p2" };
-
+      const p1 = getDrawEndPixels(d, 1);
+      const p2 = getDrawEndPixels(d, 2);
+      const radEnd = Math.max(28, hitRadius), radBody = Math.max(16, Math.min(hitRadius, 18));
+      if(Array.isArray(p1) && Math.hypot(mx - p1.at(0), my - p1.at(1)) <= radEnd) return { idx: i, pointKey: "p1" };
+      if(Array.isArray(p2) && Math.hypot(mx - p2.at(0), my - p2.at(1)) <= radEnd) return { idx: i, pointKey: "p2" };
       if(Array.isArray(p1) && Array.isArray(p2)){
-        if(distToSegment(mx, my, p1.at(0), p1.at(1), p2.at(0), p2.at(1)) <= hitRadius) return { idx: i, pointKey: "body" };
-        if(d.type === "COURBE_LIBRE" && d.cx !== undefined && d.cy !== undefined){
-          const pc1 = chart.convertToPixel((typeof coordFinder !== 'undefined' ? coordFinder : { xAxisIndex: 0, yAxisIndex: 0 }), [d.cx, d.cy]);
-          if(Array.isArray(pc1) && distToSegment(mx, my, p1.at(0), p1.at(1), pc1.at(0), pc1.at(1)) <= hitRadius) return { idx: i, pointKey: "body" };
+        if(distToSegment(mx, my, p1.at(0), p1.at(1), p2.at(0), p2.at(1)) <= radBody) return { idx: i, pointKey: "body" };
+        if(d.demiDroite){
+          const ang = Math.atan2(p2.at(1) - p1.at(1), p2.at(0) - p1.at(0));
+          const extX = p2.at(0) + Math.cos(ang) * 2000;
+          const extY = p2.at(1) + Math.sin(ang) * 2000;
+          if(distToSegment(mx, my, p2.at(0), p2.at(1), extX, extY) <= radBody) return { idx: i, pointKey: "body" };
+        }
+        if(d.type === "COURBE_LIBRE"){
+          const gId = Number.isInteger(d.gridIdx) ? d.gridIdx : 0;
+          const pc1 = (typeof convDataToPixGrid === "function") ? convDataToPixGrid(gId, d.cx, d.cy) : null;
+          const pc2 = (typeof convDataToPixGrid === "function") ? convDataToPixGrid(gId, d.cx2 !== undefined ? d.cx2 : d.cx, d.cy2 !== undefined ? d.cy2 : d.cy) : null;
+          if(Array.isArray(pc1) && Array.isArray(pc2)){
+            let prevBx = p1.at(0), prevBy = p1.at(1);
+            for(let step = 1; step <= 24; step++){
+              const t = step / 24, mt = 1 - t;
+              const bx = mt*mt*mt*p1.at(0) + 3*mt*mt*t*pc1.at(0) + 3*mt*t*t*pc2.at(0) + t*t*t*p2.at(0);
+              const by = mt*mt*mt*p1.at(1) + 3*mt*mt*t*pc1.at(1) + 3*mt*t*t*pc2.at(1) + t*t*t*p2.at(1);
+              if(distToSegment(mx, my, prevBx, prevBy, bx, by) <= radBody) return { idx: i, pointKey: "body" };
+              prevBx = bx; prevBy = by;
+            }
+          }
         }
       }
     }
     return null;
   }
+  window.hitTestDrawing = hitTestDrawing;
 
   function bindHandleDragging(){
     if(typeof chart === "undefined" || !chart || !chart.getZr) return;
@@ -8258,13 +8837,15 @@ window.addEventListener("load", () => {
 
     zr.on("mousedown", (params) => {
       if(typeof outilActif !== "function") return;
-      if(outilActif() !== "AUCUN"){ selectedDrawIdx = -1; return; }
+      if(outilActif() !== "AUCUN"){ selectedDrawIdx = -1; window.__CH_HOVER_DRAWING = false; return; }
 
       const mx = params.offsetX, my = params.offsetY;
-      const hit = hitTestDrawing(mx, my, 22);
+      const hit = hitTestDrawing(mx, my, 24);
       if(!hit){
-        if(selectedDrawIdx !== -1){
+        if(selectedDrawIdx !== -1 || window.__CH_ACTIVE_HANDLE){
           selectedDrawIdx = -1;
+          window.__CH_ACTIVE_HANDLE = null;
+          window.__CH_HOVER_DRAWING = false;
           if(typeof rafraichirDessinsGraphique === "function") rafraichirDessinsGraphique(); if((document.getElementById("selExpandAxes")?.value || "AUTO") === "AUTO" && typeof window.__CH_RESTORE_EXACT_X_TIME === "function") window.__CH_RESTORE_EXACT_X_TIME(); if(typeof window.__CH_RESTORE_Y_PX_SCALE === "function") window.__CH_RESTORE_Y_PX_SCALE(); if(typeof window.CH_TECH_RENDER === "function") window.CH_TECH_RENDER(); if((document.getElementById("selExpandAxes")?.value || "AUTO") !== "AUTO" && typeof xAxisAllPatch !== "undefined" && xAxisAllPatch && Array.isArray(xAxisAllPatch.at(0)?.data)) { const _maxIdx = xAxisAllPatch.at(0).data.length - 1; chart.setOption({ xAxis: xAxisAllPatch, dataZoom: [{ id: "zoomX_inside", startValue: 0, endValue: _maxIdx }, { id: "zoomX_slider", startValue: 0, endValue: _maxIdx }] }); }
         }
         return;
@@ -8272,13 +8853,20 @@ window.addEventListener("load", () => {
 
       selectedDrawIdx = hit.idx;
       const d = dessinsUtilisateur.at(hit.idx);
-      const pt0 = chart.convertFromPixel((typeof coordFinder !== 'undefined' ? coordFinder : { xAxisIndex: (typeof gIdx !== 'undefined' ? gIdx : 0), yAxisIndex: (typeof gIdx !== 'undefined' ? gIdx : 0) }), [mx, my]);
+      const dGrid0 = (d && Number.isInteger(d.gridIdx)) ? d.gridIdx : 0;
+      const pt0 = chart.convertFromPixel({ xAxisIndex: dGrid0, yAxisIndex: dGrid0 }, [mx, my]);
 
       if(hit.pointKey === "all" && d && Array.isArray(d.points)){
+        window.__CH_ACTIVE_HANDLE = null;
         dragTarget = { idx: hit.idx, pointKey: "all", startDataX: pt0.at(0), startDataY: pt0.at(1), origPoints: d.points.map(p => [p.at(0), p.at(1)]) };
       } else if(hit.pointKey !== "body"){
         if(hit.pointKey === "ctrl1" || hit.pointKey === "ctrl2") d.ctrlEdited = true;
+        window.__CH_ACTIVE_HANDLE = { idx: hit.idx, pointKey: hit.pointKey };
         dragTarget = { idx: hit.idx, pointKey: hit.pointKey };
+        window.__CH_PANNING_GRAPH = false;
+        if(params.event && typeof params.event.stop === "function") params.event.stop();
+      } else {
+        window.__CH_ACTIVE_HANDLE = null;
       }
       if(typeof rafraichirDessinsGraphique === "function") rafraichirDessinsGraphique(); if((document.getElementById("selExpandAxes")?.value || "AUTO") === "AUTO" && typeof window.__CH_RESTORE_EXACT_X_TIME === "function") window.__CH_RESTORE_EXACT_X_TIME(); if(typeof window.__CH_RESTORE_Y_PX_SCALE === "function") window.__CH_RESTORE_Y_PX_SCALE(); if(typeof window.CH_TECH_RENDER === "function") window.CH_TECH_RENDER(); if((document.getElementById("selExpandAxes")?.value || "AUTO") !== "AUTO" && typeof xAxisAllPatch !== "undefined" && xAxisAllPatch && Array.isArray(xAxisAllPatch.at(0)?.data)) { const _maxIdx = xAxisAllPatch.at(0).data.length - 1; chart.setOption({ xAxis: xAxisAllPatch, dataZoom: [{ id: "zoomX_inside", startValue: 0, endValue: _maxIdx }, { id: "zoomX_slider", startValue: 0, endValue: _maxIdx }] }); }
     });
@@ -8287,15 +8875,22 @@ window.addEventListener("load", () => {
       const mx = params.offsetX, my = params.offsetY;
       if(!dragTarget){
         if(typeof outilActif === "function" && outilActif() === "AUCUN"){
-          const over = hitTestDrawing(mx, my, 20);
-          zr.setCursorStyle(over ? "pointer" : "default");
+          const over = hitTestDrawing(mx, my, 24);
+          const wasHover = !!window.__CH_HOVER_DRAWING;
+          window.__CH_HOVER_DRAWING = !!over;
+          if(wasHover !== !!over && typeof syncDrawZoomLock === "function") syncDrawZoomLock();
+          zr.setCursorStyle(over ? (over.pointKey === "p1" || over.pointKey === "p2" ? "grab" : "pointer") : "default");
+        } else {
+          window.__CH_HOVER_DRAWING = false;
         }
         return;
       }
+      zr.setCursorStyle("grabbing");
 
       const d = dessinsUtilisateur.at(dragTarget.idx);
       if(!d){ dragTarget = null; return; }
-      const pt = chart.convertFromPixel((typeof coordFinder !== 'undefined' ? coordFinder : { xAxisIndex: (typeof gIdx !== 'undefined' ? gIdx : 0), yAxisIndex: (typeof gIdx !== 'undefined' ? gIdx : 0) }), [mx, my]);
+      const dGrid = Number.isInteger(d.gridIdx) ? d.gridIdx : 0;
+      const pt = chart.convertFromPixel({ xAxisIndex: dGrid, yAxisIndex: dGrid }, [mx, my]);
       if(!Array.isArray(pt) || isNaN(pt.at(0)) || isNaN(pt.at(1))) return;
 
       if(dragTarget.pointKey === "p1"){ d.x1 = pt.at(0); d.y1 = pt.at(1); }
@@ -8327,6 +8922,21 @@ window.addEventListener("load", () => {
         if(typeof rafraichirDessinsGraphique === "function") rafraichirDessinsGraphique(); if((document.getElementById("selExpandAxes")?.value || "AUTO") === "AUTO" && typeof window.__CH_RESTORE_EXACT_X_TIME === "function") window.__CH_RESTORE_EXACT_X_TIME(); if(typeof window.__CH_RESTORE_Y_PX_SCALE === "function") window.__CH_RESTORE_Y_PX_SCALE(); if(typeof window.CH_TECH_RENDER === "function") window.CH_TECH_RENDER(); if((document.getElementById("selExpandAxes")?.value || "AUTO") !== "AUTO" && typeof xAxisAllPatch !== "undefined" && xAxisAllPatch && Array.isArray(xAxisAllPatch.at(0)?.data)) { const _maxIdx = xAxisAllPatch.at(0).data.length - 1; chart.setOption({ xAxis: xAxisAllPatch, dataZoom: [{ id: "zoomX_inside", startValue: 0, endValue: _maxIdx }, { id: "zoomX_slider", startValue: 0, endValue: _maxIdx }] }); }
       }
     });
+
+    const hostDom = document.getElementById("chart-container");
+    if(hostDom && !hostDom.__chCapHandleBound){
+      hostDom.__chCapHandleBound = true;
+      hostDom.addEventListener("pointerdown", (ev) => {
+        if(typeof outilActif === "function" && outilActif() === "AUCUN"){
+          const r = hostDom.getBoundingClientRect();
+          const hTest = hitTestDrawing(ev.clientX - r.left, ev.clientY - r.top, 26);
+          if(hTest){
+            window.__CH_HOVER_DRAWING = true;
+            if(typeof syncDrawZoomLock === "function") syncDrawZoomLock();
+          }
+        }
+      }, true);
+    }
   }
 
 window.addEventListener("load", () => {
@@ -10596,8 +11206,11 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
         if(isY && d.id){ const ya = opt && Array.isArray(opt.yAxis) ? opt.yAxis.at(0) : null; const minB = (ya && typeof ya.min === "number") ? ya.min : 0.01; const maxB = (ya && typeof ya.max === "number") ? ya.max : 100; const safeS = (maxB > minB && minB < 0.01) ? Math.max(s, ((0.01 - minB) / (maxB - minB)) * 100) : s; chart.dispatchAction({ type: "dataZoom", dataZoomId: d.id, start: safeS, end: Math.max(safeS + 2, e) }); }
       });
     }
+    const isProtectedUiTarget = (t) => !!(t && t.closest && t.closest("#ch-time-scrubber-handle, #ch-cockpit-gauge, #ch-radar-cockpit-box, #ch-hud-tools, #ch-pie-widget-box, #ch-anomaly-hud, #ch-anomaly-pill"));
+    const stopYDrag = () => { if(yDragActive){ yDragActive = false; box.style.cursor = ""; } };
     box.addEventListener("mousemove", (e) => {
       if(yDragActive){
+        if(e.buttons === 0 || (window.__CH_SCRUB_STATE && window.__CH_SCRUB_STATE.scrubbing)){ stopYDrag(); return; }
         const r = box.getBoundingClientRect(), dy = e.clientY - yDragStartY;
         const deltaPct = (dy / Math.max(120, r.height)) * 80;
         const center = (yDragStartRange.at(0) + yDragStartRange.at(1)) / 2;
@@ -10605,17 +11218,21 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
         applyYZoom(center - halfSpan, center + halfSpan);
         return;
       }
-      if(isOverYAxis(e.clientX)) box.style.cursor = "ns-resize";
+      if(!isProtectedUiTarget(e.target) && !(window.__CH_SCRUB_STATE && window.__CH_SCRUB_STATE.scrubbing) && isOverYAxis(e.clientX)) box.style.cursor = "ns-resize";
       else if(box.style.cursor === "ns-resize") box.style.cursor = "";
     }, true);
     const startYAxisDrag = (e) => {
+      if(isProtectedUiTarget(e.target) || (window.__CH_SCRUB_STATE && window.__CH_SCRUB_STATE.scrubbing)) return;
       if((e.button !== undefined && e.button !== 0) || !isOverYAxis(e.clientX) || isOverYSliderHandle(e.clientX)) return;
       yDragActive = true; yDragStartY = e.clientY; yDragStartRange = getYZoomRange();
       e.stopImmediatePropagation(); e.stopPropagation(); e.preventDefault();
     };
     box.addEventListener("pointerdown", startYAxisDrag, true);
     box.addEventListener("mousedown", startYAxisDrag, true);
-    window.addEventListener("mouseup", () => { if(yDragActive){ yDragActive = false; box.style.cursor = ""; } }, true);
+    window.addEventListener("mouseup", stopYDrag, true);
+    window.addEventListener("pointerup", stopYDrag, true);
+    window.addEventListener("pointercancel", stopYDrag, true);
+    window.addEventListener("blur", stopYDrag, true);
     box.addEventListener("wheel", (e) => {
       if(!isOverYAxis(e.clientX)) return;
       e.preventDefault(); e.stopPropagation();
@@ -14759,8 +15376,8 @@ window.addEventListener("load", () => {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 7px 14px;
-  border-radius: 999px;
+  padding: 7px 14px 16px 14px;
+  border-radius: 36px;
   background: linear-gradient(180deg, rgba(18, 28, 46, 0.96) 0%, rgba(7, 11, 20, 0.98) 100%);
   border: 1.5px solid rgba(56, 189, 248, 0.72);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.85), 0 0 18px rgba(56, 189, 248, 0.24), inset 0 1px 0 rgba(148, 163, 184, 0.22);
@@ -14846,6 +15463,243 @@ body.theme-clair .ch-dial-val-sub { color: #0f172a; text-shadow: none; }
   background: linear-gradient(90deg, #10b981 0%, #38bdf8 50%, #f59e0b 100%);
   box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
 }
+
+/* COMPTEUR DEDIE SEANCE UNIQUE + RADAR (SILHOUETTE DOME UNIFIEE) */
+#ch-radar-cockpit-box {
+  position: absolute;
+  top: 6px;
+  left: 34.5%;
+  z-index: 47;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  cursor: grab;
+  user-select: none;
+  font-family: Consolas, 'Segoe UI', monospace;
+}
+#ch-radar-cockpit-box:active { cursor: grabbing; }
+.rc-top-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 5px 22px 6px 14px;
+  margin-bottom: -2px;
+  border-radius: 24px 24px 0 0;
+  background: linear-gradient(180deg, #24344f 0%, #162236 100%);
+  border: 1.5px solid rgba(56, 189, 248, 0.65);
+  border-bottom: none;
+  box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  z-index: 2;
+}
+.rc-dials-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px 16px 14px;
+  border-radius: 36px;
+  background: linear-gradient(180deg, #162236 0%, #070b14 100%);
+  border: 1.5px solid rgba(56, 189, 248, 0.72);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.88), 0 0 18px rgba(56, 189, 248, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  z-index: 1;
+}
+#rcLogo {
+  width: 22px;
+  min-width: 22px;
+  height: 22px;
+  min-height: 22px;
+  border-radius: 6px;
+  background: #ffffff;
+  object-fit: contain;
+  padding: 1.5px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  flex-shrink: 0;
+}
+#rcTicker {
+  font-size: 11px;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: 0.4px;
+  max-width: none;
+  overflow: visible;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.rc-live-pill {
+  font-size: 8.5px;
+  font-weight: 900;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(16, 185, 129, 0.22);
+  border: 1px solid rgba(52, 211, 153, 0.75);
+  color: #6ee7b7;
+  letter-spacing: 0.7px;
+}
+#rcTime {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #cbd5e1;
+  letter-spacing: 0.6px;
+}
+body.theme-clair .rc-top-strip {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+  border-color: #0284c7;
+  box-shadow: 0 -4px 12px rgba(15, 23, 42, 0.12);
+}
+body.theme-clair .rc-dials-row {
+  background: linear-gradient(180deg, #f1f5f9 0%, #cbd5e1 100%);
+  border-color: #0284c7;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18);
+}
+body.theme-clair #rcTicker { color: #0f172a; }
+body.theme-clair #rcTime { color: #334155; }
+body.theme-clair .rc-live-pill {
+  background: rgba(5, 150, 105, 0.16);
+  border-color: #059669;
+  color: #047857;
+}
+/* HARMONISATION DES DEUX COMPTEURS : BALADEUR INTEGRE A L'INTERIEUR POUR TOUS LES MODES */
+#ch-cockpit-gauge {
+  position: absolute;
+  top: 8px;
+  left: 36.5%;
+  z-index: 46;
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 7px 14px 6px 14px !important;
+  border-radius: 32px !important;
+  background: linear-gradient(180deg, rgba(18, 28, 46, 0.96) 0%, rgba(7, 11, 20, 0.98) 100%) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.72) !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.85), 0 0 18px rgba(56, 189, 248, 0.24), inset 0 1px 0 rgba(148, 163, 184, 0.22) !important;
+  backdrop-filter: blur(10px);
+  cursor: grab;
+  user-select: none;
+  font-family: Consolas, 'Segoe UI', monospace;
+}
+#ch-cockpit-gauge.ch-hidden-by-radar {
+  display: none !important;
+}
+.cg-norm-row {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+#ch-radar-cockpit-box {
+  position: absolute;
+  top: 6px;
+  left: 34.5%;
+  z-index: 48;
+  display: none !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  cursor: grab;
+  user-select: none;
+  font-family: Consolas, 'Segoe UI', monospace;
+}
+#ch-radar-cockpit-box.ch-radar-active {
+  display: flex !important;
+  transform: translateZ(0) !important;
+  will-change: transform !important;
+  isolation: isolate !important;
+}
+#ch-radar-cockpit-box:active { cursor: grabbing; }
+.rc-top-strip {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  width: auto !important;
+  min-width: 240px !important;
+  max-width: none !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  min-width: 276px;
+  max-width: 276px;
+  height: 30px !important;
+  min-height: 30px !important;
+  transform: translateZ(0) !important;
+  backface-visibility: hidden !important;
+  height: 33px;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 5px 14px 6px 14px;
+  margin-bottom: -2px;
+  border-radius: 24px 24px 0 0;
+  background: linear-gradient(180deg, #24344f 0%, #162236 100%);
+  border: 1.5px solid rgba(56, 189, 248, 0.65);
+  border-bottom: none;
+  box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  z-index: 2;
+}
+.rc-body-shell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 14px 6px 14px;
+  border-radius: 32px;
+  background: linear-gradient(180deg, #162236 0%, #070b14 100%);
+  border: 1.5px solid rgba(56, 189, 248, 0.72);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.88), 0 0 18px rgba(56, 189, 248, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  z-index: 1;
+}
+.rc-dials-row {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+.ch-embedded-scrub-btn {
+  padding: 2px 16px;
+  border-radius: 999px;
+  font-family: Consolas, monospace;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  border: 1px solid rgba(148, 163, 184, 0.42);
+  background: linear-gradient(180deg, #11192c 0%, #060a14 100%);
+  color: #94a3b8;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.9), 0 1px 0 rgba(255,255,255,0.12);
+  white-space: nowrap;
+  line-height: 1.25;
+}
+.ch-embedded-scrub-btn.active {
+  border-color: #facc15;
+  color: #facc15;
+  background: rgba(30, 27, 12, 0.98);
+}
+#chBottomScrubAltBtn {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+body.theme-clair #ch-cockpit-gauge {
+  background: radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.96), rgba(241, 245, 249, 0.98)) !important;
+  border-color: rgba(14, 116, 144, 0.50) !important;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16), inset 0 0 10px rgba(14, 116, 144, 0.08) !important;
+}
+body.theme-clair .rc-body-shell {
+  background: linear-gradient(180deg, #f1f5f9 0%, #cbd5e1 100%);
+  border-color: #0284c7;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18);
+}
+body.theme-clair .ch-embedded-scrub-btn {
+  background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
+  color: #1e293b;
+  border-color: rgba(71, 85, 105, 0.45);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.14);
+}
+body.theme-clair .ch-embedded-scrub-btn.active {
+  border-color: #d97706;
+  color: #92400e;
+  background: #fef3c7;
+}
 </style>
 <script id="ch-cockpit-gauge-script">
 (function(){
@@ -14858,6 +15712,7 @@ body.theme-clair .ch-dial-val-sub { color: #0f172a; text-shadow: none; }
     box.id = "ch-cockpit-gauge";
     box.title = "Compteur Dernière Opération : Dernier Cours, Quantité & Montant (Glisser pour déplacer)";
     box.innerHTML = `
+      <div class="cg-norm-row">
       <div class="ch-dial-side">
         <span class="ch-dial-lbl">QTÉ DERN. OP.</span>
         <span class="ch-dial-val-sub" id="cgQte">0</span><span id="cgQteTag" style="font-size:9px;font-weight:800;line-height:1.1;margin-top:1px;letter-spacing:0.3px;"></span>
@@ -14873,6 +15728,8 @@ body.theme-clair .ch-dial-val-sub { color: #0f172a; text-shadow: none; }
         <span class="ch-dial-val-sub" id="cgMnt" style="color:#fbbf24;">0.00 TND</span>
         <div class="ch-dial-arc" style="background:linear-gradient(90deg,#f59e0b,#ef4444);"></div>
       </div>
+      </div>
+      <button type="button" class="ch-embedded-scrub-btn" id="cgEmbeddedScrubNorm">⏱ Baladeur : OFF</button>
     `;
     host.appendChild(box);
 
@@ -14909,7 +15766,7 @@ body.theme-clair .ch-dial-val-sub { color: #0f172a; text-shadow: none; }
       dragging = false;
       try { localStorage.setItem("ch_cockpit_pos_v1", JSON.stringify({ left: parseFloat(box.style.left), top: parseFloat(box.style.top) })); } catch(_){}
     };
-    box.addEventListener("mousedown", e => { e.preventDefault(); onDown(e.clientX, e.clientY); });
+    box.addEventListener("mousedown", e => { if(e.target && e.target.closest && e.target.closest("button")) return; e.preventDefault(); onDown(e.clientX, e.clientY); });
     window.addEventListener("mousemove", e => onMove(e.clientX, e.clientY));
     window.addEventListener("mouseup", onUp);
     box.addEventListener("touchstart", e => { if(e.touches.length === 1) onDown(e.touches.at(0).clientX, e.touches.at(0).clientY); }, { passive: true });
@@ -14917,8 +15774,65 @@ body.theme-clair .ch-dial-val-sub { color: #0f172a; text-shadow: none; }
     window.addEventListener("touchend", onUp);
   }
 
+  async function pollLiveOpPourUnique(){
+    const hz = document.getElementById("selHorizon")?.value || "";
+    const radOn = !!document.getElementById("chkAutoDernier")?.checked;
+    const isReplay = (typeof timerSimulLive !== "undefined" && !!timerSimulLive) || (document.getElementById("badgeLive")?.dataset?.showReplay === "1");
+    if(hz !== "UNIQUE" || !radOn || isReplay) return;
+    if(window.__CH_POLL_UNIQ_BUSY) return;
+    window.__CH_POLL_UNIQ_BUSY = true;
+    try {
+      const rIdx = await fetch('/bvmt_api/index?live=1&t=' + Date.now(), { cache: 'no-store' });
+      if(!rIdx.ok) return;
+      const dIdx = await rIdx.json();
+      const liveArr = Array.isArray(dIdx.live) ? dIdx.live : [];
+      const csvIt = liveArr.find(x => x && String(x.Name || "").endsWith(".csv"));
+      if(!csvIt) return;
+      const sig = `${csvIt.Name}_${csvIt.Length}_${csvIt.Mtime}`;
+      if(sig === window.__CH_POLL_UNIQ_SIG && window.__CH_LIVE_DERNIERE_OP) return;
+      window.__CH_POLL_UNIQ_SIG = sig;
+      const rCsv = await fetch('/bvmt_api/files/Cache_Live/' + encodeURIComponent(String(csvIt.Name)) + '?t=' + Date.now(), { cache: 'no-store' });
+      if(!rCsv.ok) return;
+      const raw = await rCsv.text();
+      if(typeof parserLignesCsv === "function" && typeof trouverDerniereOpChrono === "function"){
+        const parsed = parserLignesCsv(raw);
+        if(parsed && Array.isArray(parsed.ops) && parsed.ops.length > 0){
+          window.__CH_LIVE_DERNIERE_OP = trouverDerniereOpChrono(parsed.ops);
+        }
+      }
+    } catch(_){}
+    finally { window.__CH_POLL_UNIQ_BUSY = false; }
+  }
+  setInterval(pollLiveOpPourUnique, 2500);
+
   function syncCockpitGauge(){
+    if(window.__CH_SCRUB_STATE && window.__CH_SCRUB_STATE.visible && window.__CH_SCRUB_STATE.scrubbing) return;
     mountCockpitGauge();
+    if(window.__CH_SCRUB_STATE && window.__CH_SCRUB_STATE.scrubbing) return;
+    const hzCurG = document.getElementById("selHorizon")?.value || "";
+    const radCurG = !!document.getElementById("chkAutoDernier")?.checked;
+    const isRepG = (typeof timerSimulLive !== "undefined" && !!timerSimulLive) || (document.getElementById("badgeLive")?.dataset?.showReplay === "1");
+    if(hzCurG === "UNIQUE" && radCurG && !isRepG){
+      pollLiveOpPourUnique();
+      const liveOp = window.__CH_LIVE_DERNIERE_OP;
+      if(liveOp){
+        const elP = document.getElementById("cgPrix"), elQ = document.getElementById("cgQte"), elM = document.getElementById("cgMnt"), elTag = document.getElementById("cgQteTag"), dial = document.getElementById("cgCenterDial");
+        const cLbl = document.querySelector("#cgCenterDial .ch-dial-lbl");
+        const px = Number(liveOp.prix || 0), qt = Number(liveOp.qte || 0), mnt = px * qt;
+        const sens = String(liveOp.sens || "NEUTRE").toUpperCase();
+        const colHex = sens.includes("ACHAT") ? "#10b981" : (sens.includes("VENTE") ? "#ef4444" : "#f59e0b");
+        if(cLbl) cLbl.textContent = "DERNIER COURS";
+        if(elP){ elP.textContent = px.toFixed(2) + " TND"; elP.style.color = colHex; }
+        if(elQ){ elQ.textContent = qt.toLocaleString("fr-FR"); elQ.style.color = colHex; }
+        if(elM){ elM.textContent = mnt.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TND"; elM.style.color = colHex; }
+        if(elTag){ elTag.textContent = sens; elTag.style.color = colHex; }
+        if(dial) dial.style.borderColor = colHex;
+        return;
+      }
+    } else {
+      const cLbl = document.querySelector("#cgCenterDial .ch-dial-lbl");
+      if(cLbl && cLbl.textContent.startsWith("LIVE • ")) cLbl.textContent = "DERNIER COURS";
+    }
     const dTxt = document.getElementById("kDernier")?.textContent || "0.00 TND";
     const qTxt = document.getElementById("kQteDerniere")?.textContent || "0";
     const mTxt = document.getElementById("kMntDerniere")?.textContent || "0.00 TND";
@@ -14965,6 +15879,157 @@ body.theme-clair .ch-dial-val-sub { color: #0f172a; text-shadow: none; }
 
   window.addEventListener("DOMContentLoaded", mountCockpitGauge);
   setInterval(syncCockpitGauge, 250);
+
+  let _lastVisorKey = "";
+  function syncRadarBoxAnchor(){
+    const host = document.getElementById("chart-container");
+    const rBox = document.getElementById("ch-radar-cockpit-box");
+    if(!host || !rBox || rBox.dataset.userDragged === "1") return;
+    const hr = host.getBoundingClientRect();
+    if(hr.width > 0 && hr.height > 0){
+      rBox.style.position = "fixed";
+      rBox.style.top = Math.round(hr.top + 6) + "px";
+      rBox.style.left = Math.round(hr.left + hr.width * 0.345) + "px";
+    }
+  }
+  function mountDedicatedRadarCockpit(){
+    const host = document.getElementById("chart-container");
+    if(!host) return;
+    if(document.getElementById("ch-radar-cockpit-box")){ syncRadarBoxAnchor(); return; }
+    const rBox = document.createElement("div");
+    rBox.id = "ch-radar-cockpit-box";
+    rBox.title = "Radar Live en direct (Glisser pour déplacer)";
+    rBox.innerHTML = `
+      <div class="rc-top-strip">
+        <img id="rcLogo" alt="" />
+        <span id="rcTicker">---</span>
+        <span class="rc-live-pill">LIVE</span>
+        <span id="rcTime">--:--:--</span>
+      </div>
+      <div class="rc-dials-row">
+        <div class="ch-dial-side">
+          <span class="ch-dial-lbl">QTÉ DERN. OP.</span>
+          <span class="ch-dial-val-sub" id="rcQte">0</span>
+          <span id="rcQteTag" style="font-size:9px;font-weight:800;line-height:1.1;margin-top:1px;letter-spacing:0.3px;"></span>
+          <div class="ch-dial-arc" style="background:linear-gradient(90deg,#38bdf8,#818cf8);"></div>
+        </div>
+        <div class="ch-dial-center" id="rcCenterDial">
+          <span class="ch-dial-lbl">DERNIER COURS</span>
+          <span class="ch-dial-val-main" id="rcPrix">0.00 TND</span>
+          <div class="ch-dial-arc"></div>
+        </div>
+        <div class="ch-dial-side">
+          <span class="ch-dial-lbl">MONTANT OP.</span>
+          <span class="ch-dial-val-sub" id="rcMnt" style="color:#fbbf24;">0.00 TND</span>
+          <div class="ch-dial-arc" style="background:linear-gradient(90deg,#f59e0b,#ef4444);"></div>
+        </div>
+      </div>
+      <button type="button" class="ch-embedded-scrub-btn" id="cgEmbeddedScrubRadar">⏱ Baladeur : OFF</button>
+    `;
+    document.body.appendChild(rBox);
+    syncRadarBoxAnchor();
+    let dragR = false, sx = 0, sy = 0, ol = 0, ot = 0;
+    rBox.addEventListener("mousedown", e => {
+      if(e.target && e.target.closest && e.target.closest("button")) return;
+      e.preventDefault(); dragR = true;
+      const r = rBox.getBoundingClientRect();
+      ol = r.left; ot = r.top; sx = e.clientX; sy = e.clientY;
+      rBox.dataset.userDragged = "1";
+      rBox.style.left = ol + "px"; rBox.style.top = ot + "px";
+    });
+    window.addEventListener("mousemove", e => {
+      if(!dragR) return;
+      rBox.style.left = Math.max(4, Math.min(window.innerWidth - rBox.offsetWidth - 4, ol + (e.clientX - sx))) + "px";
+      rBox.style.top = Math.max(4, Math.min(window.innerHeight - rBox.offsetHeight - 4, ot + (e.clientY - sy))) + "px";
+    });
+    window.addEventListener("mouseup", () => { dragR = false; });
+  }
+
+  function updateRadarVisorStable(){
+    mountCockpitGauge();
+    mountDedicatedRadarCockpit();
+    const normBox = document.getElementById("ch-cockpit-gauge");
+    const radBox = document.getElementById("ch-radar-cockpit-box");
+    if(!normBox || !radBox) return;
+    if(window.__CH_SCRUB_STATE && window.__CH_SCRUB_STATE.scrubbing) return;
+
+    const hz = document.getElementById("selHorizon")?.value || "";
+    const radOn = !!document.getElementById("chkAutoDernier")?.checked;
+    const isRep = (typeof timerSimulLive !== "undefined" && !!timerSimulLive) || (document.getElementById("badgeLive")?.dataset?.showReplay === "1");
+    const useDedicated = (hz === "UNIQUE" && radOn && !isRep);
+
+    const bNorm = document.getElementById("cgEmbeddedScrubNorm");
+    const bRad = document.getElementById("cgEmbeddedScrubRadar");
+    const altBtn = document.getElementById("chBottomScrubAltBtn");
+    const isScrubOn = !!(window.__CH_SCRUB_STATE && window.__CH_SCRUB_STATE.visible);
+    [bNorm, bRad].forEach(b => {
+      if(!b) return;
+      b.textContent = isScrubOn ? "⏱ Baladeur : ON" : "⏱ Baladeur : OFF";
+      b.classList.toggle("active", isScrubOn);
+      if(!b.dataset.hooked){
+        b.dataset.hooked = "1";
+        b.onclick = ev => { ev.stopPropagation(); if(altBtn) altBtn.click(); };
+      }
+    });
+    if(!useDedicated){
+      if(radBox.classList.contains("ch-radar-active")) radBox.classList.remove("ch-radar-active");
+      if(normBox.classList.contains("ch-hidden-by-radar")) normBox.classList.remove("ch-hidden-by-radar");
+      return;
+    }
+    if(!normBox.classList.contains("ch-hidden-by-radar")) normBox.classList.add("ch-hidden-by-radar");
+    if(!radBox.classList.contains("ch-radar-active")) radBox.classList.add("ch-radar-active");
+
+    const gd = (typeof globalData !== "undefined" && globalData) ? globalData : window.globalData;
+    const candOp = window.__CH_LIVE_DERNIERE_OP || (gd && gd.derniere_op_globale ? gd.derniere_op_globale : null);
+    if(candOp && String(candOp.ticker || "").trim()){
+      window.__CH_LOCKED_RADAR_OP = candOp;
+    }
+    const liveOp = window.__CH_LOCKED_RADAR_OP;
+    if(!liveOp) return;
+
+    const rawTk = String(liveOp.ticker || "").trim().toUpperCase();
+    const selOpt = Array.from(document.getElementById("selTicker")?.options || []).find(o => o.value.trim().toUpperCase() === rawTk || o.textContent.trim().toUpperCase().includes(rawTk));
+    const tk = selOpt ? selOpt.value.trim().toUpperCase() : rawTk;
+    const hr = String(liveOp.heure || "").trim();
+    const px = Number(liveOp.prix || 0), qt = Number(liveOp.qte || 0), mnt = px * qt;
+    const sens = String(liveOp.sens || "NEUTRE").toUpperCase();
+    const colHex = sens.includes("ACHAT") ? "#10b981" : (sens.includes("VENTE") ? "#ef4444" : "#f59e0b");
+
+    const elTk = document.getElementById("rcTicker");
+    const elTm = document.getElementById("rcTime");
+    const elIm = document.getElementById("rcLogo");
+    if(elTk && tk && elTk.dataset.lockedTk !== tk){
+      elTk.dataset.lockedTk = tk;
+      elTk.textContent = tk;
+    }
+    if(elTm && hr && elTm.dataset.lockedHr !== hr){
+      elTm.dataset.lockedHr = hr;
+      elTm.textContent = hr;
+    }
+    if(elIm && tk && elIm.dataset.tk !== tk){
+      elIm.dataset.tk = tk;
+      elIm.onerror = () => { elIm.style.display = "none"; };
+      elIm.onload = () => { elIm.style.display = "inline-block"; };
+      if(typeof window.getBvmtLogoUrls === "function"){
+        const u = window.getBvmtLogoUrls(tk);
+        elIm.src = u.fallback;
+        const p = new Image();
+        p.onload = () => { if(p.naturalWidth > 16){ elIm.src = u.primary; elIm.style.display = "inline-block"; } };
+        p.src = u.primary;
+      } else {
+        elIm.style.display = "none";
+      }
+    }
+    const elP = document.getElementById("rcPrix"), elQ = document.getElementById("rcQte"), elM = document.getElementById("rcMnt"), elTag = document.getElementById("rcQteTag"), dial = document.getElementById("rcCenterDial");
+    if(elP){ elP.textContent = px.toFixed(2) + " TND"; elP.style.color = colHex; }
+    if(elQ){ elQ.textContent = qt.toLocaleString("fr-FR"); elQ.style.color = colHex; }
+    if(elM){ elM.textContent = mnt.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TND"; elM.style.color = colHex; }
+    if(elTag){ elTag.textContent = sens; elTag.style.color = colHex; }
+    if(dial) dial.style.borderColor = colHex;
+  }
+  setInterval(updateRadarVisorStable, 250);
+  document.addEventListener("change", e => { if(e && e.target && e.target.id === "chkAutoDernier") updateRadarVisorStable(); }, true);
+
 })();
 </script>
 <script id="ch-replay-speed-and-hud-pos">
@@ -15002,5 +16067,379 @@ body.theme-clair .ch-dial-val-sub { color: #0f172a; text-shadow: none; }
   }, true);
 })();
 </script>
+<style id="ch-time-scrubber-css">
+#ch-time-scrubber-line { position:absolute; top:24px; width:1.5px; background:linear-gradient(180deg,rgba(250,204,21,0.95),rgba(56,189,248,0.9)); box-shadow:0 0 8px rgba(250,204,21,0.65); pointer-events:none; z-index:44; display:none; }
+#ch-time-scrubber-handle { position:absolute; transform:translateX(-50%); height:20px; padding:0 8px; border-radius:999px; background:linear-gradient(180deg,#facc15,#d97706); color:#090d16; border:1.5px solid #fef08a; box-shadow:0 3px 12px rgba(0,0,0,0.8),0 0 10px rgba(250,204,21,0.55); font-family:Consolas,monospace; font-size:10px; font-weight:900; display:none; align-items:center; justify-content:center; gap:3px; cursor:ew-resize; user-select:none; touch-action:none; z-index:48; white-space:nowrap; }
+#ch-time-scrubber-handle:hover, #ch-time-scrubber-handle.dragging { background:linear-gradient(180deg,#fef08a,#f59e0b); box-shadow:0 0 16px rgba(250,204,21,0.95); }
+</style>
+<script id="ch-time-scrubber-ui">
+(function(){
+  if(window.__CH_SCRUB_UI_INIT) return;
+  window.__CH_SCRUB_UI_INIT = true;
+  window.__CH_SCRUB_STATE = { dataX: null, scrubbing: false, visible: false };
+
+  const W_SEL = "#ch-cockpit-gauge, #ch-time-scrubber-handle, #ch-zoom-telemetry-hud-box, #ch-hud-tools, #ch-pie-widget-box, #ch-active-indicators-legend";
+  let wDrag = false;
+  document.addEventListener("pointermove", e => { if(!wDrag) window.__CH_UI_WIDGET_ACTIVE = !!(e.target && e.target.closest && e.target.closest(W_SEL)); }, true);
+  document.addEventListener("pointerdown", e => { if(e.target && e.target.closest && e.target.closest(W_SEL)){ wDrag = true; window.__CH_UI_WIDGET_ACTIVE = true; } }, true);
+  const endW = e => { if(wDrag){ wDrag = false; window.__CH_UI_WIDGET_ACTIVE = !!(e && e.target && e.target.closest && e.target.closest(W_SEL)); } };
+  window.addEventListener("pointerup", endW, true); window.addEventListener("pointercancel", endW, true);
+
+  window.__CH_GET_G0_RECT = () => { try { const g = chart.getModel().getComponent("grid", 0); return g && g.coordinateSystem ? g.coordinateSystem.getRect() : null; } catch(_){ return null; } };
+  window.__CH_GET_BOT_Y = () => { try { const m = chart.getModel(); let mb = 0; for(let i = 0; i < 8; i++){ const g = m.getComponent("grid", i); if(g && g.coordinateSystem){ const r = g.coordinateSystem.getRect(); if(r && (r.y + r.height) > mb) mb = r.y + r.height; } } return mb > 0 ? mb : null; } catch(_){ return null; } };
+
+  let toolsSymDone = false;
+  window.__CH_MOUNT_SCRUB_UI = function(){
+    const host = document.getElementById("chart-container"), cg = document.getElementById("ch-cockpit-gauge");
+    if(!host || !cg || typeof chart === "undefined" || !chart) return;
+    if(getComputedStyle(host).position === "static") host.style.position = "relative";
+    const st = window.__CH_SCRUB_STATE;
+
+    const tools = document.getElementById("ch-hud-tools"), pie = document.getElementById("ch-pie-widget-box");
+    if(!toolsSymDone && tools && tools.offsetWidth > 0 && cg.offsetWidth > 0){
+      const rG = cg.getBoundingClientRect(), rH = host.getBoundingClientRect();
+      const rP = (pie && pie.offsetWidth > 0) ? pie.getBoundingClientRect() : null;
+      if(!rP || rP.width > 0){
+        toolsSymDone = true;
+        const gapL = (rP && rG.left > rP.right) ? Math.max(16, rG.left - rP.right) : 34;
+        const tLeft = Math.max(rG.right - rH.left + 12, Math.min(host.clientWidth - tools.offsetWidth - 52, Math.round((rG.right - rH.left) + gapL)));
+        tools.style.right = "auto"; tools.style.left = tLeft + "px"; tools.style.top = "8px";
+      }
+    }
+
+    let line = document.getElementById("ch-time-scrubber-line");
+    if(!line){ line = document.createElement("div"); line.id = "ch-time-scrubber-line"; host.appendChild(line); }
+
+    let handle = document.getElementById("ch-time-scrubber-handle");
+    if(!handle){
+      handle = document.createElement("div"); handle.id = "ch-time-scrubber-handle";
+      handle.innerHTML = "<span>\u25C4</span><span id='chScrubHandleLbl'>\u23F1</span><span>\u25BA</span>";
+      host.appendChild(handle);
+      const moveS = cx => {
+        const hr = host.getBoundingClientRect(), rect = window.__CH_GET_G0_RECT(); if(!rect) return;
+        const px = Math.max(rect.x, Math.min(rect.x + rect.width, cx - hr.left));
+        const conv = chart.convertFromPixel({ xAxisIndex: 0, yAxisIndex: 0 }, [px, rect.y + rect.height / 2]);
+        if(Array.isArray(conv) && !isNaN(conv[0])){ st.dataX = conv[0]; if(typeof window.__CH_TICK_SCRUB === "function") window.__CH_TICK_SCRUB(); }
+      };
+      handle.addEventListener("pointerdown", e => { if(e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return; e.preventDefault(); e.stopImmediatePropagation(); st.scrubbing = true; handle.classList.add("dragging"); try { handle.setPointerCapture(e.pointerId); } catch(_){} moveS(e.clientX); }, true);
+      handle.addEventListener("pointermove", e => { if(!st.scrubbing) return; e.preventDefault(); e.stopImmediatePropagation(); moveS(e.clientX); }, true);
+      const endS = e => { if(!st.scrubbing) return; st.scrubbing = false; handle.classList.remove("dragging"); try { handle.releasePointerCapture(e.pointerId); } catch(_){} if(typeof window.__CH_RESTORE_GAUGE === "function") window.__CH_RESTORE_GAUGE(); if(typeof syncCockpitGauge === "function") syncCockpitGauge(); };
+      handle.addEventListener("pointerup", endS, true); handle.addEventListener("pointercancel", endS, true);
+    }
+
+    let btn = document.getElementById("chBottomScrubAltBtn");
+    if(!btn){
+      btn = document.createElement("button"); btn.id = "chBottomScrubAltBtn"; btn.type = "button";
+      btn.style.cssText = "position:fixed;z-index:2147483647;padding:3px 13px;border-radius:999px;font-family:Consolas,monospace;font-size:10.5px;font-weight:800;cursor:pointer;border:1.5px solid #64748b;background:rgba(15,23,42,0.96);color:#94a3b8;box-shadow:0 4px 12px rgba(0,0,0,0.85);white-space:nowrap;pointer-events:auto;";
+      btn.onpointerdown = e => e.stopPropagation(); btn.onmousedown = e => e.stopPropagation();
+      btn.onclick = e => {
+        e.stopPropagation(); st.visible = !st.visible; st.scrubbing = false;
+        if(st.visible){
+          const gdNow = (typeof globalData !== "undefined" && globalData) ? globalData : window.globalData;
+          const mNow = document.getElementById("selModeRendu")?.value || "";
+          const hzNow = document.getElementById("selHorizon")?.value || "";
+          const isCdl = (hzNow === "MULTI") || (mNow === "CHANDELIERS") || (mNow === "JAPON") || (gdNow && (gdNow.granularite === "INTRA" || gdNow.granularite === "MOIS" || gdNow.granularite === "SEMAINE"));
+          if(gdNow){
+            if(isCdl && Array.isArray(gdNow.bougies) && gdNow.bougies.length > 0){
+              st.dataX = gdNow.bougies.length - 1;
+            } else if(Array.isArray(gdNow.vagues) && gdNow.vagues.length > 0 && typeof secDepuisHeure === "function"){
+              const lastV = gdNow.vagues[gdNow.vagues.length - 1];
+              const lastTk = (Array.isArray(lastV.ticks) && lastV.ticks.length > 0) ? lastV.ticks[lastV.ticks.length - 1] : null;
+              st.dataX = secDepuisHeure((lastTk && (lastTk.heure || lastTk.h)) || lastV.heure_fin);
+            }
+          }
+        }
+        else { if(typeof window.__CH_RESTORE_GAUGE === "function") window.__CH_RESTORE_GAUGE(); if(typeof syncCockpitGauge === "function") syncCockpitGauge(); }
+        if(typeof window.__CH_TICK_SCRUB === "function") window.__CH_TICK_SCRUB();
+      };
+      document.body.appendChild(btn);
+    }
+    const radAct = document.getElementById("ch-radar-cockpit-box"); const activeGauge = (radAct && radAct.style.display === "flex") ? radAct : cg; const rG = activeGauge.getBoundingClientRect();
+    if(rG.width > 0 && rG.height > 0){ btn.style.setProperty("display", "none", "important"); btn.style.left = Math.round(rG.left + rG.width / 2) + "px"; btn.style.transform = "translateX(-50%)"; btn.style.top = Math.round(rG.bottom - 11) + "px"; }
+    const nextBtnTxt = st.visible ? "\u23F1 Baladeur : ON" : "\u23F1 Baladeur : OFF";
+    if(btn.textContent !== nextBtnTxt) btn.textContent = nextBtnTxt;
+    btn.style.borderColor = st.visible ? "#facc15" : "#64748b"; btn.style.color = st.visible ? "#facc15" : "#94a3b8"; btn.style.background = st.visible ? "rgba(30,27,12,0.98)" : "rgba(15,23,42,0.96)";
+  };
+})();
+</script>
+<script id="ch-time-scrubber-sync">
+(function(){
+  window.__CH_RESTORE_GAUGE = function(){
+    window.__CH_LAST_SCRUB_RENDER_KEY = "";
+    const normBox = document.getElementById("ch-cockpit-gauge");
+    const radBox = document.getElementById("ch-radar-cockpit-box");
+    if(normBox) normBox.style.removeProperty("display");
+    if(radBox){
+      radBox.classList.remove("ch-scrubbing-radar");
+      radBox.style.removeProperty("display");
+      radBox.style.borderColor = "";
+    }
+    const rDial = document.getElementById("rcCenterDial");
+    if(rDial){ rDial.style.borderColor = ""; rDial.style.boxShadow = ""; }
+    const rL1 = document.querySelector("#ch-radar-cockpit-box .ch-dial-side:first-child .ch-dial-lbl");
+    const rL2 = document.querySelector("#rcCenterDial .ch-dial-lbl");
+    const rL3 = document.querySelector("#ch-radar-cockpit-box .ch-dial-side:last-child .ch-dial-lbl");
+    const rQ = document.getElementById("rcQte"), rM = document.getElementById("rcMnt");
+    const rPill = document.querySelector("#ch-radar-cockpit-box .rc-live-pill");
+    const rTm = document.getElementById("rcTime");
+    if(rL1) rL1.textContent = "QT\u00C9 DERN. OP.";
+    if(rL2){ rL2.textContent = "DERNIER COURS"; rL2.style.color = ""; }
+    if(rL3) rL3.textContent = "MONTANT OP.";
+    if(rQ) rQ.style.fontSize = "";
+    if(rM) rM.style.fontSize = "";
+    if(rPill){ rPill.textContent = "LIVE"; rPill.style.background = ""; rPill.style.borderColor = ""; rPill.style.color = ""; }
+    if(rTm) delete rTm.dataset.lockedHr;
+
+    const dial = document.getElementById("cgCenterDial"), box = document.getElementById("ch-cockpit-gauge");
+    if(dial){ dial.style.borderColor = ""; dial.style.boxShadow = ""; } if(box) box.style.borderColor = "";
+    const l1 = document.querySelector("#ch-cockpit-gauge .ch-dial-side:first-child .ch-dial-lbl"), l2 = document.querySelector("#cgCenterDial .ch-dial-lbl"), l3 = document.querySelector("#ch-cockpit-gauge .ch-dial-side:last-child .ch-dial-lbl"), elM = document.getElementById("cgMnt"), elQ = document.getElementById("cgQte");
+    if(l1) l1.textContent = "QT\u00C9 DERN. OP."; if(l2){ l2.textContent = "DERNIER COURS"; l2.style.color = ""; } if(l3) l3.textContent = "MONTANT OP."; if(elM) elM.style.fontSize = ""; if(elQ) elQ.style.fontSize = "";
+    if(typeof updateRadarVisorStable === "function") updateRadarVisorStable();
+    if(typeof syncCockpitGauge === "function") syncCockpitGauge();
+  };
+
+  function applyGauge(lLbl, lVal, lSub, lCol, cLbl, cVal, cCol, rLbl, rVal, rCol, rSmall, lHtml, rHtml){
+    const renderKey = [lLbl, lVal, lSub, cLbl, cVal, rLbl, rVal, lHtml || "", rHtml || ""].join("|");
+    if(window.__CH_LAST_SCRUB_RENDER_KEY === renderKey) return;
+    window.__CH_LAST_SCRUB_RENDER_KEY = renderKey;
+    const normBox = document.getElementById("ch-cockpit-gauge");
+    const radBox = document.getElementById("ch-radar-cockpit-box");
+    const useBig = !!radBox;
+    if(useBig){
+      if(normBox) normBox.style.setProperty("display", "none", "important");
+      radBox.classList.add("ch-scrubbing-radar");
+      radBox.style.setProperty("display", "flex", "important");
+      const tkSel = (document.getElementById("selTicker")?.value || "").trim().toUpperCase();
+      const elTk = document.getElementById("rcTicker");
+      const elIm = document.getElementById("rcLogo");
+      if(elTk && tkSel){ elTk.textContent = tkSel; elTk.dataset.lockedTk = tkSel; }
+      if(elIm && tkSel && elIm.dataset.tk !== tkSel){
+        elIm.dataset.tk = tkSel;
+        elIm.onerror = () => { elIm.style.display = "none"; };
+        elIm.onload = () => { elIm.style.display = "inline-block"; };
+        if(typeof window.getBvmtLogoUrls === "function"){
+          const u = window.getBvmtLogoUrls(tkSel);
+          elIm.src = u.fallback;
+          const p = new Image();
+          p.onload = () => { if(p.naturalWidth > 16){ elIm.src = u.primary; elIm.style.display = "inline-block"; } };
+          p.src = u.primary;
+        } else { elIm.style.display = "none"; }
+      }
+      const rPill = radBox.querySelector(".rc-live-pill");
+      if(rPill){
+        rPill.textContent = "BALADEUR";
+        rPill.style.background = "rgba(250,204,21,0.22)";
+        rPill.style.borderColor = "#facc15";
+        rPill.style.color = "#fde047";
+      }
+      const rTm = document.getElementById("rcTime");
+      const timeMatch = String(cLbl || "").split("•")[1];
+      if(rTm && timeMatch) rTm.textContent = timeMatch.trim();
+    }
+
+    const scope = useBig ? radBox : normBox;
+    const l1 = scope.querySelector(".ch-dial-side:first-child .ch-dial-lbl");
+    const l2 = document.getElementById(useBig ? "rcCenterDial" : "cgCenterDial")?.querySelector(".ch-dial-lbl");
+    const l3 = scope.querySelector(".ch-dial-side:last-child .ch-dial-lbl");
+    const elQ = document.getElementById(useBig ? "rcQte" : "cgQte");
+    const elTag = document.getElementById(useBig ? "rcQteTag" : "cgQteTag");
+    const elP = document.getElementById(useBig ? "rcPrix" : "cgPrix");
+    const elM = document.getElementById(useBig ? "rcMnt" : "cgMnt");
+    const dial = document.getElementById(useBig ? "rcCenterDial" : "cgCenterDial");
+
+    if(dial){ dial.style.borderColor = "#facc15"; dial.style.boxShadow = "0 0 18px rgba(250,204,21,0.45), inset 0 0 12px rgba(250,204,21,0.2)"; }
+    if(l1) l1.textContent = lLbl;
+    if(elQ){
+      if(lHtml){ elQ.innerHTML = lHtml; elQ.style.fontSize = ""; }
+      else { elQ.textContent = lVal; elQ.style.color = "#f8fafc"; elQ.style.fontSize = rSmall ? "12px" : ""; }
+    }
+    if(elTag){ elTag.textContent = lSub; elTag.style.color = lCol; elTag.style.fontWeight = "800"; }
+    if(l2) l2.textContent = cLbl;
+    if(elP){ elP.textContent = cVal; elP.style.color = cCol; }
+    if(l3) l3.textContent = rLbl;
+    if(elM){
+      if(rHtml){ elM.innerHTML = rHtml; elM.style.fontSize = ""; }
+      else { elM.textContent = rVal; elM.style.color = rCol; elM.style.fontSize = rSmall ? "12px" : ""; }
+    }
+  }
+
+  window.__CH_TICK_SCRUB = function(){
+    if(typeof window.__CH_MOUNT_SCRUB_UI === "function") window.__CH_MOUNT_SCRUB_UI();
+    const line = document.getElementById("ch-time-scrubber-line"), handle = document.getElementById("ch-time-scrubber-handle");
+    const st = window.__CH_SCRUB_STATE, gd = (typeof globalData !== "undefined" && globalData) ? globalData : window.globalData;
+    if(!line || !handle || !st || typeof chart === "undefined" || !chart || !gd || !st.visible){
+      if(line) line.style.display = "none"; if(handle) handle.style.display = "none"; return;
+    }
+    const rect = window.__CH_GET_G0_RECT(), botY = window.__CH_GET_BOT_Y();
+    if(!rect || !botY) return;
+
+    const h = document.getElementById("selHorizon")?.value || "", m = document.getElementById("selModeRendu")?.value || "";
+    const isCandle = (h === "MULTI") || (m === "CHANDELIERS") || (m === "JAPON") || (gd.granularite === "INTRA" || gd.granularite === "MOIS" || gd.granularite === "SEMAINE");
+
+    if(isCandle && Array.isArray(gd.bougies) && gd.bougies.length > 0){
+      const bArr = gd.bougies;
+      if(!st.scrubbing && h !== "MULTI") st.dataX = bArr.length - 1;
+      if(st.dataX === null || isNaN(st.dataX) || st.dataX < 0 || st.dataX >= bArr.length) st.dataX = (h === "LIVE") ? (bArr.length - 1) : Math.floor(bArr.length * 0.5);
+      const idx = Math.max(0, Math.min(bArr.length - 1, Math.round(st.dataX))), b = bArr[idx];
+      const pxArr = chart.convertToPixel({ xAxisIndex: 0, yAxisIndex: 0 }, [idx, b && b.close != null ? b.close : 0]);
+      if(!Array.isArray(pxArr) || isNaN(pxArr[0])) return;
+      const xPx = pxArr[0], inB = (xPx >= rect.x - 2 && xPx <= rect.x + rect.width + 2);
+      line.style.display = inB ? "block" : "none"; handle.style.display = inB ? "inline-flex" : "none";
+      line.style.left = Math.round(xPx) + "px"; line.style.top = Math.round(rect.y) + "px"; line.style.height = Math.max(20, Math.round(botY - rect.y)) + "px";
+      handle.style.left = Math.round(xPx) + "px"; handle.style.top = Math.round(botY + 2) + "px";
+      const hLbl = document.getElementById("chScrubHandleLbl"); if(hLbl) hLbl.textContent = "\u23F1 " + String(b.label || b.date_full || ("#" + (idx + 1))).slice(0, 11);
+      if(!st.scrubbing) return;
+
+      const qtA = Number(b.qte_ach || 0), qtV = Number(b.qte_ven || 0);
+      const qt = Number(b.vol_tot || b.volume || (qtA + qtV));
+      const cl = Number(b.close ?? 0), ouv = Number(b.open ?? cl), ph = Number(b.high ?? cl), pb = Number(b.low ?? cl);
+      const totAV = qtA + qtV;
+      const domAch = qtA >= qtV;
+      const pctAgr = totAV > 0 ? Math.round(((domAch ? qtA : qtV) / totAV) * 100) : 0;
+      const agrTxt = totAV > 0 ? (`Agressivité ${domAch ? "Achat" : "Vente"} : ${pctAgr}%`) : "Agressivité : 0%";
+      const agrCol = totAV === 0 ? "#facc15" : (domAch ? "#4ade80" : "#f87171");
+      const clCol = cl > ouv ? "#4ade80" : (cl < ouv ? "#f87171" : "#facc15");
+      const leftHtml = `<div style="display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.1;margin:1px 0;">`
+        + `<span style="font-size:12.5px;font-weight:900;color:#f8fafc;letter-spacing:0.3px;">${qt.toLocaleString("fr-FR")}</span>`
+        + `<span style="font-size:9px;font-weight:900;display:inline-flex;align-items:center;gap:4px;">`
+        + `<span style="color:#4ade80;background:rgba(16,185,129,0.18);border:1px solid rgba(74,222,128,0.45);border-radius:4px;padding:0px 4px;">QTA ${qtA.toLocaleString("fr-FR")}</span>`
+        + `<span style="color:#f87171;background:rgba(239,68,68,0.18);border:1px solid rgba(248,113,113,0.45);border-radius:4px;padding:0px 4px;">QTV ${qtV.toLocaleString("fr-FR")}</span>`
+        + `</span></div>`;
+      const rightHtml = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-items:center;text-align:center;line-height:1.15;padding-top:1px;">`
+        + `<div><div style="font-size:8px;color:#94a3b8;font-weight:800;letter-spacing:0.4px;">OUV</div><div style="font-size:11.5px;font-weight:900;color:#f8fafc;">${ouv.toFixed(2)}</div></div>`
+        + `<div style="border-left:1px solid rgba(148,163,184,0.25);border-right:1px solid rgba(148,163,184,0.25);padding:0 6px;"><div style="font-size:8px;color:#86efac;font-weight:800;letter-spacing:0.4px;">PH</div><div style="font-size:11.5px;font-weight:900;color:#4ade80;">${ph.toFixed(2)}</div></div>`
+        + `<div><div style="font-size:8px;color:#fca5a5;font-weight:800;letter-spacing:0.4px;">PB</div><div style="font-size:11.5px;font-weight:900;color:#f87171;">${pb.toFixed(2)}</div></div>`
+        + `</div>`;
+      applyGauge(
+        "VOLUME • QTA / QTV",
+        "",
+        agrTxt,
+        agrCol,
+        "\u23F1 CLÔTURE • " + String(b.date_full || b.label || "BOUGIE").toUpperCase(),
+        cl.toFixed(2) + " TND",
+        clCol,
+        "COTATIONS BOUGIE",
+        "",
+        "#38bdf8",
+        true,
+        leftHtml,
+        rightHtml
+      );
+    } else if(Array.isArray(gd.vagues) && gd.vagues.length > 0){
+      const lastV = gd.vagues[gd.vagues.length - 1];
+      const lastTk = (Array.isArray(lastV.ticks) && lastV.ticks.length > 0) ? lastV.ticks[lastV.ticks.length - 1] : null;
+      const fS = (typeof secDepuisHeure === "function") ? secDepuisHeure(gd.vagues[0].heure_deb) : 32400, lS = (typeof secDepuisHeure === "function") ? secDepuisHeure((lastTk && (lastTk.heure || lastTk.h)) || lastV.heure_fin) : 54000;
+      if(!st.scrubbing && h !== "MULTI") st.dataX = lS;
+      if(st.dataX === null || isNaN(st.dataX) || st.dataX < 30000 || st.dataX > 60000) st.dataX = (h === "LIVE") ? lS : Math.round((fS + lS) / 2);
+      const sec = Math.max(32400, Math.min(54000, Math.round(st.dataX)));
+      const pxArr = chart.convertToPixel({ xAxisIndex: 0, yAxisIndex: 0 }, [sec, gd.stats?.dernier || 0]);
+      if(!Array.isArray(pxArr) || isNaN(pxArr[0])) return;
+      const xPx = pxArr[0], inB = (xPx >= rect.x - 2 && xPx <= rect.x + rect.width + 2);
+      line.style.display = inB ? "block" : "none"; handle.style.display = inB ? "inline-flex" : "none";
+      line.style.left = Math.round(xPx) + "px"; line.style.top = Math.round(rect.y) + "px"; line.style.height = Math.max(20, Math.round(botY - rect.y)) + "px";
+      handle.style.left = Math.round(xPx) + "px"; handle.style.top = Math.round(botY + 2) + "px";
+      const hTxt = (typeof heureDepuisSec === "function") ? heureDepuisSec(sec) : String(sec), hLbl = document.getElementById("chScrubHandleLbl"); if(hLbl) hLbl.textContent = "\u23F1 " + hTxt;
+      if(!st.scrubbing) return;
+
+      let mv = gd.vagues[0], mt = null;
+      for(let i = 0; i < gd.vagues.length; i++){ const v = gd.vagues[i], sD = secDepuisHeure(v.heure_deb), sF = secDepuisHeure(v.heure_fin); if(sec >= sD) mv = v; if(sec >= sD && sec <= sF && Array.isArray(v.ticks)){ for(let k = 0; k < v.ticks.length; k++){ const tk = v.ticks[k]; if(secDepuisHeure(tk.heure || tk.h || v.heure_deb) <= sec) mt = tk; } break; } }
+      const cours = Number(mt ? (mt.prix ?? mt.cours ?? mv.prix_fin) : mv.prix_fin), qte = Number(mt ? (mt.qte ?? mt.volume ?? mv.cumul) : mv.cumul), mnt = Number(mt ? (mt.montant ?? (cours * qte)) : mv.montant);
+      const sens = String((mt && mt.sens) || mv.sens || "NEUTRE").toUpperCase(), sCol = sens === "ACHAT" ? "#4ade80" : (sens === "VENTE" ? "#f87171" : "#facc15");
+      applyGauge("QT\u00C9 BALADEUR", qte.toLocaleString("fr-FR"), sens, sCol, "\u23F1 HEURE : " + hTxt, cours.toFixed(2) + " TND", sCol, "MONTANT OP.", mnt.toFixed(2) + " TND", "#fbbf24", false);
+    }
+  };
+  setInterval(window.__CH_TICK_SCRUB, 150);
+  window.addEventListener("resize", () => { if(typeof window.__CH_MOUNT_SCRUB_UI === "function") window.__CH_MOUNT_SCRUB_UI(); });
+})();
+</script>
+<script src="ch-anomaly-detector.js"></script>
+
+<script id="ch-strict-mouse-down-pan-guard-v02_12_1900">
+(function(){
+  if(window.__CH_SAFE_PAN_ONLY_V6) return;
+  window.__CH_SAFE_PAN_ONLY_V6 = true;
+  let btnDown = false;
+
+  function isAnyDrawActive(){
+    try {
+      if(typeof dessinEnCours !== "undefined" && dessinEnCours) return true;
+      if(typeof draggingDraw !== "undefined" && draggingDraw) return true;
+      if(typeof dragTarget !== "undefined" && dragTarget) return true;
+      if(window.__CH_ACTIVE_HANDLE) return true;
+      if(typeof outilActif === "function" && outilActif() !== "AUCUN") return true;
+      const sel = document.getElementById("selOutilDessin");
+      if(sel && sel.value && sel.value !== "AUCUN") return true;
+    } catch(_){}
+    return false;
+  }
+
+  function toggleChartMove(canMove){
+    if(isAnyDrawActive()) return;
+    if(typeof chart === "undefined" || !chart || typeof chart.setOption !== "function") return;
+    try {
+      chart.setOption({
+        dataZoom: [
+          { id: "zoomX_inside", moveOnMouseMove: !!canMove },
+          { id: "zoomY_inside", moveOnMouseMove: !!canMove }
+        ]
+      });
+    } catch(_){}
+  }
+
+  window.addEventListener("mousedown", (e) => {
+    if(e.button !== 0) return;
+    const host = document.getElementById("chart-container");
+    if(!host || !host.contains(e.target)) return;
+    if(isAnyDrawActive()) return;
+    btnDown = true;
+    toggleChartMove(true);
+  }, true);
+
+  const releasePan = () => {
+    if(!btnDown) return;
+    btnDown = false;
+    window.__CH_PANNING_GRAPH = false;
+    toggleChartMove(false);
+  };
+
+  window.addEventListener("mouseup", releasePan, true);
+  window.addEventListener("blur", releasePan, true);
+})();
+</script>
+
+
+<script id="ch-active-handle-keyboard-nudge-v02_12_1828">
+(function(){
+  if(window.__CH_HANDLE_KBD_INIT) return;
+  window.__CH_HANDLE_KBD_INIT = true;
+  window.addEventListener("keydown", (e) => {
+    const h = window.__CH_ACTIVE_HANDLE;
+    if(!h || typeof dessinsUtilisateur === "undefined") return;
+    if(["INPUT", "SELECT", "TEXTAREA"].includes((e.target && e.target.tagName) || "")) return;
+    if(e.key === "Escape" || e.key === "Enter"){
+      window.__CH_ACTIVE_HANDLE = null;
+      if(typeof rafraichirDessinsGraphique === "function") rafraichirDessinsGraphique();
+      return;
+    }
+    if(!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
+    const d = dessinsUtilisateur.at(h.idx);
+    if(!d) return;
+    e.preventDefault();
+    const hVal = document.getElementById("selHorizon")?.value || "";
+    const mVal = document.getElementById("selModeRendu")?.value || "";
+    const isCat = (hVal === "MULTI") || (mVal === "CHANDELIERS") || (mVal === "JAPON");
+    const stepX = isCat ? 1 : 60;
+    const stepY = e.shiftKey ? 0.05 : 0.01;
+    const dx = e.key === "ArrowLeft" ? -stepX : (e.key === "ArrowRight" ? stepX : 0);
+    const dy = e.key === "ArrowUp" ? stepY : (e.key === "ArrowDown" ? -stepY : 0);
+    if(h.pointKey === "p1"){ d.x1 = Number(d.x1 || 0) + dx; d.y1 = Number((Number(d.y1 || 0) + dy).toFixed(3)); }
+    else if(h.pointKey === "p2"){ d.x2 = Number(d.x2 || 0) + dx; d.y2 = Number((Number(d.y2 || 0) + dy).toFixed(3)); }
+    else if(h.pointKey === "ctrl1"){ d.cx = Number(d.cx || 0) + dx; d.cy = Number((Number(d.cy || 0) + dy).toFixed(3)); }
+    else if(h.pointKey === "ctrl2"){ d.cx2 = Number(d.cx2 || 0) + dx; d.cy2 = Number((Number(d.cy2 || 0) + dy).toFixed(3)); }
+    if(typeof rafraichirDessinsGraphique === "function") rafraichirDessinsGraphique();
+  }, true);
+})();
+</script>
+
 </body>
 </html>

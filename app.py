@@ -1,4 +1,4 @@
-from starlette.middleware import Middleware
+﻿from starlette.middleware import Middleware
 from starlette.middleware.cors import CORSMiddleware
 _PURGED_TEMP_LOGS = set()
 import shutil
@@ -122,7 +122,7 @@ df_master_ram_cote = None
 LISTE_ENTETES_OFFICIELS = [
     "SbeMarket SheetValeur", "Etat", "Qt. A", "Achat", "Vente", "Qt.V", "Clôture", "CTO", "VTO", "Ouverture",
     "Dernier", "Var.", "CMP", "Qté", "Volume", "P. Haut", "P. Bas", "Seuil.S. Haut", "Seuil.S. Bas", "Seuil.D. Haut",
-    "Seuil.D. Bas", "Heure"
+    "Seuil.D. Bas"
 ]
 
 # Nomenclature unifiée à 42 colonnes pour l extraction chronologique du grand livre CSV
@@ -161,8 +161,7 @@ _MEMO_CARNET_08H30 = {}
 _COLONNES_SURVEILLEES_CARNET = [
     "Qt. A", "Achat", "Vente", "Qt.V",
     "CTO", "VTO",
-    "Seuil.S. Haut", "Seuil.S. Bas", "Seuil.D. Haut", "Seuil.D. Bas",
-    "Heure"
+    "Seuil.S. Haut", "Seuil.S. Bas", "Seuil.D. Haut", "Seuil.D. Bas"
 ]
 
 def _enregistrer_mouvements_carnet_08h30(df_grille):
@@ -204,7 +203,7 @@ def _enregistrer_mouvements_carnet_08h30(df_grille):
 
         for _, row in df_grille.iterrows():
             val = str(row.get(col_val, "")).strip().upper()
-            if not val or val in ("NAN", "NONE", "CONFIG_SYSTEM"):
+            if not val or val in ("NAN", "NONE", "CONFIG_SYSTEM", "SYS_MODE_CONFIG"):
                 continue
 
             etat_actuel = tuple(str(row.get(col, "")).strip() for col in _COLONNES_SURVEILLEES_CARNET)
@@ -1344,7 +1343,7 @@ def finaliser_matrice_et_propulser(**kwargs):
         ORDRE_COLONNES_VERROUILLES = [
             "SbeMarket SheetValeur", "Etat", "Qt. A", "Achat", "Vente", "Qt.V", "Clôture", "CTO", "VTO", "Ouverture", 
             "Dernier", "Var.", "CMP", "Qté", "Volume", "P. Haut", "P. Bas", "Seuil.S. Haut", "Seuil.S. Bas", "Seuil.D. Haut", 
-            "Seuil.D. Bas", "Heure", "Cumul_Qte_Achat", "Cumul_Vol_Achat", "Cumul_Qte_Vente", "Cumul_Vol_Vente", 
+            "Seuil.D. Bas", "Cumul_Qte_Achat", "Cumul_Vol_Achat", "Cumul_Qte_Vente", "Cumul_Vol_Vente", 
             "Diff_Qte_Nette", "Diff_Vol_Nette", "CMP_Diff_Nette", "Spread_Millimes", "Spread_Pourcent", "Imbalance_Carnet", 
             "Phase_Reglementaire", "Nature_Operation", "Tendance_Veille", "Tendance_Ouverture", "Heure_Reprise_Calcul", "Volatiles_Alertes",
             "Etat calculé", "Heure calculée"
@@ -1455,9 +1454,20 @@ def compiler_et_sauvegarder_fichiers(df_final_cote, df_final_ordonne, liste_phas
                     df_histo = df_histo.dropna(how="all")
                     df_histo = df_histo[pd.to_numeric(df_histo["Delta_Qte"], errors="coerce").fillna(0) > 0]
                     df_histo = df_histo.drop_duplicates(subset=["Ticker", "T0_Qte_Seance"], keep="first")
+                    _cles_vues = globals().setdefault("_CLES_HISTO_DEJA_ECRITES", set())
+                    _mask_nouveau = []
+                    for _, _rh in df_histo.iterrows():
+                        _c_h = (str(_rh.get("Ticker", "")).strip(), int(float(str(_rh.get("T0_Qte_Seance", "0") or "0").replace(",", "."))))
+                        if _c_h not in _cles_vues:
+                            _cles_vues.add(_c_h)
+                            _mask_nouveau.append(True)
+                        else:
+                            _mask_nouveau.append(False)
+                    df_histo = df_histo[_mask_nouveau]
 
                     if not df_histo.empty:
                         df_histo = df_histo.sort_values(by="Heure_Marche", ascending=True, kind="mergesort")
+                        df_histo = df_histo.reindex(columns=ENTETES_HISTORIQUE_CSV, fill_value="")
                         df_histo.to_csv(
                             FICHIER_HISTO_RAMDISK, 
                             mode='a', 
@@ -1512,6 +1522,8 @@ def compiler_et_sauvegarder_fichiers(df_final_cote, df_final_ordonne, liste_phas
                         if "_sync_vers_hf_space" in globals():
                             if os.path.isfile(p_histo): _sync_vers_hf_space("Historique/bourse_historique_reel/" + os.path.basename(p_histo), p_histo)
                             if os.path.isfile(p_syn): _sync_vers_hf_space("Historique/Synthese_cloture/" + os.path.basename(p_syn), p_syn)
+                            p_carnet = os.path.join(_HIST_DIR, "carnet_ordres", f"carnet_ordres_{_now_tn_close.strftime('%d%m%Y')}.csv")
+                            if os.path.isfile(p_carnet): _sync_vers_hf_space("Historique/carnet_ordres/" + os.path.basename(p_carnet), p_carnet)
                     except Exception as ex_pc:
                         print(f"[PUSH-CLOTURE-ERR] {ex_pc}", flush=True)
                 threading.Thread(target=_push_cloture_immediate, args=(FICHIER_HISTO_SEANCE, FICHIER_SYNTHESE_CLOTURE), daemon=True).start()
@@ -1603,25 +1615,40 @@ def boucle_background_aspiration_falcon():
             else:
                 # --- MARCHE REEL LIVE : Interrogation OLE du serveur Falcon avec Timeout assoupli ---
                 # Le passage à timeout=3.0 permet d absorber le retard de handshake à l allumage
-                hdrs_sbe = {
-                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-                    "Accept": "text/plain, text/html, */*",
-                    "Cache-Control": "no-cache"
-                }
-                reponse = requests.get(URL_API, headers=hdrs_sbe, verify=False, timeout=10.0)
+                if not hasattr(boucle_background_aspiration_falcon, "_sess"):
+                    _s = requests.Session()
+                    _s.headers.update({
+                        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+                        "Accept": "text/plain, text/html, */*",
+                        "Cache-Control": "no-cache, no-store",
+                        "Pragma": "no-cache",
+                        "Connection": "keep-alive"
+                    })
+                    boucle_background_aspiration_falcon._sess = _s
+                _sep_u = "&" if "?" in str(URL_API) else "?"
+                _url_live = f"{URL_API}{_sep_u}_t={int(time.time()*1000)}" if str(URL_API).startswith("http") else URL_API
+                reponse = boucle_background_aspiration_falcon._sess.get(_url_live, verify=False, timeout=4.0)
                 if reponse.status_code == 200:
                     reponse.encoding = 'latin1'
                     with VERROU_PARTAGE_THREAD:
                         BUFFER_TEXTE_RESEAU_FALCON = reponse.text
                     if not hasattr(boucle_background_aspiration_falcon, "_ok_logged"):
                         boucle_background_aspiration_falcon._ok_logged = True
-                        print(f"[✅ SBE-LIVE] Flux MAC SA connecté ({len(reponse.text)} octets reçus).", flush=True)
+                        print(f"[✅ SBE-LIVE] Flux MAC SA connecté Keep-Alive ({len(reponse.text)} octets reçus).", flush=True)
                 else:
                     now_t = time.time()
                     if now_t - getattr(boucle_background_aspiration_falcon, "_last_err_t", 0) > 15:
                         boucle_background_aspiration_falcon._last_err_t = now_t
                         print(f"[⚠️ SBE-HTTP] Statut {reponse.status_code} depuis {URL_API}", flush=True)
-                time.sleep(0.05)
+                _hms = _now_tn.strftime("%H%M%S")
+                _est_fixing = (
+                    ("085930" <= _hms <= "090330") or
+                    ("112930" <= _hms <= "113230") or
+                    ("121430" <= _hms <= "121730") or
+                    ("125930" <= _hms <= "130530") or
+                    ("135930" <= _hms <= "140630")
+                )
+                time.sleep(0.005 if _est_fixing else 0.03)
         except Exception as e_net:
             now_t = time.time()
             if now_t - getattr(boucle_background_aspiration_falcon, "_last_err_t", 0) > 15:
@@ -2280,10 +2307,43 @@ def lancer_collecteur_bvmt():
                     print(f"[☁️ PULL-BOOT] Reprise securisee depuis {_rp_boot} ({len(_lignes_merged_boot)-1} ticks charges en RAM).")
     except Exception as _ep_boot:
         print(f"[!] Pull boot info : {_ep_boot}")
-    if not os.path.exists(FICHIER_HISTO_RAMDISK) and os.path.isfile(FICHIER_HISTO_SEANCE) and os.path.getsize(FICHIER_HISTO_SEANCE) > 250:
+    if os.path.isfile(FICHIER_HISTO_SEANCE) and os.path.getsize(FICHIER_HISTO_SEANCE) > 150:
         try:
-            shutil.copy2(FICHIER_HISTO_SEANCE, FICHIER_HISTO_RAMDISK)
-            print(f"[♻️ REPRISE SEANCE] Tampon RAM amorcé depuis {os.path.basename(FICHIER_HISTO_SEANCE)} ({os.path.getsize(FICHIER_HISTO_SEANCE)} octets).")
+            if not os.path.exists(FICHIER_HISTO_RAMDISK):
+                shutil.copy2(FICHIER_HISTO_SEANCE, FICHIER_HISTO_RAMDISK)
+            df_rep = pd.read_csv(FICHIER_HISTO_SEANCE, sep=";", dtype=str, keep_default_na=False)
+            if not df_rep.empty and "Ticker" in df_rep.columns and "T0_Qte_Seance" in df_rep.columns:
+                cles_rep = set()
+                for _, r_rep in df_rep.iterrows():
+                    tk_r = str(r_rep.get("Ticker", "")).strip()
+                    q_r = int(float(str(r_rep.get("T0_Qte_Seance", "0") or "0").replace(",", ".")))
+                    v_r = float(str(r_rep.get("T0_Volume_Seance", "0") or "0").replace(",", "."))
+                    d_r = float(str(r_rep.get("T0_Dernier", "0") or "0").replace(",", "."))
+                    if tk_r:
+                        cles_rep.add((tk_r, q_r))
+                        if q_r >= historique_volumes_qte.get(tk_r, 0):
+                            historique_volumes_qte[tk_r] = q_r
+                            historique_volumes_montant[tk_r] = v_r
+                            if d_r > 0: historique_dernier_cours[tk_r] = d_r
+                            registre_RAM_t_moins_1[tk_r] = {
+                                "Etat": r_rep.get("T0_Etat", "0"),
+                                "Qt. A": r_rep.get("T0_Qt_A", "0"),
+                                "Achat": r_rep.get("T0_Achat", "0"),
+                                "Vente": r_rep.get("T0_Vente", "0"),
+                                "Qt.V": r_rep.get("T0_Qt_V", "0"),
+                                "Clôture": r_rep.get("T0_Cloture", "0"),
+                                "CTO": r_rep.get("T0_CTO", "0"),
+                                "VTO": r_rep.get("T0_VTO", "0"),
+                                "Ouverture": r_rep.get("T0_Ouverture", "0"),
+                                "Dernier": r_rep.get("T0_Dernier", "0"),
+                                "Var.": r_rep.get("T0_Var", "0"),
+                                "CMP": r_rep.get("T0_CMP_Brut", "0"),
+                                "Qté": str(q_r),
+                                "Volume": str(v_r),
+                                "Heure": r_rep.get("T0_Heure_Marche", "08:30:00")
+                            }
+                globals()["_CLES_HISTO_DEJA_ECRITES"] = cles_rep
+                print(f"[♻️ REPRISE SEANCE] {len(cles_rep)} ticks et {len(historique_volumes_qte)} valeurs rehydrates sans doublon.")
         except Exception as _e_rep:
             print(f"[!] Erreur amorce RAM : {_e_rep}")
     if not os.path.exists(FICHIER_HISTO_RAMDISK) and (est_jour_ouvre_demarrage or not MODE_PRODUCTION):
@@ -2433,7 +2493,7 @@ def _pull_historique_github_complet(force=False):
     }
     nb_dl = 0; lot_hf_pull = []
     for repo in repos:
-        for sub in ["bourse_historique_reel", "Synthese_cloture"]:
+        for sub in ["bourse_historique_reel", "Synthese_cloture", "carnet_ordres"]:
           for prefix_gh in ["Historique/", ""]:
             api_url = "/".join(["https:/", "api.github.com", "repos", repo, "contents", f"{prefix_gh}{sub}"])
             try:
@@ -2529,7 +2589,7 @@ def _boucle_index_cloud():
                     globals()["EST_ARCHIVE_FINALE_ENGAGEE"] = True
                     if "sync_github_cloud" in globals(): sync_github_cloud()
                     if "_sync_lot_vers_hf_space" in globals():
-                        _sync_lot_vers_hf_space([("Historique/bourse_historique_reel/" + os.path.basename(FICHIER_HISTO_SEANCE), FICHIER_HISTO_SEANCE), ("Historique/Synthese_cloture/" + os.path.basename(FICHIER_SYNTHESE_CLOTURE), FICHIER_SYNTHESE_CLOTURE)], f"Auto-archive BVMT cloture {os.path.basename(FICHIER_SYNTHESE_CLOTURE)}")
+                        _sync_lot_vers_hf_space([("Historique/bourse_historique_reel/" + os.path.basename(FICHIER_HISTO_SEANCE), FICHIER_HISTO_SEANCE), ("Historique/Synthese_cloture/" + os.path.basename(FICHIER_SYNTHESE_CLOTURE), FICHIER_SYNTHESE_CLOTURE), ("Historique/carnet_ordres/carnet_ordres_" + _now_tn.strftime("%d%m%Y") + ".csv", os.path.join(_HIST_DIR, "carnet_ordres", "carnet_ordres_" + _now_tn.strftime("%d%m%Y") + ".csv"))], f"Auto-archive BVMT cloture {os.path.basename(FICHIER_SYNTHESE_CLOTURE)}")
         except Exception:
             pass
         if _pull_historique_github_complet(force=False) > 0:
@@ -2549,8 +2609,94 @@ from email.message import EmailMessage
 import hashlib, random, smtplib
 from email.message import EmailMessage
 
+import hmac as _hmac
 _USERS_FILE = os.path.join(_BASE_DIR, "users_db.json")
-_TOKENS_ACTIFS = {}
+_TOKENS_FILE = os.path.join(_BASE_DIR, "sessions_actives.json")
+_SESSION_SECRET = (os.environ.get("SESSION_SECRET") or os.environ.get("HF_TOKEN") or "CH_WAVECANDLE_BVMT_2026_SESSION_KEY").encode("utf-8")
+
+def _creer_token_persistant(email: str) -> str:
+    em = str(email or "").strip().lower()
+    em_b64 = base64.urlsafe_b64encode(em.encode("utf-8")).decode("ascii").rstrip("=")
+    sig = _hmac.new(_SESSION_SECRET, em.encode("utf-8"), hashlib.sha256).hexdigest()[:32]
+    return f"ch1_{em_b64}_{sig}"
+
+def _verifier_token_persistant(tk_val: str) -> str:
+    s = str(tk_val or "").strip()
+    if s.startswith("ch1_") and s.count("_") >= 2:
+        parts = s.split("_")
+        sig_in = parts[-1]
+        em_b64 = "_".join(parts[1:-1])
+        try:
+            pad = "=" * ((4 - len(em_b64) % 4) % 4)
+            em = base64.urlsafe_b64decode((em_b64 + pad).encode("ascii")).decode("utf-8").strip().lower()
+            sig_ok = _hmac.new(_SESSION_SECRET, em.encode("utf-8"), hashlib.sha256).hexdigest()[:32]
+            if em and _hmac.compare_digest(sig_in, sig_ok):
+                return em
+        except Exception:
+            pass
+    return ""
+
+def _charger_tokens_disque() -> dict:
+    out = {}
+    if os.path.isfile(_TOKENS_FILE):
+        try:
+            with open(_TOKENS_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                if isinstance(data, dict):
+                    out.update(data)
+        except Exception:
+            pass
+    return out
+
+def _sauver_tokens_disque(tokens_dict: dict):
+    try:
+        tmp = _TOKENS_FILE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(dict(list(tokens_dict.items())[-2000:]), f, ensure_ascii=False)
+        os.replace(tmp, _TOKENS_FILE)
+    except Exception:
+        pass
+    try:
+        if "_get_pg_conn" in globals() and "_init_pg_tables" in globals() and _init_pg_tables():
+            conn = _get_pg_conn()
+            if conn:
+                with conn:
+                    with conn.cursor() as cur:
+                        cur.execute("CREATE TABLE IF NOT EXISTS ch_sessions (token TEXT PRIMARY KEY, email TEXT NOT NULL, updated_at TIMESTAMPTZ DEFAULT NOW());")
+                        for k_t, v_e in list(tokens_dict.items())[-200:]:
+                            em_s = v_e.get("email", "") if isinstance(v_e, dict) else str(v_e)
+                            if em_s:
+                                cur.execute("INSERT INTO ch_sessions (token, email, updated_at) VALUES (%s, %s, NOW()) ON CONFLICT (token) DO UPDATE SET email = EXCLUDED.email, updated_at = NOW();", (k_t, em_s))
+                conn.close()
+    except Exception:
+        pass
+
+def _restaurer_token_si_inconnu(tk_val: str) -> bool:
+    if not tk_val:
+        return False
+    if tk_val in _TOKENS_ACTIFS:
+        return True
+    em_hmac = _verifier_token_persistant(tk_val)
+    if em_hmac:
+        _TOKENS_ACTIFS[tk_val] = em_hmac
+        return True
+    try:
+        if "_get_pg_conn" in globals() and "_init_pg_tables" in globals() and _init_pg_tables():
+            conn = _get_pg_conn()
+            if conn:
+                with conn.cursor() as cur:
+                    cur.execute("CREATE TABLE IF NOT EXISTS ch_sessions (token TEXT PRIMARY KEY, email TEXT NOT NULL, updated_at TIMESTAMPTZ DEFAULT NOW());")
+                    cur.execute("SELECT email FROM ch_sessions WHERE token = %s LIMIT 1;", (tk_val,))
+                    row = cur.fetchone()
+                conn.close()
+                if row and row[0]:
+                    _TOKENS_ACTIFS[tk_val] = str(row[0]).strip().lower()
+                    return True
+    except Exception:
+        pass
+    return False
+
+_TOKENS_ACTIFS = _charger_tokens_disque()
 _PENDING_OTP = {}
 
 import urllib.request, urllib.error
@@ -2725,8 +2871,9 @@ def _rpc_verify(payload_json: str):
         }
         _sauver_users(db)
         del _PENDING_OTP[email]
-        tk = hashlib.sha256(f"{email}:{time.time()}:CH_SESSION".encode("utf-8")).hexdigest()[:32]
+        tk = _creer_token_persistant(email)
         _TOKENS_ACTIFS[tk] = email
+        _sauver_tokens_disque(_TOKENS_ACTIFS)
         return json.dumps({"ok": True, "token": tk, "user": pend["nom"] or email})
     except Exception as ex:
         return json.dumps({"ok": False, "err": str(ex)})
@@ -2739,8 +2886,9 @@ def _rpc_login(payload_json: str):
         db = _charger_users()
         u = db.get(email)
         if u and u.get("verified") and _verifier_pwd(email, pwd, u.get("hash", "")):
-            tk = hashlib.sha256(f"{email}:{time.time()}:CH_SESSION".encode("utf-8")).hexdigest()[:32]
+            tk = _creer_token_persistant(email)
             _TOKENS_ACTIFS[tk] = email
+            _sauver_tokens_disque(_TOKENS_ACTIFS)
             return json.dumps({"ok": True, "token": tk, "user": u.get("nom") or email})
         return json.dumps({"ok": False, "err": "E-mail ou mot de passe incorrect."})
     except Exception as ex:
@@ -3299,7 +3447,7 @@ def _rpc_data(payload_json: str):
     try:
         b = json.loads(payload_json)
         tk = str(b.get("token", ""))
-        if tk not in _TOKENS_ACTIFS:
+        if not _restaurer_token_si_inconnu(tk):
             return json.dumps({"status": 401, "err": "Authentification requise"})
         cmd = str(b.get("cmd", ""))
         if str(b.get("path", "")).endswith("DonneesSource.txt"):
@@ -3565,8 +3713,15 @@ def _rpc_data(payload_json: str):
             for live_dir in _get_live_dirs():
                 cand = os.path.join(live_dir, fname)
                 if os.path.isfile(cand):
+                    sz_tot = os.path.getsize(cand)
+                    off = int(b.get("offset") or 0)
+                    if 0 < off <= sz_tot:
+                        with open(cand, "rb") as fb:
+                            fb.seek(off)
+                            chunk = fb.read().decode("utf-8", errors="replace")
+                        return json.dumps({"status": 200, "delta": True, "total_bytes": sz_tot, "text": chunk})
                     with open(cand, "r", encoding="utf-8", errors="replace") as f:
-                        return json.dumps({"status": 200, "text": f.read()})
+                        return json.dumps({"status": 200, "delta": False, "total_bytes": sz_tot, "text": f.read()})
         try:
             import urllib.request
             tk_gh, repo_gh = _gh_sync_cfg() if "_gh_sync_cfg" in globals() else ((os.getenv("GH_TOKEN") or os.getenv("GITHUB_TOKEN") or "").strip(), os.getenv("GH_DATA_REPO", "chemshaf-beep/ch-wavecandle-data").strip())
