@@ -1,4 +1,4 @@
-﻿from starlette.middleware import Middleware
+from starlette.middleware import Middleware
 from starlette.middleware.cors import CORSMiddleware
 _PURGED_TEMP_LOGS = set()
 import shutil
@@ -1395,6 +1395,8 @@ def finaliser_matrice_et_propulser(**kwargs):
         
         df_flag = pd.DataFrame([ligne_config])
         df_final_ordonne = pd.concat([df_final_ordonne, df_flag], ignore_index=True)
+        globals()["df_final_ordonne"] = df_final_ordonne
+        globals()["ORDRE_COLONNES_VERROUILLES"] = ORDRE_COLONNES_VERROUILLES
 
         # Calcul autonome de l'affichage de secours basé strictly sur l'activité microstructurelle
         action_affichage_secours = global_dernier_ticker_trade if str(heure_ticker_brut).replace(":", "").strip()[:4] >= "0900" else global_dernier_ticker_book
@@ -1495,8 +1497,8 @@ def compiler_et_sauvegarder_fichiers(df_final_cote, df_final_ordonne, liste_phas
                         df_total_seance.to_csv(FICHIER_HISTO_SEANCE, sep=';', index=False, encoding='utf-8', lineterminator="\n")
                         print(f"\n[🛡️ FLUSHER INTRA-SÉANCE] Sécurité exécutée à {heure_ticker_pc} : Grand livre sauvegardé.")
                     historique_phase_precedente[cle_verrou_heure] = True
-                except:
-                    pass
+                except Exception as _e_flush:
+                    print(f"[⚠️ ERR-FLUSH-HORAIRE] {_e_flush}", flush=True)
 
         # Gestion comptable du Closing de Place (13h00 Ete/Ramadan, 15h00 Hiver)
         _now_tn_close = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=1)))
@@ -1578,8 +1580,8 @@ def sauvegarder_etat_RAM_disque():
         }
         with open(FICHIER_ETAT_RAM, "w", encoding="utf-8") as f_json:
             json.dump(dict_miroir_ram, f_json, indent=4, ensure_ascii=False)
-    except:
-        pass
+    except Exception as _e_ram:
+        print(f"[⚠️ ERR-SAVE-RAM-JSON] {_e_ram}", flush=True)
 
 # Initialisation de la grille maîtresse permanente en mémoire vive active
 df_master_ram_cote = None
@@ -1721,7 +1723,7 @@ def declencher_coupe_circuit_operateur(signum, frame):
                 df_histo["Date_Seance"] = datetime.date.today().strftime("%d/%m/%Y")
                 df_histo.to_csv(FICHIER_HISTO_RAMDISK, mode='a', header=not os.path.exists(FICHIER_HISTO_RAMDISK), sep=';', index=False, encoding='utf-8', lineterminator="\n")
                 registre_transactions_RAM.clear()
-            except: pass
+            except Exception as _e_ram_csv: print(f"[⚠️ ERR-RAMDISK-CSV] {_e_ram_csv}", flush=True)
                 
         if os.path.exists(FICHIER_HISTO_RAMDISK):
             if MODE_PRODUCTION:
@@ -1729,7 +1731,7 @@ def declencher_coupe_circuit_operateur(signum, frame):
                     df_ramdisk = pd.read_csv(FICHIER_HISTO_RAMDISK, sep=";", low_memory=False)
                     df_ramdisk.to_csv(FICHIER_HISTO_SEANCE, sep=';', index=False, encoding='utf-8', lineterminator="\n")
                     print(f"[*] [🛡️ SÉCURITÉ REPRISE] Journal d'activité sauvegardé sur disque dur C:.")
-                except: pass
+                except Exception as _e_sec_csv: print(f"[⚠️ ERR-HISTO-SEANCE] {_e_sec_csv}", flush=True)
             else:
                 try: os.remove(FICHIER_HISTO_RAMDISK)
                 except: pass
@@ -2582,16 +2584,18 @@ def _boucle_index_cloud():
             _r_chk = detecter_regime_horaire(_now_tn.date()) if "detecter_regime_horaire" in globals() else "HIVER"
             _s_chk = "1300" if _r_chk in ("ETE", "RAMADAN") else "1500"
             if _now_tn.weekday() < 5 and _now_tn.strftime("%H%M") >= _s_chk and not globals().get("EST_ARCHIVE_FINALE_ENGAGEE", False):
-                if "FICHIER_SYNTHESE_CLOTURE" in globals() and "df_final_ordonne" in globals() and df_final_ordonne is not None and not df_final_ordonne.empty:
+                _df_glob_close = globals().get("df_final_ordonne")
+                _cols_glob_close = globals().get("ORDRE_COLONNES_VERROUILLES")
+                if "FICHIER_SYNTHESE_CLOTURE" in globals() and _df_glob_close is not None and not _df_glob_close.empty:
                     os.makedirs(os.path.dirname(FICHIER_SYNTHESE_CLOTURE), exist_ok=True)
-                    cols_s = [c for c in ORDRE_COLONNES_VERROUILLES if c in df_final_ordonne.columns] if "ORDRE_COLONNES_VERROUILLES" in globals() else list(df_final_ordonne.columns)
-                    df_final_ordonne[cols_s].to_csv(FICHIER_SYNTHESE_CLOTURE, sep=";", index=False, encoding="utf-8", lineterminator="\n")
+                    cols_s = [c for c in _cols_glob_close if c in _df_glob_close.columns] if _cols_glob_close else list(_df_glob_close.columns)
+                    _df_glob_close[cols_s].to_csv(FICHIER_SYNTHESE_CLOTURE, sep=";", index=False, encoding="utf-8", lineterminator="\n")
                     globals()["EST_ARCHIVE_FINALE_ENGAGEE"] = True
                     if "sync_github_cloud" in globals(): sync_github_cloud()
                     if "_sync_lot_vers_hf_space" in globals():
                         _sync_lot_vers_hf_space([("Historique/bourse_historique_reel/" + os.path.basename(FICHIER_HISTO_SEANCE), FICHIER_HISTO_SEANCE), ("Historique/Synthese_cloture/" + os.path.basename(FICHIER_SYNTHESE_CLOTURE), FICHIER_SYNTHESE_CLOTURE), ("Historique/carnet_ordres/carnet_ordres_" + _now_tn.strftime("%d%m%Y") + ".csv", os.path.join(_HIST_DIR, "carnet_ordres", "carnet_ordres_" + _now_tn.strftime("%d%m%Y") + ".csv"))], f"Auto-archive BVMT cloture {os.path.basename(FICHIER_SYNTHESE_CLOTURE)}")
-        except Exception:
-            pass
+        except Exception as _e_close_guard:
+            print(f"[⚠️ ERR-GARDE-CLOTURE] {_e_close_guard}", flush=True)
         if _pull_historique_github_complet(force=False) > 0:
             try: _generer_index_et_whitelist()
             except Exception: pass
@@ -2604,8 +2608,6 @@ def _boucle_index_cloud():
             log_diag_py("INDEX_LOOP_ERR", str(ex))
         time.sleep(1.5)
 
-import hashlib, random, smtplib
-from email.message import EmailMessage
 import hashlib, random, smtplib
 from email.message import EmailMessage
 
