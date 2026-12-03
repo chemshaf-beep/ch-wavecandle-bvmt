@@ -1,4 +1,4 @@
-﻿Date_Seance;Valeur;Heure_Python;Heure;Etat;Changements_Detectes;Qt. A;Achat;Vente;Qt.V;CTO;VTO;Seuil.S. Haut;Seuil.S. Bas;Seuil.D. Haut;Seuil.D. Bas;Dernier;Cloture;Prev_Qt_A;Prev_Achat;Prev_Vente;Prev_Qt_V;Prev_CTO;Prev_VTO
+Date_Seance;Valeur;Heure_Python;Heure;Etat;Changements_Detectes;Qt. A;Achat;Vente;Qt.V;CTO;VTO;Seuil.S. Haut;Seuil.S. Bas;Seuil.D. Haut;Seuil.D. Bas;Dernier;Cloture;Prev_Qt_A;Prev_Achat;Prev_Vente;Prev_Qt_V;Prev_CTO;Prev_VTO
 02/12/2026;MONOPRIX;08:30:00;08:00:00;;INIT_08H30;1058;11.82;12.24;300;0;0;0;0;12.35;11.29;11.82;11.82;;;;;;
 02/12/2026;SFBT;08:30:00;08:00:00;;INIT_08H30;35;14.2;14.3;500;0;0;14.58;14.02;15.15;13.45;14.3;14.3;;;;;;
 02/12/2026;TUNISAIR;08:30:00;08:00:00;;INIT_08H30;14799;0.3;0.32;17274;0;0;0;0;0.32;0.3;0.31;0.31;;;;;;
