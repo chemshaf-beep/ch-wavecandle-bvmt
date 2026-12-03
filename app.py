@@ -1823,7 +1823,11 @@ def recuperer_et_analyser():
                     if int(h_brut) > int(heure_maximale_detectee_brute):
                         heure_maximale_detectee_brute = h_brut
 
-    df_paquet_instantane = pd.DataFrame(lignes_data, columns=LISTE_ENTETES_OFFICIELS) if len(lignes_data) > 0 else pd.DataFrame(columns=LISTE_ENTETES_OFFICIELS)
+    if len(lignes_data) > 0:
+        _cols_flux = (LISTE_ENTETES_OFFICIELS + ["Heure"]) if len(lignes_data[0]) == 22 else (LISTE_ENTETES_OFFICIELS if len(lignes_data[0]) == 21 else (LISTE_ENTETES_OFFICIELS + ["Heure"] + [f"Extra_{i}" for i in range(max(0, len(lignes_data[0]) - 22))]))
+        df_paquet_instantane = pd.DataFrame([r[:len(_cols_flux)] for r in lignes_data], columns=_cols_flux)
+    else:
+        df_paquet_instantane = pd.DataFrame(columns=LISTE_ENTETES_OFFICIELS)
     df_paquet_instantane["SbeMarket SheetValeur"] = df_paquet_instantane["SbeMarket SheetValeur"].astype(str).str.strip().str.upper()
 
     heure_limite_cloture = "13:00:00" if regime_actif in ("ETE", "RAMADAN") else "15:00:00"
@@ -3445,9 +3449,84 @@ def _clean_hf_print(*args, **kwargs):
         _last_tlm_log = now_t
     return _orig_print(*args, **kwargs)
 _bi.print = _clean_hf_print
+
+def _enregistrer_capture_mobile_et_push(payload_json):
+    """Recoit une capture d'ecran smartphone (base64 + contexte ecran + geometrie DOM), la sauve et la pousse sur GH_DATA_REPO."""
+    import os, re, json, base64, datetime, urllib.request
+    try:
+        data = json.loads(payload_json) if isinstance(payload_json, str) else (payload_json or {})
+        img_b64 = str(data.get("image_b64", "")).strip()
+        note = str(data.get("note", "")).strip()[:500]
+        meta = str(data.get("meta", "")).strip()[:500]
+        layout_txt = str(data.get("layout", "")).strip()[:8000]
+        if not img_b64 and not layout_txt:
+            return json.dumps({"status": 400, "err": "Capture vide"}, ensure_ascii=False)
+        raw_bytes = b""
+        if img_b64:
+            if "," in img_b64:
+                img_b64 = img_b64.split(",", 1)[1]
+            raw_bytes = base64.b64decode(img_b64)
+        tz_tn = datetime.timezone(datetime.timedelta(hours=1))
+        now_tn = datetime.datetime.now(tz_tn)
+        stamp = now_tn.strftime("%d%m%Y_%H%M%S")
+        base_d = globals().get("_HIST_DIR") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "Historique")
+        rep_cap = os.path.join(base_d, "Mobile_Captures")
+        os.makedirs(rep_cap, exist_ok=True)
+        fname_img = f"cap_mobile_{stamp}.jpg"
+        fname_txt = f"cap_mobile_{stamp}.txt"
+        if raw_bytes:
+            with open(os.path.join(rep_cap, fname_img), "wb") as f_i:
+                f_i.write(raw_bytes)
+        nl = chr(10)
+        rapport_meta = f"Date: {now_tn.strftime('%d/%m/%Y %H:%M:%S')}{nl}Ecran: {meta}{nl}Note: {note}{nl}{nl}--- GEOMETRIE ELEMENTS ---{nl}{layout_txt}{nl}"
+        with open(os.path.join(rep_cap, fname_txt), "w", encoding="utf-8") as f_t:
+            f_t.write(rapport_meta)
+
+        tk_gh = (os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or globals().get("GH_TOKEN") or "").strip()
+        rp_gh = (os.environ.get("GH_DATA_REPO") or os.environ.get("GH_REPO") or "chemshaf-beep/ch-wavecandle-data").strip()
+        m_rp = re.search(r"([a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+)$", rp_gh.replace(".git", "").strip("/"))
+        rp_gh = m_rp.group(1) if m_rp else "chemshaf-beep/ch-wavecandle-data"
+        pushed = False
+        gh_err = ""
+        if tk_gh and rp_gh:
+            lots = [(f"Historique/Mobile_Captures/{fname_txt}", rapport_meta.encode("utf-8"))]
+            if raw_bytes:
+                lots.insert(0, (f"Historique/Mobile_Captures/{fname_img}", raw_bytes))
+            for rel_p, b_content in lots:
+                try:
+                    api_u = f"https://github.com{rp_gh}/contents/{rel_p}"
+                    hdrs = {"Authorization": f"Bearer {tk_gh}", "Accept": "application/vnd.github+json", "Content-Type": "application/json", "User-Agent": "CH-WaveCandle-Mobile"}
+                    body_gh = json.dumps({"message": f"Capture mobile {stamp}", "content": base64.b64encode(b_content).decode("ascii")}).encode("utf-8")
+                    req_gh = urllib.request.Request(api_u, data=body_gh, headers=hdrs, method="PUT")
+                    with urllib.request.urlopen(req_gh, timeout=15) as r_gh:
+                        if r_gh.status in (200, 201):
+                            pushed = True
+                except Exception as e_g:
+                    gh_err = str(e_g)
+        # Push egalement vers le Dataset Hugging Face (pour recuperation directe sur PC via HF_TOKEN)
+        try:
+            tk_hf, repo_hf = _hf_data_cfg()
+            if tk_hf and repo_hf:
+                from huggingface_hub import HfApi as _HfApiCap
+                _api_hf = _HfApiCap(token=tk_hf)
+                _api_hf.upload_file(path_or_fileobj=os.path.join(rep_cap, fname_txt), path_in_repo=f"Historique/Mobile_Captures/{fname_txt}", repo_id=repo_hf, repo_type="dataset", commit_message=f"Capture mobile {stamp}")
+                if raw_bytes:
+                    _api_hf.upload_file(path_or_fileobj=os.path.join(rep_cap, fname_img), path_in_repo=f"Historique/Mobile_Captures/{fname_img}", repo_id=repo_hf, repo_type="dataset", commit_message=f"Capture mobile img {stamp}")
+                pushed = True
+        except Exception as _e_hf_cap:
+            gh_err += f" | HF: {_e_hf_cap}"
+        print(f"[📸 MOBILE-CAPTURE] {stamp} ({len(raw_bytes)} o) | CloudSync: {pushed} {gh_err}", flush=True)
+        return json.dumps({"status": 200, "fichier": fname_img if raw_bytes else fname_txt, "github_pushed": pushed, "gh_err": gh_err}, ensure_ascii=False)
+    except Exception as ex_cap:
+        print(f"[⚠️ ERR-MOBILE-CAPTURE] {ex_cap}", flush=True)
+        return json.dumps({"status": 500, "err": str(ex_cap)}, ensure_ascii=False)
+
+
 def _rpc_data(payload_json: str):
     try:
         b = json.loads(payload_json)
+        if str(b.get("cmd", "")) == "mobile_capture":
+            return _enregistrer_capture_mobile_et_push(b)
         tk = str(b.get("token", ""))
         if not _restaurer_token_si_inconnu(tk):
             return json.dumps({"status": 401, "err": "Authentification requise"})
@@ -3686,6 +3765,8 @@ def _rpc_data(payload_json: str):
                 msgs.append(nouv)
                 _sauver_messages_chat(msgs)
             return json.dumps({"status": 200, "message": nouv})
+        if cmd == "mobile_capture":
+            return _enregistrer_capture_mobile_et_push(b)
         if cmd == "index":
             return json.dumps({"status": 200, "data": _construire_index()})
         rel_path = str(b.get("path", "")).lstrip("/")
