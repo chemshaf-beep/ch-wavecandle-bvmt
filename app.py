@@ -3716,10 +3716,10 @@ def _rpc_data(payload_json: str):
                 user_info["nom"] = nouv_pseudo
             if email_u and "_charger_users_db" in globals() and "_sauver_users_db" in globals():
                 try:
-                    db_u = _charger_users_db()
+                    db_u = _charger_users()
                     if email_u in db_u and isinstance(db_u[email_u], dict):
                         db_u[email_u]["pseudo"] = nouv_pseudo
-                        _sauver_users_db(db_u)
+                        _sauver_users(db_u)
                 except Exception:
                     pass
             return json.dumps({"status": 200, "pseudo": nouv_pseudo})
@@ -3742,7 +3742,7 @@ def _rpc_data(payload_json: str):
                 email_u = user_info.strip()
             if not auteur and email_u and "_charger_users_db" in globals():
                 try:
-                    db_u = _charger_users_db()
+                    db_u = _charger_users()
                     rec = db_u.get(email_u) or {}
                     auteur = str(rec.get("pseudo") or rec.get("nom") or "").strip()
                 except Exception:
@@ -3807,7 +3807,7 @@ def _rpc_data(payload_json: str):
                         return json.dumps({"status": 200, "delta": False, "total_bytes": sz_tot, "text": f.read()})
         try:
             import urllib.request
-            tk_gh, repo_gh = _gh_sync_cfg() if "_gh_sync_cfg" in globals() else ((os.getenv("GH_TOKEN") or os.getenv("GITHUB_TOKEN") or "").strip(), os.getenv("GH_DATA_REPO", "chemshaf-beep/ch-wavecandle-data").strip())
+            tk_gh, repo_gh = globals()["_gh_sync_cfg"]() if "_gh_sync_cfg" in globals() else ((os.getenv("GH_TOKEN") or os.getenv("GITHUB_TOKEN") or "").strip(), os.getenv("GH_DATA_REPO", "chemshaf-beep/ch-wavecandle-data").strip())
             clean_p = rel_path.lstrip("/")
             if not clean_p.startswith("Historique/"):
                 clean_p = "Historique/" + clean_p
