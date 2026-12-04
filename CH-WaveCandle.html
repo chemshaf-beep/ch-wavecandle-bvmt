@@ -1644,6 +1644,154 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
 })();
 </script>
 
+<style id="ch-gauge-skins-css">
+/* 1. Suppression totale du cadre arriere de #ch-multi-live-radar-box */
+html body #ch-multi-live-radar-box,
+html[data-ch-skin] body #ch-multi-live-radar-box {
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  align-items: center !important;
+  min-width: 335px !important;
+}
+
+/* 2. Pilule du haut plus etroite, centree et collee directement sur la capsule du bas */
+html body #ch-multi-live-radar-box .mrc-top {
+  align-self: center !important;
+  width: fit-content !important;
+  max-width: 84% !important;
+  padding: 2px 7px !important;
+  margin: 0 auto -2px auto !important;
+  gap: 3px !important;
+  z-index: 3 !important;
+  border-radius: 14px 14px 4px 4px !important;
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.97) 0%, rgba(15, 23, 42, 0.99) 100%) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.55) !important;
+  border-bottom: none !important;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.22), 0 -3px 10px rgba(0, 0, 0, 0.45) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+body.theme-clair #ch-multi-live-radar-box .mrc-top {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%) !important;
+  border-color: rgba(2, 132, 199, 0.55) !important;
+  box-shadow: inset 0 1px 2px #ffffff, 0 -2px 8px rgba(15, 23, 42, 0.12) !important;
+}
+
+/* Elements internes compacts du haut : plus de place au nom de la valeur */
+html body #ch-multi-live-radar-box #mrcTicker {
+  max-width: 118px !important;
+  font-size: 11px !important;
+  letter-spacing: 0.2px !important;
+}
+html body #ch-multi-live-radar-box #mrcModeBtn {
+  height: 17px !important;
+  padding: 0 4px !important;
+  font-size: 8px !important;
+  letter-spacing: -0.2px !important;
+  background: linear-gradient(180deg, rgba(14, 165, 233, 0.36) 0%, rgba(2, 132, 199, 0.22) 55%, rgba(3, 105, 161, 0.45) 100%) !important;
+  border: 1px solid rgba(125, 211, 252, 0.65) !important;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.32), 0 1px 3px rgba(0, 0, 0, 0.4) !important;
+}
+html body #ch-multi-live-radar-box #mrcStatusPill {
+  padding: 1px 4px !important;
+  font-size: 7.5px !important;
+  letter-spacing: -0.1px !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25) !important;
+}
+html body #ch-multi-live-radar-box #mrcTime {
+  padding: 1px 5px !important;
+  font-size: 9px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.85) 0%, rgba(9, 13, 24, 0.95) 100%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.35) !important;
+}
+body.theme-clair #ch-multi-live-radar-box #mrcTime {
+  background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%) !important;
+  border-color: rgba(148, 163, 184, 0.5) !important;
+}
+
+/* 3. Capsule du bas (3 cadrans) */
+html body #ch-multi-live-radar-box .rc-dials-row {
+  width: 100% !important;
+  padding: 6px 10px !important;
+  gap: 6px !important;
+  border-radius: 999px !important;
+  background: rgba(10, 15, 28, 0.95) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.55) !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65) !important;
+}
+body.theme-clair #ch-multi-live-radar-box .rc-dials-row {
+  background: rgba(255, 255, 255, 0.97) !important;
+  border-color: rgba(2, 132, 199, 0.55) !important;
+}
+html body #ch-multi-live-radar-box #mrcMnt,
+html body #ch-multi-live-radar-box #mrcPrix,
+html body #ch-multi-live-radar-box #mrcQte {
+  white-space: nowrap !important;
+  font-size: 12.5px !important;
+}
+html body #ch-multi-live-radar-box #mrcPrix {
+  font-size: 14px !important;
+}
+
+/* 4. Themes uniformes appliques sur le haut (.mrc-top) ET la capsule (.rc-dials-row) */
+html[data-ch-skin="carbone-pro"] #ch-cockpit-gauge,
+html[data-ch-skin="carbone-pro"] #ch-radar-cockpit-box .rc-dials-row,
+html[data-ch-skin="carbone-pro"] #ch-multi-live-radar-box .mrc-top,
+html[data-ch-skin="carbone-pro"] #ch-multi-live-radar-box .rc-dials-row {
+  background: rgba(10, 15, 28, 0.96) !important;
+  border-color: rgba(56, 189, 248, 0.6) !important;
+  color: #f8fafc !important;
+}
+html[data-ch-skin="fibre-carbone"] #ch-cockpit-gauge,
+html[data-ch-skin="fibre-carbone"] #ch-radar-cockpit-box .rc-dials-row,
+html[data-ch-skin="fibre-carbone"] #ch-multi-live-radar-box .mrc-top,
+html[data-ch-skin="fibre-carbone"] #ch-multi-live-radar-box .rc-dials-row {
+  background-color: #111317 !important;
+  background-image:
+    linear-gradient(27deg, #181b20 5px, transparent 5px),
+    linear-gradient(207deg, #181b20 5px, transparent 5px),
+    linear-gradient(27deg, #22262e 5px, transparent 5px),
+    linear-gradient(207deg, #22262e 5px, transparent 5px) !important;
+  background-size: 16px 16px !important;
+  border-color: rgba(148, 163, 184, 0.6) !important;
+  color: #f1f5f9 !important;
+}
+html[data-ch-skin="bois-noyer"] #ch-cockpit-gauge,
+html[data-ch-skin="bois-noyer"] #ch-radar-cockpit-box .rc-dials-row,
+html[data-ch-skin="bois-noyer"] #ch-multi-live-radar-box .mrc-top,
+html[data-ch-skin="bois-noyer"] #ch-multi-live-radar-box .rc-dials-row {
+  background-color: #2b180c !important;
+  background-image:
+    repeating-linear-gradient(92deg, rgba(255, 215, 160, 0.04) 0px, rgba(255, 215, 160, 0.04) 2px, transparent 2px, transparent 9px),
+    linear-gradient(135deg, #3b2110 0%, #241308 55%, #341c0d 100%) !important;
+  border-color: #d97706 !important;
+  color: #fef3c7 !important;
+}
+html[data-ch-skin="bois-noyer"] .ch-dial-lbl { color: #fbbf24 !important; }
+html[data-ch-skin="terminal-hft"] #ch-cockpit-gauge,
+html[data-ch-skin="terminal-hft"] #ch-radar-cockpit-box .rc-dials-row,
+html[data-ch-skin="terminal-hft"] #ch-multi-live-radar-box .mrc-top,
+html[data-ch-skin="terminal-hft"] #ch-multi-live-radar-box .rc-dials-row {
+  background: radial-gradient(circle at top, #041f17 0%, #020b08 100%) !important;
+  border-color: #10b981 !important;
+  color: #ecfdf5 !important;
+}
+html[data-ch-skin="marbre-or"] #ch-cockpit-gauge,
+html[data-ch-skin="marbre-or"] #ch-radar-cockpit-box .rc-dials-row,
+html[data-ch-skin="marbre-or"] #ch-multi-live-radar-box .mrc-top,
+html[data-ch-skin="marbre-or"] #ch-multi-live-radar-box .rc-dials-row {
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 48%, #f1f5f9 100%) !important;
+  border-color: #ca8a04 !important;
+  color: #0f172a !important;
+}
+html[data-ch-skin="marbre-or"] .ch-dial-lbl { color: #854d0e !important; }
+</style>
 </head>
 <body>
 <style>
@@ -2017,8 +2165,9 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SEMAINE">Bougie : Semaine</option><option value="MOIS">Bougie : Mois</option><option value="TRIMESTRE">Bougie : Trimestre</option><option value="SEMESTRE">Bougie : Semestre</option><option value="ANNEE">Bougie : Année</option>
   </select>
   <select id="selCadenceLive" style="display:none;">
-    <option value="500">Rafraîchir : 0,5 sec</option>
-    <option value="1000" selected>Rafraîchir : 1 sec</option>
+    <option value="250">Rafraîchir : 0,25 sec</option>
+            <option value="500" selected>Rafraîchir : 0,5 sec</option>
+    <option value="1000">Rafraîchir : 1 sec</option>
     <option value="2000">Rafraîchir : 2 sec</option>
     <option value="5000">Rafraîchir : 5 sec</option>
     <option value="10000">Rafraîchir : 10 sec</option>
@@ -2026,7 +2175,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
   <input type="file" id="inpFichiersLive" multiple accept=".csv,.txt" style="display:none;" />
   <button id="btnDossierLive" class="btn-action" style="display:none; border-color:#00FF66; color:#00FF66;" title="Choisir le dossier contenant les fichiers temps réel (.csv / DonneesSource.txt)">&#128193; Dossier Live</button>
   <button id="btnFichiersLive" class="btn-action" style="display:none; border-color:#00E5FF; color:#00E5FF;" title="Sélectionner directement les fichiers dans AppData/Temp/Bourse_MACSA_Cache">&#128196; Fichiers Live (Temp)</button>
-  <select id="selDateReplay" style="display:none; border-color:#FFD700; color:#FFD700;" title="Choisir la séance historique à rejouer en Replay"></select><button id="btnSimulerLive" class="btn-action" style="display:none; border-color:#FFD700; color:#FFD700;" title="Rejouer la séance sélectionnée tick par tick">🎬 Replay Séance</button><select id="selVitesseReplay" style="display:none; border-color:#FFD700; color:#FFD700;" title="Vitesse de défilement du Replay de séance"><option value="1000" selected>Vitesse : x1 (1s)</option><option value="500">Vitesse : x2 (0,5s)</option><option value="200">Vitesse : x5 (0,2s)</option><option value="100">Vitesse : x10 (0,1s)</option><option value="40">Vitesse : x25 (40ms)</option><option value="15">Vitesse : Max (15ms)</option></select><button id="btnTouteSeance" class="btn-action" style="display:none; border-color:#00FF66; color:#00FF66;" title="Arrêter le replay et afficher toute la séance complète">📊 Toute la séance</button>
+  <select id="selDateReplay" style="display:none; border-color:#FFD700; color:#FFD700;" title="Choisir la séance historique à rejouer en Replay"></select><button id="btnSimulerLive" class="btn-action" style="display:none; border-color:#FFD700; color:#FFD700;" title="Rejouer la séance sélectionnée tick par tick">🎬 Replay Séance</button><select id="selVitesseReplay" style="display:none; border-color:#FFD700; color:#FFD700;" title="Vitesse de défilement du Replay de séance"><option value="1000">Vitesse : x1 (1s)</option><option value="500">Vitesse : x2 (0,5s)</option><option value="200">Vitesse : x5 (0,2s)</option><option value="100">Vitesse : x10 (0,1s)</option><option value="40">Vitesse : x25 (40ms)</option><option value="15">Vitesse : Max (15ms)</option></select><button id="btnTouteSeance" class="btn-action" style="display:none; border-color:#00FF66; color:#00FF66;" title="Arrêter le replay et afficher toute la séance complète">📊 Toute la séance</button>
   <select id="selSourceLive" style="display:none;">
     <option value="AUTO" selected>Flux : Auto (Dernier actif)</option>
     <option value="SIMULATION">Flux : Simulateur</option>
@@ -3435,16 +3584,31 @@ async function chargerDonnees(dateIso = "", ticker = "", strict = false) {
     return;
   }
   if (!sChoisie) sChoisie = seancesLocales[0];
-  let parsed = sChoisie._parsedCache;
+  const _cdTodayIso = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Tunis" });
+  const _cdIsLive = !!(sChoisie.est_live || sChoisie.date_iso === _cdTodayIso);
+  let parsed = _cdIsLive ? null : sChoisie._parsedCache;
   if (!parsed) {
-    const txt = await (await sChoisie.handle.getFile()).text();
+    let txt = "";
+    if (_cdIsLive && sChoisie.chemin) {
+      try {
+        const rFresh = await fetch("/bvmt_api/files/" + String(sChoisie.chemin).replace(/^\/+/, "") + "?t=" + Date.now(), { cache: "no-store" });
+        if (rFresh.ok) txt = await rFresh.text();
+      } catch(_) {}
+    }
+    if (!txt) txt = await (await sChoisie.handle.getFile()).text();
     parsed = parserLignesCsv(txt);
-    if (parsed && parsed.ops && parsed.ops.length > 0) sChoisie._parsedCache = parsed;
+    if (parsed && parsed.ops && parsed.ops.length > 0 && !_cdIsLive) sChoisie._parsedCache = parsed;
   }
-  if (document.getElementById("chkAutoDernier")?.checked && parsed.ops.length > 0) { const opR = trouverDerniereOpChrono(parsed.ops); if (opR && opR.ticker) ticker = opR.ticker.trim(); } const data = construireObjetSeance(sChoisie, parsed.ops, parsed.tickers, ticker);
+  if (document.getElementById("selHorizon")?.value === "LIVE" && document.getElementById("chkAutoDernier")?.checked && parsed.ops.length > 0) { const opR = trouverDerniereOpChrono(parsed.ops); if (opR && opR.ticker) ticker = opR.ticker.trim(); } const data = construireObjetSeance(sChoisie, parsed.ops, parsed.tickers, ticker);
   globalData = data;
   const selT = document.getElementById('selTicker');
-  if (selT.options.length === 0 && data.tickers) data.tickers.forEach(t => selT.add(new Option(t, t)));
+  const _allTksSet = new Set([...(window.BVMT_ALL_TICKERS || []), ...(data.tickers || [])].map(x => String(x || "").trim().toUpperCase()).filter(Boolean));
+  if (_allTksSet.size > 0 && selT.options.length < _allTksSet.size) {
+    const _curVal = selT.value || data.ticker || "";
+    selT.innerHTML = "";
+    Array.from(_allTksSet).sort().forEach(t => selT.add(new Option(t, t)));
+    if (_curVal) selT.value = _curVal;
+  }
   selT.value = data.ticker;
   const _tnNow = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Tunis" }));
   const _tnTodayFr = String(_tnNow.getDate()).padStart(2,"0") + "/" + String(_tnNow.getMonth()+1).padStart(2,"0") + "/" + _tnNow.getFullYear();
@@ -3614,7 +3778,7 @@ async function rafraichirFluxLive(forcer = false) {
 
     const rawLiveCsv = await dernierFichier.text(); if (document.getElementById("selHorizon")?.value !== "LIVE") return; const parsed = parserLignesCsv(rawLiveCsv);
     let ticker = document.getElementById('selTicker').value || "";
-    if (document.getElementById('chkAutoDernier').checked && parsed.ops.length > 0) {
+    if (document.getElementById('selHorizon')?.value === 'LIVE' && document.getElementById('chkAutoDernier').checked && parsed.ops.length > 0) {
       const opRec = trouverDerniereOpChrono(parsed.ops);
       if (opRec && opRec.ticker) {
         ticker = opRec.ticker.trim();
@@ -4061,7 +4225,7 @@ document.getElementById('btnSimulerLive').onclick = async () => {
     if (liveEnPause) return;
     const tranche = opsSimul.slice(0, idxSimul);
     let tk = document.getElementById('selTicker').value || '';
-    if (document.getElementById('chkAutoDernier').checked && tranche.length > 0) {
+    if (document.getElementById('selHorizon')?.value === 'LIVE' && document.getElementById('chkAutoDernier').checked && tranche.length > 0) {
       const opRec = trouverDerniereOpChrono(tranche);
       if (opRec) tk = opRec.ticker;
     }
@@ -4243,15 +4407,21 @@ async function demarrageAutomatiqueHttp() {
 
     const construireSeancesDepuisListe = (listeNoms) => {
       const arr = [];
-      (listeNoms || []).forEach(nom => {
-        const cleanNom = nom.replace(/^Historique\//, '');
+      (listeNoms || []).forEach(item => {
+        const rawNom = (typeof item === 'string') ? item : (item && (item.Name || item.name || item.path) ? String(item.Name || item.name || item.path) : '');
+        if (!rawNom) return;
+        const isLivePath = rawNom.includes('Cache_Live/') || rawNom.includes('temp_');
+        const cleanNom = rawNom.replace(/^Historique\//, '').replace(/^Cache_Live\//, '');
         const baseNom = cleanNom.split('/').pop().split('\\').pop();
-        const c = baseNom.replace('bourse_historique_reel_', '').replace('.csv', '');
-        if (c.length === 8) {
+        const c = baseNom.replace(/^temp_/, '').replace('bourse_historique_reel_', '').replace('.csv', '');
+        if (c.length === 8 && /^\d{8}$/.test(c)) {
+          const cheminSrv = isLivePath ? ('Cache_Live/' + baseNom) : ('Historique/' + cleanNom);
           arr.push({
             date_iso: `${c.slice(4,8)}-${c.slice(2,4)}-${c.slice(0,2)}`,
             date_fr: `${c.slice(0,2)}/${c.slice(2,4)}/${c.slice(4,8)}`,
-            handle: creerHandleHttp('Historique/' + cleanNom, cleanNom)
+            est_live: isLivePath,
+            chemin: cheminSrv,
+            handle: creerHandleHttp(cheminSrv, baseNom, item && item.Mtime, item && item.Length)
           });
         }
       });
@@ -4267,7 +4437,7 @@ async function demarrageAutomatiqueHttp() {
         seancesLocales = construireSeancesDepuisListe(locaux);
         if (seancesLocales.length > 0) {
           renduInitialFait = true;
-          const _tnD = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Tunis" })); const _tnFr = String(_tnD.getDate()).padStart(2,"0")+"/"+String(_tnD.getMonth()+1).padStart(2,"0")+"/"+_tnD.getFullYear(); const _av0830 = (_tnD.getDay()===0||_tnD.getDay()===6||(_tnD.getHours()*60+_tnD.getMinutes())<510); const dern = (_av0830 ? seancesLocales.find(s => s && s.date_fr !== _tnFr) : null) || seancesLocales;
+          const _tnD = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Tunis" })); const _tnFr = String(_tnD.getDate()).padStart(2,"0")+"/"+String(_tnD.getMonth()+1).padStart(2,"0")+"/"+_tnD.getFullYear(); const _av0830 = (_tnD.getDay()===0||_tnD.getDay()===6||(_tnD.getHours()*60+_tnD.getMinutes())<510); const dern = (_av0830 ? seancesLocales.find(s => s && s.date_fr !== _tnFr) : null) || seancesLocales[0];
           const inpDate = document.getElementById('txtDateSeance');
           if (inpDate && !inpDate.value) inpDate.value = dern.date_fr;
           const hInit = document.getElementById('selHorizon')?.value || 'SEANCE';
@@ -4278,7 +4448,7 @@ async function demarrageAutomatiqueHttp() {
     }
 
     // 2. VERIFICATION DE CONCORDANCE AVEC LE SERVEUR EN ARRIERE-PLAN
-    const r = await fetch('/bvmt_api/index' + (document.getElementById('selHorizon')?.value === 'LIVE' ? '?live=1' : ''));
+    const r = await fetch('/bvmt_api/index?live=1&t=' + Date.now());
     if (!r.ok) return;
     const rawIdx = await r.text();
     let idx = null;
@@ -4286,6 +4456,14 @@ async function demarrageAutomatiqueHttp() {
     if(!idx) return;
 
     const nouvellesSeances = construireSeancesDepuisListe(idx.hist || []);
+    const liveSeances = construireSeancesDepuisListe((idx.live || []).map(f => ({ ...f, Name: 'Cache_Live/' + String(f.Name || '').replace(/^Cache_Live\//, '') })));
+    liveSeances.forEach(ls => {
+      ls.est_live = true;
+      const iExist = nouvellesSeances.findIndex(s => s.date_iso === ls.date_iso);
+      if (iExist !== -1) nouvellesSeances[iExist] = ls;
+      else nouvellesSeances.unshift(ls);
+    });
+    nouvellesSeances.sort((a, b) => b.date_iso.localeCompare(a.date_iso));
     const avantCount = seancesLocales.length;
     seancesLocales = nouvellesSeances;
 
@@ -5646,7 +5824,7 @@ document.addEventListener("change", (e) => {
       if(document.getElementById("selHorizon")?.value !== "LIVE") return; const isEncoreMulti = globalData && Array.isArray(globalData.bougies) && !globalData.vagues;
       const mauvValeur = !document.getElementById("chkAutoDernier")?.checked && globalData && globalData.ticker && globalData.ticker.toUpperCase() !== tk.toUpperCase();
       if ((isEncoreMulti || mauvValeur || !globalData) && typeof seancesLocales !== "undefined" && seancesLocales.length > 0) {
-        const _tnD = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Tunis" })); const _tnFr = String(_tnD.getDate()).padStart(2,"0")+"/"+String(_tnD.getMonth()+1).padStart(2,"0")+"/"+_tnD.getFullYear(); const _av0830 = (_tnD.getDay()===0||_tnD.getDay()===6||(_tnD.getHours()*60+_tnD.getMinutes())<510); const dern = (_av0830 ? seancesLocales.find(s => s && s.date_fr !== _tnFr) : null) || seancesLocales;
+        const _tnD = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Tunis" })); const _tnFr = String(_tnD.getDate()).padStart(2,"0")+"/"+String(_tnD.getMonth()+1).padStart(2,"0")+"/"+_tnD.getFullYear(); const _av0830 = (_tnD.getDay()===0||_tnD.getDay()===6||(_tnD.getHours()*60+_tnD.getMinutes())<510); const dern = (_av0830 ? seancesLocales.find(s => s && s.date_fr !== _tnFr) : null) || seancesLocales[0];
         if (typeof chargerDonnees === "function") {
           await chargerDonnees(dern.date_iso, tk, false);
           const st = document.getElementById("statusText");
@@ -10457,6 +10635,7 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
   function getBvmtLogoUrls(ticker){ const key = String(ticker || "").trim().toUpperCase(); const entry = BVMT_DOMAINS[key] || ["bvmt.com.tn", "#0284C7"]; const dom = entry.at(0), col = entry.at(1); return { primary: ["https:/", "www.google.com", "s2", "favicons?domain=" + encodeURIComponent(dom) + "&sz=128"].join("/"), fallback: makeHdBadgePng(key, col) }; }
   window.__CH_BAD_FAV = window.__CH_BAD_FAV || new Set(); function setImgWithFallback(img, ticker){ const u = getBvmtLogoUrls(ticker); img.src = u.fallback; if(window.__CH_BAD_FAV.has(u.primary)) return; const probe = new Image(); probe.onerror = function(){ window.__CH_BAD_FAV.add(u.primary); }; probe.onload = function(){ if(probe.naturalWidth > 16) img.src = u.primary; else window.__CH_BAD_FAV.add(u.primary); }; probe.src = u.primary; }
   window.getBvmtLogoUrls = getBvmtLogoUrls;
+  window.BVMT_ALL_TICKERS = Object.keys(BVMT_DOMAINS).sort();
   function syncTickerLogos(){ const sel = document.getElementById("selTicker"); if(!sel) return; const tk = (sel.value || "DELICE HOLDING").trim().toUpperCase(); sel.style.setProperty("display", "none", "important"); let uBtn = document.getElementById("chUnifiedTickerBtn"); if(!uBtn){ uBtn = document.createElement("button"); uBtn.type = "button"; uBtn.id = "chUnifiedTickerBtn"; uBtn.style.cssText = "display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 10px 0 6px;border-radius:6px;border:1px solid rgba(148,163,184,0.38);font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap;"; uBtn.innerHTML = '<img id="chTopTickerLogo" class="ch-tk-logo-img" style="margin:0;" /><span id="chUnifiedTickerLbl"></span><span style="opacity:0.65;font-size:10px;margin-left:4px;">&#9662;</span>'; sel.parentElement.insertBefore(uBtn, sel); } const isDark = !document.body.classList.contains("theme-clair"); uBtn.style.background = isDark ? "rgba(15,23,42,0.88)" : "#FFFFFF"; uBtn.style.color = isDark ? "#F8FAFC" : "#0F172A"; const lblSpan = document.getElementById("chUnifiedTickerLbl"); if(lblSpan && lblSpan.textContent !== tk) lblSpan.textContent = tk; const topLogo = document.getElementById("chTopTickerLogo"); if(topLogo && topLogo.dataset.tk !== tk){ topLogo.dataset.tk = tk; setImgWithFallback(topLogo, tk); } const banner = document.getElementById("chChartTickerBanner"); if(banner){ if(!banner.dataset.logoObs){ banner.dataset.logoObs = "1"; new MutationObserver(() => syncTickerLogos()).observe(banner, { childList: true }); } let bLogo = banner.querySelector(".ch-tk-logo-img"); if(!bLogo){ bLogo = document.createElement("img"); bLogo.className = "ch-tk-logo-img"; banner.insertBefore(bLogo, banner.firstChild); } if(bLogo.dataset.tk !== tk){ bLogo.dataset.tk = tk; setImgWithFallback(bLogo, tk); } } }
   function initVisualLogoDropdown(){ const sel = document.getElementById("selTicker"), topLogo = document.getElementById("chUnifiedTickerBtn") || document.getElementById("chTopTickerLogo"); if(!sel || !topLogo || document.getElementById("chLogoPickerDrop")) return; const drop = document.createElement("div"); drop.id = "chLogoPickerDrop"; drop.innerHTML = '<input id="chLogoPickerSearch" type="text" placeholder="Rechercher parmi les 77 valeurs BVMT..." /><div id="chLogoPickerList"></div>'; document.body.appendChild(drop); const inp = drop.querySelector("#chLogoPickerSearch"), listBox = drop.querySelector("#chLogoPickerList"); function renderItems(filter){ const q = (filter || "").trim().toUpperCase(), cur = (sel.value || "").trim().toUpperCase(); listBox.innerHTML = ""; Array.from(sel.options).forEach(opt => { const val = opt.value.trim().toUpperCase(); if(q && !val.includes(q)) return; const row = document.createElement("div"); row.className = "ch-lp-item" + (val === cur ? " active" : ""); const im = document.createElement("img"); im.className = "ch-tk-logo-img"; setImgWithFallback(im, val); const sp = document.createElement("span"); sp.textContent = opt.textContent || val; row.appendChild(im); row.appendChild(sp); row.onclick = () => { sel.value = opt.value; window.__CH_MOB_SHEET_SELECTING = true; sel.dispatchEvent(new Event("change", { bubbles: true })); setTimeout(() => { window.__CH_MOB_SHEET_SELECTING = false; }, 80); drop.style.display = "none"; syncTickerLogos(); }; listBox.appendChild(row); }); } topLogo.onclick = (e) => { e.stopPropagation(); if(drop.style.display === "flex"){ drop.style.display = "none"; return; } const r = topLogo.getBoundingClientRect(); drop.style.left = Math.max(8, r.left) + "px"; drop.style.top = (r.bottom + 6) + "px"; drop.style.display = "flex"; inp.value = ""; renderItems(""); setTimeout(() => inp.focus(), 30); }; inp.oninput = () => renderItems(inp.value); drop.onclick = (e) => e.stopPropagation(); document.addEventListener("click", () => { drop.style.display = "none"; }); }
   function bootLogos(){ syncTickerLogos(); initVisualLogoDropdown(); const sel = document.getElementById("selTicker"); if(sel && !sel.dataset.logoHooked){ sel.dataset.logoHooked = "1"; sel.addEventListener("change", syncTickerLogos); } }
@@ -12462,7 +12641,7 @@ window.addEventListener("load", () => {
     if(!bar){
       bar = document.createElement("div");
       bar.id = "ch-bulk-dl-banner";
-      bar.style.cssText = "position:fixed;top:44px;left:50%;transform:translateX(-50%);z-index:99999;background:#0f172a;border:1px solid #38bdf8;color:#f8fafc;padding:8px 14px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,0.45);display:none;align-items:center;gap:12px;font-family:Consolas,monospace;font-size:12px;";
+      bar.style.cssText = "position:fixed;top:44px;left:50%;transform:translateX(-50%);z-index:2147483646;background:#0f172a;border:1px solid #38bdf8;color:#f8fafc;padding:8px 14px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,0.45);display:none;align-items:center;gap:12px;font-family:Consolas,monospace;font-size:12px;";
       bar.innerHTML = `<span id="ch-bulk-dl-status">Préparation...</span><div style="width:160px;height:8px;background:#1e293b;border-radius:4px;overflow:hidden;"><div id="ch-bulk-dl-fill" style="width:0%;height:100%;background:#38bdf8;"></div></div><button id="ch-bulk-dl-stop" type="button" style="background:#ef4444;color:#fff;border:none;border-radius:4px;padding:3px 9px;font-weight:700;cursor:pointer;">⏹ Arrêter</button>`;
       document.body.appendChild(bar);
       document.getElementById("ch-bulk-dl-stop").onclick = () => { bulkAbort = true; document.getElementById("ch-bulk-dl-status").textContent = "Arrêt en cours..."; };
@@ -12475,7 +12654,7 @@ window.addEventListener("load", () => {
       let selectedDir = defaultDir || null;
       const isLight = (typeof estThemeClair === "function") ? estThemeClair() : document.body.classList.contains("light-mode");
       const overlay = document.createElement("div");
-      overlay.style.cssText = "position:fixed;inset:0;background:rgba(2,6,23,0.68);z-index:100000;display:flex;align-items:center;justify-content:center;font-family:Segoe UI,Consolas,sans-serif;";
+      overlay.style.cssText = "position:fixed;inset:0;background:rgba(2,6,23,0.68);z-index:2147483645;display:flex;align-items:center;justify-content:center;font-family:Segoe UI,Consolas,sans-serif;";
       const bg = isLight ? "#ffffff" : "#0f172a", fg = isLight ? "#0f172a" : "#f8fafc", sub = isLight ? "#475569" : "#94a3b8", boxBg = isLight ? "#f1f5f9" : "#1e293b", border = isLight ? "#cbd5e1" : "#334155";
       overlay.innerHTML = `<div style="background:${bg};color:${fg};border:1px solid ${border};border-radius:10px;padding:18px 20px;width:430px;max-width:92vw;box-shadow:0 16px 40px rgba(0,0,0,0.5);"><div style="font-size:15px;font-weight:700;margin-bottom:6px;">📥 Télécharger Tout l'Historique BVMT</div><div style="font-size:12px;color:${sub};margin-bottom:12px;">Répertoires : <strong>bourse_historique_reel</strong> et <strong>Synthese_cloture</strong>.</div><div style="background:${boxBg};border:1px solid ${border};border-radius:7px;padding:10px 12px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;"><div style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><span style="color:${sub};">Destination :</span> <strong id="ch-bulk-folder-name" style="color:#38bdf8;">${selectedDir ? "📂 " + selectedDir.name : "💾 Cache local navigateur"}</strong></div><button id="ch-bulk-pick-other" type="button" style="background:#0284c7;color:#fff;border:none;border-radius:5px;padding:5px 10px;font-size:11px;font-weight:600;cursor:pointer;">📂 Choisir un autre...</button></div><div style="display:flex;justify-content:flex-end;gap:8px;"><button id="ch-bulk-cancel" type="button" style="background:transparent;color:${sub};border:1px solid ${border};border-radius:6px;padding:6px 12px;font-size:12px;cursor:pointer;">Annuler</button><button id="ch-bulk-confirm" type="button" style="background:#10b981;color:#fff;border:none;border-radius:6px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;">▶ Démarrer</button></div>`;
       document.body.appendChild(overlay);
@@ -12486,6 +12665,102 @@ window.addEventListener("load", () => {
       overlay.querySelector("#ch-bulk-confirm").onclick = async () => { if(selectedDir && selectedDir.requestPermission){ try { await selectedDir.requestPermission({ mode: "readwrite" }); } catch(_){} } overlay.remove(); resolve({ cancelled: false, dir: selectedDir }); };
     });
   }
+  function __chArbitrerFusionCsvBulk(localTxt, cloudTxt, folderName) {
+    const cleanL = (localTxt || "").replace(/^\uFEFF/, "").trim();
+    const cleanC = (cloudTxt || "").replace(/^\uFEFF/, "").trim();
+    if (!cleanL || cleanL.length <= 10) return cleanC;
+    if (!cleanC || cleanC.length <= 10) return cleanL;
+    if (cleanL === cleanC) return cleanL;
+
+    if (folderName === "bourse_historique_reel") {
+      const COLS_42 = [
+        "Ticker","Libelle","Heure_Locale","Type_Evenement","Sens_Operation",
+        "Variation_Pct","Cours_Actuel","Cours_Precedent","Delta_Qte","Delta_Capitaux",
+        "T0_Qte_Seance","T0_Capitaux","T0_Nb_Trans","T0_PUMP",
+        "T0_Achat_Qte","T0_Achat_Ordres","T0_Achat_Prix",
+        "T0_Vente_Qte","T0_Vente_Ordres","T0_Vente_Prix",
+        "T0_Ouverture","T0_Plus_Haut","T0_Plus_Bas","T0_Cloture_Veille",
+        "T0_Seuil_Haut","T0_Seuil_Bas","T0_Statut",
+        "T1_Qte_Seance","T1_Capitaux","T1_Cours",
+        "T1_Achat_Qte","T1_Achat_Ordres","T1_Achat_Prix",
+        "T1_Vente_Qte","T1_Vente_Ordres","T1_Vente_Prix",
+        "Source_Flux","Latence_ms","Hash_Tick","Session_ID","Commentaire_Audit","Date_Seance"
+      ];
+      const parseGl = (raw) => {
+        const lines = raw.split(/\r?\n/).filter(l => l.trim().length > 0);
+        if (lines.length < 2) return [];
+        const hdr = lines[0].split(";").map(h => h.trim());
+        const idxMap = COLS_42.map(c => hdr.indexOf(c));
+        const out = [];
+        for (let i = 1; i < lines.length; i++) {
+          const cells = lines[i].split(";");
+          const row = COLS_42.map((_, ci) => (idxMap[ci] >= 0 && idxMap[ci] < cells.length) ? cells[idxMap[ci]].trim() : "");
+          const tk = row[0];
+          const qte = parseInt(row[10], 10) || 0;
+          if (!tk) continue;
+          const nonEmpty = row.reduce((acc, v) => acc + (v !== "" ? 1 : 0), 0);
+          out.push({ tk, qte, nonEmpty, row });
+        }
+        return out;
+      };
+      const rowsL = parseGl(cleanL);
+      const rowsC = parseGl(cleanC);
+      if (!rowsL.length) return cleanC;
+      if (!rowsC.length) return cleanL;
+
+      const byKey = new Map();
+      for (const item of [...rowsL, ...rowsC]) {
+        const k = item.tk + "__" + item.qte;
+        const prev = byKey.get(k);
+        if (!prev || item.nonEmpty > prev.nonEmpty) {
+          byKey.set(k, item);
+        }
+      }
+      const grouped = new Map();
+      for (const item of byKey.values()) {
+        if (!grouped.has(item.tk)) grouped.set(item.tk, []);
+        grouped.get(item.tk).push(item);
+      }
+      const finalLines = [COLS_42.join(";")];
+      for (const [, list] of grouped.entries()) {
+        list.sort((a, b) => a.qte - b.qte);
+        let prevQ = 0;
+        for (const it of list) {
+          const dq = Math.max(0, it.qte - prevQ);
+          it.row[8] = String(dq);
+          prevQ = it.qte;
+          finalLines.push(it.row.join(";"));
+        }
+      }
+      return finalLines.join("\n");
+    }
+
+    if (folderName === "carnet_ordres") {
+      const cleanCoLines = (raw) => {
+        const lines = raw.split(/\r?\n/).filter(l => l.trim().length > 0);
+        if (!lines.length) return { hdr: "", rows: [] };
+        const hdr = lines[0].trim();
+        const rows = lines.slice(1).filter(l => {
+          const u = l.toUpperCase();
+          if (u.includes(";SYS_MODE_CONFIG;")) return false;
+          if (/;Heure:\s*[0-9:]+\s*(;|$)/i.test(l)) return false;
+          return true;
+        });
+        return { hdr, rows };
+      };
+      const a = cleanCoLines(cleanL);
+      const b = cleanCoLines(cleanC);
+      const hdr = a.hdr || b.hdr;
+      const setRows = Array.from(new Set([...a.rows, ...b.rows]));
+      return hdr ? [hdr, ...setRows].join("\n") : cleanC;
+    }
+
+    // Synthese_cloture ou autre : retenir la version la plus riche et non tronquee
+    const linesL = cleanL.split(/\r?\n/).filter(l => l.trim().length > 0);
+    const linesC = cleanC.split(/\r?\n/).filter(l => l.trim().length > 0);
+    return (linesC.length >= linesL.length) ? cleanC : cleanL;
+  }
+
   window.telechargerToutHistoriqueBVMT = async function(){
     if(bulkRunning) return;
     const eng = window.__CH_DISK_ENGINE;
@@ -12507,29 +12782,49 @@ window.addEventListener("load", () => {
     for(const k of eng.META.keys()){ const clean = k.replace(/^Historique\//, ""); if(clean.startsWith("bourse_historique_reel/") || clean.startsWith("Synthese_cloture/")) filesSet.add(clean); }
     const allFiles = Array.from(filesSet).sort();
     if(!allFiles.length){ statusEl.textContent = "⚠️ Aucun fichier trouvé."; bulkRunning = false; setTimeout(() => { banner.style.display = "none"; }, 3500); return; }
-    let done = 0, total = allFiles.length, cursor = 0;
+    let done = 0, total = allFiles.length, cursor = 0, nbFusionnes = 0;
     async function worker(){
       while(cursor < total && !bulkAbort){
         const relPath = allFiles.at(cursor++);
         try {
-          let txt = await eng.lire(relPath); if(!txt || txt.length <= 10){ const r = await fetch("/bvmt_api/files/" + relPath.split("/").map(encodeURIComponent).join("/")); txt = r.ok ? await r.text() : ""; if(txt && txt.length > 10 && typeof eng.sauver === "function") await eng.sauver(relPath, txt); }
-          if(choice.dir && txt && txt.length > 10){
-            const parts = relPath.replace(/^Historique\//, "").split("/");
-            const folderName = parts.length >= 2 ? parts.at(0) : "bourse_historique_reel";
-            const fileName = parts.at(-1);
-            const subDir = await choice.dir.getDirectoryHandle(folderName, { create: true });
-            const fh = await subDir.getFileHandle(fileName, { create: true });
-            const w = await fh.createWritable();
-            await w.write(txt);
-            await w.close();
+          const parts = relPath.replace(/^Historique\//, "").split("/");
+          const folderName = parts.length >= 2 ? parts.at(0) : "bourse_historique_reel";
+          const fileName = parts.at(-1);
+          const localCacheTxt = await eng.lire(relPath);
+          const r = await fetch("/bvmt_api/files/" + relPath.split("/").map(encodeURIComponent).join("/") + "?t=" + Date.now());
+          const cloudTxt = r.ok ? await r.text() : "";
+          let diskExistingTxt = "";
+          let subDir = null;
+          if(choice.dir){
+            subDir = await choice.dir.getDirectoryHandle(folderName, { create: true });
+            try {
+              const fhExist = await subDir.getFileHandle(fileName, { create: false });
+              const fObj = await fhExist.getFile();
+              diskExistingTxt = await fObj.text();
+            } catch(_){}
+          }
+          const baseLocal = diskExistingTxt || localCacheTxt || "";
+          const bestTxt = __chArbitrerFusionCsvBulk(baseLocal, cloudTxt, folderName);
+          if(bestTxt && bestTxt.length > 10){
+            if(baseLocal && cloudTxt && bestTxt !== baseLocal && bestTxt !== cloudTxt) nbFusionnes++;
+            if(typeof eng.sauver === "function" && bestTxt !== localCacheTxt) await eng.sauver(relPath, bestTxt);
+            if(subDir){
+              const fh = await subDir.getFileHandle(fileName, { create: true });
+              const w = await fh.createWritable();
+              await w.write(bestTxt);
+              await w.close();
+            }
           }
         } catch(_){}
         done++; const pct = Math.round((done / total) * 100);
-        statusEl.textContent = `📥 Sync ${destLabel} : ${done}/${total} (${pct}%)`; fillEl.style.width = `${pct}%`;
+        statusEl.textContent = `⚖️ Arbitrage & Sync ${destLabel} : ${done}/${total} (${pct}%)`; fillEl.style.width = `${pct}%`;
       }
     }
     await Promise.all([worker(), worker(), worker()]);
-    statusEl.textContent = bulkAbort ? `⏹ Arrêté (${done}/${total} dans ${destLabel}).` : `✅ Terminé : ${total} fichiers dans ${destLabel} !`;
+    if(!bulkAbort && nbFusionnes > 0){
+      try { await fetch("/bvmt_api/dev_repair", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ repair_id: "sync_all_cloud" }) }); } catch(_){}
+    }
+    statusEl.textContent = bulkAbort ? `⏹ Arrêté (${done}/${total} dans ${destLabel}).` : `✅ Terminé : ${total} fichiers arbitrés dans ${destLabel} (${nbFusionnes} fusionnés/corrigés) !`;
     bulkRunning = false; setTimeout(() => { banner.style.display = "none"; }, 4000);
   };
 
@@ -15696,5 +15991,338 @@ html.ch-is-mobile-device #ch-time-scrubber-line {
 
 <!-- CH_MOBILE_V16_END -->
 
+
+<script id="ch-dir-hash-watcher">
+(function(){
+  if (window.__chDirHashWatcherInit) return;
+  window.__chDirHashWatcherInit = true;
+  let _lastKnownIdxHash = "";
+  let _busyIdxWatch = false;
+
+  setInterval(async () => {
+    if (_busyIdxWatch) return;
+    _busyIdxWatch = true;
+    try {
+      const r = await fetch('/bvmt_api/index?live=1&t=' + Date.now());
+      if (!r.ok) { _busyIdxWatch = false; return; }
+      const raw = await r.text();
+      let idx = null;
+      if (raw.trim().startsWith('{')) idx = JSON.parse(raw);
+      if (!idx) { _busyIdxWatch = false; return; }
+
+      const newHash = JSON.stringify(idx.hist || []) + "|" + JSON.stringify((idx.live || []).map(f => [f.Name, f.Length, f.Mtime]));
+      if (!_lastKnownIdxHash) {
+        _lastKnownIdxHash = newHash;
+        _busyIdxWatch = false;
+        return;
+      }
+      if (newHash !== _lastKnownIdxHash) {
+        _lastKnownIdxHash = newHash;
+        if (typeof construireSeancesDepuisListe === "function") {
+          const histList = construireSeancesDepuisListe(idx.hist || []);
+          const liveList = construireSeancesDepuisListe((idx.live || []).map(f => ({ ...f, Name: 'Cache_Live/' + String(f.Name || '').replace(/^Cache_Live\//, '') })));
+          liveList.forEach(ls => {
+            ls.est_live = true;
+            const iEx = histList.findIndex(s => s.date_iso === ls.date_iso);
+            if (iEx !== -1) histList[iEx] = ls;
+            else histList.unshift(ls);
+          });
+          histList.sort((a, b) => b.date_iso.localeCompare(a.date_iso));
+          seancesLocales = histList;
+
+          const hz = document.getElementById("selHorizon")?.value || "";
+          if (hz === "MULTI" && typeof window.chargerMultiSeances === "function") {
+            await window.chargerMultiSeances();
+          } else if ((hz === "SEANCE" || hz === "UNIQUE") && seancesLocales.length > 0) {
+            seancesLocales[0]._parsedCache = null;
+            if (typeof chargerDonnees === "function") {
+              await chargerDonnees(seancesLocales[0].date_iso, document.getElementById("selTicker")?.value || "", false);
+            }
+          }
+        }
+      }
+    } catch(_) {}
+    _busyIdxWatch = false;
+  }, 750);
+})();
+</script>
+
+
+<style id="ch-radar-multi-css">
+#ch-multi-live-radar-box {
+  position: fixed; top: 96px; right: 18px; z-index: 98; display: none;
+  flex-direction: column; gap: 5px; padding: 7px 11px 8px 11px; border-radius: 13px;
+  background: rgba(10, 15, 28, 0.94); border: 1.5px solid rgba(56, 189, 248, 0.45);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65); backdrop-filter: blur(8px);
+  color: #f8fafc; font-family: Consolas, monospace; cursor: grab; user-select: none; min-width: 315px;
+}
+body.theme-clair #ch-multi-live-radar-box {
+  background: rgba(255, 255, 255, 0.96); border-color: rgba(2, 132, 199, 0.45);
+  color: #0f172a; box-shadow: 0 8px 22px rgba(15, 23, 42, 0.16);
+}
+html.ch-multi-radar-on body #ch-multi-live-radar-box { display: flex !important; visibility: visible !important; opacity: 1 !important; }
+#ch-multi-live-radar-box .mrc-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.22); padding-bottom: 4px;
+}
+#mrcModeBtn {
+  height: 20px; padding: 0 7px; border-radius: 999px; border: 1px solid rgba(56, 189, 248, 0.55);
+  background: rgba(2, 132, 199, 0.22); color: #38bdf8; font-size: 10px; font-weight: 800; cursor: pointer; white-space: nowrap;
+}
+body.theme-clair #mrcModeBtn { background: rgba(2, 132, 199, 0.12); color: #0369a1; }
+#mrcStatusPill { padding: 1px 6px; border-radius: 999px; font-size: 9.5px; font-weight: 900; letter-spacing: 0.4px; white-space: nowrap; }
+#mrcStatusPill.open { background: rgba(16, 185, 129, 0.2); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.5); }
+#mrcStatusPill.closed { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.45); }
+body.theme-clair #mrcStatusPill.closed { color: #dc2626; }
+</style>
+<script id="ch-radar-multi-option">
+(function(){
+  if (window.__chRadarMultiOptInit) return;
+  window.__chRadarMultiOptInit = true;
+  const KEY_ON = "ch_radar_multi_enabled", KEY_MODE = "ch_radar_multi_submode", KEY_POS = "ch_mrc_box_pos";
+  let _busyMrcFetch = false;
+  const isRadarMultiOn = () => { try { return localStorage.getItem(KEY_ON) === "1"; } catch(_) { return false; } };
+  const getSubMode = () => { try { return localStorage.getItem(KEY_MODE) === "VALEUR" ? "VALEUR" : "RADAR"; } catch(_) { return "RADAR"; } };
+
+  function monterCompteurMultiAutonome() {
+    if (document.getElementById("ch-multi-live-radar-box")) return;
+    const box = document.createElement("div");
+    box.id = "ch-multi-live-radar-box";
+    box.title = "Observatoire Marché Live indépendant (Glisser pour déplacer)";
+    box.innerHTML = `
+      <div class="mrc-top">
+        <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+          <span style="width:22px;height:22px;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;background:#ffffff;border:1.5px solid rgba(56,189,248,0.65);flex-shrink:0;box-shadow:0 0 6px rgba(56,189,248,0.35);">
+            <img id="mrcLogo" alt="" style="width:19px;height:19px;object-fit:contain;display:none;" />
+            <span id="mrcLogoFb" style="font-size:9px;font-weight:900;color:#0f172a;">BV</span>
+          </span>
+          <span id="mrcTicker" style="font-weight:900;font-size:11.5px;letter-spacing:0.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:118px;">---</span>
+        </div>
+        <button type="button" id="mrcModeBtn">📡 Radar Live</button>
+        <span id="mrcStatusPill" class="closed">🔒 MARCHÉ FERMÉ</span>
+        <span id="mrcTime" style="font-size:10.5px;opacity:0.9;font-weight:700;">--:--:--</span>
+      </div>
+      <div class="rc-dials-row" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div class="ch-dial-side" style="flex:1;text-align:center;">
+          <span class="ch-dial-lbl">QTÉ DERN. OP.</span>
+          <span class="ch-dial-val-sub" id="mrcQte">0</span>
+          <span id="mrcQteTag" style="font-size:9px;font-weight:800;display:block;margin-top:1px;">---</span>
+        </div>
+        <div class="ch-dial-center" style="flex:1.2;text-align:center;">
+          <span class="ch-dial-lbl">DERNIER COURS</span>
+          <span class="ch-dial-val-main" id="mrcPrix">0.00 TND</span>
+        </div>
+        <div class="ch-dial-side" style="flex:1;text-align:center;">
+          <span class="ch-dial-lbl">MONTANT OP.</span>
+          <span class="ch-dial-val-sub" id="mrcMnt">0.00 TND</span>
+        </div>
+      </div>`;
+    document.body.appendChild(box);
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY_POS) || "null");
+      if (saved && typeof saved.left === "number") {
+        box.style.left = Math.max(6, Math.min(window.innerWidth - 330, saved.left)) + "px";
+        box.style.top = Math.max(6, Math.min(window.innerHeight - 90, saved.top)) + "px";
+        box.style.right = "auto";
+      }
+    } catch(_) {}
+    let dragging = false, sx = 0, sy = 0, sl = 0, st = 0;
+    box.addEventListener("pointerdown", (e) => {
+      if (e.target && e.target.closest("button")) return;
+      dragging = true; box.style.cursor = "grabbing";
+      const r = box.getBoundingClientRect(); sx = e.clientX; sy = e.clientY; sl = r.left; st = r.top;
+      box.style.left = sl + "px"; box.style.top = st + "px"; box.style.right = "auto";
+      try { box.setPointerCapture(e.pointerId); } catch(_) {}
+    });
+    box.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      box.style.left = Math.max(6, Math.min(window.innerWidth - box.offsetWidth - 6, sl + (e.clientX - sx))) + "px";
+      box.style.top = Math.max(6, Math.min(window.innerHeight - box.offsetHeight - 6, st + (e.clientY - sy))) + "px";
+    });
+    const stopDrag = () => {
+      if (!dragging) return; dragging = false; box.style.cursor = "grab";
+      try { localStorage.setItem(KEY_POS, JSON.stringify({ left: parseInt(box.style.left, 10), top: parseInt(box.style.top, 10) })); } catch(_) {}
+    };
+    box.addEventListener("pointerup", stopDrag); box.addEventListener("pointercancel", stopDrag);
+
+    const btnMode = document.getElementById("mrcModeBtn");
+    const syncBtnLabel = () => { btnMode.textContent = (getSubMode() === "VALEUR") ? "🎯 Valeur Live" : "📡 Radar Live"; };
+    syncBtnLabel();
+    btnMode.onclick = (e) => {
+      e.stopPropagation();
+      try { localStorage.setItem(KEY_MODE, (getSubMode() === "RADAR") ? "VALEUR" : "RADAR"); } catch(_) {}
+      syncBtnLabel(); if (typeof window.__mrcRefresh === "function") window.__mrcRefresh(true);
+    };
+  }
+  window.__mrcMonter = monterCompteurMultiAutonome;
+  window.__mrcState = { isRadarMultiOn, getSubMode, KEY_ON };
+})();
+</script>
+
+<script id="ch-radar-multi-logic">
+(function(){
+  if (window.__chRadarMultiLogicInit) return;
+  window.__chRadarMultiLogicInit = true;
+  let _busyMrcFetch = false;
+
+  function injectOptionDansAutres() {
+    const st = window.__mrcState; if (!st) return;
+    const btnAutres = document.getElementById("btnAutresMenu");
+    const panel = btnAutres && btnAutres.parentElement ? btnAutres.parentElement.querySelector(".ch-pop-panel") : null;
+    if (!panel || document.getElementById("chkRadarMultiMode")) return;
+    const row = document.createElement("div"); row.id = "rowRadarMultiMode"; row.className = "ch-pop-row";
+    const isMultiNow = (document.getElementById("selHorizon")?.value === "MULTI");
+    row.style.cssText = `display:${isMultiNow ? "flex" : "none"};align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-top:1px dashed rgba(148,163,184,0.25);margin-top:4px;`;
+    const lbl = document.createElement("label"); lbl.htmlFor = "chkRadarMultiMode";
+    lbl.style.cssText = "display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;cursor:pointer;color:inherit;margin:0;";
+    const chk = document.createElement("input"); chk.type = "checkbox"; chk.id = "chkRadarMultiMode"; chk.checked = st.isRadarMultiOn();
+    chk.style.cssText = "accent-color:#00E5FF;cursor:pointer;";
+    const txt = document.createElement("span"); txt.textContent = "📡 Compteur Radar (Multiséances)";
+    lbl.append(chk, txt); row.appendChild(lbl); panel.appendChild(row);
+    chk.addEventListener("change", () => {
+      try { localStorage.setItem(st.KEY_ON, chk.checked ? "1" : "0"); } catch(_) {}
+      synchroniserVisibiliteMulti(); if (chk.checked) rafraichirDonneesCompteurMulti(true);
+    });
+  }
+
+  function synchroniserVisibiliteMulti() {
+    const st = window.__mrcState; if (!st) return;
+    const isMulti = (document.getElementById("selHorizon")?.value === "MULTI");
+    const rowMenu = document.getElementById("rowRadarMultiMode");
+    if (rowMenu) rowMenu.style.display = isMulti ? "flex" : "none";
+    const actif = isMulti && st.isRadarMultiOn();
+    document.documentElement.classList.toggle("ch-multi-radar-on", actif);
+    if (actif && typeof window.__mrcMonter === "function") window.__mrcMonter();
+  }
+
+  async function rafraichirDonneesCompteurMulti(force) {
+    const st = window.__mrcState;
+    if (!st || !document.documentElement.classList.contains("ch-multi-radar-on") || (_busyMrcFetch && !force)) return;
+    _busyMrcFetch = true;
+    try {
+      const nowTn = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Tunis" }));
+      const hhmm = nowTn.getHours() * 100 + nowTn.getMinutes();
+      const isOpen = (nowTn.getDay() >= 1 && nowTn.getDay() <= 5 && hhmm >= 830 && hhmm <= 1415);
+      const pill = document.getElementById("mrcStatusPill");
+      if (pill) { pill.textContent = isOpen ? "🟢 LIVE" : "🔒 MARCHÉ FERMÉ"; pill.className = isOpen ? "open" : "closed"; }
+
+      const subMode = st.getSubMode();
+      const targetTk = (document.getElementById("selTicker")?.value || "").trim().toUpperCase();
+      const sToday = (typeof seancesLocales !== "undefined" && seancesLocales.length > 0) ? seancesLocales[0] : null;
+      let opTrouvee = null;
+      if (sToday && sToday.chemin && typeof parserLignesCsv === "function") {
+        const resp = await fetch("/bvmt_api/files/" + String(sToday.chemin).replace(/^\/+/, "") + "?t=" + Date.now(), { cache: "no-store" });
+        if (resp.ok) {
+          const parsed = parserLignesCsv(await resp.text());
+          if (parsed && Array.isArray(parsed.ops) && parsed.ops.length > 0) {
+            const opsList = (subMode === "VALEUR" && targetTk) ? parsed.ops.filter(o => String(o.ticker || "").trim().toUpperCase() === targetTk) : parsed.ops;
+            if (opsList.length > 0 && typeof trouverDerniereOpChrono === "function") opTrouvee = trouverDerniereOpChrono(opsList);
+          }
+        }
+      }
+      const tkEl = document.getElementById("mrcTicker"), tmEl = document.getElementById("mrcTime"), qtEl = document.getElementById("mrcQte"), tagEl = document.getElementById("mrcQteTag"), pxEl = document.getElementById("mrcPrix"), mnEl = document.getElementById("mrcMnt");
+      const mrcIm = document.getElementById("mrcLogo"), mrcFb = document.getElementById("mrcLogoFb");
+      const majLogoMrc = (nomTk) => {
+        if (!mrcIm || !mrcFb) return;
+        const clean = String(nomTk || "").trim();
+        mrcFb.textContent = clean ? clean.slice(0, 2).toUpperCase() : "BV";
+        if (clean && clean !== "MARCHÉ BVMT" && typeof window.getBvmtLogoUrls === "function") {
+          if (mrcIm.dataset.tk !== clean) {
+            mrcIm.dataset.tk = clean;
+            const u = window.getBvmtLogoUrls(clean);
+            mrcIm.onload = () => { mrcIm.style.display = "inline-block"; mrcFb.style.display = "none"; };
+            mrcIm.onerror = () => { mrcIm.style.display = "none"; mrcFb.style.display = "inline"; };
+            mrcIm.src = u.fallback;
+            const probe = new Image();
+            probe.onload = () => { if (probe.naturalWidth > 16) { mrcIm.src = u.primary; mrcIm.style.display = "inline-block"; mrcFb.style.display = "none"; } };
+            probe.src = u.primary;
+          }
+        } else {
+          mrcIm.style.display = "none"; mrcFb.style.display = "inline";
+        }
+      };
+      if (opTrouvee && opTrouvee.prix > 0) {
+        const n1 = opTrouvee.ticker || targetTk || "---"; if (tkEl) tkEl.textContent = n1; majLogoMrc(n1);
+        if (tmEl) tmEl.textContent = opTrouvee.heure || "--:--:--";
+        if (qtEl) qtEl.textContent = Number(opTrouvee.qte || 0).toLocaleString("fr-FR");
+        if (pxEl) pxEl.textContent = Number(opTrouvee.prix || 0).toFixed(2) + " TND";
+        if (mnEl) mnEl.textContent = (Number(opTrouvee.qte || 0) * Number(opTrouvee.prix || 0)).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TND";
+        if (tagEl) { const sn = String(opTrouvee.sens || "NEUTRE").toUpperCase(); tagEl.textContent = sn; tagEl.style.color = sn.includes("ACH") ? "#10b981" : (sn.includes("VEN") ? "#ef4444" : "#f59e0b"); }
+      } else {
+        const n2 = (subMode === "VALEUR" && targetTk) ? targetTk : "MARCHÉ BVMT"; if (tkEl) tkEl.textContent = n2; majLogoMrc(n2);
+        if (tmEl) tmEl.textContent = "--:--:--"; if (qtEl) qtEl.textContent = "0"; if (pxEl) pxEl.textContent = "0.00 TND"; if (mnEl) mnEl.textContent = "0.00 TND";
+        if (tagEl) { tagEl.textContent = isOpen ? "EN ATTENTE" : "FERMÉ"; tagEl.style.color = "#94a3b8"; }
+      }
+    } catch(_) {}
+    _busyMrcFetch = false;
+  }
+  window.__mrcRefresh = rafraichirDonneesCompteurMulti;
+
+  document.addEventListener("change", (e) => {
+    if (!e || !e.target) return;
+    if (e.target.id === "selHorizon") { synchroniserVisibiliteMulti(); if (e.target.value === "MULTI") rafraichirDonneesCompteurMulti(true); }
+    else if (e.target.id === "selTicker" && window.__mrcState?.getSubMode() === "VALEUR") rafraichirDonneesCompteurMulti(true);
+  });
+  setInterval(() => { injectOptionDansAutres(); synchroniserVisibiliteMulti(); rafraichirDonneesCompteurMulti(false); }, 450);
+})();
+</script>
+<script id="ch-gauge-skins-logic">
+(function(){
+  if (window.__chGaugeSkinsInit) return;
+  window.__chGaugeSkinsInit = true;
+  const KEY = "ch_gauge_skin_selected";
+
+  function appliquerSkin(val) {
+    if (!val || val === "defaut") {
+      document.documentElement.removeAttribute("data-ch-skin");
+    } else {
+      document.documentElement.setAttribute("data-ch-skin", val);
+    }
+  }
+
+  // Appliquer immediatement au chargement
+  try { appliquerSkin(localStorage.getItem(KEY) || "defaut"); } catch(_) {}
+
+  function injecterSelecteurSkinDansAutres() {
+    const btnAutres = document.getElementById("btnAutresMenu");
+    const panel = btnAutres && btnAutres.parentElement ? btnAutres.parentElement.querySelector(".ch-pop-panel") : null;
+    if (!panel || document.getElementById("selGaugeSkinMode")) return;
+
+    const row = document.createElement("div");
+    row.className = "ch-pop-row";
+    row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-top:1px dashed rgba(148,163,184,0.25);margin-top:4px;";
+
+    const lbl = document.createElement("span");
+    lbl.textContent = "🎨 Style Compteurs";
+    lbl.style.cssText = "font-size:12px;font-weight:700;white-space:nowrap;";
+
+    const sel = document.createElement("select");
+    sel.id = "selGaugeSkinMode";
+    sel.style.cssText = "height:24px;padding:0 6px;border-radius:6px;border:1px solid rgba(148,163,184,0.4);background:rgba(15,23,42,0.85);color:#f8fafc;font-size:11.5px;font-weight:700;cursor:pointer;";
+
+    const options = [
+      ["defaut", "✨ Verre (Défaut)"],
+      ["carbone-pro", "💎 Carbone Pro"],
+      ["fibre-carbone", "🏎 Fibre de Carbone"],
+      ["bois-noyer", "🪵 Texture Boisée"],
+      ["terminal-hft", "📟 Terminal HFT"],
+      ["marbre-or", "🏛 Marbre & Or"]
+    ];
+    options.forEach(([v, t]) => sel.add(new Option(t, v)));
+
+    try { sel.value = localStorage.getItem(KEY) || "defaut"; } catch(_) {}
+
+    sel.addEventListener("change", () => {
+      try { localStorage.setItem(KEY, sel.value); } catch(_) {}
+      appliquerSkin(sel.value);
+    });
+
+    row.append(lbl, sel);
+    panel.appendChild(row);
+  }
+
+  setInterval(injecterSelecteurSkinDansAutres, 600);
+})();
+</script>
 </body>
 </html>
