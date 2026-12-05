@@ -662,29 +662,89 @@ window.CH_DisqueLocal = (function() {
     });
   }
 
-  async function getOpfs() {
-    if (navigator.storage && navigator.storage.persist) {
-      try { await navigator.storage.persist(); } catch (_) {}
+  function estManifesteValide(manObj, refMetaMap) {
+    if (!manObj || typeof manObj !== "object" || Array.isArray(manObj)) return false;
+    const keys = Object.keys(manObj);
+    if (keys.length === 0) return false;
+    for (const k of keys) {
+      const e = manObj[k];
+      if (!e || typeof e !== "object" || !(Number(e.size) > 20)) return false;
+      if (refMetaMap && refMetaMap.has(k)) {
+        const srv = refMetaMap.get(k);
+        if (Number(srv.size) !== Number(e.size)) return false;
+      }
     }
+    if (refMetaMap && refMetaMap.size > 0) {
+      let matches = 0;
+      for (const k of refMetaMap.keys()) {
+        if (manObj[k] && Number(manObj[k].size) === Number(refMetaMap.get(k).size)) matches++;
+      }
+      if (matches === 0) return false;
+    }
+    return true;
+  }
+
+  async function recreerManifesteComplet(idxData) {
+    console.warn("[AUTO-HEAL MANIFEST] Défaillance détectée sur _manifest.json -> Reconstruction complète...");
+    LOCAL_MANIFEST = {};
+    MEM.clear();
+    try { await idbCsv("del", "_manifest"); } catch (_) {}
+    for (const dir of [userDir, opfsRoot]) {
+      if (!dir) continue;
+      try { await dir.removeEntry("_manifest.json"); } catch (_) {}
+    }
+    if (idxData && idxData.hist_meta) {
+      for (const [k, v] of Object.entries(idxData.hist_meta)) {
+        const clean = k.replace(/^\/+/, "");
+        if (v && Number(v.size) > 20) {
+          const entry = { size: Number(v.size), mtime: Number(v.mtime || Date.now()), hash: v.hash || "" };
+          LOCAL_MANIFEST[clean] = entry;
+          LOCAL_MANIFEST["Historique/" + clean] = entry;
+        }
+      }
+    }
+    await sauverManifeste();
+    try { await idbCsv("set", "_manifest", LOCAL_MANIFEST); } catch (_) {}
+    console.log("[AUTO-HEAL MANIFEST] Nouveau _manifest.json recréé avec " + Object.keys(LOCAL_MANIFEST).length + " entrées valides.");
+  }
+
+  async function getOpfs() {
     if (!opfsRoot && navigator.storage && navigator.storage.getDirectory) {
       try {
         opfsRoot = await navigator.storage.getDirectory();
         try {
           const fh = await opfsRoot.getFileHandle("_manifest.json");
-          LOCAL_MANIFEST = JSON.parse(await (await fh.getFile()).text()) || {};
-        } catch (_) {}
+          const rawTxt = await (await fh.getFile()).text();
+          const parsed = JSON.parse(rawTxt);
+          if (estManifesteValide(parsed, META)) {
+            LOCAL_MANIFEST = parsed;
+          } else {
+            await recreerManifesteComplet(null);
+          }
+        } catch (_) {
+          LOCAL_MANIFEST = {};
+        }
       } catch (_) {}
     }
-    if (!Object.keys(LOCAL_MANIFEST).length) {
-      const idbMan = await idbCsv("get", "_manifest");
-      if (idbMan) LOCAL_MANIFEST = idbMan;
+    if (!estManifesteValide(LOCAL_MANIFEST, META)) {
+      try {
+        const idbMan = await idbCsv("get", "_manifest");
+        if (estManifesteValide(idbMan, META)) {
+          LOCAL_MANIFEST = idbMan;
+        } else {
+          LOCAL_MANIFEST = {};
+        }
+      } catch (_) {
+        LOCAL_MANIFEST = {};
+      }
     }
     return opfsRoot;
   }
 
   async function sauverManifeste() {
+    if (!LOCAL_MANIFEST || typeof LOCAL_MANIFEST !== "object") LOCAL_MANIFEST = {};
     const json = JSON.stringify(LOCAL_MANIFEST);
-    for (const dir of [userDir, await getOpfs()]) {
+    for (const dir of [userDir, opfsRoot]) {
       if (!dir) continue;
       try {
         const fh = await dir.getFileHandle("_manifest.json", { create: true });
@@ -706,12 +766,21 @@ window.CH_DisqueLocal = (function() {
       META.set(clean, v);
       META.set("Historique/" + clean, v);
     }
+    if (!estManifesteValide(LOCAL_MANIFEST, META)) {
+      recreerManifesteComplet(idxData);
+    }
   }
 
   async function lire(relPath) {
     const clean = relPath.replace(/^\/+/, "");
     const srvMeta = META.get(clean);
     const locMeta = LOCAL_MANIFEST[clean];
+    const isStale = Boolean(srvMeta && locMeta && (Number(srvMeta.size) !== Number(locMeta.size) || Math.abs(Number(srvMeta.mtime || 0) - Number(locMeta.mtime || 0)) > 1));
+    if (isStale) {
+      MEM.delete(clean);
+      try { idbCsv("del", toSafeName(clean)); } catch (_) {}
+      delete LOCAL_MANIFEST[clean];
+    }
 
     if (MEM.has(clean)) {
       hits++; majBadge(); return MEM.get(clean);
@@ -1433,7 +1502,7 @@ body.theme-clair #chHudOrientBtn {
 }
 </style>
 <script id="ch-sync-zoom-and-logos">
-window.__CH_GET_INIT_X_ZOOM = function(bougies){ const hEl = document.getElementById("selHorizon"); const curH = hEl ? hEl.value : ""; if(window.__CH_SAVED_PERIOD_ZOOM && window.__CH_SAVED_PERIOD_ZOOM.horizon && window.__CH_SAVED_PERIOD_ZOOM.horizon !== curH){ window.__CH_SAVED_PERIOD_ZOOM = null; } if(!window.__CH_SAVED_PERIOD_ZOOM || !window.__CH_SAVED_PERIOD_ZOOM.hasX) return { start: 0, end: 100 };
+window.__CH_GET_INIT_X_ZOOM = function(bougies){ if(!window.__CH_USER_PICKED_PERIOD) return { start: 0, end: 100 }; const hEl = document.getElementById("selHorizon"); const curH = hEl ? hEl.value : ""; if(window.__CH_SAVED_PERIOD_ZOOM && window.__CH_SAVED_PERIOD_ZOOM.horizon && window.__CH_SAVED_PERIOD_ZOOM.horizon !== curH){ window.__CH_SAVED_PERIOD_ZOOM = null; } if(!window.__CH_SAVED_PERIOD_ZOOM || !window.__CH_SAVED_PERIOD_ZOOM.hasX) return { start: 0, end: 100 };
   const a = window.__CH_SAVED_PERIOD_ZOOM;
   if(!a || !a.hasX || !Array.isArray(bougies) || bougies.length < 3) return {};
   let s = a.pctStart, e = a.pctEnd;
@@ -4217,7 +4286,7 @@ document.getElementById('btnSimulerLive').onclick = async () => {
   dateSimul = { date_iso: sRef.date_iso, date_fr: sRef.date_fr };
   idxSimul = Math.min(5, opsSimul.length);
 
-  document.getElementById('btnSimulerLive').innerHTML = '&#9209; Stop Simul.';
+  if(document.getElementById('btnSimulerLive')) document.getElementById('btnSimulerLive').innerHTML = '&#9209; Stop Simul.';
   document.getElementById('badgeLive').style.display = 'inline-flex';
   if(document.getElementById('txtBadgeLive')) document.getElementById('txtBadgeLive').innerText = 'REPLAY ' + dateSimul.date_fr;
 
@@ -6489,7 +6558,7 @@ document.addEventListener("change", (e) => {
     <strong id="chDocTitle" style="font-size:13px;color:#38BDF8;">📄 Aperçu du document</strong>
     <div style="display:flex;gap:8px;align-items:center;">
       <a id="chDocDownloadBtn" href="#" download="" class="btn-action" style="padding:3px 10px;font-size:11px;text-decoration:none;border-color:#10B981;color:#10B981;">⬇️ Télécharger</a>
-      <button type="button" onclick="document.getElementById('chDocModal').classList.remove('open');document.getElementById('chDocBody').innerHTML='';" class="btn-action" style="padding:3px 10px;font-size:11px;">✕ Fermer</button>
+      <button type="button" onclick="document.getElementById('chDocModal').classList.remove('open');if(document.getElementById('chDocBody'))document.getElementById('chDocBody').innerHTML='';" class="btn-action" style="padding:3px 10px;font-size:11px;">✕ Fermer</button>
     </div>
   </div>
   <div id="chDocBody"></div>
@@ -13168,7 +13237,7 @@ window.addEventListener("load", () => {
     const hist = loadHistory();
     const fpsColor = s.fps >= 50 ? "#4ade80" : (s.fps >= 30 ? "#facc15" : "#f87171");
     const msColor = s.lastRenderMs <= 16 ? "#4ade80" : (s.lastRenderMs <= 45 ? "#facc15" : "#f87171");
-    document.getElementById("ch-perf-metrics").innerHTML = `
+    if(document.getElementById("ch-perf-metrics")) document.getElementById("ch-perf-metrics").innerHTML = `
       <div>FPS: <b style="color:${fpsColor}">${s.fps}</b> | Render: <b style="color:${msColor}">${s.lastRenderMs} ms</b> (max ${s.maxRenderMs}ms)</div>
       <div>Appels/s: <b>${s.setOptPerSec}</b> | Dessins: <b>${drawCount}</b> | DOM: <b>${s.domNodes}</b>${s.memMb !== null ? ` | RAM: <b>${s.memMb} Mo</b>` : ""}</div>
       <div style="color:#38bdf8;font-size:10px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Dernière action : <b>${s.action}</b></div>
