@@ -168,7 +168,7 @@ def _mac_frontal_loop():
         try:
             f_url = (os.environ.get("CH_FRONTAL_URL") or "").strip().rstrip("/")
             if f_url in ("", "https://hf.space", "http://hf.space"):
-                f_url = "https://hf.space"
+                f_url = "https://hafdev-ch-wavecandle.hf.space"
             f_tok = (os.environ.get("CH_INGEST_TOKEN") or "").strip()
             if f_url and f_tok:
                 req = _ur_mac_rt.Request(
