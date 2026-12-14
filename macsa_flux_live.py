@@ -167,6 +167,8 @@ def _mac_frontal_loop():
         pkt = _MAC_FRONTAL_Q.get()
         try:
             f_url = (os.environ.get("CH_FRONTAL_URL") or "").strip().rstrip("/")
+            if f_url in ("", "https://hf.space", "http://hf.space"):
+                f_url = "https://hf.space"
             f_tok = (os.environ.get("CH_INGEST_TOKEN") or "").strip()
             if f_url and f_tok:
                 req = _ur_mac_rt.Request(
@@ -178,7 +180,7 @@ def _mac_frontal_loop():
                 with _ur_mac_rt.urlopen(req, timeout=8.0) as r:
                     r.read(64)
         except Exception as _efp:
-            print(f"[FRONTAL-PUSH-ERR] {_efp}")
+            print(f"[FRONTAL-PUSH-ERR] ({f_url}/internal/ingest_delta) {_efp}")
         finally:
             _MAC_FRONTAL_Q.task_done()
 
