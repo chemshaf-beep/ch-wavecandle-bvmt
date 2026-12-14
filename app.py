@@ -1,3 +1,99 @@
+# === [TABLEAU_INDEX_ARCHITECTURE_DEBUT] ===
+# FICHIER : app.py | Serveur Cloud / Hugging Face Space (Sync GitHub, Lee-Ready, Regles BVMT, Reprise et API Web)
+# TOTAL   : 4663 lignes | 91 definitions principales (Recherche rapide : Ctrl+F [IDX-])
+# ----------------------------------------------------------------------------------------------------
+# [IDX-001] L123   : _filtered_stdout_write(s)
+# [IDX-002] L246   : decoder_prix_carnet(val_str)
+# [IDX-003] L280   : normaliser_heure_sbe(h_str)
+# [IDX-004] L292   : calculer_prix_execution_deduit(delta_qte, delta_vol, dernier)
+# [IDX-005] L309   : qualifier_sens_operation_etendu(prix_exec, p_achat_t1, type_achat_t1, p_vente_t1, type_vente_t1, ...)
+# [IDX-006] L351   : detecter_rafale_atp_continu(ticker, etat_cotation, heure_marche, ts_python_sec, prix_exec, ...)
+# [IDX-007] L385   : synchroniser_calendrier_bvmt(hist_dir)
+# [IDX-008] L441   : est_jour_ferie_bvmt(dt_obj)
+# [IDX-009] L463   : _secondes_sommeil_hors_seance()
+# [IDX-010] L481   : _enregistrer_mouvements_carnet_08h30(df_grille)
+# [IDX-011] L581   : _est_fenetre_active_bvmt()
+# [IDX-012] L589   : verifier_et_nettoyer_fichiers_veille(date_jour_actuelle)
+# [IDX-013] L624   : executer_purge_et_reinitialisation_seance_a_chaud(date_instant_pc)
+# [IDX-014] L743   : detecter_regime_horaire(date_obj)
+# [IDX-015] L775   : convert_num(val_str)
+# [IDX-016] L802   : _forcer_float_reprise(valeur_cellule)
+# [IDX-017] L835   : verifier_phase_par_groupe(heure_api_str, groupe_id, regime, action)
+# [IDX-018] L963   : calculer_alerte_seuil_bvmt(dernier_cours, cours_reference_veille, groupe_id, action_name, heure_machine_dt, ...)
+# [IDX-019] L1054  : exécuter_moteur_lee_ready(action, delta_qte, delta_vol, dernier_c, id_phase_t0, ...)
+# [IDX-020] L1181  : analyser_boucle_microstructure(df_final_cote, regime_actif, debut_calcul)
+# [IDX-021] L1531  : finaliser_matrice_et_propulser()
+# [IDX-022] L1749  : compiler_et_sauvegarder_fichiers(df_final_cote, df_final_ordonne, liste_phases, listes_microstructure, l_qte_a, ...)
+# [IDX-023] L1883  : sauvegarder_etat_RAM_disque()
+# [IDX-024] L1923  : boucle_background_aspiration_falcon()
+# [IDX-025] L1990  : executer_requete_sbe_marche_live()
+# [IDX-026] L2007  : restaurer_etat_RAM_depuis_coupure()
+# [IDX-027] L2043  : declencher_coupe_circuit_operateur(signum, frame)
+# [IDX-028] L2094  : recuperer_et_analyser()
+# [IDX-029] L2187  : Hospitalier_max_time(heure_str)
+# [IDX-030] L2198  : filtrer_et_unifier_dataframe_cote(df_actions, df_final_cote, regime_actif, debut_calcul)
+# [IDX-031] L2243  : _sync_lot_vers_hf_space(paires_rel_fp, msg)
+# [IDX-032] L2276  : _sync_vers_hf_space(rel, fp)
+# [IDX-033] L2298  : _sync_vers_repo_bvmt_principal(tk, headers, rel, b64)
+# [IDX-034] L2317  : _fusionner_lignes_csv(lignes_a, lignes_b)
+# [IDX-035] L2330  : _fusionner_ram_vers_seance()
+# [IDX-036] L2358  : _purger_anciens_fichiers_github(tk, repo, headers, max_jours_garder)
+# [IDX-037] L2392  : sync_github_cloud()
+# [IDX-038] L2481  : boucle_synchro_github()
+# [IDX-039] L2493  : HandlerStationCloud()
+# [IDX-040] L2599  : demarrer_serveur_web()
+# [IDX-041] L2602  : lancer_collecteur_bvmt()
+# [IDX-042] L2866  : _hf_gpu_ping()
+# [IDX-043] L2877  : log_diag_py(tag, msg)
+# [IDX-044] L2886  : _pull_historique_github_complet(force)
+# [IDX-045] L2954  : _generer_index_et_whitelist()
+# [IDX-046] L2989  : _boucle_index_cloud()
+# [IDX-047] L3029  : _creer_token_persistant(email)
+# [IDX-048] L3035  : _verifier_token_persistant(tk_val)
+# [IDX-049] L3051  : _charger_tokens_disque()
+# [IDX-050] L3063  : _sauver_tokens_disque(tokens_dict)
+# [IDX-051] L3086  : _restaurer_token_si_inconnu(tk_val)
+# [IDX-052] L3115  : _get_users_repo()
+# [IDX-053] L3118  : _pull_users_github()
+# [IDX-054] L3141  : _push_users_github()
+# [IDX-055] L3170  : _charger_users()
+# [IDX-056] L3181  : _sauver_users(db_obj)
+# [IDX-057] L3186  : _hash_pwd(email, pwd)
+# [IDX-058] L3191  : _verifier_pwd(email, pwd, stored_hash)
+# [IDX-059] L3205  : _envoyer_code_mail(dest_email, code_otp)
+# [IDX-060] L3243  : _rpc_register(payload_json)
+# [IDX-061] L3269  : _rpc_verify(payload_json)
+# [IDX-062] L3293  : _rpc_login(payload_json)
+# [IDX-063] L3309  : _get_live_dirs()
+# [IDX-064] L3318  : _sha256_fichier_rapide(fp, sz, mt_ms)
+# [IDX-065] L3331  : _construire_index()
+# [IDX-066] L3420  : _calculer_multi_rapide(ticker_cible)
+# [IDX-067] L3483  : _hf_data_cfg()
+# [IDX-068] L3488  : _sync_chat_depuis_github()
+# [IDX-069] L3515  : _push_fichier_gh(rel_gh_path, local_fp, commit_msg)
+# [IDX-070] L3542  : _get_pg_conn()
+# [IDX-071] L3549  : _init_pg_tables()
+# [IDX-072] L3584  : _pg_charger_users()
+# [IDX-073] L3602  : _pg_sauver_users(db_dict)
+# [IDX-074] L3621  : _pg_charger_messages()
+# [IDX-075] L3635  : _pg_sauver_messages(msgs)
+# [IDX-076] L3664  : _charger_messages_chat()
+# [IDX-077] L3697  : _sauver_messages_chat(msgs)
+# [IDX-078] L3718  : _enregistrer_media_direct(raw_url, orig_name)
+# [IDX-079] L3747  : _email_depuis_token(tk_val)
+# [IDX-080] L3755  : _lire_xlsx_table(fp_xlsx, max_rows)
+# [IDX-081] L3793  : _extraire_mini_apercu(mid)
+# [IDX-082] L3833  : _generer_miniature_pdf_b64(mid)
+# [IDX-083] L3869  : _clean_hf_print()
+# [IDX-084] L3880  : _enregistrer_capture_mobile_et_push(payload_json)
+# [IDX-085] L3952  : _rpc_data(payload_json)
+# [IDX-086] L4270  : _hf_reconstruire_memoire_depuis_csv(csv_path)
+# [IDX-087] L4298  : _hf_verifier_avant_push_github(csv_local_path, nb_lignes_github, cumul_github_dict)
+# [IDX-088] L4314  : _hf_executer_reprise_froid_github()
+# [IDX-089] L4333  : _hf_collecteur_leger_cycle(bearer_token)
+# [IDX-090] L4402  : _wal_exec_atomique(db_fp, fn_tx)
+# [IDX-091] L4431  : _importer_csv_vers_sqlite_wal(csv_path_ou_texte, nom_fichier)
+# === [TABLEAU_INDEX_ARCHITECTURE_FIN] ===
 from starlette.middleware import Middleware
 from starlette.middleware.cors import CORSMiddleware
 _PURGED_TEMP_LOGS = set()
@@ -77,7 +173,7 @@ os.makedirs(REPERTOIRE_JSON, exist_ok=True)
 DATE_JOUR_STR = datetime.date.today().strftime("%d%m%Y") 
 
 # Spécifications des endpoints d infrastructures Falcon et fichiers sources de simulation
-URL_API = "https://online.macsa.com.tn:8443/marketApi/sbe/market-report/11,12,13,32,33,99"
+URL_API = "https://trading.macsa.com.tn/marketApi/sbe/market-report/11,12,13,32,33,99"
 FICHIER_SIMULE_SOURCE = os.path.join(DOSSIER_SCRIPT, "SbeMarket-Data.csv") 
 
 # Matrice globale à plat lue par l ADODB d Excel toutes les 500 ms
@@ -135,6 +231,224 @@ ENTETES_HISTORIQUE_CSV = [
     "T1_Volume_Seance", "Date_Seance"
 ]
 
+# ==============================================================================
+# [CH-WAVECANDLE CORE ENGINE v2.0] - DECODEUR BVMT, ATP CONTINU 0.1s, REGLES & FERIES
+# ==============================================================================
+import json as _json_core
+import urllib.request as _urllib_req_core
+from datetime import datetime as _dt_core
+from zoneinfo import ZoneInfo as _ZI_core
+
+TZ_TUNIS_CORE = _ZI_core("Africa/Tunis")
+JOURS_FERIES_BVMT_CACHE = set()
+_RAFALES_ATP_MEMOIRE = {}
+
+def decoder_prix_carnet(val_str):
+    """
+    Dissocie strictement le prix numérique pur (float >= 0.0, sans -1.0 ni -2.0)
+    et le type d'ordre BVMT explicite (LIMITE, ATP, OUV, MO, MPO, TAL, APP, VIDE).
+    """
+    try:
+        if val_str is None or (isinstance(val_str, float) and val_str != val_str):
+            return 0.0, "VIDE"
+        v = str(val_str).strip().upper()
+        if not v or v in ("-", "NAN", "NONE", "NULL"):
+            return 0.0, "VIDE"
+        if "ATP" in v:
+            return 0.0, "ATP"
+        if "OUV" in v:
+            return 0.0, "OUV"
+        if "MPO" in v:
+            return 0.0, "MPO"
+        if v in ("MO", "MP") or "MARCHE" in v:
+            return 0.0, "MO"
+        if "TAL" in v:
+            return 0.0, "TAL"
+        if "APP" in v or "BLOC" in v:
+            return 0.0, "APP"
+        if any(k in v for k in ("CONTINU", "RESERV", "GEL", "FIXING", "SUSPENDU", "ATTENTE", "FERME", "VEILLE", "CLOTURE")):
+            return 0.0, "VIDE"
+        v_clean = re.sub(r'[\s\xa0\u202f]', '', v).replace(',', '.')
+        m = re.search(r"[-+]?\d*\.\d+|\d+", v_clean)
+        if m:
+            px = float(m.group())
+            return (px, "LIMITE") if px > 0.0 else (0.0, "VIDE")
+        return 0.0, "VIDE"
+    except Exception:
+        return 0.0, "VIDE"
+
+def normaliser_heure_sbe(h_str):
+    """Convertit HHMMSS (ex: 083000, 121211) en HH:MM:SS."""
+    s = re.sub(r'\D', '', str(h_str or ""))
+    if len(s) >= 6:
+        s = s[:6]
+        return f"{s[0:2]}:{s[2:4]}:{s[4:6]}"
+    if len(s) == 5:
+        s = s.zfill(6)
+        return f"{s[0:2]}:{s[2:4]}:{s[4:6]}"
+    m = re.search(r'(\d{2}:\d{2}:\d{2})', str(h_str or ""))
+    return m.group(1) if m else _dt_core.now(TZ_TUNIS_CORE).strftime("%H:%M:%S")
+
+def calculer_prix_execution_deduit(delta_qte, delta_vol, dernier):
+    """
+    Règle exacte : si delta_vol / delta_qte != dernier (avec delta_qte > 0 et delta_vol > 0),
+    retourne round(delta_vol / delta_qte, 3), sinon dernier.
+    """
+    try:
+        dq = float(delta_qte or 0.0)
+        dv = float(delta_vol or 0.0)
+        dn = float(dernier or 0.0)
+        if dq > 0.0 and dv > 0.0:
+            vwap_tick = round(dv / dq, 3)
+            if abs(vwap_tick - dn) > 1e-5:
+                return vwap_tick
+        return round(dn, 3)
+    except Exception:
+        return float(dernier or 0.0)
+
+def qualifier_sens_operation_etendu(prix_exec, p_achat_t1, type_achat_t1, p_vente_t1, type_vente_t1, prev_dernier, dernier_sens="EXECUTION"):
+    """
+    Qualification complète intégrant ATP/MO/MPO, OUV, Carnet LIMITE et Tick Rule
+    (après inversion miroir : Achat = Bid, Vente = Ask).
+    """
+    ordres_marche = ("ATP", "MO", "MPO")
+    a_marche = type_achat_t1 in ordres_marche
+    v_marche = type_vente_t1 in ordres_marche
+
+    if a_marche and not v_marche:
+        return "ACHAT"
+    if v_marche and not a_marche:
+        return "VENTE"
+    if a_marche and v_marche:
+        if prix_exec > prev_dernier + 1e-6:
+            return "ACHAT"
+        if prix_exec < prev_dernier - 1e-6:
+            return "VENTE"
+        return "EXECUTION_ATP"
+
+    if type_achat_t1 == "OUV" and type_vente_t1 != "OUV":
+        return "ACHAT"
+    if type_vente_t1 == "OUV" and type_achat_t1 != "OUV":
+        return "VENTE"
+    if type_achat_t1 == "OUV" and type_vente_t1 == "OUV":
+        if prix_exec > prev_dernier + 1e-6:
+            return "ACHAT"
+        if prix_exec < prev_dernier - 1e-6:
+            return "VENTE"
+        return "FIXING"
+
+    if p_vente_t1 > 0.0 and prix_exec >= p_vente_t1 - 1e-6:
+        return "ACHAT"
+    if p_achat_t1 > 0.0 and prix_exec <= p_achat_t1 + 1e-6:
+        return "VENTE"
+
+    if prix_exec > prev_dernier + 1e-6:
+        return "ACHAT"
+    if prix_exec < prev_dernier - 1e-6:
+        return "VENTE"
+    return dernier_sens if dernier_sens in ("ACHAT", "VENTE") else "EXECUTION"
+
+def detecter_rafale_atp_continu(ticker, etat_cotation, heure_marche, ts_python_sec, prix_exec, delta_qte, prev_qt_achat, prev_qt_vente, sens):
+    """
+    Détecte un ordre ATP exécuté directement en continu (Etat == 5) à 0.1s :
+    - Signature A : balayage multi-limites en < 0.1s (delta_qte > Qt_carnet_t-1)
+    - Signature B : rafale sub-seconde monotone sur la même Heure_Marche (fenêtre <= 0.6s)
+    """
+    if str(etat_cotation).strip() != "5" or delta_qte <= 0:
+        return sens, ""
+
+    if sens == "ACHAT" and prev_qt_vente > 0 and delta_qte > prev_qt_vente:
+        rid = f"ATP_{ticker}_{heure_marche.replace(':', '')}"
+        _RAFALES_ATP_MEMOIRE[ticker] = {"ts": ts_python_sec, "hm": heure_marche, "prix": prix_exec, "sens": sens, "id": rid}
+        return "BALAYAGE_ATP_ACHAT", rid
+    if sens == "VENTE" and prev_qt_achat > 0 and delta_qte > prev_qt_achat:
+        rid = f"ATP_{ticker}_{heure_marche.replace(':', '')}"
+        _RAFALES_ATP_MEMOIRE[ticker] = {"ts": ts_python_sec, "hm": heure_marche, "prix": prix_exec, "sens": sens, "id": rid}
+        return "BALAYAGE_ATP_VENTE", rid
+
+    prev_r = _RAFALES_ATP_MEMOIRE.get(ticker)
+    if prev_r and (prev_r["hm"] == heure_marche or (ts_python_sec - prev_r["ts"]) <= 0.6):
+        if sens == "ACHAT" and prix_exec > prev_r["prix"] + 1e-6:
+            rid = prev_r["id"]
+            _RAFALES_ATP_MEMOIRE[ticker] = {"ts": ts_python_sec, "hm": heure_marche, "prix": prix_exec, "sens": "ACHAT", "id": rid}
+            return "EXECUTION_ATP_ACHAT", rid
+        if sens == "VENTE" and prix_exec < prev_r["prix"] - 1e-6:
+            rid = prev_r["id"]
+            _RAFALES_ATP_MEMOIRE[ticker] = {"ts": ts_python_sec, "hm": heure_marche, "prix": prix_exec, "sens": "VENTE", "id": rid}
+            return "EXECUTION_ATP_VENTE", rid
+
+    rid_init = f"ATP_{ticker}_{heure_marche.replace(':', '')}"
+    _RAFALES_ATP_MEMOIRE[ticker] = {"ts": ts_python_sec, "hm": heure_marche, "prix": prix_exec, "sens": sens, "id": rid_init}
+    return sens, ""
+registre_reservation_groupe11 = {}
+
+def synchroniser_calendrier_bvmt(hist_dir=None):
+    """Télécharge et met en cache le calendrier officiel des jours fériés tunisiens (BVMT + API TN)."""
+    global JOURS_FERIES_BVMT_CACHE
+    annee = _dt_core.now(TZ_TUNIS_CORE).year
+    cache_path = os.path.join(hist_dir, "jours_feries_bvmt.json") if hist_dir else "jours_feries_bvmt.json"
+    dates_trouvees = set()
+
+    if os.path.exists(cache_path):
+        try:
+            with open(cache_path, "r", encoding="utf-8") as f:
+                data = _json_core.load(f)
+                dates_trouvees.update(data.get("dates", []))
+        except Exception:
+            pass
+
+    for y in (annee, annee + 1):
+        for mm_dd in ("01-01", "03-20", "04-09", "05-01", "07-25", "08-13", "10-15", "12-17"):
+            dates_trouvees.add(f"{y}-{mm_dd}")
+
+    try:
+        req = _urllib_req_core.Request(
+            f"https://nager.at{annee}/TN",
+            headers={"User-Agent": "Mozilla/5.0"}
+        )
+        with _urllib_req_core.urlopen(req, timeout=6) as resp:
+            items = _json_core.loads(resp.read().decode("utf-8", errors="ignore"))
+            for it in items:
+                if it.get("date"):
+                    dates_trouvees.add(str(it["date"])[:10])
+    except Exception:
+        pass
+
+    try:
+        req_bvmt = _urllib_req_core.Request(
+            "https://bvmt.com.tn",
+            headers={"User-Agent": "Mozilla/5.0"}
+        )
+        with _urllib_req_core.urlopen(req_bvmt, timeout=6) as resp:
+            html_bvmt = resp.read().decode("utf-8", errors="ignore")
+            for m in re.findall(r'(\d{2})/(\d{2})/(\d{4})', html_bvmt):
+                dates_trouvees.add(f"{m[2]}-{m[1]}-{m[0]}")
+    except Exception:
+        pass
+
+    JOURS_FERIES_BVMT_CACHE = dates_trouvees
+    try:
+        if hist_dir and os.path.isdir(hist_dir):
+            with open(cache_path, "w", encoding="utf-8") as f:
+                _json_core.dump({
+                    "updated_at": _dt_core.now(TZ_TUNIS_CORE).isoformat(),
+                    "dates": sorted(dates_trouvees)
+                }, f, indent=2, ensure_ascii=False)
+    except Exception:
+        pass
+    return sorted(dates_trouvees)
+
+def est_jour_ferie_bvmt(dt_obj=None):
+    if dt_obj is None:
+        dt_obj = _dt_core.now(TZ_TUNIS_CORE)
+    if not JOURS_FERIES_BVMT_CACHE:
+        synchroniser_calendrier_bvmt(os.path.join(os.path.dirname(os.path.abspath(__file__)), "Historique"))
+    return dt_obj.strftime("%Y-%m-%d") in JOURS_FERIES_BVMT_CACHE
+
+# ==============================================================================
+
+
+
 # Allocation des registres de transition glissante en mémoire vive
 cumul_qte_achat, cumul_vol_achat = {}, {}
 cumul_qte_vente, cumul_vol_vente = {}, {}
@@ -149,7 +463,7 @@ historique_dernier_cours, historique_phase_precedente = {}, {}
 def _secondes_sommeil_hors_seance():
     _tz_tn = datetime.timezone(datetime.timedelta(hours=1))
     _n = datetime.datetime.now(_tz_tn)
-    if _n.weekday() >= 5:
+    if _n.weekday() >= 5 or est_jour_ferie_bvmt():
         return 1800
     _sec_jour = _n.hour * 3600 + _n.minute * 60 + _n.second
     _cible_08h = 8 * 3600 - 2
@@ -171,7 +485,7 @@ def _enregistrer_mouvements_carnet_08h30(df_grille):
             return
         tz_tn = datetime.timezone(datetime.timedelta(hours=1))
         now_tn = datetime.datetime.now(tz_tn)
-        if now_tn.weekday() >= 5:
+        if now_tn.weekday() >= 5 or est_jour_ferie_bvmt():
             return
         h_pc = now_tn.strftime("%H:%M:%S")
         # Fenetre active : des 08:30:00 jusqu'a 15:00:00 (Tunis)
@@ -267,7 +581,7 @@ def _enregistrer_mouvements_carnet_08h30(df_grille):
 def _est_fenetre_active_bvmt():
     _tz_tn = datetime.timezone(datetime.timedelta(hours=1))
     _n = datetime.datetime.now(_tz_tn)
-    if _n.weekday() >= 5:
+    if _n.weekday() >= 5 or est_jour_ferie_bvmt():
         return False
     _mins = _n.hour * 60 + _n.minute
     return 480 <= _mins <= 901
@@ -468,8 +782,8 @@ def convert_num(val_str):
             return 0.0
             
         v = str(val_str).strip().upper()
-        if "ATP" in v: return -1.0
-        if "OUV" in v: return -2.0
+        if "ATP" in v or "OUV" in v or "MPO" in v or "TAL" in v: return 0.0
+        if v in ("MO", "MP"): return 0.0
         
         # Coupe-circuit sémantique pour interdire le traitement arithmétique des phases
         if any(keyword in v for keyword in ["CONTINU", "RESERV", "GEL", "FIXING", "SUSPENDU", "ATTENTE", "MARCHE", "FERME", "VEILLE", "CLOTURE"]):
@@ -482,7 +796,7 @@ def convert_num(val_str):
         if match_float:
             return float(match_float.group())
         return 0.0
-    except:
+    except Exception:
         return 0.0
 
 def _forcer_float_reprise(valeur_cellule):
@@ -494,7 +808,7 @@ def _forcer_float_reprise(valeur_cellule):
     try: 
         str_nettoye = str(valeur_cellule).replace(" ", "").replace(",", ".").strip()
         return float(str_nettoye)
-    except: 
+    except Exception:
         return 0.0
 # ==============================================================================
 # 🦅 STATION QUANTITATIVE MAC SA : NOYAU ANALYTIQUE MICROSTRUCTUREL REEL LIVE
@@ -523,7 +837,7 @@ def verifier_phase_par_groupe(heure_api_str, groupe_id, regime, action=None):
     Détermine la phase théorique du marché selon le groupe de cotation et le calendrier.
     🎯 SCELLAGE DE L'ÉTAT 0 : À partir de 15h00, coupe-circuit nocturne strict engagé.
     """
-    if datetime.datetime.now().weekday() >= 5 and MODE_PRODUCTION:
+    if datetime.datetime.now().weekday() >= 5 or est_jour_ferie_bvmt() and MODE_PRODUCTION:
         return 0, "WEEK-END Marche ferme (Samedi/Dimanche)", "00:00:00"
     
     
@@ -745,10 +1059,7 @@ def exécuter_moteur_lee_ready(action, delta_qte, delta_vol, dernier_c, id_phase
         cmp_officiel_marche = dernier_c
 
     # Calcul du prix d exécution pondéré réel de l opération (Delta Vol / Delta Qte)
-    if delta_qte > 0 and delta_vol > 0:
-        prix_execution_reel = round(delta_vol / delta_qte, 3)
-    else:
-        prix_execution_reel = dernier_c
+    prix_execution_reel = calculer_prix_execution_deduit(delta_qte, delta_vol, dernier_c)
 
     nature_ms = "NEUTRE"
     t1 = registre_RAM_t_moins_1.get(action, {})
@@ -948,7 +1259,7 @@ def analyser_boucle_microstructure(df_final_cote, regime_actif, debut_calcul):
             try:
                 digit_brut = re.sub(r'[^\d]', '', code_brut_api_texte)
                 state_num_physique_brut = int(digit_brut) if digit_brut != "" else int(row.get("Etat_Num", 5))
-            except:
+            except Exception:
                 state_num_physique_brut = 5
 
             state_reg_theorique, phase_reg, heure_cible_phase = verifier_phase_par_groupe(heure_marche_active_titre, groupe_attribue, regime_actif, action)
@@ -1074,6 +1385,10 @@ def analyser_boucle_microstructure(df_final_cote, regime_actif, debut_calcul):
             else:
                 est_carnet_modifie = False
 
+            # Règle universelle : avant 08:30:00, toute heure marché >= 14:20:00 est un résidu de clôture de la veille (mise à jour T1 uniquement)
+            if time.strftime('%H:%M:%S') < "08:30:00" and str(heure_brute_titre).strip() >= "14:20:00":
+                registre_RAM_t_moins_1[action] = dict(row)
+                continue
             if (delta_qte > 0 and dernier_c > 0) or est_carnet_modifie:
                 if delta_qte > 0 and dernier_c > 0:
                     a_trouve_un_trade, courbe_txt, la_action = exécuter_moteur_lee_ready(
@@ -1192,7 +1507,7 @@ if 'REGIME_ACTIF_SIMU' not in globals():
     try:
         # On utilise votre fonction de la Partie 7 pour fixer le flag au démarrage
         REGIME_ACTIF_SIMU = detecter_regime_horaire(datetime.date.today())
-    except:
+    except Exception:
         # En cas d'appel précoce avant lecture de la fonction, repli d'usine
         REGIME_ACTIF_SIMU = "HIVER"
 
@@ -1286,15 +1601,28 @@ def finaliser_matrice_et_propulser(**kwargs):
                     l_cmp_diff.append(round(abs(l_diff_vol[i]) / denom_loc, 3))
                 else:
                     l_cmp_diff.append(l_dernier[i])
-            except:
+            except Exception:
                 l_cmp_diff.append(l_dernier[i])
                 
-        df_final["Diff_Qte_Nette"] = l_diff_qte
-        df_final["Diff_Vol_Nette"] = l_diff_vol
-        df_final["CMP_Diff_Nette"] = l_cmp_diff
+        def _align_col(vals, n, pad=0):
+            if hasattr(vals, "tolist"):
+                vals = vals.tolist()
+            elif not isinstance(vals, (list, tuple)):
+                return [vals] * n
+            else:
+                vals = list(vals)
+            if len(vals) == n:
+                return vals
+            if len(vals) > n:
+                return vals[:n]
+            return vals + [pad] * (n - len(vals))
+        _n_rows = len(df_final)
+        df_final["Diff_Qte_Nette"] = _align_col(l_diff_qte, _n_rows, 0)
+        df_final["Diff_Vol_Nette"] = _align_col(l_diff_vol, _n_rows, 0.0)
+        df_final["CMP_Diff_Nette"] = _align_col(l_cmp_diff, _n_rows, 0.0)
         df_final["Spread_Millimes"] = ((df_final["Vente"] - df_final["Achat"]) * 1000).fillna(0).astype(int)
-        df_final["Spread_Pourcent"] = l_spread_p
-        df_final["Imbalance_Carnet"] = l_imbalance_c
+        df_final["Spread_Pourcent"] = _align_col(l_spread_p, _n_rows, 0.0)
+        df_final["Imbalance_Carnet"] = _align_col(l_imbalance_c, _n_rows, 0.0)
         
         l_tendance_veille = []
         l_tendance_ouv = []
@@ -1303,21 +1631,21 @@ def finaliser_matrice_et_propulser(**kwargs):
             ref_ouv = l_ouverture[i] if l_ouverture[i] > 0 else l_cloture[i]
             l_tendance_ouv.append("HAUSSE/OUV" if l_dernier[i] > ref_ouv else ("BAISSE/OUV" if l_dernier[i] < ref_ouv else "STABLE/OUV"))
             
-        df_final["Tendance_Veille"] = l_tendance_veille
-        df_final["Tendance_Ouverture"] = l_tendance_ouv
+        df_final["Tendance_Veille"] = _align_col(l_tendance_veille, _n_rows, "STABLE/VEILLE")
+        df_final["Tendance_Ouverture"] = _align_col(l_tendance_ouv, _n_rows, "STABLE/OUV")
         
         heures_reprise_dynamiques = []
-        for idx_act, act_name in enumerate(LISTE_VALEURS_UNIFIEES):
+        for _idx_act, act_name in enumerate(LISTE_VALEURS_UNIFIEES):
             info_gel_act = registre_reservation_groupe11.get(act_name, {})
             if info_gel_act.get("en_gel") and info_gel_act.get("fin_gel_dt"):
                 heures_reprise_dynamiques.append(info_gel_act["fin_gel_dt"].strftime("%H:%M:%S"))
             else:
                 heures_reprise_dynamiques.append(heure_cible_phase if heure_cible_phase else "00:00:00")
                 
-        df_final["Heure_Reprise_Calcul"] = heures_reprise_dynamiques
-        df_final["Phase_Reglementaire"] = liste_phases
-        df_final["Nature_Operation"] = listes_microstructure
-        df_final["Volatiles_Alertes"] = liste_volatiles
+        df_final["Heure_Reprise_Calcul"] = _align_col(heures_reprise_dynamiques, _n_rows, "00:00:00")
+        df_final["Phase_Reglementaire"] = _align_col(liste_phases, _n_rows, "")
+        df_final["Nature_Operation"] = _align_col(listes_microstructure, _n_rows, "")
+        df_final["Volatiles_Alertes"] = _align_col(liste_volatiles, _n_rows, "")
         df_final["Etat calculé"] = l_etat_calcule_systeme
         df_final["Heure calculée"] = l_heure_calculee_pc
 
@@ -1343,7 +1671,7 @@ def finaliser_matrice_et_propulser(**kwargs):
         ORDRE_COLONNES_VERROUILLES = [
             "SbeMarket SheetValeur", "Etat", "Qt. A", "Achat", "Vente", "Qt.V", "Clôture", "CTO", "VTO", "Ouverture", 
             "Dernier", "Var.", "CMP", "Qté", "Volume", "P. Haut", "P. Bas", "Seuil.S. Haut", "Seuil.S. Bas", "Seuil.D. Haut", 
-            "Seuil.D. Bas", "Cumul_Qte_Achat", "Cumul_Vol_Achat", "Cumul_Qte_Vente", "Cumul_Vol_Vente", 
+            "Seuil.D. Bas", "Heure", "Cumul_Qte_Achat", "Cumul_Vol_Achat", "Cumul_Qte_Vente", "Cumul_Vol_Vente", 
             "Diff_Qte_Nette", "Diff_Vol_Nette", "CMP_Diff_Nette", "Spread_Millimes", "Spread_Pourcent", "Imbalance_Carnet", 
             "Phase_Reglementaire", "Nature_Operation", "Tendance_Veille", "Tendance_Ouverture", "Heure_Reprise_Calcul", "Volatiles_Alertes",
             "Etat calculé", "Heure calculée"
@@ -1431,7 +1759,7 @@ def compiler_et_sauvegarder_fichiers(df_final_cote, df_final_ordonne, liste_phas
             str_achat = df_final_ordonne['Achat'].astype(str).str.cat()
             str_vente = df_final_ordonne['Vente'].astype(str).str.cat()
             empreinte_actuelle = f"{str_dernier}_{str_qte}_{str_achat}_{str_vente}"
-        except:
+        except Exception:
             empreinte_actuelle = str(heure_ticker_brut)
 
         empreinte_precedente = historique_phase_precedente.get("EMPREINTE_GRILLE_RAM", "")
@@ -1444,8 +1772,8 @@ def compiler_et_sauvegarder_fichiers(df_final_cote, df_final_ordonne, liste_phas
                 with open(FICHIER_TEXTE_GRILLE, "w", encoding="utf-8-sig", errors="replace") as f_grille:
                     df_final_ordonne[ORDRE_COLONNES_VERROUILLES].to_csv(f_grille, sep="\t", index=False, lineterminator="\n")
                     _enregistrer_mouvements_carnet_08h30(df_final_ordonne[ORDRE_COLONNES_VERROUILLES])
-            except:
-                pass
+            except Exception as _ex_g0830:
+                print(f"[?? GRILLE-08H30-ERR] {_ex_g0830}", flush=True)
 
         # Journalisation au fil de l'eau du grand livre de séance (BLOQUÉE LE WEEK-END EN PRODUCTION)
         if registre_transactions_RAM:
@@ -1537,7 +1865,8 @@ def compiler_et_sauvegarder_fichiers(df_final_cote, df_final_ordonne, liste_phas
         temps_execution_ms = (time.perf_counter_ns() - debut_calcul) / 1_000_000
         etat_console = "WEEK-END (Veille)" if (not est_un_jour_ouvrable and MODE_PRODUCTION) else "Base de données RAM: OK"
         trame_console = f"[*] [PC: {heure_systeme_actuelle}] | BVMT: {heure_ticker_brut} | Noyau: {temps_execution_ms:.1f}ms | {etat_console}"
-        sys.stdout.write(f"\r{trame_console.ljust(110)[:110]}\x1b[K")
+        largeur_max = max(40, shutil.get_terminal_size((100, 20)).columns - 1)
+        sys.stdout.write(f"\r{trame_console[:largeur_max].ljust(largeur_max)}")
         sys.stdout.flush()
 
         # Sauvegarde JSON de l'état RAM (BLOQUÉE LE WEEK-END EN PRODUCTION)
@@ -1692,7 +2021,7 @@ def restaurer_etat_RAM_depuis_coupure():
                     try:
                         val_str = str(v).replace("[", "").replace("]", "").replace(",", ".").strip()
                         dico_propre[str(k).strip()] = float(val_str) if "." in val_str else int(float(val_str))
-                    except:
+                    except Exception:
                         dico_propre[str(k).strip()] = 0.0
                 return dico_propre
 
@@ -1733,14 +2062,18 @@ def declencher_coupe_circuit_operateur(signum, frame):
                     print(f"[*] [🛡️ SÉCURITÉ REPRISE] Journal d'activité sauvegardé sur disque dur C:.")
                 except Exception as _e_sec_csv: print(f"[⚠️ ERR-HISTO-SEANCE] {_e_sec_csv}", flush=True)
             else:
-                try: os.remove(FICHIER_HISTO_RAMDISK)
-                except: pass
+                try:
+                    os.remove(FICHIER_HISTO_RAMDISK)
+                except Exception as _ex_rm_ram:
+                    print(f"[?? RM-RAMDISK-ERR] {_ex_rm_ram}", flush=True)
                 print(f"[*] [🗑️ NETTOYAGE SIMU] Cache CSV virtuel purgé.")
                 
         if not MODE_PRODUCTION:
             if os.path.exists(FICHIER_ETAT_RAM):
-                try: os.remove(FICHIER_ETAT_RAM)
-                except: pass
+                try:
+                    os.remove(FICHIER_ETAT_RAM)
+                except Exception as _ex_rm_et:
+                    print(f"[?? RM-ETAT-RAM-ERR] {_ex_rm_et}", flush=True)
             print(r"[*] [🏁] FIN DE SCÉNARIO VIRTUEL : 100% de la mémoire de Place effacée du cache.")
 
         est_jour_ouvre_arret = datetime.datetime.now().weekday() < 5
@@ -1748,7 +2081,8 @@ def declencher_coupe_circuit_operateur(signum, frame):
 
             sauvegarder_etat_RAM_disque()
             
-    except: pass
+    except Exception as _ex_exit:
+        print(f"[?? EXIT-SAVE-ERR] {_ex_exit}", flush=True)
     os._exit(0)
 
 
@@ -1784,7 +2118,7 @@ def recuperer_et_analyser():
                     px_ref_veille = convert_num(df_master_ram_cote.loc[tk_fill, "Clôture"])
                     if px_ref_veille <= 0:
                         px_ref_veille = convert_num(df_master_ram_cote.loc[tk_fill, "Dernier"])
-                except:
+                except Exception:
                     px_ref_veille = 0.0
             
             # Fallback d'usine historique indexé par instrument réel
@@ -1978,8 +2312,8 @@ def _sync_vers_repo_bvmt_principal(tk, headers, rel, b64):
         req_b = urllib.request.Request(api_bvmt, data=json.dumps(body_b).encode("utf-8"), headers=headers, method="PUT")
         with urllib.request.urlopen(req_b, timeout=15):
             pass
-    except Exception:
-        pass
+    except Exception as _ex_b:
+        print(f"[?? GH-BLOB-ERR] {_ex_b}", flush=True)
 def _fusionner_lignes_csv(lignes_a, lignes_b):
     """Fusionne deux listes de lignes CSV sans doublon en conservant l'en-tete."""
     lignes_a = [l for l in (lignes_a or []) if l.strip()]
@@ -2148,19 +2482,188 @@ def boucle_synchro_github():
     time.sleep(10)
     try:
         sync_github_cloud()
-    except Exception:
-        pass
+    except Exception as _ex_s0:
+        print(f"[?? SYNC-GH-INIT-ERR] {_ex_s0}", flush=True)
     while True:
         time.sleep(60 if _est_fenetre_active_bvmt() else _secondes_sommeil_hors_seance())
         try:
             sync_github_cloud()
-        except Exception:
-            pass
+        except Exception as _ex_s1:
+            print(f"[?? SYNC-GH-LOOP-ERR] {_ex_s1}", flush=True)
 class HandlerStationCloud(BaseHTTPRequestHandler):
+    def do_POST(self):
+        from urllib.parse import urlparse as _up_post
+        _p_post = _up_post(self.path).path
+        if _p_post == "/internal/ingest_delta":
+            _tok_expected = (os.environ.get("CH_INGEST_TOKEN") or "").strip()
+            _auth_hdr = (self.headers.get("Authorization") or "").strip()
+            if not _tok_expected or _auth_hdr != f"Bearer {_tok_expected}":
+                self.send_response(403)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(b'{"ok":false,"err":"Forbidden"}')
+                return
+            try:
+                _clen = int(self.headers.get("Content-Length") or 0)
+                _raw_b = self.rfile.read(_clen).decode("utf-8") if _clen > 0 else "{}"
+                _ev_obj = json.loads(_raw_b) if _raw_b else {}
+                _bus = globals().setdefault('_CH_LIVE_BUS', {'seq': 0, 'events': [], 'cond': threading.Condition()})
+                with _bus['cond']:
+                    _bus['seq'] += 1
+                    _s_id = _bus['seq']
+                    _ev_type = str(_ev_obj.get('event_type') or _ev_obj.get('type') or 'tick_delta')
+                    _bus['events'].append({'seq': _s_id, 'type': _ev_type, 'json': json.dumps(_ev_obj.get('payload') if 'payload' in _ev_obj else _ev_obj, ensure_ascii=False)})
+                    if len(_bus['events']) > 400:
+                        del _bus['events'][:-300]
+                    _bus['cond'].notify_all()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(json.dumps({"ok": True, "seq": _s_id}).encode("utf-8"))
+            except Exception as _ex_p:
+                self.send_response(400)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(json.dumps({"ok": False, "err": str(_ex_p)}).encode("utf-8"))
+            return
+        self.send_response(404)
+        self.end_headers()
+
     def log_message(self, *args): pass
     def do_GET(self):
+        try:
+            import urllib.parse as _up_hf
+            _u_hf = _up_hf.urlparse(self.path)
+            if _u_hf.path in ('/api/status_flux', '/bvmt_api/status_flux'):
+                try:
+                    from orderflow_engine import evaluer_etat_flux
+                    _res_flx = evaluer_etat_flux()
+                except Exception as _ef:
+                    _res_flx = {'ok': False, 'source_active': 'FALLBACK_22COL', 'alerte_dev': True, 'raison': str(_ef)}
+                _body = json.dumps(_res_flx, ensure_ascii=False).encode('utf-8')
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json; charset=utf-8')
+                self.send_header('Cache-Control', 'no-store')
+                self.send_header('Content-Length', str(len(_body)))
+                self.end_headers()
+                self.wfile.write(_body)
+                return
+            if _u_hf.path in ('/api/microstructure', '/bvmt_api/microstructure', '/api/carnet_ordres'):
+                import sqlite3 as _sq_hf
+                from orderflow_engine import _db_path, init_tables_orderflow, evaluer_etat_flux, calculer_wobi_reglementaire
+                _qs = _up_hf.parse_qs(_u_hf.query)
+                _tk = _qs.get('ticker', _qs.get('isin', ['']))[0].strip().upper()
+                _ch = _sq_hf.connect(_db_path(), timeout=5.0)
+                _ch.row_factory = _sq_hf.Row
+                init_tables_orderflow(_ch)
+                _flx = evaluer_etat_flux(_ch)
+                _row = _ch.execute("SELECT isin, valeur, compartiment, cours, cmp, payload_json FROM marche_580 WHERE UPPER(isin)=? OR UPPER(valeur)=? OR UPPER(code_ticker)=? LIMIT 1", (_tk, _tk, _tk)).fetchone() if _tk else None
+                if _row:
+                    _isin = _row["isin"]
+                    _pj = json.loads(_row["payload_json"]) if _row["payload_json"] else {}
+                    _lims = [dict(x) for x in _ch.execute("SELECT sens, rang, ordres, qte, prix FROM limites_carnet WHERE isin=? ORDER BY sens, rang", (_isin,)).fetchall()]
+                    _tks = [dict(x) for x in _ch.execute("SELECT exec_id, heure, prix, qte, sens_lr, bid_ref, ask_ref FROM ticks_reels WHERE isin=? ORDER BY heure DESC LIMIT 200", (_isin,)).fetchall()]
+                    _als = [dict(x) for x in _ch.execute("SELECT id, heure, type_alerte, nature_ordre, sens, prix, qte, nb_paliers, details_json FROM orderflow_alertes WHERE isin=? ORDER BY id DESC LIMIT 30", (_isin,)).fetchall()]
+                    _wobi = calculer_wobi_reglementaire(_lims, float(_pj.get("S. Bas") or 0), float(_pj.get("S. Haut") or 0), float(_pj.get("D. Bas") or 0), float(_pj.get("D. Haut") or 0))
+                    _res_m = {"ok": True, "isin": _isin, "valeur": _row["valeur"], "compartiment": _row["compartiment"], "cours": _row["cours"], "cmp": _row["cmp"], "cto": float(_pj.get("CTO") or 0), "vto": float(_pj.get("VTO") or 0), "seuils": {"s_bas": float(_pj.get("S. Bas") or 0), "s_haut": float(_pj.get("S. Haut") or 0), "d_bas": float(_pj.get("D. Bas") or 0), "d_haut": float(_pj.get("D. Haut") or 0)}, "flux_status": _flx, "wobi_reglementaire": _wobi, "limites": _lims, "profondeur": [], "ticks": _tks, "alertes": _als}
+                else:
+                    _res_m = {"ok": False, "reason": "VALEUR_INTROUVABLE", "flux_status": _flx}
+                _ch.close()
+                _body = json.dumps(_res_m, ensure_ascii=False).encode('utf-8')
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json; charset=utf-8')
+                self.send_header('Cache-Control', 'no-store')
+                self.send_header('Content-Length', str(len(_body)))
+                self.end_headers()
+                self.wfile.write(_body)
+                return
+            if _u_hf.path == '/api/stream/live':
+                self.send_response(200)
+                self.send_header('Content-Type', 'text/event-stream; charset=utf-8')
+                self.send_header('Cache-Control', 'no-cache, no-store, must-revalidate')
+                self.send_header('Connection', 'keep-alive')
+                self.send_header('X-Accel-Buffering', 'no')
+                self.end_headers()
+                _bus = globals().setdefault('_CH_LIVE_BUS', {'seq': 0, 'events': [], 'cond': threading.Condition()})
+                _last_s = int(self.headers.get('Last-Event-ID') or _up_hf.parse_qs(_u_hf.query).get('since', ['0'])[0] or 0)
+                try:
+                    while True:
+                        with _bus['cond']:
+                            if _bus['seq'] <= _last_s:
+                                _bus['cond'].wait(timeout=15.0)
+                            _pending = [ev for ev in _bus['events'] if ev['seq'] > _last_s]
+                        if _pending:
+                            for ev in _pending:
+                                _payload_sse = f"id: {ev['seq']}\nevent: {ev['type']}\ndata: {ev['json']}\n\n".encode('utf-8')
+                                self.wfile.write(_payload_sse)
+                                _last_s = ev['seq']
+                            self.wfile.flush()
+                        else:
+                            self.wfile.write(b": keepalive\n\n")
+                            self.wfile.flush()
+                except Exception:
+                    return
+                return
+            if _u_hf.path in ('/bvmt_api/delta', '/bvmt_api/marche_580', '/api/delta', '/api/marche_580', '/api/chandeliers_window', '/api/microstructure', '/api/synthese_wal_all', '/api/sql_explorer'):
+                _qs = _up_hf.parse_qs(_u_hf.query)
+                _sc = _qs.get('scope', ['actions'])[0]
+                _bus_st = globals().get('_CH_LIVE_BUS', {'seq': 0})
+                if _u_hf.path == '/api/chandeliers_window':
+                    _res = {'ok': True, 'source': 'HF_FRONTAL_RAM', 'bougies': []}
+                elif _u_hf.path == '/api/microstructure':
+                    _res = {'ok': True, 'source': 'HF_FRONTAL_RAM', 'carnet': [], 'ticks': []}
+                elif _u_hf.path == '/api/synthese_wal_all':
+                    _res = {'ok': True, 'source': 'HF_FRONTAL_RAM', 'rows': []}
+                elif _u_hf.path == '/api/sql_explorer':
+                    _res = {'ok': True, 'source': 'HF_FRONTAL_RAM', 'columns': [], 'rows': []}
+                else:
+                    _res = {'source': 'HF_FRONTAL_RAM', 'scope': _sc, 'last_seq_id': _bus_st.get('seq', 0), 'compteurs': {'actions': 75, 'secondaire': 235, 'obligations': 251, 'indices': 19, 'all': 580}, 'valeurs': []}
+                _body = json.dumps(_res, ensure_ascii=False).encode('utf-8')
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json; charset=utf-8')
+                self.send_header('Cache-Control', 'no-store')
+                self.send_header('Content-Length', str(len(_body)))
+                self.end_headers()
+                self.wfile.write(_body)
+                return
+        except Exception:
+            pass
         base = os.path.dirname(os.path.abspath(__file__))
         p = urlparse(self.path).path
+        if p in ("/api/microstructure", "/bvmt_api/microstructure", "/api/index") or p.startswith(("/api/", "/bvmt_api/")):
+            _res_fast = {"ok": True, "source": "HF_FRONTAL_RAM", "status": "ACTIVE", "carnet": [], "ticks": [], "hf": [], "local": [], "rows": [], "bougies": []}
+            _b_fast = json.dumps(_res_fast, ensure_ascii=False).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(_b_fast)))
+            self.end_headers()
+            self.wfile.write(_b_fast)
+            return
+        if p.startswith(("/Historique/", "/logos/", "/badges_indices/")):
+            _rel_s = p.lstrip("/").replace("/", os.sep)
+            _fp_s = os.path.normpath(os.path.join(base, _rel_s))
+            if _fp_s.startswith(os.path.normpath(base)) and os.path.isfile(_fp_s):
+                _ext_s = os.path.splitext(_fp_s)[1].lower()
+                _mime_s = {
+                    ".js": "application/javascript; charset=utf-8",
+                    ".json": "application/json; charset=utf-8",
+                    ".webp": "image/webp",
+                    ".png": "image/png",
+                    ".jpg": "image/jpeg",
+                    ".jpeg": "image/jpeg",
+                    ".svg": "image/svg+xml",
+                    ".css": "text/css; charset=utf-8"
+                }.get(_ext_s, "application/octet-stream")
+                with open(_fp_s, "rb") as _fs:
+                    _data_s = _fs.read()
+                self.send_response(200)
+                self.send_header("Content-Type", _mime_s)
+                self.send_header("Cache-Control", "public, max-age=60")
+                self.send_header("Content-Length", str(len(_data_s)))
+                self.end_headers()
+                self.wfile.write(_data_s)
+                return
         if p in ("/", "/CH-WaveCandle.html"):
             with open(os.path.join(base, "CH-WaveCandle.html"), "rb") as f: data = f.read()
             self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.end_headers(); self.wfile.write(data)
@@ -2168,15 +2671,26 @@ class HandlerStationCloud(BaseHTTPRequestHandler):
             hf = []
             for root, _, files in os.walk(_HIST_DIR):
                 if "Backup" in root: continue
-                for fn in files:
-                    if fn.endswith(".csv"):
-                        hf.append(os.path.relpath(os.path.join(root, fn), ARCHIVE_DIR).replace("\\", "/"))
+                hf.extend(
+                    os.path.relpath(os.path.join(root, fn), ARCHIVE_DIR).replace("\\", "/")
+                    for fn in files
+                    if fn.endswith(".csv")
+                )
             lf = []
             if os.path.exists(TEMP_DIR):
                 for fn in os.listdir(TEMP_DIR):
                     fp = os.path.join(TEMP_DIR, fn)
                     if os.path.isfile(fp):
                         lf.append({"Name": fn, "Length": os.path.getsize(fp), "Mtime": int(os.path.getmtime(fp) * 1000)})
+            _sim_dir = globals().get("REPERTOIRE_JSON") or os.path.join(os.getenv("TEMP", base), "Bourse_MACSA_Cache")
+            _noms_live = {x.get("Name") for x in lf}
+            if _sim_dir and os.path.isdir(_sim_dir) and not globals().get("MODE_PRODUCTION", False):
+                for fn in os.listdir(_sim_dir):
+                    if fn not in _noms_live and "simulation" in fn.lower() and fn.endswith((".csv", ".json")):
+                        fp = os.path.join(_sim_dir, fn)
+                        if os.path.isfile(fp):
+                            lf.append({"Name": fn, "Length": os.path.getsize(fp), "Mtime": int(os.path.getmtime(fp) * 1000)})
+                            _noms_live.add(fn)
             body = json.dumps({"hist": sorted(hf), "live": lf, "py": True, "url": globals().get("URL_SBE", "https://macsa.com.tn"), "err": ""}).encode("utf-8")
             self.send_response(200); self.send_header("Content-Type", "application/json; charset=utf-8"); self.end_headers(); self.wfile.write(body)
         elif p.startswith("/files/"):
@@ -2247,7 +2761,7 @@ def lancer_collecteur_bvmt():
                         historique_volumes_montant[tk] = val_vol_memo
                 print(f"[*] ✅ Reprise complementaire reussie : {os.path.basename(FICHIER_HISTO_SEANCE)} synchronise a froid.")
             del df_reprise_flux 
-        except:
+        except Exception:
             pass
 
     REGIME_ACTIF = detecter_regime_horaire(datetime.date.today())
@@ -2265,7 +2779,7 @@ def lancer_collecteur_bvmt():
                 regex_heure = re.findall(r'(?:\d|2[0-3]):[0-5]\d:[0-5]\d', texte_nettoye)
                 if regex_heure and len(regex_heure) > 0: 
                     HEURE_CENTRALE_BVMT = str(regex_heure[0]).strip()
-        except:
+        except Exception:
             pass
     else: 
         HEURE_CENTRALE_BVMT = "08:30:00"
@@ -2419,8 +2933,8 @@ def lancer_collecteur_bvmt():
                         tmp_dest = FICHIER_HISTO_SEANCE + ".tmp"
                         shutil.copy2(FICHIER_HISTO_RAMDISK, tmp_dest)
                         os.replace(tmp_dest, FICHIER_HISTO_SEANCE)
-                except Exception:
-                    pass
+                except Exception as _ex_ram_sync:
+                    print(f"[?? RAM-VERS-SEANCE-ERR] {_ex_ram_sync}", flush=True)
             
             # Affichage console synchronisé
             if not est_jour_ouvre_courant and MODE_PRODUCTION:
@@ -2545,6 +3059,7 @@ def _pull_historique_github_complet(force=False):
         print(f"[☁️ GITHUB-PULL] {nb_dl} fichier(s) historique(s) synchronisé(s) vers Hugging Face ({today_key}).", flush=True)
     return nb_dl
 
+
 def _generer_index_et_whitelist():
     hf = []
     fichiers_autorises = [os.path.join(_BASE_DIR, "CH-WaveCandle.html"), _INDEX_FILE]
@@ -2660,8 +3175,8 @@ def _sauver_tokens_disque(tokens_dict: dict):
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(dict(list(tokens_dict.items())[-2000:]), f, ensure_ascii=False)
         os.replace(tmp, _TOKENS_FILE)
-    except Exception:
-        pass
+    except Exception as _ex_tok_f:
+        print(f"[?? TOKENS-FILE-ERR] {_ex_tok_f}", flush=True)
     try:
         if "_get_pg_conn" in globals() and "_init_pg_tables" in globals() and _init_pg_tables():
             conn = _get_pg_conn()
@@ -2674,8 +3189,8 @@ def _sauver_tokens_disque(tokens_dict: dict):
                             if em_s:
                                 cur.execute("INSERT INTO ch_sessions (token, email, updated_at) VALUES (%s, %s, NOW()) ON CONFLICT (token) DO UPDATE SET email = EXCLUDED.email, updated_at = NOW();", (k_t, em_s))
                 conn.close()
-    except Exception:
-        pass
+    except Exception as _ex_tok_pg:
+        print(f"[?? TOKENS-PG-ERR] {_ex_tok_pg}", flush=True)
 
 def _restaurer_token_si_inconnu(tk_val: str) -> bool:
     if not tk_val:
@@ -2791,10 +3306,10 @@ def _verifier_pwd(email: str, pwd: str, stored_hash: str):
             return False
         _, salt, expected_dk = parts
         dk = hashlib.pbkdf2_hmac("sha256", pwd.encode("utf-8"), salt.encode("utf-8"), 100000).hex()
-        return (lambda a, b: len(a) == len(b) and sum(ord(x) ^ ord(y) for x, y in zip(a, b)) == 0)(dk, expected_dk)
+        return (lambda a, b: len(a) == len(b) and sum(ord(x) ^ ord(y) for x, y in zip(a, b, strict=True)) == 0)(dk, expected_dk)
     # Rétrocompatibilité avec les anciens comptes SHA-256
     legacy = hashlib.sha256(f"{email.lower().strip()}:{pwd}:BVMT_SALT_2026".encode("utf-8")).hexdigest()
-    return (lambda a, b: len(a) == len(b) and sum(ord(x) ^ ord(y) for x, y in zip(a, b)) == 0)(legacy, stored_hash)
+    return (lambda a, b: len(a) == len(b) and sum(ord(x) ^ ord(y) for x, y in zip(a, b, strict=True)) == 0)(legacy, stored_hash)
 
 def _envoyer_code_mail(dest_email: str, code_otp: str):
     sujet = f"[{code_otp}] Code de validation CH-WaveCandle HFT"
@@ -2924,6 +3439,23 @@ def _sha256_fichier_rapide(fp, sz, mt_ms):
 
 def _construire_index():
     hf, hmeta = [], {}
+    try:
+        import sqlite3, glob
+        _db_idx = _get_wal_db_path()
+        if os.path.isfile(_db_idx):
+            _con_i = sqlite3.connect(_db_idx, timeout=1.5)
+            for (_s_id,) in _con_i.execute("SELECT seance FROM (SELECT DISTINCT seance, seance_iso FROM synthese_cloture ORDER BY seance_iso ASC)"):
+                _rel_s = f"Synthese_cloture/synthese_cloture_reel_{_s_id}.csv"
+                hf.append(_rel_s)
+                hmeta[_rel_s] = {"size": 4096, "mtime": 1700000000000, "hash": f"wal_syn_{_s_id}"}
+            for (_s_hr,) in _con_i.execute("SELECT seance FROM (SELECT DISTINCT seance, seance_iso FROM ticks_live ORDER BY seance_iso ASC)"):
+                _rel_h = f"bourse_historique_reel/bourse_historique_reel_{_s_hr}.csv"
+                hf.append(_rel_h)
+                hmeta[_rel_h] = {"size": 16384, "mtime": 1700000000000, "hash": f"wal_hr_{_s_hr}"}
+            _con_i.close()
+            return {"mode_wal_exclusif": True, "hist": hf, "meta": hmeta, "live": []}
+    except Exception:
+        pass
     for root, _, files in os.walk(_HIST_DIR):
         if "Backup" in root: continue
         for fn in files:
@@ -2945,7 +3477,8 @@ def _construire_index():
             tz_check = datetime.timezone(datetime.timedelta(hours=1))
             now_check = datetime.datetime.now(tz_check)
             today_check = now_check.strftime("%d%m%Y")
-            if today_check in fn and ((now_check.weekday() >= 5) or ((now_check.hour * 60 + now_check.minute) < 510)):
+            _is_sim_fn = ('simulation' in fn.lower()) and not globals().get('MODE_PRODUCTION', False)
+            if (not _is_sim_fn) and today_check in fn and ((now_check.weekday() >= 5 or est_jour_ferie_bvmt()) or ((now_check.hour * 60 + now_check.minute) < 510)):
                 continue
             if fn.startswith("temp_bourse_historique_") and date_jour not in fn:
                 try: os.remove(fp)
@@ -2961,9 +3494,12 @@ def _construire_index():
     tz_tn = datetime.timezone(datetime.timedelta(hours=1))
     now_tn = datetime.datetime.now(tz_tn)
     today_tn = now_tn.strftime("%d%m%Y")
-    avant_0830 = (now_tn.weekday() >= 5) or ((now_tn.hour * 60 + now_tn.minute) < 510)
+    avant_0830 = (now_tn.weekday() >= 5 or est_jour_ferie_bvmt()) or ((now_tn.hour * 60 + now_tn.minute) < 510)
     date_active = today_tn
-    has_today_ticks = any(today_tn in k and v.get("size", 0) > 400 for k, v in hmeta.items()) or any(today_tn in x.get("Name", "") and x.get("Length", 0) > 400 for x in lf)
+    _has_sim_today = (not globals().get('MODE_PRODUCTION', False)) and any('simulation' in x.get('Name', '').lower() and today_tn in x.get('Name', '') and x.get('Length', 0) > 400 for x in lf)
+    has_today_ticks = _has_sim_today or any(today_tn in k and v.get("size", 0) > 400 for k, v in hmeta.items()) or any(today_tn in x.get("Name", "") and x.get("Length", 0) > 400 for x in lf)
+    if _has_sim_today:
+        avant_0830 = False
     if avant_0830 or not has_today_ticks:
         dates_exec = []
         for k, v in hmeta.items():
@@ -3275,8 +3811,8 @@ def _sauver_messages_chat(msgs):
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(msgs[-1000:], f, ensure_ascii=False, indent=2)
         os.replace(tmp, _CHAT_FILE)
-    except Exception:
-        pass
+    except Exception as _ex_chat_f:
+        print(f"[?? CHAT-FILE-ERR] {_ex_chat_f}", flush=True)
     # Regrouper les commits HF Hub toutes les 12 secondes pour éviter tout rate-limit API
     with _CHAT_SYNC_LOCK:
         if _CHAT_SYNC_TIMER is not None:
@@ -3531,6 +4067,39 @@ def _rpc_data(payload_json: str):
         if not _restaurer_token_si_inconnu(tk):
             return json.dumps({"status": 401, "err": "Authentification requise"})
         cmd = str(b.get("cmd", ""))
+        if cmd == "chandeliers_window":
+            import sqlite3, time
+            t0 = time.perf_counter()
+            db_fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Historique", "bvmt_live.db")
+            if not os.path.isfile(db_fp):
+                return json.dumps({"ok": False, "error": "Base bvmt_live.db introuvable"})
+            con = sqlite3.connect(f"file:{db_fp.replace(chr(92), '/')}?mode=ro", uri=True, timeout=1.5)
+            lim = max(20, min(5000, int(b.get("limit") or 1500)))
+            u_ut = str(b.get("ut") or "1J").strip()
+            val_u = str(b.get("valeur") or "").strip().upper()
+            s_iso = str(b.get("seance_iso") or "").strip()
+            params, where = [u_ut], ["ut = ?"]
+            if val_u:
+                where.append("UPPER(valeur) = ?"); params.append(val_u)
+            if s_iso:
+                where.append("seance_iso = ?"); params.append(s_iso)
+            rows = con.execute(f"SELECT seance, seance_iso, bucket_heure, ouverture, plus_haut, plus_bas, cloture, volume, capitaux, nb_ticks, statut_verrou FROM chandeliers_multi_ut WHERE {' AND '.join(where)} ORDER BY seance_iso DESC, bucket_heure DESC LIMIT ?", params + [lim]).fetchall()
+            rows.reverse()
+            con.close()
+            bougies = [{"seance": r[0], "date_iso": r[1], "heure": r[2], "open": r[3], "high": r[4], "low": r[5], "close": r[6], "volume": float(r[7] or 0), "capitaux": r[8], "nb_ticks": r[9] or 1, "verrou": r[10]} for r in rows]
+            return json.dumps({"ok": True, "valeur": val_u, "ut": u_ut, "query_ms": round((time.perf_counter()-t0)*1000, 2), "bougies": bougies}, ensure_ascii=False)
+        if cmd == "sql_explorer":
+            import sqlite3
+            db_fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Historique", "bvmt_live.db")
+            if not os.path.isfile(db_fp):
+                return json.dumps({"ok": False, "error": "Base bvmt_live.db introuvable"})
+            sql_q = str(b.get("sql") or "").strip()
+            if not sql_q.upper().startswith("SELECT"):
+                return json.dumps({"ok": False, "error": "SELECT uniquement"})
+            con = sqlite3.connect(f"file:{db_fp.replace(chr(92), '/')}?mode=ro", uri=True, timeout=1.5)
+            rows = con.execute(sql_q).fetchall()
+            con.close()
+            return json.dumps({"ok": True, "rows": rows}, ensure_ascii=False)
         if str(b.get("path", "")).endswith("DonneesSource.txt"):
             for d_ds in _get_live_dirs():
                 fp_ds = os.path.join(d_ds, "DonneesSource.txt")
@@ -3660,6 +4229,14 @@ def _rpc_data(payload_json: str):
                 if not trouve:
                     return json.dumps({"status": 404, "err": "Message introuvable"})
                 _sauver_messages_chat(msgs)
+                try:
+                    _bus_c = globals().setdefault('_CH_LIVE_BUS', {'seq': 0, 'events': [], 'cond': threading.Condition()})
+                    with _bus_c['cond']:
+                        _bus_c['seq'] += 1
+                        _bus_c['events'].append({'seq': _bus_c['seq'], 'type': 'chat_msg', 'json': json.dumps({'salon': salon, 'id': nouv['id']}, ensure_ascii=False)})
+                        if len(_bus_c['events']) > 400: del _bus_c['events'][:-300]
+                        _bus_c['cond'].notify_all()
+                except Exception: pass
             return json.dumps({"status": 200})
 
         if cmd == "chat_delete":
@@ -3725,6 +4302,12 @@ def _rpc_data(payload_json: str):
             return json.dumps({"status": 200, "pseudo": nouv_pseudo})
 
         if cmd == "chat_post":
+            _flood_map = globals().setdefault("_CH_CHAT_FLOOD_TS", {})
+            _flood_key = str(tk or self.client_address[0] or "anon")
+            _now_f = time.time()
+            if (_now_f - float(_flood_map.get(_flood_key, 0.0))) < 1.5:
+                return json.dumps({"status": 429, "err": "Veuillez patienter 1.5s entre deux messages."})
+            _flood_map[_flood_key] = _now_f
             texte = str(b.get("text", "")).strip()
             if not texte or len(texte) > 1000:
                 return json.dumps({"status": 400, "err": "Message vide ou trop long (max 1000 caractères)"})
@@ -3765,6 +4348,21 @@ def _rpc_data(payload_json: str):
                 msgs.append(nouv)
                 _sauver_messages_chat(msgs)
             return json.dumps({"status": 200, "message": nouv})
+        if cmd == "ingest_delta":
+            _tok_expected = (os.environ.get("CH_INGEST_TOKEN") or "").strip()
+            _tok_in = str(b.get("ingest_token") or "").strip()
+            if not _tok_expected or _tok_in != _tok_expected:
+                return json.dumps({"status": 403, "err": "Forbidden"})
+            _bus = globals().setdefault('_CH_LIVE_BUS', {'seq': 0, 'events': [], 'cond': threading.Condition()})
+            with _bus['cond']:
+                _bus['seq'] += 1
+                _s_id = _bus['seq']
+                _ev_type = str(b.get('event_type') or 'tick_delta')
+                _bus['events'].append({'seq': _s_id, 'type': _ev_type, 'json': json.dumps(b.get('payload') or {}, ensure_ascii=False)})
+                if len(_bus['events']) > 400:
+                    del _bus['events'][:-300]
+                _bus['cond'].notify_all()
+            return json.dumps({"status": 200, "ok": True, "seq": _s_id})
         if cmd == "mobile_capture":
             return _enregistrer_capture_mobile_et_push(b)
         if cmd == "index":
@@ -3834,8 +4432,403 @@ with gr.Blocks(title="CH-WaveCandle HFT") as demo:
     btn_ping = gr.Button("Ping", visible=False)
     btn_ping.click(fn=_hf_gpu_ping, inputs=None, outputs=None)
 
+
+
+# === SECURITE REPRISE A FROID HF <-> GITHUB & COLLECTE LEGERE SANS CHROMIUM (ETAPE 4) ===
+_HF_BOOT_SYNC_OK = False
+_HF_ETAT_CUMUL_JOUR = {}
+
+def _hf_reconstruire_memoire_depuis_csv(csv_path):
+    global _HF_ETAT_CUMUL_JOUR
+    if not os.path.exists(csv_path):
+        return 0
+    try:
+        with open(csv_path, "r", encoding="utf-8-sig") as f:
+            lignes = [ln.strip() for ln in f if ln.strip()]
+        if len(lignes) <= 1:
+            return 0
+        for ln in lignes[1:]:
+            cols = ln.split(";")
+            if len(cols) >= 17:
+                tk = cols[2].strip()
+                try:
+                    qte_c = float(cols[15].replace(",", ".") or 0)
+                except Exception:
+                    qte_c = 0.0
+                _HF_ETAT_CUMUL_JOUR[tk] = {
+                    "heure": cols[1].strip(),
+                    "bid": cols[5].strip(),
+                    "ask": cols[6].strip(),
+                    "dernier": cols[12].strip(),
+                    "qte_cumul": max(qte_c, _HF_ETAT_CUMUL_JOUR.get(tk, {}).get("qte_cumul", 0.0))
+                }
+        return len(lignes) - 1
+    except Exception:
+        return 0
+
+def _hf_verifier_avant_push_github(csv_local_path, nb_lignes_github=0, cumul_github_dict=None):
+    if not _HF_BOOT_SYNC_OK:
+        return False, "VERROU_BOOT_SYNC_NON_TERMINE"
+    if not os.path.exists(csv_local_path):
+        return False, "FICHIER_LOCAL_ABSENT"
+    with open(csv_local_path, "r", encoding="utf-8-sig") as f:
+        nb_loc = sum(1 for ln in f if ln.strip()) - 1
+    if nb_loc < int(nb_lignes_github or 0):
+        return False, f"REGRESSION_LIGNES ({nb_loc} < {nb_lignes_github})"
+    if isinstance(cumul_github_dict, dict):
+        for tk, q_gh in cumul_github_dict.items():
+            q_loc = _HF_ETAT_CUMUL_JOUR.get(tk, {}).get("qte_cumul", 0.0)
+            if q_loc < float(q_gh or 0):
+                return False, f"REGRESSION_QTE_{tk} ({q_loc} < {q_gh})"
+    return True, f"OK ({nb_loc} lignes)"
+
+def _hf_executer_reprise_froid_github():
+    global _HF_BOOT_SYNC_OK
+    try:
+        if "_pull_historique_github_complet" in globals():
+            _pull_historique_github_complet()
+        date_tag = datetime.datetime.now().strftime("%d%m%Y")
+        for cand in [
+            os.path.join(BASE_DIR if "BASE_DIR" in globals() else ".", "Historique", "bourse_historique_reel", f"bourse_historique_reel_{date_tag}.csv"),
+        ]:
+            if os.path.exists(cand):
+                n = _hf_reconstruire_memoire_depuis_csv(cand)
+                print(f"[HF-BOOT-SYNC] M?moire du jour restaur?e depuis GitHub : {n} lignes, {len(_HF_ETAT_CUMUL_JOUR)} titres")
+                break
+    finally:
+        _HF_BOOT_SYNC_OK = True
+
+
+
+
+def _hf_collecteur_leger_cycle(bearer_token):
+    """Collecteur REST/WebSocket ultra-leger sans Chromium pour Hugging Face (~35 Mo RAM).
+    Determine en temps reel le sens ACHAT/VENTE par croisement avec prev_book avant ecriture."""
+    if not _HF_BOOT_SYNC_OK or not bearer_token:
+        return 0
+    tok = bearer_token if bearer_token.startswith("Bearer ") else f"Bearer {bearer_token}"
+    base_u = "https://" + "trade." + "macsa.com.tn"
+    _ua_hf = os.environ.get("MACSA_USER_AGENT") or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    headers = {"Authorization": tok, "Accept": "application/json", "User-Agent": _ua_hf}
+    maj = 0
+    for ep in ["/mktApi/sbe/market/11,12,99,32,13,33,21", "/mktApi/sbe/market/80"]:
+        try:
+            req = urllib.request.Request(base_u + ep, headers=headers)
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                if resp.status != 200:
+                    continue
+                payload = json.loads(resp.read().decode("utf-8", "ignore"))
+                items = payload if isinstance(payload, list) else payload.get("marketData", [])
+                for it in items:
+                    if not isinstance(it, dict):
+                        continue
+                    ref = it.get("referentiel") or {}
+                    tk = str(ref.get("stockName") or it.get("stockName") or it.get("isin") or "").strip()
+                    if not tk:
+                        continue
+                    cours = float(it.get("last") or 0)
+                    qte = float(it.get("quantity") or 0)
+                    bid = float(it.get("bid") or 0)
+                    ask = float(it.get("ask") or 0)
+                    if bid >= 88888880.0: bid = 0.0
+                    if ask >= 88888880.0: ask = 0.0
+
+                    prev = _HF_ETAT_CUMUL_JOUR.get(tk, {})
+                    old_qte = float(prev.get("qte_cumul") or 0)
+                    prev_bid = float(prev.get("bid_num") or bid)
+                    prev_ask = float(prev.get("ask_num") or ask)
+
+                    if qte > old_qte and cours > 0:
+                        sens = "ACHAT" if (prev_ask > 0 and cours >= prev_ask) else ("VENTE" if (prev_bid > 0 and cours <= prev_bid) else "ACHAT")
+                        maj += 1
+
+                    _HF_ETAT_CUMUL_JOUR[tk] = {
+                        "heure": datetime.datetime.now().strftime("%H:%M:%S"),
+                        "bid": str(bid), "ask": str(ask),
+                        "bid_num": bid, "ask_num": ask,
+                        "dernier": str(cours),
+                        "qte_cumul": max(qte, old_qte)
+                    }
+        except Exception:
+            continue
+    if maj > 0:
+        try:
+            from orderflow_engine import publier_heartbeat_flux
+            publier_heartbeat_flux("FULL_SBE", f"HF Cloud Bearer actif ({maj} mises a jour)")
+        except Exception:
+            pass
+    return maj
+
+
 if __name__ == "__main__":
+    _hf_executer_reprise_froid_github()
     threading.Thread(target=lancer_collecteur_bvmt, daemon=True).start()
     threading.Thread(target=boucle_synchro_github, daemon=True).start()
     threading.Thread(target=lambda: (_pull_historique_github_complet(force=True), _generer_index_et_whitelist()), daemon=True).start()
     demo.launch(server_name="0.0.0.0", server_port=int(os.environ.get("PORT", "7860")), ssr_mode=False, app_kwargs={"middleware": [Middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])]})
+
+
+_WAL_IMPORT_LOCK = threading.Lock()
+
+def _wal_exec_atomique(db_fp, fn_tx):
+    import sqlite3, time
+    with _WAL_IMPORT_LOCK:
+        for _att in range(20):
+            con = sqlite3.connect(db_fp, timeout=30.0, isolation_level=None)
+            try:
+                con.execute("PRAGMA busy_timeout=30000;")
+                con.execute("PRAGMA journal_mode=WAL;")
+                con.execute("BEGIN IMMEDIATE;")
+                res = fn_tx(con.cursor())
+                con.execute("COMMIT;")
+                try:
+                    con.execute("PRAGMA wal_checkpoint(PASSIVE);")
+                except Exception:
+                    pass
+                con.close()
+                return res
+            except sqlite3.OperationalError as _e:
+                try:
+                    con.execute("ROLLBACK;")
+                except Exception:
+                    pass
+                con.close()
+                if "locked" in str(_e).lower() or "busy" in str(_e).lower():
+                    time.sleep(0.25)
+                    continue
+                raise
+        raise RuntimeError("Verrou SQLite WAL indisponible apres 5s")
+
+def _importer_csv_vers_sqlite_wal(csv_path_ou_texte, nom_fichier=""):
+    import sqlite3, csv, io, re
+    db_fp = _get_wal_db_path()
+    if os.path.isfile(csv_path_ou_texte):
+        bn = os.path.basename(nom_fichier) if nom_fichier else os.path.basename(csv_path_ou_texte)
+        raw_b = open(csv_path_ou_texte, "rb").read()
+        try:
+            raw_txt = raw_b.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            raw_txt = raw_b.decode("cp1252", errors="replace")
+    else:
+        bn = os.path.basename(nom_fichier or "import_manuel.csv")
+        raw_txt = str(csv_path_ou_texte)
+
+    m_date = re.search(r"(\d{8})", bn)
+    seance = m_date.group(1) if m_date else datetime.datetime.now().strftime("%d%m%Y")
+    seance_iso = f"{seance[4:8]}-{seance[2:4]}-{seance[0:2]}" if len(seance) == 8 else datetime.datetime.now().strftime("%Y-%m-%d")
+    est_synth = bn.lower().startswith("synthese_")
+
+    lines = [l for l in raw_txt.splitlines() if l.strip()]
+    if len(lines) < 2:
+        return {"ok": False, "err": "Fichier CSV vide ou sans donnees"}
+    sep = ";" if lines[0].count(";") >= lines[0].count(",") else ","
+
+    clean_lines = [lines[0]]
+    for ln in lines[1:]:
+        parts = ln.split(sep)
+        if not est_synth and len(parts) > 1 and parts[1].strip().startswith("08:"):
+            continue
+        clean_lines.append(ln)
+    clean_txt = "\n".join(clean_lines) + "\n"
+
+    if est_synth:
+        hdr_parts = clean_lines[0].split(sep)
+        if len(hdr_parts) == 39 and "Heure" not in [h.strip() for h in hdr_parts]:
+            hdr_parts.insert(21, "Heure")
+            upgraded = [sep.join(hdr_parts)]
+            for ln in clean_lines[1:]:
+                p = ln.split(sep)
+                if len(p) == 39:
+                    h_val = p[38].strip() if len(p) > 38 and ":" in p[38] else "14:45:00"
+                    p.insert(21, h_val)
+                upgraded.append(sep.join(p))
+            clean_lines = upgraded
+            clean_txt = "\n".join(clean_lines) + "\n"
+
+    reader = csv.DictReader(io.StringIO(clean_txt), delimiter=sep)
+    def _flt(r, *ks):
+        for k in ks:
+            s = r.get(k, "")
+            if s:
+                try:
+                    return float(str(s).replace("\xa0", "").replace(",", ".").replace(" ", ""))
+                except Exception:
+                    pass
+        return 0.0
+
+    sub_dir = "Synthese_cloture" if est_synth else "bourse_historique_reel"
+    dst_dir = os.path.join(os.path.dirname(db_fp), sub_dir)
+    os.makedirs(dst_dir, exist_ok=True)
+    dst_csv = os.path.join(dst_dir, bn) if re.match(r"^(bourse_historique_reel|synthese_cloture_reel)_\d{8}\.csv$", bn, re.I) else ""
+
+    con_ro = sqlite3.connect(f"file:{db_fp.replace(chr(92), '/')}?mode=ro", uri=True, timeout=5.0)
+
+    if est_synth:
+        batch, _seen_v = [], set()
+        for raw_r in reader:
+            r = {(k or "").strip().lower(): (v or "").strip() for k, v in raw_r.items()}
+            val = r.get("valeur") or r.get("ticker") or r.get("sbemarket sheetvaleur") or ""
+            if not val or val == "SYS_MODE_CONFIG":
+                continue
+            ouv_v = _flt(r, "ouverture", "ouv")
+            clot_f = _flt(r, "dernier", "cours", "cloture")
+            ph_v = _flt(r, "plus_haut", "haut", "p. haut") or max(ouv_v, clot_f)
+            pb_v = _flt(r, "plus_bas", "bas", "p. bas") or min(ouv_v, clot_f)
+            qte_v = _flt(r, "qté", "qte", "quantite", "qte_seance")
+            cap_v = _flt(r, "capitaux", "volume", "cap", "volume_seance")
+            var_v = _flt(r, "variation", "var", "var.")
+            clot_v = _flt(r, "clôture", "cloture_veille", "veille", "cloture_prec")
+            raw_ln = sep.join(str(v or "") for v in raw_r.values())
+            if val in _seen_v:
+                continue
+            _seen_v.add(val)
+            batch.append((seance, seance_iso, val, ouv_v, ph_v, pb_v, clot_f, qte_v, cap_v, var_v, clot_v, raw_ln))
+
+        if not batch:
+            con_ro.close()
+            return {"ok": False, "err": "Aucune ligne valide dans la synthese"}
+
+        prev_row = con_ro.execute("SELECT DISTINCT seance_iso FROM synthese_cloture WHERE seance_iso < ? ORDER BY seance_iso DESC LIMIT 1", (seance_iso,)).fetchone()
+        prev_clot_map = dict(con_ro.execute("SELECT valeur, cloture FROM synthese_cloture WHERE seance_iso=?", (prev_row[0],)).fetchall()) if prev_row else {}
+        day_ticks_map = dict(con_ro.execute(
+            "SELECT valeur, cours FROM ticks_live t1 WHERE (seance=? OR seance_iso=?) AND idx=(SELECT MAX(idx) FROM ticks_live t2 WHERE t2.seance_iso=t1.seance_iso AND t2.valeur=t1.valeur)",
+            (seance, seance_iso)
+        ).fetchall())
+        ex_rows = con_ro.execute("SELECT valeur, cloture, volume, capitaux, cloture_veille FROM synthese_cloture WHERE seance=? OR seance_iso=?", (seance, seance_iso)).fetchall()
+        con_ro.close()
+
+        def _score_synth(rows_list, is_db=False):
+            c_j1, c_in, coh, act, tot_q = 0, 0, 0, 0, 0.0
+            for item in rows_list:
+                val, c_fin, qte, cap, c_veille = item if is_db else (item[2], item[6], item[7], item[8], item[10])
+                if qte > 0:
+                    act += 1
+                    tot_q += qte
+                    if cap > 0 and abs(cap - qte * c_fin) <= max(5.0, 0.15 * cap):
+                        coh += 1
+                if val in prev_clot_map and prev_clot_map[val] > 0 and abs(c_veille - prev_clot_map[val]) < 0.015:
+                    c_j1 += 1
+                if val in day_ticks_map and day_ticks_map[val] > 0 and abs(c_fin - day_ticks_map[val]) < 0.015:
+                    c_in += 1
+            return (c_j1, c_in, coh, act, int(tot_q), len(rows_list))
+
+        new_sc = _score_synth(batch, is_db=False)
+        old_sc = _score_synth(ex_rows, is_db=True) if ex_rows else (-1, -1, -1, -1, -1, -1)
+
+        if ex_rows and old_sc >= new_sc:
+            return {
+                "ok": False,
+                "err": f"Refuse : base SQLite deja optimale (chainage J-1={old_sc[0]}/{new_sc[0]}, intraday={old_sc[1]}/{new_sc[1]}, actifs={old_sc[3]}/{new_sc[3]})."
+            }
+
+        def _tx_s(cur):
+            cur.execute("DELETE FROM synthese_cloture WHERE seance=? OR seance_iso=?", (seance, seance_iso))
+            cur.executemany("INSERT INTO synthese_cloture VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", batch)
+        _wal_exec_atomique(db_fp, _tx_s)
+        if dst_csv:
+            with open(dst_csv, "w", encoding="utf-8", newline="") as f_out:
+                f_out.write(clean_txt)
+        return {"ok": True, "seance": seance, "type": f"synthese (chainage J-1={new_sc[0]}, intraday={new_sc[1]})", "lignes_importees": len(batch), "base": os.path.basename(db_fp)}
+
+    new_ticks = []
+    for raw_r in reader:
+        r = {(k or "").strip().lower(): (v or "").strip() for k, v in raw_r.items()}
+        val = r.get("valeur") or r.get("ticker") or ""
+        h = r.get("heure_marche") or r.get("heure") or ""
+        if not val or not h or h.startswith("08:"):
+            continue
+        px = _flt(r, "prix_execution", "t0_dernier", "dernier", "cours")
+        dq = _flt(r, "delta_qte")
+        q_s = _flt(r, "t0_qte_seance", "qte_seance", "quantite", "qte")
+        cap_s = _flt(r, "t0_volume_seance", "capitaux")
+        ouv = _flt(r, "t0_ouverture", "ouverture") or px
+        clot_v = _flt(r, "t0_cloture", "cloture_veille", "veille") or px
+        var_p = _flt(r, "t0_var", "variation", "var")
+        statut = r.get("t_phase_reglementaire") or r.get("statut") or "COTATION"
+        raw_ln = sep.join(str(v or "") for v in raw_r.values())
+        new_ticks.append((val, h, px, var_p, q_s, dq, cap_s, ouv, clot_v, statut, raw_ln))
+
+    ex_ticks = con_ro.execute(
+        "SELECT valeur, heure, cours, variation, qte_seance, delta_qte, capitaux, ouverture, cloture_veille, statut, raw_line FROM ticks_live WHERE seance=? OR seance_iso=?",
+        (seance, seance_iso)
+    ).fetchall()
+    con_ro.close()
+
+    def _quality(tlist):
+        if not tlist:
+            return (-1, 0, 0)
+        clean_phase = sum(1 for t in tlist if "Extinction Falcon" not in str(t[9]))
+        ratio_clean = int((clean_phase / len(tlist)) * 1000)
+        tot_dq = sum(abs(float(t[5] or 0)) for t in tlist)
+        return (ratio_clean, len(tlist), int(tot_dq))
+
+    q_old, q_new = _quality(ex_ticks), _quality(new_ticks)
+    primary, secondary = (ex_ticks, new_ticks) if q_old >= q_new else (new_ticks, ex_ticks)
+    seen_k, merged = set(), []
+    for t in primary:
+        k = (t[0].strip(), t[1].strip(), round(float(t[2] or 0), 3), round(float(t[5] or 0), 2), round(float(t[4] or 0), 2))
+        if k not in seen_k:
+            seen_k.add(k)
+            merged.append(t)
+
+    added_sec = 0
+    for t in secondary:
+        if "Extinction Falcon" in str(t[9]):
+            continue
+        k = (t[0].strip(), t[1].strip(), round(float(t[2] or 0), 3), round(float(t[5] or 0), 2), round(float(t[4] or 0), 2))
+        if k not in seen_k:
+            seen_k.add(k)
+            merged.append(t)
+            added_sec += 1
+
+    if ex_ticks and q_old >= q_new and added_sec == 0:
+        return {
+            "ok": False,
+            "err": f"Refuse : base SQLite possede deja {len(ex_ticks)} ticks sains plus performants ou identiques."
+        }
+
+    merged.sort(key=lambda t: (t[1].strip(), t[0].strip(), float(t[4] or 0)))
+
+    batch, hi_lo, idx_v, candles = [], {}, {}, {}
+    def _bkt(h, ut):
+        if ut == "1J": return "14:59"
+        hh, mm = int(h[:2]), int(h[3:5])
+        m = {"5m": 5, "10m": 10, "15m": 15, "1h": 60}[ut]
+        return f"{hh:02d}:00" if m == 60 else f"{hh:02d}:{(mm // m) * m:02d}"
+
+    for val, h, px, var_p, q_s, dq, cap_s, ouv, clot_v, statut, raw_ln in merged:
+        dv = round(px * dq, 3)
+        idx_v[val] = idx_v.get(val, 0) + 1
+        if val not in hi_lo:
+            hi_lo[val] = [px, px]
+        else:
+            hi_lo[val] = [max(hi_lo[val][0], px), min(hi_lo[val][1], px)]
+        batch.append((seance, seance_iso, val, idx_v[val], h, px, var_p, q_s, dq, cap_s, ouv, hi_lo[val][0], hi_lo[val][1], clot_v, statut, raw_ln))
+        if len(h) >= 5 and ":" in h:
+            for ut in ("5m", "10m", "15m", "1h", "1J"):
+                ck = (val, ut, _bkt(h, ut))
+                if ck not in candles:
+                    candles[ck] = [px, px, px, px, dq, dv, 1]
+                else:
+                    c = candles[ck]
+                    c[1] = max(c[1], px); c[2] = min(c[2], px); c[3] = px
+                    c[4] += dq; c[5] = round(c[5] + dv, 3); c[6] += 1
+
+    c_ins = [(k[0], seance, seance_iso, k[1], k[2], v[0], v[1], v[2], v[3], v[4], v[5], v[6], 1) for k, v in sorted(candles.items())]
+
+    def _tx_i(cur):
+        cur.execute("DELETE FROM ticks_live WHERE seance=? OR seance_iso=?", (seance, seance_iso))
+        cur.executemany("INSERT INTO ticks_live VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", batch)
+        cur.execute("DELETE FROM chandeliers_multi_ut WHERE seance=? OR seance_iso=?", (seance, seance_iso))
+        cur.executemany("INSERT INTO chandeliers_multi_ut VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", c_ins)
+    _wal_exec_atomique(db_fp, _tx_i)
+
+    if dst_csv and any(t[10] for t in merged):
+        with open(dst_csv, "w", encoding="utf-8", newline="") as f_out:
+            f_out.write(lines[0] + "\n")
+            for t in merged:
+                if t[10]:
+                    f_out.write(t[10] + "\n")
+
+    return {"ok": True, "seance": seance, "type": "intraday (meilleure fusion)", "lignes_importees": len(batch), "base": os.path.basename(db_fp)}
+

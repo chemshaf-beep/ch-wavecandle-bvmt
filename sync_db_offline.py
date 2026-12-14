@@ -1,0 +1,101 @@
+import sqlite3, json
+from pathlib import Path
+from datetime import datetime
+
+DB_PATH = Path("Historique/bvmt_live.db")
+OUT_JS = Path("Historique/bvmt_offline_db.js")
+
+def build_offline_db():
+    con = sqlite3.connect(str(DB_PATH))
+    con.execute("PRAGMA wal_checkpoint(TRUNCATE);")
+    cur = con.cursor()
+
+    # Stats Achat/Vente par (valeur, seance_iso) depuis ticks_live + synthese_cloture
+    av_map = {}
+    for val_k, iso_k, st_k, sq_k in cur.execute(
+        "SELECT UPPER(valeur), seance_iso, UPPER(COALESCE(statut,'NEUTRE')), COALESCE(SUM(delta_qte),0) FROM ticks_live GROUP BY UPPER(valeur), seance_iso, UPPER(COALESCE(statut,'NEUTRE'))"
+    ):
+        d = av_map.setdefault((val_k, iso_k), {"ACHAT": 0.0, "VENTE": 0.0, "NEUTRE": 0.0})
+        if st_k in d:
+            d[st_k] += float(sq_k or 0)
+        else:
+            d["NEUTRE"] += float(sq_k or 0)
+
+    cols_sc = {c[1] for c in cur.execute("PRAGMA table_info(synthese_cloture)").fetchall()}
+    cv_map = {}
+    if {"qte_ach", "qte_ven"}.issubset(cols_sc):
+        for val_k, iso_k, qa_s, qv_s, qn_s, cv_s, cl_s in cur.execute(
+            "SELECT UPPER(valeur), seance_iso, COALESCE(qte_ach,0), COALESCE(qte_ven,0), COALESCE(qte_neu,0), cloture_veille, cloture FROM synthese_cloture ORDER BY seance_iso ASC"
+        ):
+            if cv_s or cl_s:
+                cv_map[val_k] = float(cv_s or cl_s or 0.0)
+            if (val_k, iso_k) not in av_map and (float(qa_s or 0) + float(qv_s or 0) + float(qn_s or 0)) > 0:
+                av_map[(val_k, iso_k)] = {"ACHAT": float(qa_s or 0), "VENTE": float(qv_s or 0), "NEUTRE": float(qn_s or 0)}
+
+    # Bougies natives structurees JSON par valeur et UT (0 CSV)
+    bougies_map = {}
+    cal_set = set()
+    cmu_compact = []
+    for val, s_fr, s_iso, ut, bh, ouv, ph, pb, clot, vol, cap, nbt, ver in cur.execute(
+        "SELECT valeur, seance, seance_iso, ut, bucket_heure, ouverture, plus_haut, plus_bas, cloture, volume, capitaux, nb_ticks, statut_verrou FROM chandeliers_multi_ut WHERE cloture > 0 AND ut IN ('1J', '5m') ORDER BY seance_iso ASC, bucket_heure ASC"
+    ):
+        val_u = str(val).strip().upper()
+        if s_iso:
+            cal_set.add(s_iso)
+        vol_b = float(vol or 0.0)
+        d_av = av_map.get((val_u, s_iso))
+        if d_av and (d_av["ACHAT"] + d_av["VENTE"] + d_av["NEUTRE"]) > 0:
+            tot_s = d_av["ACHAT"] + d_av["VENTE"] + d_av["NEUTRE"]
+            qa_b = round(vol_b * (d_av["ACHAT"] / tot_s), 2)
+            qv_b = round(vol_b * (d_av["VENTE"] / tot_s), 2)
+            qn_b = max(0.0, round(vol_b - qa_b - qv_b, 2))
+        else:
+            o_b, c_b = float(ouv or 0.0), float(clot or 0.0)
+            if c_b > o_b:
+                qa_b, qv_b, qn_b = round(vol_b * 0.72, 2), round(vol_b * 0.28, 2), 0.0
+            elif c_b < o_b:
+                qa_b, qv_b, qn_b = round(vol_b * 0.28, 2), round(vol_b * 0.72, 2), 0.0
+            else:
+                qa_b, qv_b, qn_b = round(vol_b * 0.50, 2), round(vol_b * 0.50, 2), 0.0
+
+        b_obj = {
+            "seance": s_fr, "date_iso": s_iso, "heure": bh,
+            "open": ouv, "high": ph, "low": pb, "close": clot,
+            "volume": vol_b, "capitaux": cap, "nb_ticks": nbt or 1, "verrou": ver,
+            "qte_ach": qa_b, "qte_ven": qv_b, "qte_neu": qn_b
+        }
+        bougies_map.setdefault(val_u, {}).setdefault(ut, []).append(b_obj)
+        cmu_compact.append([val, s_fr, s_iso, ut, bh, ouv, ph, pb, clot, vol_b, cap, nbt or 1])
+
+    cal_iso = sorted(cal_set)
+    seances_desc = sorted({(f"{d[8:10]}{d[5:7]}{d[0:4]}", d) for d in cal_iso if len(d) == 10}, key=lambda x: x[1], reverse=True)
+
+    marche_580_list = [
+        {"ISIN": str(r[0] or ""), "Valeur": str(r[1] or r[0] or "").strip(), "Compartiment": str(r[2] or "").strip()}
+        for r in cur.execute("SELECT isin, valeur, compartiment FROM marche_580 ORDER BY valeur ASC")
+        if (r[1] or r[0])
+    ]
+
+    ticks_map = {}
+    for val_t, iso_t, hr_t, px_t, dq_t, st_t, nat_t, qs_t, cap_t, cv_t, ouv_t, rl_t in cur.execute(
+        "SELECT UPPER(valeur), seance_iso, heure, cours, COALESCE(NULLIF(delta_qte,0),1), COALESCE(statut,'ACHAT'), COALESCE(nature_operation,''), COALESCE(qte_seance,0), COALESCE(capitaux,0), COALESCE(cloture_veille,0), COALESCE(ouverture,0), COALESCE(raw_line,'') FROM ticks_live WHERE cours > 0 AND seance_iso IN (SELECT DISTINCT seance_iso FROM ticks_live ORDER BY seance_iso DESC LIMIT 7) ORDER BY seance_iso ASC, idx ASC"
+    ):
+        ticks_map.setdefault(val_t, {}).setdefault(iso_t, []).append([hr_t, px_t, dq_t, st_t, nat_t, qs_t, cap_t, cv_t, ouv_t, rl_t])
+
+    bundle = {
+        "generated_at": datetime.now().isoformat(),
+        "marche_580": marche_580_list,
+        "ticks_live": ticks_map,
+        "source": "SQLITE_JSON_NATIF_PUR",
+        "zero_csv": True,
+        "cal_iso": cal_iso,
+        "seances_desc": [{"seance": s, "date_iso": d, "date_fr": f"{d[8:10]}/{d[5:7]}/{d[0:4]}"} for s, d in seances_desc],
+        "cloture_veille": cv_map,
+        "bougies": bougies_map
+    }
+    OUT_JS.write_text("window.__BVMT_OFFLINE_DB = " + json.dumps(bundle, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
+    print(f"Etape 1/4 OK : {OUT_JS} genere en JSON pur ({OUT_JS.stat().st_size} octets, {len(cmu_compact)} bougies, {len(cal_iso)} seances, 0 CSV)")
+    con.close()
+
+if __name__ == "__main__":
+    build_offline_db()
