@@ -3431,18 +3431,88 @@ def _rpc_verify(payload_json: str):
     except Exception as ex:
         return json.dumps({"ok": False, "err": str(ex)})
 
+def _bootstrap_admin_account():
+    adm_em = (os.environ.get("CH_ADMIN_EMAIL") or "").strip().lower()
+    adm_pw = (os.environ.get("CH_ADMIN_PASSWORD") or "").strip()
+    if not adm_em or "@" not in adm_em:
+        return
+    try:
+        db = _charger_users()
+        u = db.get(adm_em)
+        changed = False
+        if not u:
+            if len(adm_pw) >= 8:
+                db[adm_em] = {
+                    "nom": "Administrateur Principal",
+                    "hash": _hash_pwd(adm_em, adm_pw),
+                    "verified": True,
+                    "role": "admin",
+                    "created_by_admin": True,
+                    "date": datetime.datetime.now().strftime("%d/%m/%Y %H:%M")
+                }
+                changed = True
+        else:
+            if u.get("role") != "admin" or not u.get("verified"):
+                u["role"] = "admin"
+                u["verified"] = True
+                changed = True
+        if changed:
+            _sauver_users(db)
+            print(f"[RBAC] Compte Administrateur de départ initialisé : {adm_em}", flush=True)
+    except Exception as _ex_adm:
+        print(f"[RBAC-WARN] Bootstrap admin : {_ex_adm}", flush=True)
+
+def _get_user_role(email: str) -> str:
+    em = str(email or "").strip().lower()
+    if not em:
+        return "user"
+    adm_single = (os.environ.get("CH_ADMIN_EMAIL") or "").strip().lower()
+    adm_list = {x.strip().lower() for x in (os.environ.get("CH_ADMIN_EMAILS") or "").split(",") if x.strip()}
+    if adm_single:
+        adm_list.add(adm_single)
+    if em in adm_list:
+        return "admin"
+    try:
+        db = _charger_users()
+        u = db.get(em) or {}
+        r = str(u.get("role") or "user").strip().lower()
+        return r if r in ("user", "developer", "admin") else "user"
+    except Exception:
+        return "user"
+
+def _resolve_email_from_token(tk: str) -> str:
+    if not tk:
+        return ""
+    if tk not in _TOKENS_ACTIFS:
+        _restaurer_token_si_inconnu(tk)
+    info = _TOKENS_ACTIFS.get(tk)
+    if isinstance(info, dict):
+        return str(info.get("email") or info.get("login") or "").strip().lower()
+    return str(info or "").strip().lower()
+
+def _est_dev_ou_admin(tk: str) -> bool:
+    return _get_user_role(_resolve_email_from_token(tk)) in ("developer", "admin")
+
+def _est_admin(tk: str) -> bool:
+    return _get_user_role(_resolve_email_from_token(tk)) == "admin"
+
 def _rpc_login(payload_json: str):
     try:
+        _bootstrap_admin_account()
         b = json.loads(payload_json)
         email = str(b.get("email", "")).strip().lower()
         pwd = str(b.get("pass", ""))
         db = _charger_users()
         u = db.get(email)
         if u and u.get("verified") and _verifier_pwd(email, pwd, u.get("hash", "")):
+            role_u = _get_user_role(email)
+            if u.get("role") != role_u:
+                u["role"] = role_u
+                _sauver_users(db)
             tk = _creer_token_persistant(email)
             _TOKENS_ACTIFS[tk] = email
             _sauver_tokens_disque(_TOKENS_ACTIFS)
-            return json.dumps({"ok": True, "token": tk, "user": u.get("nom") or email})
+            return json.dumps({"ok": True, "token": tk, "user": u.get("nom") or email, "email": email, "role": role_u})
         return json.dumps({"ok": False, "err": "E-mail ou mot de passe incorrect."})
     except Exception as ex:
         return json.dumps({"ok": False, "err": str(ex)})
@@ -4201,17 +4271,76 @@ def _rpc_data(payload_json: str):
             bougies = [{"seance": r[0], "date_iso": r[1], "heure": r[2], "open": r[3], "high": r[4], "low": r[5], "close": r[6], "volume": float(r[7] or 0), "capitaux": r[8], "nb_ticks": r[9] or 1, "verrou": r[10]} for r in rows]
             return json.dumps({"ok": True, "valeur": val_u, "ut": u_ut, "query_ms": round((time.perf_counter()-t0)*1000, 2), "bougies": bougies}, ensure_ascii=False)
         if cmd == "sql_explorer":
+            if not _est_dev_ou_admin(tk):
+                return json.dumps({"ok": False, "status": 403, "error": "Accès refusé (403) : Explorateur SQLite réservé aux développeurs et administrateurs habilités."})
             import sqlite3
             db_fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Historique", "bvmt_live.db")
             if not os.path.isfile(db_fp):
                 return json.dumps({"ok": False, "error": "Base bvmt_live.db introuvable"})
-            sql_q = str(b.get("sql") or "").strip()
-            if not sql_q.upper().startswith("SELECT"):
-                return json.dumps({"ok": False, "error": "SELECT uniquement"})
+            sql_q = str(b.get("sql") or "").strip() or "SELECT seance, valeur, dernier, variation, qte_totale, capitaux FROM synthese_cloture ORDER BY seance_iso DESC LIMIT 50"
+            sql_up = sql_q.upper()
+            if not (sql_up.startswith("SELECT") or sql_up.startswith("PRAGMA TABLE_INFO") or sql_up.startswith("PRAGMA TABLE_LIST")):
+                return json.dumps({"ok": False, "error": "SELECT ou PRAGMA lecture seule uniquement"})
             con = sqlite3.connect(f"file:{db_fp.replace(chr(92), '/')}?mode=ro", uri=True, timeout=1.5)
-            rows = con.execute(sql_q).fetchall()
+            cur_w = con.execute(sql_q)
+            cols_w = [d[0] for d in (cur_w.description or [])]
+            rows = cur_w.fetchall()
             con.close()
-            return json.dumps({"ok": True, "rows": rows}, ensure_ascii=False)
+            return json.dumps({"ok": True, "columns": cols_w, "rows": rows}, ensure_ascii=False)
+        if cmd == "whoami_role":
+            em_w = _resolve_email_from_token(tk)
+            return json.dumps({"status": 200, "ok": True, "email": em_w, "role": _get_user_role(em_w)})
+        if cmd == "admin_list_users":
+            if not _est_admin(tk):
+                return json.dumps({"status": 403, "ok": False, "err": "Accès réservé à l'Administrateur."})
+            db_u = _charger_users()
+            liste_u = [
+                {
+                    "email": em_k,
+                    "nom": inf_u.get("nom") or em_k,
+                    "role": _get_user_role(em_k),
+                    "verified": bool(inf_u.get("verified")),
+                    "created_by_admin": bool(inf_u.get("created_by_admin")),
+                    "date": inf_u.get("date") or ""
+                }
+                for em_k, inf_u in db_u.items()
+            ]
+            return json.dumps({"status": 200, "ok": True, "users": liste_u}, ensure_ascii=False)
+        if cmd == "admin_create_special_user":
+            if not _est_admin(tk):
+                return json.dumps({"status": 403, "ok": False, "err": "Accès réservé à l'Administrateur."})
+            em_new = str(b.get("email") or "").strip().lower()
+            nom_new = str(b.get("nom") or "").strip() or em_new
+            pwd_new = str(b.get("pass") or "")
+            role_new = str(b.get("role") or "developer").strip().lower()
+            if role_new not in ("developer", "admin", "user"):
+                return json.dumps({"status": 400, "ok": False, "err": "Rôle invalide (developer, admin, user)."})
+            if "@" not in em_new or len(pwd_new) < 8:
+                return json.dumps({"status": 400, "ok": False, "err": "E-mail valide et mot de passe >= 8 caractères requis."})
+            db_u = _charger_users()
+            db_u[em_new] = {
+                "nom": nom_new,
+                "hash": _hash_pwd(em_new, pwd_new),
+                "verified": True,
+                "role": role_new,
+                "created_by_admin": True,
+                "date": datetime.datetime.now().strftime("%d/%m/%Y %H:%M")
+            }
+            _sauver_users(db_u)
+            return json.dumps({"status": 200, "ok": True, "msg": f"Compte spécial {em_new} ({role_new}) créé."})
+        if cmd == "admin_set_role":
+            if not _est_admin(tk):
+                return json.dumps({"status": 403, "ok": False, "err": "Accès réservé à l'Administrateur."})
+            em_tgt = str(b.get("email") or "").strip().lower()
+            role_tgt = str(b.get("role") or "").strip().lower()
+            if role_tgt not in ("user", "developer", "admin"):
+                return json.dumps({"status": 400, "ok": False, "err": "Rôle invalide."})
+            db_u = _charger_users()
+            if em_tgt not in db_u:
+                return json.dumps({"status": 404, "ok": False, "err": "Utilisateur introuvable."})
+            db_u[em_tgt]["role"] = role_tgt
+            _sauver_users(db_u)
+            return json.dumps({"status": 200, "ok": True, "msg": f"Rôle de {em_tgt} mis à jour : {role_tgt}."})
         if str(b.get("path", "")).endswith("DonneesSource.txt"):
             for d_ds in _get_live_dirs():
                 fp_ds = os.path.join(d_ds, "DonneesSource.txt")
