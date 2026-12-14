@@ -4139,8 +4139,25 @@ def _rpc_data(payload_json: str):
                         try:
                             _con_ing.execute("PRAGMA journal_mode=WAL")
                             _con_ing.execute("PRAGMA busy_timeout=30000")
+                            _t_cols = [r[1] for r in _con_ing.execute("PRAGMA table_info(ticks_live)").fetchall()]
+                            _n_cols = len(_t_cols)
+                            _mapped_rows = []
+                            for _r in _rows_sql:
+                                _kv = {
+                                    "valeur": _r[0], "seance": _r[1], "seance_iso": _r[2], "idx": _r[3],
+                                    "heure": _r[4], "cours": _r[5], "prix_exec": _r[5], "dernier": _r[5],
+                                    "delta_qte": _r[6], "qte_exec": _r[6], "qte_dern": _r[6],
+                                    "statut": _r[7], "sens_op": _r[7],
+                                    "nature_operation": _r[8], "nature_op": _r[8],
+                                    "marq_vague": _r[9], "qte_seance": _r[10], "qte_totale": _r[10],
+                                    "capitaux": _r[11], "cloture_veille": _r[12], "ouverture": _r[13],
+                                    "isin": _r[14], "valide": _r[15]
+                                }
+                                _row_full = [_kv.get(c, None) for c in _t_cols]
+                                _mapped_rows.append(tuple(_row_full))
+                            _q_marks = ",".join(["?"] * _n_cols)
                             _con_ing.execute("DELETE FROM ticks_live WHERE seance_iso=?", (_s_iso,))
-                            _con_ing.executemany("INSERT INTO ticks_live VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", _rows_sql)
+                            _con_ing.executemany(f"INSERT INTO ticks_live VALUES ({_q_marks})", _mapped_rows)
                             _con_ing.commit()
                         finally:
                             _con_ing.close()
