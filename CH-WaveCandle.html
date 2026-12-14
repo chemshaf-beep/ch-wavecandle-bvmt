@@ -68,6 +68,28 @@
       if ((isGh || isHf) && /\/DonneesSource\.txt$/i.test(p)) {
         return new Response("", { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8" } });
       }
+      if (isHf && typeof window.__CH_RPC_CALL === "function") {
+        if (p === "/api/ticks_seance") {
+          const rT = await window.__CH_RPC_CALL({ cmd: "ticks_seance", valeur: u.searchParams.get("valeur") || "AMEN BANK", seance_iso: u.searchParams.get("seance_iso") || "" });
+          if (rT && rT.ok) return _okJson(rT);
+        }
+        if (p === "/api/chandeliers_window") {
+          const rC = await window.__CH_RPC_CALL({ cmd: "chandeliers_window", valeur: u.searchParams.get("valeur") || "AMEN BANK", ut: u.searchParams.get("ut") || "1J", seance_iso: u.searchParams.get("seance_iso") || "", limit: Number(u.searchParams.get("limit") || 1500) });
+          if (rC && rC.ok) return _okJson(rC);
+        }
+        if (p === "/api/synthese_wal_all") {
+          const rS = await window.__CH_RPC_CALL({ cmd: "synthese_wal_all", ticker: u.searchParams.get("ticker") || "" });
+          if (rS && rS.ok) return _okJson(rS);
+        }
+        if (p === "/api/status_flux" || p === "/api/microstructure" || p === "/api/delta" || p === "/bvmt_api/marche_580") {
+          const nowMs = Date.now(), tkSnap = u.searchParams.get("ticker") || "";
+          if (!window.__CH_HF_SNAP || (nowMs - window.__CH_HF_SNAP_TS) > 3000 || (tkSnap && window.__CH_HF_SNAP_TK !== tkSnap)) {
+            window.__CH_HF_SNAP_TS = nowMs; window.__CH_HF_SNAP_TK = tkSnap;
+            window.__CH_HF_SNAP = await window.__CH_RPC_CALL({ cmd: "live_snapshot", ticker: tkSnap });
+          }
+          return _okJson(window.__CH_HF_SNAP || { ok: true, actif: true, items: [], rows: [], deltas: [] });
+        }
+      }
       if (p === "/api/ticks_seance") {
         const valQ = String(u.searchParams.get("valeur") || "").trim().toUpperCase();
         const isoQ = String(u.searchParams.get("seance_iso") || "").trim();
@@ -25581,6 +25603,188 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
     }
     var users = r.users || [];
     var htmlRows = "";
+    for (var i = 0; i < users.length; i++) {
+      var u = users[i];
+      var colR = u.role === "admin" ? "#f59e0b" : (u.role === "developer" ? "#38bdf8" : "#94a3b8");
+      htmlRows += '<tr style="border-bottom:1px solid #1e293b;">' +
+        '<td style="padding:7px 8px;">' + u.email + '</td>' +
+        '<td style="padding:7px 8px;">' + u.nom + '</td>' +
+        '<td style="padding:7px 8px;">' + (u.created_by_admin ? "Spécial (Admin)" : "Inscription E-mail") + '</td>' +
+        '<td style="padding:7px 8px;font-weight:700;color:' + colR + ';">' + String(u.role || "user").toUpperCase() + '</td>' +
+        '<td style="padding:7px 8px;">' +
+          '<select data-em="' + u.email + '" class="ch-adm-sel-role" style="background:#0f172a;color:#fff;border:1px solid #475569;border-radius:4px;padding:3px 6px;font-size:11px;">' +
+            '<option value="user"' + (u.role === "user" ? " selected" : "") + '>Utilisateur</option>' +
+            '<option value="developer"' + (u.role === "developer" ? " selected" : "") + '>Développeur</option>' +
+            '<option value="admin"' + (u.role === "admin" ? " selected" : "") + '>Administrateur</option>' +
+          '</select>' +
+        '</td></tr>';
+    }
+    tb.innerHTML = htmlRows;
+    tb.querySelectorAll(".ch-adm-sel-role").forEach(function(sel) {
+      sel.onchange = async function() {
+        var res = await window.__CH_RPC_CALL({ cmd: "admin_set_role", token: window.__CH_GET_TOKEN(), email: sel.dataset.em, role: sel.value });
+        var st = document.getElementById("ch-adm-status");
+        if (st) { st.style.color = res.ok ? "#34d399" : "#f87171"; st.textContent = res.msg || res.err || ""; }
+        _chargerListeUsersAdmin();
+      };
+    });
+  }
+
+  window.__CH_OUVRIR_ADMIN = async function() {
+    var mod = document.getElementById("ch-modal-admin-rbac");
+    if (!mod) {
+      mod = document.createElement("div");
+      mod.id = "ch-modal-admin-rbac";
+      mod.style.cssText = "position:fixed;inset:0;z-index:100000;background:rgba(2,6,23,0.82);display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;";
+      mod.innerHTML =
+        '<div style="background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:10px;width:min(760px,95vw);max-height:88vh;overflow:auto;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.6);">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:10px;margin-bottom:14px;">' +
+            '<h3 style="margin:0;color:#38bdf8;font-size:16px;">🛡️ Administration des Comptes Spéciaux & Droits (RBAC)</h3>' +
+            '<button id="ch-adm-close" style="background:#334155;color:#fff;border:none;border-radius:5px;padding:4px 10px;cursor:pointer;">Fermer ✕</button>' +
+          '</div>' +
+          '<div style="background:#1e293b;padding:12px;border-radius:8px;margin-bottom:14px;">' +
+            '<div style="font-size:12px;font-weight:700;color:#94a3b8;margin-bottom:8px;">CRÉER UN COMPTE SPÉCIAL (NON ACCESSIBLE PAR INSCRIPTION PUBLIQUE)</div>' +
+            '<div style="display:grid;grid-template-columns:1.2fr 1fr 1fr 0.9fr auto;gap:8px;">' +
+              '<input id="ch-adm-email" placeholder="E-mail" style="background:#0f172a;color:#fff;border:1px solid #475569;border-radius:5px;padding:6px 8px;font-size:12px;">' +
+              '<input id="ch-adm-nom" placeholder="Nom affiché" style="background:#0f172a;color:#fff;border:1px solid #475569;border-radius:5px;padding:6px 8px;font-size:12px;">' +
+              '<input id="ch-adm-pass" type="password" placeholder="Mot de passe (>=8 car.)" style="background:#0f172a;color:#fff;border:1px solid #475569;border-radius:5px;padding:6px 8px;font-size:12px;">' +
+              '<select id="ch-adm-role" style="background:#0f172a;color:#38bdf8;border:1px solid #475569;border-radius:5px;padding:6px;font-size:12px;">' +
+                '<option value="developer">Développeur</option>' +
+                '<option value="admin">Administrateur</option>' +
+                '<option value="user">Utilisateur</option>' +
+              '</select>' +
+              '<button id="ch-adm-create" style="background:#0284c7;color:#fff;border:none;border-radius:5px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;">+ Créer</button>' +
+            '</div>' +
+            '<div id="ch-adm-status" style="margin-top:8px;font-size:12px;color:#34d399;"></div>' +
+          '</div>' +
+          '<table style="width:100%;border-collapse:collapse;font-size:12px;">' +
+            '<thead><tr style="background:#1e293b;color:#94a3b8;text-align:left;">' +
+              '<th style="padding:8px;">E-mail</th><th style="padding:8px;">Nom</th><th style="padding:8px;">Origine</th><th style="padding:8px;">Rôle actif</th><th style="padding:8px;">Action</th>' +
+            '</tr></thead>' +
+            '<tbody id="ch-adm-tbody"></tbody>' +
+          '</table>' +
+        '</div>';
+      document.body.appendChild(mod);
+      document.getElementById("ch-adm-close").onclick = function() { mod.style.display = "none"; };
+      document.getElementById("ch-adm-create").onclick = async function() {
+        var st = document.getElementById("ch-adm-status");
+        st.textContent = "Création en cours...";
+        var r = await window.__CH_RPC_CALL({
+          cmd: "admin_create_special_user",
+          token: window.__CH_GET_TOKEN(),
+          email: document.getElementById("ch-adm-email").value,
+          nom: document.getElementById("ch-adm-nom").value,
+          pass: document.getElementById("ch-adm-pass").value,
+          role: document.getElementById("ch-adm-role").value
+        });
+        st.style.color = r.ok ? "#34d399" : "#f87171";
+        st.textContent = r.msg || r.err || "Terminé";
+        if (r.ok) _chargerListeUsersAdmin();
+      };
+    }
+    mod.style.display = "flex";
+    _chargerListeUsersAdmin();
+  };
+})();
+</script>
+<script id="ch-hf-rbac-and-logos">
+(function(){
+  if (!/hf\.space$/i.test(window.location.hostname)) return;
+  if (window.__CH_HF_RBAC_INIT) return;
+  window.__CH_HF_RBAC_INIT = true;
+  window.__CH_USER_ROLE = localStorage.getItem("ch_user_role") || "user";
+
+  window.__CH_GET_TOKEN = function() {
+    if (typeof CLE_TK !== "undefined" && sessionStorage.getItem(CLE_TK)) return sessionStorage.getItem(CLE_TK);
+    for (var i = 0; i < sessionStorage.length; i++) {
+      var k = sessionStorage.key(i), v = sessionStorage.getItem(k);
+      if (v && v.length >= 16 && !v.startsWith("{") && !v.startsWith("[")) return v;
+    }
+    return localStorage.getItem("ch_auth_token") || "";
+  };
+
+  window.__CH_RPC_CALL = async function(payload) {
+    var bodyStr = JSON.stringify(payload);
+    var r1 = await fetch("/gradio_api/call/bvmt_data", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ data: [bodyStr] })
+    });
+    var j1 = await r1.json();
+    if (!j1.event_id) return { ok: false, err: "RPC event_id manquant" };
+    var r2 = await fetch("/gradio_api/call/bvmt_data/" + j1.event_id);
+    var t2 = await r2.text();
+    var dataLine = t2.split("\n").filter(function(l){ return l.startsWith("data: "); }).pop();
+    if (!dataLine) return { ok: false, err: "Réponse RPC vide" };
+    var arr = JSON.parse(dataLine.slice(6));
+    return typeof arr[0] === "string" ? JSON.parse(arr[0]) : arr[0];
+  };
+
+  var lCache = {};
+  document.addEventListener("error", async function(ev) {
+    var el = ev.target;
+    if (!el || el.tagName !== "IMG" || !el.src || el.src.indexOf("logos/") === -1 || el.dataset.chLogoDone) return;
+    el.dataset.chLogoDone = "1";
+    var fname = el.src.split("logos/").pop().split("?")[0];
+    if (!fname) return;
+    if (lCache[fname]) { el.src = lCache[fname]; el.style.visibility = "visible"; return; }
+    var res = await window.__CH_RPC_CALL({ cmd: "get_logo", cle: "logos/" + fname });
+    if (res && res.ok && res.data_uri) {
+      lCache[fname] = res.data_uri;
+      el.src = res.data_uri;
+      el.style.visibility = "visible";
+    }
+  }, true);
+
+  function _syncVisRBAC() {
+    var role = window.__CH_USER_ROLE || "user";
+    var isDevOrAdm = (role === "developer" || role === "admin");
+    var isAdm = (role === "admin");
+    document.querySelectorAll("button, a, [role='button'], select").forEach(function(el) {
+      var txt = (el.textContent || "").trim(), id = (el.id || "").toLowerCase(), oc = (el.getAttribute("onclick") || "").toLowerCase();
+      if (txt.includes("SQLite") || txt.includes("Explorateur") || txt.includes("Mode Développeur") || txt.includes("Import SQL") || id.includes("wal") || id === "menuitemsqlexportimport" || oc.includes("wal")) {
+        el.style.display = isDevOrAdm ? "" : "none";
+      }
+      if (id === "ch-btn-admin-rbac") el.style.display = isAdm ? "inline-flex" : "none";
+    });
+    if (isAdm && !document.getElementById("ch-btn-admin-rbac")) {
+      var btn = document.createElement("button");
+      btn.id = "ch-btn-admin-rbac";
+      btn.textContent = "🛡️ Droits Admin";
+      btn.style.cssText = "position:fixed;bottom:36px;right:14px;z-index:99998;background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;border-radius:6px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;";
+      btn.onclick = function(){ if (window.__CH_OUVRIR_ADMIN) window.__CH_OUVRIR_ADMIN(); };
+      document.body.appendChild(btn);
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", function() {
+    _syncVisRBAC();
+    setTimeout(async function() {
+      var tk = window.__CH_GET_TOKEN();
+      if (!tk) return;
+      var r = await window.__CH_RPC_CALL({ cmd: "whoami_role", token: tk });
+      if (r && r.ok && r.role) { window.__CH_USER_ROLE = r.role; localStorage.setItem("ch_user_role", r.role); _syncVisRBAC(); }
+    }, 1000);
+    setInterval(_syncVisRBAC, 3000);
+  });
+})();
+</script>
+<script id="ch-rbac-admin-modal">
+(function(){
+  if (!/hf\.space$/i.test(window.location.hostname)) return;
+  if (window.__CH_RBAC_MODAL_INIT) return;
+  window.__CH_RBAC_MODAL_INIT = true;
+
+  async function _chargerListeUsersAdmin() {
+    var tb = document.getElementById("ch-adm-tbody");
+    if (!tb || !window.__CH_RPC_CALL) return;
+    tb.innerHTML = '<tr><td colspan="5" style="padding:10px;color:#94a3b8;">Chargement des comptes...</td></tr>';
+    var r = await window.__CH_RPC_CALL({ cmd: "admin_list_users", token: window.__CH_GET_TOKEN() });
+    if (!r || !r.ok) {
+      tb.innerHTML = '<tr><td colspan="5" style="padding:10px;color:#f87171;">' + ((r && r.err) || "Erreur") + '</td></tr>';
+      return;
+    }
+    var users = r.users || [], htmlRows = "";
     for (var i = 0; i < users.length; i++) {
       var u = users[i];
       var colR = u.role === "admin" ? "#f59e0b" : (u.role === "developer" ? "#38bdf8" : "#94a3b8");
