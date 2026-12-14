@@ -125,28 +125,40 @@ window._amorcerDepuisOfflineDb = function() {
 
 <script id="ch-logo-anti-loop">
 (function(){
-  const failed = (window.__CH_FAILED_LOGOS = new Set());
-  document.addEventListener("error", function(ev) {
+  const cache = (window.__CH_LOGO_DATA_CACHE = window.__CH_LOGO_DATA_CACHE || {});
+  const isHf = /hf\.space$/i.test(window.location.hostname);
+  document.addEventListener("error", async function(ev) {
     const el = ev.target;
-    if (el && el.tagName === "IMG" && el.src && el.src.includes("/logos/")) {
-      try { failed.add(new URL(el.src, window.location.origin).pathname); } catch(_) {}
+    if (!el || el.tagName !== "IMG" || !el.src || el.src.indexOf("/logos/") === -1) return;
+    if (el.dataset.chLogoRecovered === "1") {
       el.onerror = null;
       el.style.visibility = "hidden";
+      return;
     }
+    el.dataset.chLogoRecovered = "1";
+    const fname = el.src.split("/logos/").pop().split("?")[0];
+    if (!fname) return;
+    if (cache[fname]) {
+      el.src = cache[fname];
+      el.style.visibility = "visible";
+      return;
+    }
+    if (isHf && typeof window.__CH_RPC_CALL === "function") {
+      try {
+        const res = await window.__CH_RPC_CALL({ cmd: "get_logo", cle: "logos/" + fname });
+        if (res && res.ok && res.data_uri) {
+          cache[fname] = res.data_uri;
+          el.src = res.data_uri;
+          el.style.visibility = "visible";
+          return;
+        }
+      } catch(_) {}
+    }
+    const cdnUrl = "https://github.io" + fname;
+    cache[fname] = cdnUrl;
+    el.src = cdnUrl;
+    el.style.visibility = "visible";
   }, true);
-  const desc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
-  if (desc && desc.set) {
-    Object.defineProperty(HTMLImageElement.prototype, "src", {
-      set(val) {
-        try {
-          const p = new URL(String(val || ""), window.location.origin).pathname;
-          if (failed.has(p)) return;
-        } catch(_) {}
-        return desc.set.call(this, val);
-      },
-      get() { return desc.get.call(this); }
-    });
-  }
 })();
 </script>
 
@@ -372,7 +384,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v02.12-1921" data-prev-version="v02.12-1921" />
+  <meta name="ch-version" content="v02.12-1922" data-prev-version="v02.12-1922" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -386,7 +398,7 @@ html.theme-clair #ch-cockpit-gauge {
 }
 </style>
 <style>
-/* HARMONISATION PROPORTIONNELLE CADRANS RADAR / BALADEUR (v02.12-1921) */
+/* HARMONISATION PROPORTIONNELLE CADRANS RADAR / BALADEUR (v02.12-1922) */
 #ch-radar-cockpit-box .rc-dials-row {
   align-items: stretch !important;
   padding-bottom: 10px !important;
@@ -403,7 +415,7 @@ html.theme-clair #ch-cockpit-gauge {
   display: none !important;
 }
 
-/* POSITION BOUTON BALADEUR A CHEVAL SUR LA BORDURE INFERIEURE (v02.12-1921) */
+/* POSITION BOUTON BALADEUR A CHEVAL SUR LA BORDURE INFERIEURE (v02.12-1922) */
 #ch-cockpit-gauge {
   padding-bottom: 14px !important;
   overflow: visible !important;
@@ -417,7 +429,7 @@ html.theme-clair #ch-cockpit-gauge {
   margin: 0 !important;
 }
 
-/* RENDU COCKPIT ULTRA-REALISTE (VERRE BOMBE, LUNETTE BISEAUTEE, GRADUATIONS & JAUGES LED) - v02.12-1921 */
+/* RENDU COCKPIT ULTRA-REALISTE (VERRE BOMBE, LUNETTE BISEAUTEE, GRADUATIONS & JAUGES LED) - v02.12-1922 */
 #ch-cockpit-gauge, #ch-radar-cockpit-box .rc-dials-row {
   background:
     radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.02) 48%, transparent 72%),
@@ -501,7 +513,7 @@ html.theme-clair #ch-cockpit-gauge {
     inset 0 1px 0 rgba(254, 240, 138, 0.4) !important;
 }
 
-/* BERCEAU INFERIEUR ALIGNE AU PIXEL PRES SANS REMONTÉE DE TRAIT (v02.12-1921) */
+/* BERCEAU INFERIEUR ALIGNE AU PIXEL PRES SANS REMONTÉE DE TRAIT (v02.12-1922) */
 #ch-cockpit-gauge::before {
   content: "" !important;
   position: absolute !important;
@@ -535,7 +547,7 @@ html.theme-clair #ch-cockpit-gauge {
   z-index: 50 !important;
 }
 
-/* CONCEPTION COCKPIT BOISE VERNI & CADRANS IVOIRE EN MODE CLAIR (v02.12-1921) */
+/* CONCEPTION COCKPIT BOISE VERNI & CADRANS IVOIRE EN MODE CLAIR (v02.12-1922) */
 body.theme-clair #ch-cockpit-gauge,
 body.theme-clair #ch-radar-cockpit-box .rc-dials-row {
   background:
@@ -697,7 +709,7 @@ body.theme-clair #ch-radar-cockpit-box .ch-dial-arc {
   opacity: 0.92 !important;
 }
 
-/* FORCE TEXTURE BOISEE SUR LE COMPTEUR AU REPOS EN MODE CLAIR (v02.12-1921) */
+/* FORCE TEXTURE BOISEE SUR LE COMPTEUR AU REPOS EN MODE CLAIR (v02.12-1922) */
 html body.theme-clair #ch-cockpit-gauge {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(92, 58, 24, 0.16) 100%),
@@ -723,7 +735,7 @@ html body.theme-clair #ch-cockpit-gauge::after {
   bottom: -1.5px !important;
 }
 
-/* CONCEPTION COCKPIT BOIS FONCE PRECIEUX (NOYER FUME / ACAJOU VERNI) EN MODE SOMBRE (v02.12-1921) */
+/* CONCEPTION COCKPIT BOIS FONCE PRECIEUX (NOYER FUME / ACAJOU VERNI) EN MODE SOMBRE (v02.12-1922) */
 html body:not(.theme-clair) #ch-cockpit-gauge,
 html body:not(.theme-clair) #ch-radar-cockpit-box .rc-dials-row {
   background:
@@ -3301,7 +3313,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v02.12-1921</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v02.12-1922</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -16026,6 +16038,12 @@ window.addEventListener("load", () => {
       });
       if ((bQA + bQV + bQN) > 0) {
         visVolTot = bVol > 0 ? bVol : (bQA + bQV + bQN);
+        const sumParts = bQA + bQV + bQN;
+        if (visVolTot > 0 && Math.abs(sumParts - visVolTot) > 1) {
+          const ratio = visVolTot / sumParts;
+          bQA = Math.round(bQA * ratio);
+          bQV = Math.max(0, visVolTot - bQA - Math.round(bQN * ratio));
+        }
         visTicksTot = bTks > 0 ? bTks : (bTA + bTV + bTN);
         visSt = {
           qte_ach: bQA, cmp_ach: bQA > 0 ? bMA / bQA : 0, ticks_ach: bTA,
