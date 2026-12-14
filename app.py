@@ -4160,6 +4160,101 @@ def _enregistrer_capture_mobile_et_push(payload_json):
         return json.dumps({"status": 500, "err": str(ex_cap)}, ensure_ascii=False)
 
 
+def _explorer_sqlite_wal(table_name="marche_580", filtre="", custom_sql="", limit=150):
+    import sqlite3, time, re
+    t0 = time.perf_counter()
+    db_fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Historique", "bvmt_live.db")
+    if not os.path.isfile(db_fp):
+        return {"ok": False, "error": "Base bvmt_live.db introuvable"}
+    con = sqlite3.connect(f"file:{db_fp.replace(chr(92), '/')}?mode=ro", uri=True, timeout=2.0)
+    tables = [r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type IN ('table', 'view') AND name NOT LIKE 'sqlite_%' ORDER BY name")]
+    counts = {t: con.execute(f"SELECT COUNT(*) FROM [{t}]").fetchone()[0] for t in tables}
+    lim = max(1, min(25000, int(limit or 150)))
+    q_custom = (custom_sql or "").strip()
+    if q_custom:
+        q_up = q_custom.upper()
+        if not (q_up.startswith("SELECT") or q_up.startswith("PRAGMA TABLE_INFO") or q_up.startswith("PRAGMA TABLE_LIST")):
+            con.close()
+            return {"ok": False, "error": "Seules les requêtes SELECT ou PRAGMA lecture seule sont autorisées."}
+        cur = con.execute(q_custom)
+        cols = [d[0] for d in cur.description] if cur.description else []
+        rows = [[f"<BLOB {len(v)} o>" if isinstance(v, (bytes, bytearray)) else v for v in r] for r in cur.fetchmany(lim)]
+        total_matched = len(rows)
+    else:
+        tbl = table_name if table_name in tables else (tables[0] if tables else "marche_580")
+        info = con.execute(f"PRAGMA table_info([{tbl}])").fetchall()
+        cols = [c[1] for c in info if c[1] not in ("blob_data", "raw_line")]
+        sel_cols = ", ".join(f"[{c}]" for c in cols)
+        flt = (filtre or "").strip()
+        where_clauses, params = [], []
+        if flt:
+            m_cmp = re.search(r"\b(cours|variation|qte_seance|delta_qte|capitaux|ouverture|plus_haut|plus_bas|cloture|volume|prix|quantite|cmp)\s*(>=|<=|>|<|=)\s*(-?\d+(?:[.,]\d+)?)", flt, re.I)
+            if m_cmp:
+                col_n = m_cmp.group(1).lower()
+                if col_n in [c.lower() for c in cols]:
+                    where_clauses.append(f"CAST([{col_n}] AS REAL) {m_cmp.group(2)} ?")
+                    params.append(float(m_cmp.group(3).replace(",", ".")))
+                flt = (flt[:m_cmp.start()] + " " + flt[m_cmp.end():]).strip()
+            m_dt = re.search(r"\b(\d{2})/(\d{2})/(\d{4})\b", flt)
+            if m_dt and "seance" in cols:
+                where_clauses.append("[seance] = ?")
+                params.append(f"{m_dt.group(1)}{m_dt.group(2)}{m_dt.group(3)}")
+                flt = (flt[:m_dt.start()] + " " + flt[m_dt.end():]).strip()
+            tokens = [t.strip() for t in flt.split() if t.strip()]
+            text_cols = [c for c in ("valeur", "ticker", "code_ticker", "libelle", "seance", "seance_iso", "compartiment", "statut", "sens", "cle", "dossier") if c in cols]
+            for tok in tokens:
+                if text_cols:
+                    sub_or = " OR ".join(f"UPPER(CAST([{c}] AS TEXT)) LIKE ?" for c in text_cols)
+                    where_clauses.append(f"({sub_or})")
+                    params.extend([f"%{tok.upper()}%"] * len(text_cols))
+        where_sql = (" WHERE " + " AND ".join(where_clauses)) if where_clauses else ""
+        order_sql = " ORDER BY seance_iso DESC, idx ASC" if ("seance_iso" in cols and "idx" in cols) else (" ORDER BY seance_iso DESC, valeur ASC" if "seance_iso" in cols else "")
+        total_matched = con.execute(f"SELECT COUNT(*) FROM [{tbl}]{where_sql}", params).fetchone()[0]
+        rows = [list(r) for r in con.execute(f"SELECT {sel_cols} FROM [{tbl}]{where_sql}{order_sql} LIMIT {lim}", params).fetchall()]
+    con.close()
+    dt_ms = round((time.perf_counter() - t0) * 1000, 2)
+    sz_mo = round(os.path.getsize(db_fp) / (1024 * 1024), 2)
+    return {"ok": True, "db_name": os.path.basename(db_fp), "size_mo": sz_mo, "query_ms": dt_ms, "total_matched": total_matched, "tables": tables, "counts": counts, "columns": cols, "rows": rows}
+
+_LAST_CLOTURE_PERSIST_DATE = ""
+def _persister_wal_cloture_si_15h01():
+    global _LAST_CLOTURE_PERSIST_DATE
+    try:
+        from datetime import datetime as _dt_p, timezone as _tz_p, timedelta as _td_p
+        import sqlite3 as _sq_p
+        now_tn = _dt_p.now(_tz_p(_td_p(hours=1)))
+        if now_tn.weekday() >= 5:
+            return
+        hhmm = now_tn.strftime("%H:%M")
+        today_k = now_tn.strftime("%Y-%m-%d")
+        if hhmm < "15:01" or _LAST_CLOTURE_PERSIST_DATE == today_k:
+            return
+        db_fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Historique", "bvmt_live.db")
+        if not os.path.isfile(db_fp):
+            return
+        con_c = _sq_p.connect(db_fp, timeout=15.0)
+        nb_day = con_c.execute("SELECT COUNT(*) FROM ticks_live WHERE seance_iso=?", (today_k,)).fetchone()[0]
+        if nb_day <= 0:
+            con_c.close()
+            return
+        con_c.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+        con_c.close()
+        hf_tok = (os.environ.get("HF_TOKEN") or "").strip()
+        repo_id = (os.environ.get("SPACE_ID") or "HafDev/ch-wavecandle").strip()
+        if hf_tok and repo_id:
+            from huggingface_hub import HfApi
+            HfApi(token=hf_tok).upload_file(
+                path_or_fileobj=db_fp,
+                path_in_repo="Historique/bvmt_live.db",
+                repo_id=repo_id,
+                repo_type="space",
+                commit_message=f"Cloture BVMT (>=15h01) : archivage bvmt_live.db ({today_k}, {nb_day} ticks)"
+            )
+            _LAST_CLOTURE_PERSIST_DATE = today_k
+            print(f"[CLOTURE-15H01] bvmt_live.db archivé avec succès ({today_k}, {nb_day} ticks)", flush=True)
+    except Exception as _ex_cl:
+        print(f"[CLOTURE-15H01-WARN] {_ex_cl}", flush=True)
+
 def _rpc_data(payload_json: str):
     try:
         b = json.loads(payload_json)
