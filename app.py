@@ -4367,21 +4367,14 @@ def _rpc_data(payload_json: str):
             return json.dumps({"ok": True, "valeur": val_u, "ut": u_ut, "query_ms": round((time.perf_counter()-t0)*1000, 2), "bougies": bougies}, ensure_ascii=False)
         if cmd == "sql_explorer":
             if not _est_dev_ou_admin(tk):
-                return json.dumps({"ok": False, "status": 403, "error": "Accès refusé (403) : Explorateur SQLite réservé aux développeurs et administrateurs habilités."})
-            import sqlite3
-            db_fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Historique", "bvmt_live.db")
-            if not os.path.isfile(db_fp):
-                return json.dumps({"ok": False, "error": "Base bvmt_live.db introuvable"})
-            sql_q = str(b.get("sql") or "").strip() or "SELECT seance, valeur, dernier, variation, qte_totale, capitaux FROM synthese_cloture ORDER BY seance_iso DESC LIMIT 50"
-            sql_up = sql_q.upper()
-            if not (sql_up.startswith("SELECT") or sql_up.startswith("PRAGMA TABLE_INFO") or sql_up.startswith("PRAGMA TABLE_LIST")):
-                return json.dumps({"ok": False, "error": "SELECT ou PRAGMA lecture seule uniquement"})
-            con = sqlite3.connect(f"file:{db_fp.replace(chr(92), '/')}?mode=ro", uri=True, timeout=1.5)
-            cur_w = con.execute(sql_q)
-            cols_w = [d[0] for d in (cur_w.description or [])]
-            rows = cur_w.fetchall()
-            con.close()
-            return json.dumps({"ok": True, "columns": cols_w, "rows": rows}, ensure_ascii=False)
+                return json.dumps({"status": 403, "ok": False, "error": "Accès refusé (403) : Explorateur SQLite WAL réservé aux développeurs et administrateurs habilités."})
+            res_exp = _explorer_sqlite_wal(
+                table_name=str(b.get("table") or "marche_580"),
+                filtre=str(b.get("q") or ""),
+                custom_sql=str(b.get("sql") or ""),
+                limit=int(b.get("limit") or 150)
+            )
+            return json.dumps(res_exp, ensure_ascii=False, default=str)
         if cmd == "whoami_role":
             em_w = _resolve_email_from_token(tk)
             return json.dumps({"status": 200, "ok": True, "email": em_w, "role": _get_user_role(em_w)})
