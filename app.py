@@ -4598,6 +4598,31 @@ if __name__ == "__main__":
     threading.Thread(target=lancer_collecteur_bvmt, daemon=True).start()
     threading.Thread(target=boucle_synchro_github, daemon=True).start()
     threading.Thread(target=lambda: (_pull_historique_github_complet(force=True), _generer_index_et_whitelist()), daemon=True).start()
+    try:
+        from fastapi import Request as _FaReq
+        from fastapi.responses import JSONResponse as _FaJson
+        import gradio.routes as _gr_rt
+        if getattr(demo, "app", None) is None:
+            demo.app = _gr_rt.App.create_app(demo)
+        @demo.app.post("/internal/ingest_delta")
+        async def _hf_fastapi_ingest_delta(request: _FaReq):
+            _tok_exp = (os.environ.get("CH_INGEST_TOKEN") or "").strip()
+            _auth = (request.headers.get("authorization") or "").strip()
+            _raw_body = (await request.body()).decode("utf-8", errors="ignore") or "{}"
+            try:
+                _obj = json.loads(_raw_body)
+            except Exception:
+                _obj = {}
+            _tok_body = str(_obj.get("ingest_token") or "").strip()
+            if not _tok_exp or (_auth != f"Bearer {_tok_exp}" and _tok_body != _tok_exp):
+                return _FaJson({"ok": False, "err": "Forbidden"}, status_code=403)
+            _res_str = _rpc_data(_raw_body)
+            try:
+                return _FaJson(json.loads(_res_str), status_code=200)
+            except Exception:
+                return _FaJson({"ok": True, "raw": _res_str}, status_code=200)
+    except Exception as _e_fa_ing:
+        print(f"[WARN-INGEST-MOUNT] {_e_fa_ing}", flush=True)
     demo.launch(server_name="0.0.0.0", server_port=int(os.environ.get("PORT", "7860")), ssr_mode=False, app_kwargs={"middleware": [Middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])]})
 
 
