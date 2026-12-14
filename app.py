@@ -4135,10 +4135,15 @@ def _rpc_data(payload_json: str):
                                 "ACHAT", "COTATION", "COTATION", _cum_q, _cum_c, _clot_v, _ouv_v, "", 1
                             ))
                     if _rows_sql:
-                        def _tx_ingest_live(cur):
-                            cur.execute("DELETE FROM ticks_live WHERE seance_iso=?", (_s_iso,))
-                            cur.executemany("INSERT INTO ticks_live VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", _rows_sql)
-                        _wal_exec_atomique(_db_ing, _tx_ingest_live)
+                        _con_ing = _sq_ing.connect(_db_ing, timeout=30.0)
+                        try:
+                            _con_ing.execute("PRAGMA journal_mode=WAL")
+                            _con_ing.execute("PRAGMA busy_timeout=30000")
+                            _con_ing.execute("DELETE FROM ticks_live WHERE seance_iso=?", (_s_iso,))
+                            _con_ing.executemany("INSERT INTO ticks_live VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", _rows_sql)
+                            _con_ing.commit()
+                        finally:
+                            _con_ing.close()
                         _nb_persisted = len(_rows_sql)
             except Exception as _ex_ing_db:
                 print(f"[INGEST-DB-WARN] {_ex_ing_db}", flush=True)
