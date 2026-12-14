@@ -4560,6 +4560,72 @@ def _hf_collecteur_leger_cycle(bearer_token):
     return maj
 
 
+# --- ROUTES TEMPS REEL & MICROSTRUCTURE NATIVES (FRONTAL PUBLIC HF) ---
+@app.get("/api/status_flux")
+def api_status_flux():
+    try:
+        st = globals().get("LIVE_STATE") or {}
+        ticks_map = st.get("ticks") if isinstance(st, dict) else {}
+        nb_tk = sum(len(v) for v in ticks_map.values()) if isinstance(ticks_map, dict) else 0
+        seq_id = int(st.get("last_seq_id", 0)) if isinstance(st, dict) else 0
+        return {"ok": True, "actif": nb_tk > 0 or seq_id > 0, "last_seq_id": seq_id, "nb_ticks": nb_tk, "source": "HF_FRONTAL_LIVE"}
+    except Exception as e:
+        return {"ok": True, "actif": False, "last_seq_id": 0, "nb_ticks": 0, "detail": str(e)}
+
+@app.get("/api/microstructure")
+def api_microstructure(ticker: str = ""):
+    tk = str(ticker or "").strip().upper()
+    try:
+        st = globals().get("LIVE_STATE") or {}
+        carnets = st.get("carnets") if isinstance(st, dict) else {}
+        c_data = carnets.get(tk) if isinstance(carnets, dict) else None
+        if isinstance(c_data, dict):
+            return {"ok": True, "ticker": tk, "carnet": c_data, "source": "HF_FRONTAL_RAM"}
+    except Exception:
+        pass
+    return {"ok": True, "ticker": tk, "carnet": {"achat": [], "vente": []}, "source": "HF_FRONTAL_EMPTY"}
+
+@app.get("/api/delta")
+def api_delta(scope: str = "actions", since: int = 0):
+    try:
+        st = globals().get("LIVE_STATE") or {}
+        seq_id = int(st.get("last_seq_id", 0)) if isinstance(st, dict) else 0
+        ring = list(st.get("deltas_ring") or []) if isinstance(st, dict) else []
+        new_d = [d for d in ring if int(d.get("seq_id", 0)) > int(since or 0)] if ring else []
+        return {"ok": True, "scope": scope, "seq": seq_id, "last_seq_id": seq_id, "deltas": new_d, "rows": new_d}
+    except Exception as e:
+        return {"ok": True, "scope": scope, "seq": 0, "deltas": [], "rows": [], "detail": str(e)}
+
+@app.get("/bvmt_api/marche_580")
+def bvmt_api_marche_580(scope: str = "actions"):
+    try:
+        st = globals().get("LIVE_STATE") or {}
+        snap = st.get("marche_580") if isinstance(st, dict) else None
+        if isinstance(snap, list):
+            return {"ok": True, "scope": scope, "items": snap, "rows": snap, "source": "HF_FRONTAL_RAM"}
+        if isinstance(snap, dict):
+            rows = list(snap.values())
+            return {"ok": True, "scope": scope, "items": rows, "rows": rows, "source": "HF_FRONTAL_RAM"}
+    except Exception:
+        pass
+    return {"ok": True, "scope": scope, "items": [], "rows": [], "source": "HF_FRONTAL_SQLITE"}
+
+@app.get("/api/synthese_wal_all")
+def api_synthese_wal_all():
+    import sqlite3
+    db_p = Path(__file__).resolve().parent / "Historique" / "bvmt_live.db"
+    if not db_p.exists():
+        return {"ok": True, "rows": [], "seances": []}
+    try:
+        conn = sqlite3.connect(str(db_p))
+        conn.row_factory = sqlite3.Row
+        cur = conn.execute("SELECT * FROM synthese_cloture ORDER BY seance_iso DESC LIMIT 5000")
+        rows = [dict(r) for r in cur.fetchall()]
+        conn.close()
+        return {"ok": True, "rows": rows, "total": len(rows), "source": "SQLITE_WAL"}
+    except Exception as e:
+        return {"ok": True, "rows": [], "detail": str(e)}
+
 if __name__ == "__main__":
     _hf_executer_reprise_froid_github()
     threading.Thread(target=lancer_collecteur_bvmt, daemon=True).start()
