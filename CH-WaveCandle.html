@@ -127,16 +127,23 @@ window._amorcerDepuisOfflineDb = function() {
 (function(){
   const cache = (window.__CH_LOGO_DATA_CACHE = window.__CH_LOGO_DATA_CACHE || {});
   const isHf = /hf\.space$/i.test(window.location.hostname);
-  document.addEventListener("error", async function(ev) {
-    const el = ev.target;
-    if (!el || el.tagName !== "IMG" || !el.src || el.src.indexOf("/logos/") === -1) return;
-    if (el.dataset.chLogoRecovered === "1") {
-      el.onerror = null;
-      el.style.visibility = "hidden";
-      return;
-    }
-    el.dataset.chLogoRecovered = "1";
-    const fname = el.src.split("/logos/").pop().split("?")[0];
+  const isGh = /github\.io$/i.test(window.location.hostname);
+
+  if (isGh) {
+    window.addEventListener("DOMContentLoaded", function() {
+      var s = document.createElement("script");
+      s.src = "bvmt_offline_db.js?t=" + Date.now();
+      document.head.appendChild(s);
+    });
+  }
+
+  async function _resolveLogoImg(el) {
+    if (!el || el.tagName !== "IMG") return;
+    const rawSrc = el.getAttribute("src") || el.src || "";
+    if (!rawSrc || rawSrc.startsWith("data:") || rawSrc.indexOf("logos/") === -1) return;
+    if (el.dataset.chLogoResolved === rawSrc) return;
+    el.dataset.chLogoResolved = rawSrc;
+    const fname = rawSrc.split("logos/").pop().split("?")[0].split("#")[0];
     if (!fname) return;
     if (cache[fname]) {
       el.src = cache[fname];
@@ -154,11 +161,33 @@ window._amorcerDepuisOfflineDb = function() {
         }
       } catch(_) {}
     }
-    const cdnUrl = "https://github.io" + fname;
-    cache[fname] = cdnUrl;
-    el.src = cdnUrl;
-    el.style.visibility = "visible";
+    if (isHf) {
+      const cdnUrl = "https://github.io" + fname;
+      cache[fname] = cdnUrl;
+      el.src = cdnUrl;
+      el.style.visibility = "visible";
+    }
+  }
+
+  document.addEventListener("error", function(ev) {
+    if (ev.target && ev.target.tagName === "IMG") _resolveLogoImg(ev.target);
   }, true);
+
+  if (isHf) {
+    const obs = new MutationObserver(function(muts) {
+      muts.forEach(function(m) {
+        if (m.type === "attributes" && m.target && m.target.tagName === "IMG") _resolveLogoImg(m.target);
+        if (m.addedNodes) m.addedNodes.forEach(function(n) {
+          if (n && n.tagName === "IMG") _resolveLogoImg(n);
+          else if (n && n.querySelectorAll) n.querySelectorAll("img").forEach(_resolveLogoImg);
+        });
+      });
+    });
+    window.addEventListener("DOMContentLoaded", function() {
+      document.querySelectorAll("img").forEach(_resolveLogoImg);
+      obs.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["src"] });
+    });
+  }
 })();
 </script>
 
@@ -384,7 +413,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v02.12-1922" data-prev-version="v02.12-1922" />
+  <meta name="ch-version" content="v02.12-1923" data-prev-version="v02.12-1923" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -398,7 +427,7 @@ html.theme-clair #ch-cockpit-gauge {
 }
 </style>
 <style>
-/* HARMONISATION PROPORTIONNELLE CADRANS RADAR / BALADEUR (v02.12-1922) */
+/* HARMONISATION PROPORTIONNELLE CADRANS RADAR / BALADEUR (v02.12-1923) */
 #ch-radar-cockpit-box .rc-dials-row {
   align-items: stretch !important;
   padding-bottom: 10px !important;
@@ -415,7 +444,7 @@ html.theme-clair #ch-cockpit-gauge {
   display: none !important;
 }
 
-/* POSITION BOUTON BALADEUR A CHEVAL SUR LA BORDURE INFERIEURE (v02.12-1922) */
+/* POSITION BOUTON BALADEUR A CHEVAL SUR LA BORDURE INFERIEURE (v02.12-1923) */
 #ch-cockpit-gauge {
   padding-bottom: 14px !important;
   overflow: visible !important;
@@ -429,7 +458,7 @@ html.theme-clair #ch-cockpit-gauge {
   margin: 0 !important;
 }
 
-/* RENDU COCKPIT ULTRA-REALISTE (VERRE BOMBE, LUNETTE BISEAUTEE, GRADUATIONS & JAUGES LED) - v02.12-1922 */
+/* RENDU COCKPIT ULTRA-REALISTE (VERRE BOMBE, LUNETTE BISEAUTEE, GRADUATIONS & JAUGES LED) - v02.12-1923 */
 #ch-cockpit-gauge, #ch-radar-cockpit-box .rc-dials-row {
   background:
     radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.02) 48%, transparent 72%),
@@ -513,7 +542,7 @@ html.theme-clair #ch-cockpit-gauge {
     inset 0 1px 0 rgba(254, 240, 138, 0.4) !important;
 }
 
-/* BERCEAU INFERIEUR ALIGNE AU PIXEL PRES SANS REMONTÉE DE TRAIT (v02.12-1922) */
+/* BERCEAU INFERIEUR ALIGNE AU PIXEL PRES SANS REMONTÉE DE TRAIT (v02.12-1923) */
 #ch-cockpit-gauge::before {
   content: "" !important;
   position: absolute !important;
@@ -547,7 +576,7 @@ html.theme-clair #ch-cockpit-gauge {
   z-index: 50 !important;
 }
 
-/* CONCEPTION COCKPIT BOISE VERNI & CADRANS IVOIRE EN MODE CLAIR (v02.12-1922) */
+/* CONCEPTION COCKPIT BOISE VERNI & CADRANS IVOIRE EN MODE CLAIR (v02.12-1923) */
 body.theme-clair #ch-cockpit-gauge,
 body.theme-clair #ch-radar-cockpit-box .rc-dials-row {
   background:
@@ -709,7 +738,7 @@ body.theme-clair #ch-radar-cockpit-box .ch-dial-arc {
   opacity: 0.92 !important;
 }
 
-/* FORCE TEXTURE BOISEE SUR LE COMPTEUR AU REPOS EN MODE CLAIR (v02.12-1922) */
+/* FORCE TEXTURE BOISEE SUR LE COMPTEUR AU REPOS EN MODE CLAIR (v02.12-1923) */
 html body.theme-clair #ch-cockpit-gauge {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(92, 58, 24, 0.16) 100%),
@@ -735,7 +764,7 @@ html body.theme-clair #ch-cockpit-gauge::after {
   bottom: -1.5px !important;
 }
 
-/* CONCEPTION COCKPIT BOIS FONCE PRECIEUX (NOYER FUME / ACAJOU VERNI) EN MODE SOMBRE (v02.12-1922) */
+/* CONCEPTION COCKPIT BOIS FONCE PRECIEUX (NOYER FUME / ACAJOU VERNI) EN MODE SOMBRE (v02.12-1923) */
 html body:not(.theme-clair) #ch-cockpit-gauge,
 html body:not(.theme-clair) #ch-radar-cockpit-box .rc-dials-row {
   background:
@@ -3313,7 +3342,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v02.12-1922</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v02.12-1923</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -25163,6 +25192,7 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
 
 <script id="ch-offline-db-active-waiter">
 (function() {
+  /* GH_ONLY_ch-offline-db-active-waiter */ if (!/github\.io$/i.test(window.location.hostname)) return;
   if (window.__CH_POLL_OFFLINE_INIT) return;
   window.__CH_POLL_OFFLINE_INIT = true;
   let _triesDb = 0;
@@ -25209,7 +25239,7 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
 })();
 </script>
 
-<script id="ch-direct-offline-db-loader" src="Historique/bvmt_offline_db.js" onload="if(window._amorcerDepuisOfflineDb)window._amorcerDepuisOfflineDb();" onerror="var s=document.createElement('script');s.src='bvmt_offline_db.js';s.onload=window._amorcerDepuisOfflineDb;document.body.appendChild(s);"></script>
+<script id="ch-direct-offline-db-loader" data-src="Historique/bvmt_offline_db.js" onload="if(window._amorcerDepuisOfflineDb)window._amorcerDepuisOfflineDb();" onerror="var s=document.createElement('script');s.src='bvmt_offline_db.js';s.onload=window._amorcerDepuisOfflineDb;document.body.appendChild(s);"></script>
 
 <script id="ch-native-live-dev-probe">
 (function() {
