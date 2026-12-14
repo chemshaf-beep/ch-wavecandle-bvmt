@@ -2487,7 +2487,7 @@ def boucle_synchro_github():
     while True:
         time.sleep(60 if _est_fenetre_active_bvmt() else _secondes_sommeil_hors_seance())
         try:
-            sync_github_cloud()
+            pass  # DESACTIVE (0 HF-BATCH-SYNC)
         except Exception as _ex_s1:
             print(f"[?? SYNC-GH-LOOP-ERR] {_ex_s1}", flush=True)
 class HandlerStationCloud(BaseHTTPRequestHandler):
@@ -4633,13 +4633,14 @@ def _hf_collecteur_leger_cycle(bearer_token):
             pass
     return maj
 
-
+
+
 
 if __name__ == "__main__":
     pass  # DESACTIVE (Architecture 100% SQLite WAL sans CSV)
     pass  # DESACTIVE (Architecture 100% SQLite WAL sans CSV)
     pass  # DESACTIVE (Architecture 100% SQLite WAL sans CSV)
-    threading.Thread(target=lambda: (_pull_historique_github_complet(force=True), _generer_index_et_whitelist()), daemon=True).start()
+    threading.Thread(target=_generer_index_et_whitelist, daemon=True).start()
     try:
         from fastapi import Request as _FaReq
         from fastapi.responses import JSONResponse as _FaJson
