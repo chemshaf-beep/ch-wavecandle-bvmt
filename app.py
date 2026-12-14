@@ -4323,6 +4323,59 @@ def _rpc_data(payload_json: str):
                             _q_marks = ",".join(["?"] * _n_cols)
                             _con_ing.execute("DELETE FROM ticks_live WHERE seance_iso=?", (_s_iso,))
                             _con_ing.executemany(f"INSERT INTO ticks_live VALUES ({_q_marks})", _mapped_rows)
+                            # Mise a jour temps reel de la bougie 1J (chandeliers_multi_ut) et de synthese_cloture
+                            _by_val = {}
+                            for _r in _rows_sql:
+                                _v = _r[0]
+                                _px = float(_r[5] or 0.0)
+                                _qt = float(_r[6] or 0.0)
+                                _cv = float(_r[12] or 0.0)
+                                _ov = float(_r[13] or 0.0)
+                                if _v not in _by_val:
+                                    _by_val[_v] = {
+                                        "open": _ov if _ov > 0 else _px,
+                                        "high": _px, "low": _px, "close": _px,
+                                        "vol": _qt, "cap": round(_px * _qt, 3),
+                                        "n": 1, "veille": _cv
+                                    }
+                                else:
+                                    _d = _by_val[_v]
+                                    if _px > _d["high"]: _d["high"] = _px
+                                    if _px < _d["low"]: _d["low"] = _px
+                                    _d["close"] = _px
+                                    _d["vol"] += _qt
+                                    _d["cap"] = round(_d["cap"] + _px * _qt, 3)
+                                    _d["n"] += 1
+                            _c_cols = [r[1] for r in _con_ing.execute("PRAGMA table_info(chandeliers_multi_ut)").fetchall()]
+                            if _c_cols:
+                                _con_ing.execute("DELETE FROM chandeliers_multi_ut WHERE seance_iso=? AND ut='1J'", (_s_iso,))
+                                _c_q = ",".join(["?"] * len(_c_cols))
+                                _c_rows = []
+                                for _v, _d in _by_val.items():
+                                    _ckv = {
+                                        "valeur": _v, "seance": _s_fr, "seance_iso": _s_iso, "ut": "1J",
+                                        "bucket_heure": _s_iso, "ouverture": _d["open"], "plus_haut": _d["high"],
+                                        "plus_bas": _d["low"], "cloture": _d["close"], "volume": _d["vol"],
+                                        "capitaux": _d["cap"], "nb_ticks": _d["n"], "statut_verrou": "OUVERT"
+                                    }
+                                    _c_rows.append(tuple(_ckv.get(c, None) for c in _c_cols))
+                                _con_ing.executemany(f"INSERT INTO chandeliers_multi_ut VALUES ({_c_q})", _c_rows)
+                            _s_cols = [r[1] for r in _con_ing.execute("PRAGMA table_info(synthese_cloture)").fetchall()]
+                            if _s_cols:
+                                _con_ing.execute("DELETE FROM synthese_cloture WHERE seance_iso=?", (_s_iso,))
+                                _s_q = ",".join(["?"] * len(_s_cols))
+                                _s_rows = []
+                                for _v, _d in _by_val.items():
+                                    _var_pct = round(((_d["close"] - _d["veille"]) / _d["veille"]) * 100.0, 2) if _d["veille"] > 0 else 0.0
+                                    _skv = {
+                                        "seance": _s_fr, "seance_iso": _s_iso, "valeur": _v,
+                                        "ouverture": _d["open"], "plus_haut": _d["high"], "plus_bas": _d["low"],
+                                        "dernier": _d["close"], "cloture": _d["close"], "cloture_veille": _d["veille"],
+                                        "variation": _var_pct, "qte_totale": _d["vol"], "volume": _d["vol"],
+                                        "capitaux": _d["cap"]
+                                    }
+                                    _s_rows.append(tuple(_skv.get(c, None) for c in _s_cols))
+                                _con_ing.executemany(f"INSERT INTO synthese_cloture VALUES ({_s_q})", _s_rows)
                             _con_ing.commit()
                         finally:
                             _con_ing.close()
