@@ -3003,7 +3003,7 @@ except ImportError:
             return _dec if not args or not callable(args) else args[0]
     spaces = _DummySpaces()
 
-@spaces.GPU
+@spaces.GPU(duration=15)
 def _hf_gpu_ping():
     return "OK"
 
