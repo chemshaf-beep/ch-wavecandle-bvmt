@@ -4160,6 +4160,116 @@ def _enregistrer_capture_mobile_et_push(payload_json):
         return json.dumps({"status": 500, "err": str(ex_cap)}, ensure_ascii=False)
 
 
+def _wal_get_logo_b64(cle_logo: str):
+    import sqlite3, base64
+    db_fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Historique", "bvmt_live.db")
+    if not os.path.isfile(db_fp):
+        return {"ok": False}
+    cle_clean = str(cle_logo or "").lstrip("/")
+    if not cle_clean.startswith("logos/"):
+        cle_clean = "logos/" + os.path.basename(cle_clean)
+    con = sqlite3.connect(f"file:{db_fp.replace(chr(92), '/')}?mode=ro", uri=True, timeout=1.5)
+    row = None
+    for tbl_l in ("logos_bvmt", "logos"):
+        try:
+            row = con.execute(f"SELECT content_type, blob_data FROM [{tbl_l}] WHERE cle=? OR cle=?", (cle_clean, os.path.basename(cle_clean))).fetchone()
+            if row and row[1]:
+                break
+        except Exception:
+            pass
+    con.close()
+    if row and row[1]:
+        ct = row[0] or "image/png"
+        b64 = base64.b64encode(row[1]).decode("ascii")
+        return {"ok": True, "data_uri": f"data:{ct};base64,{b64}"}
+    return {"ok": False}
+
+def _wal_ticks_seance_hf(valeur: str, seance_iso: str = ""):
+    import sqlite3
+    db_fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Historique", "bvmt_live.db")
+    if not os.path.isfile(db_fp):
+        return {"ok": False, "ticks": []}
+    val_q = str(valeur or "AMEN BANK").split("[")[0].strip().upper()
+    iso_q = str(seance_iso or "").strip()
+    con = sqlite3.connect(f"file:{db_fp.replace(chr(92), '/')}?mode=ro", uri=True, timeout=1.5)
+    cur = con.cursor()
+    if not iso_q:
+        rm = cur.execute("SELECT MAX(seance_iso) FROM ticks_live WHERE UPPER(valeur)=?", (val_q,)).fetchone()
+        iso_q = (rm[0] if rm and rm[0] else "")
+    rows_out = []
+    if iso_q:
+        rows_out = [list(r) for r in cur.execute(
+            "SELECT heure, cours, delta_qte, nature_operation, alerte_volatilis, statut, qte_seance FROM ticks_live WHERE UPPER(valeur)=? AND seance_iso=? AND cours > 0 ORDER BY idx ASC",
+            (val_q, iso_q)
+        ).fetchall()]
+    con.close()
+    return {"ok": True, "source": "SQLITE_WAL", "valeur": val_q, "seance_iso": iso_q, "ticks": rows_out}
+
+def _wal_synthese_all_hf(ticker: str = ""):
+    import sqlite3
+    db_fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Historique", "bvmt_live.db")
+    if not os.path.isfile(db_fp):
+        return {"ok": False, "rows": []}
+    tk_q = str(ticker or "").strip().upper()
+    con = sqlite3.connect(f"file:{db_fp.replace(chr(92), '/')}?mode=ro", uri=True, timeout=1.5)
+    if tk_q:
+        cur = con.execute("SELECT * FROM synthese_cloture WHERE UPPER(valeur)=? ORDER BY seance_iso ASC", (tk_q,))
+    else:
+        cur = con.execute("SELECT * FROM synthese_cloture ORDER BY seance_iso DESC LIMIT 2500")
+    cols = [d[0] for d in (cur.description or [])]
+    rows = [dict(zip(cols, r)) for r in cur.fetchall()]
+    seances = [r[0] for r in con.execute("SELECT DISTINCT seance_iso FROM synthese_cloture ORDER BY seance_iso DESC").fetchall()]
+    con.close()
+    return {"ok": True, "source": "SQLITE_WAL", "rows": rows, "seances": seances}
+
+_LAST_GH_OFFLINE_PUSH_TS = 0.0
+def _pousser_offline_db_vers_github_continu(force=False):
+    global _LAST_GH_OFFLINE_PUSH_TS
+    import time as _t_gh, sqlite3 as _sq_gh, base64 as _b64_gh, urllib.request as _ur_gh, urllib.parse as _up_gh
+    now_ts = _t_gh.time()
+    if not force and (now_ts - _LAST_GH_OFFLINE_PUSH_TS) < 180.0:
+        return
+    gh_tok = (os.environ.get("GH_TOKEN") or "").strip()
+    if not gh_tok:
+        return
+    db_fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Historique", "bvmt_live.db")
+    if not os.path.isfile(db_fp):
+        return
+    try:
+        _LAST_GH_OFFLINE_PUSH_TS = now_ts
+        con = _sq_gh.connect(f"file:{db_fp.replace(chr(92), '/')}?mode=ro", uri=True, timeout=2.0)
+        cal_iso = [r[0] for r in con.execute("SELECT DISTINCT seance_iso FROM synthese_cloture WHERE seance_iso IS NOT NULL ORDER BY seance_iso DESC LIMIT 45").fetchall()]
+        bougies_map = {}
+        for r in con.execute("SELECT valeur, seance, seance_iso, ut, ouverture, plus_haut, plus_bas, cloture, volume, capitaux, nb_ticks FROM chandeliers_multi_ut WHERE ut='1J' ORDER BY seance_iso ASC").fetchall():
+            v = str(r[0] or "").strip().upper()
+            if not v: continue
+            bougies_map.setdefault(v, {}).setdefault("1J", []).append({
+                "seance": r[1], "date_iso": r[2], "open": r[4], "high": r[5], "low": r[6], "close": r[7], "volume": r[8], "capitaux": r[9], "nb_ticks": r[10]
+            })
+        ticks_map = {}
+        for s_iso in cal_iso[:5]:
+            for r in con.execute("SELECT valeur, heure, cours, delta_qte, statut, nature_operation, qte_seance, capitaux, cloture_veille, ouverture FROM ticks_live WHERE seance_iso=? AND cours > 0 ORDER BY idx ASC", (s_iso,)).fetchall():
+                v = str(r[0] or "").strip().upper()
+                ticks_map.setdefault(v, {}).setdefault(s_iso, []).append([r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9]])
+        con.close()
+        js_payload = "window.__BVMT_OFFLINE_DB = " + json.dumps({"cal_iso": cal_iso, "seances_desc": cal_iso, "bougies": bougies_map, "ticks": ticks_map, "ticks_live": ticks_map}, ensure_ascii=False) + ";"
+        gh_host = "api." + "github.com"
+        hdrs = {"Authorization": f"Bearer {gh_tok}", "Accept": "application/vnd.github+json", "User-Agent": "CH-WaveCandle"}
+        u = _up_gh.urlunparse(("https", gh_host, "/repos/ch-wavecandle/ch-wavecandle.github.io/contents/bvmt_offline_db.js", "", "", ""))
+        sha_old = None
+        try:
+            with _ur_gh.urlopen(_ur_gh.Request(u, headers=hdrs), timeout=15) as rg:
+                sha_old = json.loads(rg.read().decode("utf-8")).get("sha")
+        except Exception:
+            pass
+        body = {"message": f"Sync live bvmt_offline_db.js ({cal_iso[0] if cal_iso else 'live'})", "content": _b64_gh.b64encode(js_payload.encode("utf-8")).decode("ascii")}
+        if sha_old:
+            body["sha"] = sha_old
+        with _ur_gh.urlopen(_ur_gh.Request(u, data=json.dumps(body).encode("utf-8"), headers={**hdrs, "Content-Type": "application/json"}, method="PUT"), timeout=45) as rp:
+            rp.read(64)
+    except Exception as _ex_gh_sync:
+        print(f"[GH-OFFLINE-SYNC-WARN] {_ex_gh_sync}", flush=True)
+
 def _explorer_sqlite_wal(table_name="marche_580", filtre="", custom_sql="", limit=150):
     import sqlite3, time, re
     t0 = time.perf_counter()
@@ -4393,7 +4503,7 @@ def _rpc_data(payload_json: str):
             return json.dumps({"status": 200, "ok": True, "seq": _s_id, "ticks_persisted": _nb_persisted})
         _cmd_pub = str(b.get("cmd", "")).strip()
         tk = str(b.get("token", ""))
-        if _cmd_pub not in ("index", "chandeliers_window", "ticks_seance") and not _restaurer_token_si_inconnu(tk):
+        if _cmd_pub not in ("index", "chandeliers_window", "ticks_seance", "synthese_wal_all", "get_logo") and not _restaurer_token_si_inconnu(tk):
             return json.dumps({"status": 401, "err": "Authentification requise"})
         cmd = str(b.get("cmd", ""))
 
@@ -4418,6 +4528,12 @@ def _rpc_data(payload_json: str):
             con.close()
             bougies = [{"seance": r[0], "date_iso": r[1], "heure": r[2], "open": r[3], "high": r[4], "low": r[5], "close": r[6], "volume": float(r[7] or 0), "capitaux": r[8], "nb_ticks": r[9] or 1, "verrou": r[10]} for r in rows]
             return json.dumps({"ok": True, "valeur": val_u, "ut": u_ut, "query_ms": round((time.perf_counter()-t0)*1000, 2), "bougies": bougies}, ensure_ascii=False)
+        if cmd == "get_logo":
+            return json.dumps(_wal_get_logo_b64(str(b.get("cle") or "")), ensure_ascii=False)
+        if cmd == "ticks_seance":
+            return json.dumps(_wal_ticks_seance_hf(str(b.get("valeur") or ""), str(b.get("seance_iso") or "")), ensure_ascii=False)
+        if cmd == "synthese_wal_all":
+            return json.dumps(_wal_synthese_all_hf(str(b.get("ticker") or "")), ensure_ascii=False)
         if cmd == "sql_explorer":
             if not _est_dev_ou_admin(tk):
                 return json.dumps({"status": 403, "ok": False, "error": "Accès refusé (403) : Explorateur SQLite WAL réservé aux développeurs et administrateurs habilités."})
