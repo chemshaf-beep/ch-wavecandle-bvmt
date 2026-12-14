@@ -4099,6 +4099,76 @@ def _rpc_data(payload_json: str):
         if not _restaurer_token_si_inconnu(tk):
             return json.dumps({"status": 401, "err": "Authentification requise"})
         cmd = str(b.get("cmd", ""))
+        if cmd == "ingest_delta":
+            _tok_expected = (os.environ.get("CH_INGEST_TOKEN") or "").strip()
+            _tok_in = str(b.get("ingest_token") or "").strip()
+            if not _tok_expected or _tok_in != _tok_expected:
+                return json.dumps({"status": 403, "err": "Forbidden"})
+            _pl = b.get("payload") or {}
+            _ev_type = str(b.get("event_type") or "tick_delta")
+            _nb_persisted = 0
+            try:
+                import sqlite3 as _sq_ing
+                from datetime import datetime as _dt_ing, timezone as _tz_ing, timedelta as _td_ing
+                _now_tn = _dt_ing.now(_tz_ing(_td_ing(hours=1)))
+                _s_fr = _now_tn.strftime("%d/%m/%Y")
+                _s_iso = _now_tn.strftime("%Y-%m-%d")
+                _s_compact = _now_tn.strftime("%d%m%Y")
+                _db_ing = os.path.join(_BASE_DIR, "Historique", "bvmt_live.db")
+                _marche_map = _pl.get("marche") if isinstance(_pl.get("marche"), dict) else {}
+                _tks_map = _pl.get("ticks_intraday") if isinstance(_pl.get("ticks_intraday"), dict) else {}
+                if _tks_map and os.path.exists(_db_ing):
+                    _rows_sql = []
+                    for _isin, _tlist in _tks_map.items():
+                        _m_inf = _marche_map.get(_isin) or {}
+                        _val_n = str(_m_inf.get("libelle") or _m_inf.get("ticker") or _isin).strip().upper()
+                        _clot_v = float(_m_inf.get("cloture_veille") or _m_inf.get("veille") or 0.0)
+                        _ouv_v = float(_m_inf.get("ouverture") or 0.0)
+                        _cum_q = 0.0
+                        _cum_c = 0.0
+                        for _idx_t, _tk in enumerate(_tlist or [], 1):
+                            _h_t = str(_tk.get("heure") or "09:00:00")
+                            _px_t = float(_tk.get("prix") or 0.0)
+                            _q_t = float(_tk.get("qte") or 0.0)
+                            if _px_t <= 0 or _q_t <= 0:
+                                continue
+                            _cum_q += _q_t
+                            _cum_c = round(_cum_c + _px_t * _q_t, 3)
+                            _rows_sql.append((
+                                _val_n, _s_fr, _s_iso, _idx_t, _h_t, _px_t, _q_t,
+                                "ACHAT", "COTATION", "COTATION", _cum_q, _cum_c, _clot_v, _ouv_v, "", 1
+                            ))
+                    if _rows_sql:
+                        def _tx_ingest_live(cur):
+                            cur.execute("DELETE FROM ticks_live WHERE seance_iso=?", (_s_iso,))
+                            cur.executemany("INSERT INTO ticks_live VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", _rows_sql)
+                        _wal_exec_atomique(_db_ing, _tx_ingest_live)
+                        _nb_persisted = len(_rows_sql)
+                        _csv_dir = os.path.join(_BASE_DIR, "Historique", "bourse_historique_reel")
+                        os.makedirs(_csv_dir, exist_ok=True)
+                        _csv_day = os.path.join(_csv_dir, f"bourse_historique_reel_{_s_compact}.csv")
+                        _hdr42 = "SEANCE;HEURE;VALEUR;ISIN;STATUT;ACHAT;VENTE;QTE_ACHAT;QTE_VENTE;ORD_A;ORD_V;QTE_DERN;DERNIER;VAR;OUVERTURE;QTE_TOTALE;CAPITAUX;CLOTURE_VEILLE;PLUS_HAUT;PLUS_BAS;SEUIL_HAUT;SEUIL_BAS;CTO;VTO;ETAT;GROUPE;COMPARTIMENT;DEVISE;NATURE_OP;SENS_OP;PHASE_BVMT;PRIX_EXEC;QTE_EXEC;DELTA_QTE;DELTA_CAP;NB_TRANS;VOLUME_ACHAT_CUM;VOLUME_VENTE_CUM;DELTA_VOLUME;AGRESSIVITE;TYPE_VAGUE;MARQ_VAGUE"
+                        _out_lines = [_hdr42]
+                        for _r in _rows_sql:
+                            _c42 = [""] * 42
+                            _c42[0] = _r[1]; _c42[1] = _r[4]; _c42[2] = _r[0]; _c42[4] = _r[7]
+                            _c42[11] = str(_r[6]); _c42[12] = str(_r[5]); _c42[14] = str(_r[13])
+                            _c42[15] = str(_r[10]); _c42[16] = str(_r[11]); _c42[17] = str(_r[12])
+                            _c42[28] = _r[8]; _c42[31] = str(_r[5]); _c42[32] = str(_r[6]); _c42[33] = str(_r[6])
+                            _out_lines.append(";".join(_c42))
+                        with open(_csv_day, "w", encoding="utf-8", newline="") as _fc:
+                            _fc.write(chr(10).join(_out_lines) + chr(10))
+            except Exception as _ex_ing_db:
+                print(f"[INGEST-DB-WARN] {_ex_ing_db}", flush=True)
+            _bus = globals().setdefault('_CH_LIVE_BUS', {'seq': 0, 'events': [], 'cond': threading.Condition()})
+            with _bus['cond']:
+                _bus['seq'] += 1
+                _s_id = _bus['seq']
+                _bus['events'].append({'seq': _s_id, 'type': _ev_type, 'json': json.dumps(_pl, ensure_ascii=False)})
+                if len(_bus['events']) > 400:
+                    del _bus['events'][:-300]
+                _bus['cond'].notify_all()
+            return json.dumps({"status": 200, "ok": True, "seq": _s_id, "ticks_persisted": _nb_persisted})
         if cmd == "chandeliers_window":
             import sqlite3, time
             t0 = time.perf_counter()
@@ -4380,76 +4450,7 @@ def _rpc_data(payload_json: str):
                 msgs.append(nouv)
                 _sauver_messages_chat(msgs)
             return json.dumps({"status": 200, "message": nouv})
-        if cmd == "ingest_delta":
-            _tok_expected = (os.environ.get("CH_INGEST_TOKEN") or "").strip()
-            _tok_in = str(b.get("ingest_token") or "").strip()
-            if not _tok_expected or _tok_in != _tok_expected:
-                return json.dumps({"status": 403, "err": "Forbidden"})
-            _pl = b.get("payload") or {}
-            _ev_type = str(b.get("event_type") or "tick_delta")
-            _nb_persisted = 0
-            try:
-                import sqlite3 as _sq_ing
-                from datetime import datetime as _dt_ing, timezone as _tz_ing, timedelta as _td_ing
-                _now_tn = _dt_ing.now(_tz_ing(_td_ing(hours=1)))
-                _s_fr = _now_tn.strftime("%d/%m/%Y")
-                _s_iso = _now_tn.strftime("%Y-%m-%d")
-                _s_compact = _now_tn.strftime("%d%m%Y")
-                _db_ing = os.path.join(_BASE_DIR, "Historique", "bvmt_live.db")
-                _marche_map = _pl.get("marche") if isinstance(_pl.get("marche"), dict) else {}
-                _tks_map = _pl.get("ticks_intraday") if isinstance(_pl.get("ticks_intraday"), dict) else {}
-                if _tks_map and os.path.exists(_db_ing):
-                    _rows_sql = []
-                    for _isin, _tlist in _tks_map.items():
-                        _m_inf = _marche_map.get(_isin) or {}
-                        _val_n = str(_m_inf.get("libelle") or _m_inf.get("ticker") or _isin).strip().upper()
-                        _clot_v = float(_m_inf.get("cloture_veille") or _m_inf.get("veille") or 0.0)
-                        _ouv_v = float(_m_inf.get("ouverture") or 0.0)
-                        _cum_q = 0.0
-                        _cum_c = 0.0
-                        for _idx_t, _tk in enumerate(_tlist or [], 1):
-                            _h_t = str(_tk.get("heure") or "09:00:00")
-                            _px_t = float(_tk.get("prix") or 0.0)
-                            _q_t = float(_tk.get("qte") or 0.0)
-                            if _px_t <= 0 or _q_t <= 0:
-                                continue
-                            _cum_q += _q_t
-                            _cum_c = round(_cum_c + _px_t * _q_t, 3)
-                            _rows_sql.append((
-                                _val_n, _s_fr, _s_iso, _idx_t, _h_t, _px_t, _q_t,
-                                "ACHAT", "COTATION", "COTATION", _cum_q, _cum_c, _clot_v, _ouv_v, "", 1
-                            ))
-                    if _rows_sql:
-                        def _tx_ingest_live(cur):
-                            cur.execute("DELETE FROM ticks_live WHERE seance_iso=?", (_s_iso,))
-                            cur.executemany("INSERT INTO ticks_live VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", _rows_sql)
-                        _wal_exec_atomique(_db_ing, _tx_ingest_live)
-                        _nb_persisted = len(_rows_sql)
-                        _csv_dir = os.path.join(_BASE_DIR, "Historique", "bourse_historique_reel")
-                        os.makedirs(_csv_dir, exist_ok=True)
-                        _csv_day = os.path.join(_csv_dir, f"bourse_historique_reel_{_s_compact}.csv")
-                        _hdr42 = "SEANCE;HEURE;VALEUR;ISIN;STATUT;ACHAT;VENTE;QTE_ACHAT;QTE_VENTE;ORD_A;ORD_V;QTE_DERN;DERNIER;VAR;OUVERTURE;QTE_TOTALE;CAPITAUX;CLOTURE_VEILLE;PLUS_HAUT;PLUS_BAS;SEUIL_HAUT;SEUIL_BAS;CTO;VTO;ETAT;GROUPE;COMPARTIMENT;DEVISE;NATURE_OP;SENS_OP;PHASE_BVMT;PRIX_EXEC;QTE_EXEC;DELTA_QTE;DELTA_CAP;NB_TRANS;VOLUME_ACHAT_CUM;VOLUME_VENTE_CUM;DELTA_VOLUME;AGRESSIVITE;TYPE_VAGUE;MARQ_VAGUE"
-                        _out_lines = [_hdr42]
-                        for _r in _rows_sql:
-                            _c42 = [""] * 42
-                            _c42[0] = _r[1]; _c42[1] = _r[4]; _c42[2] = _r[0]; _c42[4] = _r[7]
-                            _c42[11] = str(_r[6]); _c42[12] = str(_r[5]); _c42[14] = str(_r[13])
-                            _c42[15] = str(_r[10]); _c42[16] = str(_r[11]); _c42[17] = str(_r[12])
-                            _c42[28] = _r[8]; _c42[31] = str(_r[5]); _c42[32] = str(_r[6]); _c42[33] = str(_r[6])
-                            _out_lines.append(";".join(_c42))
-                        with open(_csv_day, "w", encoding="utf-8", newline="") as _fc:
-                            _fc.write(chr(10).join(_out_lines) + chr(10))
-            except Exception as _ex_ing_db:
-                print(f"[INGEST-DB-WARN] {_ex_ing_db}", flush=True)
-            _bus = globals().setdefault('_CH_LIVE_BUS', {'seq': 0, 'events': [], 'cond': threading.Condition()})
-            with _bus['cond']:
-                _bus['seq'] += 1
-                _s_id = _bus['seq']
-                _bus['events'].append({'seq': _s_id, 'type': _ev_type, 'json': json.dumps(_pl, ensure_ascii=False)})
-                if len(_bus['events']) > 400:
-                    del _bus['events'][:-300]
-                _bus['cond'].notify_all()
-            return json.dumps({"status": 200, "ok": True, "seq": _s_id, "ticks_persisted": _nb_persisted})
+
         if cmd == "mobile_capture":
             return _enregistrer_capture_mobile_et_push(b)
         if cmd == "index":
