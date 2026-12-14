@@ -4144,20 +4144,6 @@ def _rpc_data(payload_json: str):
                             cur.executemany("INSERT INTO ticks_live VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", _rows_sql)
                         _wal_exec_atomique(_db_ing, _tx_ingest_live)
                         _nb_persisted = len(_rows_sql)
-                        _csv_dir = os.path.join(_BASE_DIR, "Historique", "bourse_historique_reel")
-                        os.makedirs(_csv_dir, exist_ok=True)
-                        _csv_day = os.path.join(_csv_dir, f"bourse_historique_reel_{_s_compact}.csv")
-                        _hdr42 = "SEANCE;HEURE;VALEUR;ISIN;STATUT;ACHAT;VENTE;QTE_ACHAT;QTE_VENTE;ORD_A;ORD_V;QTE_DERN;DERNIER;VAR;OUVERTURE;QTE_TOTALE;CAPITAUX;CLOTURE_VEILLE;PLUS_HAUT;PLUS_BAS;SEUIL_HAUT;SEUIL_BAS;CTO;VTO;ETAT;GROUPE;COMPARTIMENT;DEVISE;NATURE_OP;SENS_OP;PHASE_BVMT;PRIX_EXEC;QTE_EXEC;DELTA_QTE;DELTA_CAP;NB_TRANS;VOLUME_ACHAT_CUM;VOLUME_VENTE_CUM;DELTA_VOLUME;AGRESSIVITE;TYPE_VAGUE;MARQ_VAGUE"
-                        _out_lines = [_hdr42]
-                        for _r in _rows_sql:
-                            _c42 = [""] * 42
-                            _c42[0] = _r[1]; _c42[1] = _r[4]; _c42[2] = _r[0]; _c42[4] = _r[7]
-                            _c42[11] = str(_r[6]); _c42[12] = str(_r[5]); _c42[14] = str(_r[13])
-                            _c42[15] = str(_r[10]); _c42[16] = str(_r[11]); _c42[17] = str(_r[12])
-                            _c42[28] = _r[8]; _c42[31] = str(_r[5]); _c42[32] = str(_r[6]); _c42[33] = str(_r[6])
-                            _out_lines.append(";".join(_c42))
-                        with open(_csv_day, "w", encoding="utf-8", newline="") as _fc:
-                            _fc.write(chr(10).join(_out_lines) + chr(10))
             except Exception as _ex_ing_db:
                 print(f"[INGEST-DB-WARN] {_ex_ing_db}", flush=True)
             _bus = globals().setdefault('_CH_LIVE_BUS', {'seq': 0, 'events': [], 'cond': threading.Condition()})
@@ -4650,9 +4636,9 @@ def _hf_collecteur_leger_cycle(bearer_token):
 
 
 if __name__ == "__main__":
-    _hf_executer_reprise_froid_github()
-    threading.Thread(target=lancer_collecteur_bvmt, daemon=True).start()
-    threading.Thread(target=boucle_synchro_github, daemon=True).start()
+    pass  # DESACTIVE (Architecture 100% SQLite WAL sans CSV)
+    pass  # DESACTIVE (Architecture 100% SQLite WAL sans CSV)
+    pass  # DESACTIVE (Architecture 100% SQLite WAL sans CSV)
     threading.Thread(target=lambda: (_pull_historique_github_complet(force=True), _generer_index_et_whitelist()), daemon=True).start()
     try:
         from fastapi import Request as _FaReq
