@@ -1848,7 +1848,7 @@ def compiler_et_sauvegarder_fichiers(df_final_cote, df_final_ordonne, liste_phas
                 EST_ARCHIVE_FINALE_ENGAGEE = True
                 def _push_cloture_immediate(p_histo, p_syn):
                     try:
-                        if "sync_github_cloud" in globals(): sync_github_cloud()
+                        pass  # DESACTIVE (0 HF-BATCH-SYNC)
                         if "_sync_vers_hf_space" in globals():
                             if os.path.isfile(p_histo): _sync_vers_hf_space("Historique/bourse_historique_reel/" + os.path.basename(p_histo), p_histo)
                             if os.path.isfile(p_syn): _sync_vers_hf_space("Historique/Synthese_cloture/" + os.path.basename(p_syn), p_syn)
@@ -3124,7 +3124,7 @@ def _generer_index_et_whitelist():
     gr.set_static_paths(paths=fichiers_autorises)
 
 # Rapatrier l'historique GitHub au demarrage puis generer index.json
-_pull_historique_github_complet(force=True)
+pass  # DESACTIVE (0 GITHUB-PULL)
 _generer_index_et_whitelist()
 
 def _boucle_index_cloud():
@@ -3142,12 +3142,12 @@ def _boucle_index_cloud():
                     cols_s = [c for c in _cols_glob_close if c in _df_glob_close.columns] if _cols_glob_close else list(_df_glob_close.columns)
                     _df_glob_close[cols_s].to_csv(FICHIER_SYNTHESE_CLOTURE, sep=";", index=False, encoding="utf-8", lineterminator="\n")
                     globals()["EST_ARCHIVE_FINALE_ENGAGEE"] = True
-                    if "sync_github_cloud" in globals(): sync_github_cloud()
+                    pass  # DESACTIVE (0 HF-BATCH-SYNC)
                     if "_sync_lot_vers_hf_space" in globals():
                         _sync_lot_vers_hf_space([("Historique/bourse_historique_reel/" + os.path.basename(FICHIER_HISTO_SEANCE), FICHIER_HISTO_SEANCE), ("Historique/Synthese_cloture/" + os.path.basename(FICHIER_SYNTHESE_CLOTURE), FICHIER_SYNTHESE_CLOTURE), ("Historique/carnet_ordres/carnet_ordres_" + _now_tn.strftime("%d%m%Y") + ".csv", os.path.join(_HIST_DIR, "carnet_ordres", "carnet_ordres_" + _now_tn.strftime("%d%m%Y") + ".csv"))], f"Auto-archive BVMT cloture {os.path.basename(FICHIER_SYNTHESE_CLOTURE)}")
         except Exception as _e_close_guard:
             print(f"[⚠️ ERR-GARDE-CLOTURE] {_e_close_guard}", flush=True)
-        if _pull_historique_github_complet(force=False) > 0:
+        if False:  # DESACTIVE (0 GITHUB-PULL)
             try: _generer_index_et_whitelist()
             except Exception: pass
         if not _est_fenetre_active_bvmt():
@@ -4095,11 +4095,7 @@ def _rpc_data(payload_json: str):
         b = json.loads(payload_json)
         if str(b.get("cmd", "")) == "mobile_capture":
             return _enregistrer_capture_mobile_et_push(b)
-        tk = str(b.get("token", ""))
-        if not _restaurer_token_si_inconnu(tk):
-            return json.dumps({"status": 401, "err": "Authentification requise"})
-        cmd = str(b.get("cmd", ""))
-        if cmd == "ingest_delta":
+        if str(b.get("cmd", "")) == "ingest_delta":
             _tok_expected = (os.environ.get("CH_INGEST_TOKEN") or "").strip()
             _tok_in = str(b.get("ingest_token") or "").strip()
             if not _tok_expected or _tok_in != _tok_expected:
@@ -4155,6 +4151,11 @@ def _rpc_data(payload_json: str):
                     del _bus['events'][:-300]
                 _bus['cond'].notify_all()
             return json.dumps({"status": 200, "ok": True, "seq": _s_id, "ticks_persisted": _nb_persisted})
+        tk = str(b.get("token", ""))
+        if not _restaurer_token_si_inconnu(tk):
+            return json.dumps({"status": 401, "err": "Authentification requise"})
+        cmd = str(b.get("cmd", ""))
+
         if cmd == "chandeliers_window":
             import sqlite3, time
             t0 = time.perf_counter()
@@ -4560,7 +4561,7 @@ def _hf_executer_reprise_froid_github():
     global _HF_BOOT_SYNC_OK
     try:
         if "_pull_historique_github_complet" in globals():
-            _pull_historique_github_complet()
+            pass  # DESACTIVE (0 GITHUB-PULL)
         date_tag = datetime.datetime.now().strftime("%d%m%Y")
         for cand in [
             os.path.join(BASE_DIR if "BASE_DIR" in globals() else ".", "Historique", "bourse_historique_reel", f"bourse_historique_reel_{date_tag}.csv"),
