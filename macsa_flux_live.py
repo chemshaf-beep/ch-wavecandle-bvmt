@@ -266,7 +266,12 @@ def wal_sync_carnets_et_ticks(carnets_dict, profondeur_dict, ticks_dict, marche_
                 p_rows.append((tk_p, lib_p, isin, int(o.get("rang", idx_o)), o.get("sens", ""), str(o.get("heure", "")), int(o.get("ordres", 1)), int(o.get("qte", 0)), float(o.get("prix", 0))))
         if p_isins and p_rows:
             conn.executemany("DELETE FROM profondeur_ordres WHERE isin=?", p_isins)
-            conn.executemany("INSERT INTO profondeur_ordres (ticker, libelle, isin, rang, sens, heure, ordres, quantite, prix) VALUES (?,?,?,?,?,?,?,?,?)", p_rows)
+            cols_po = {r[1] for r in conn.execute("PRAGMA table_info(profondeur_ordres)").fetchall()}
+        for col_n, col_t in (("ticker","TEXT"),("libelle","TEXT"),("isin","TEXT"),("rang","INTEGER"),("sens","TEXT"),("heure","TEXT"),("ordres","INTEGER"),("quantite","REAL"),("prix","REAL")):
+            if col_n not in cols_po:
+                try: conn.execute(f"ALTER TABLE profondeur_ordres ADD COLUMN {col_n} {col_t}")
+                except Exception: pass
+        conn.executemany("INSERT INTO profondeur_ordres (ticker, libelle, isin, rang, sens, heure, ordres, quantite, prix) VALUES (?,?,?,?,?,?,?,?,?)", p_rows)
     if ticks_dict:
         t_rows = []
         _def_iso = datetime.now().strftime("%Y-%m-%d")
