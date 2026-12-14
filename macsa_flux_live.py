@@ -175,10 +175,10 @@ def _mac_frontal_loop():
                     headers={"Content-Type": "application/json; charset=utf-8", "Authorization": f"Bearer {f_tok}"},
                     method="POST"
                 )
-                with _ur_mac_rt.urlopen(req, timeout=2.0) as r:
+                with _ur_mac_rt.urlopen(req, timeout=8.0) as r:
                     r.read(64)
-        except Exception:
-            pass
+        except Exception as _efp:
+            print(f"[FRONTAL-PUSH-ERR] {_efp}")
         finally:
             _MAC_FRONTAL_Q.task_done()
 
@@ -955,6 +955,10 @@ def main():
                 if isins_cibles is None:
                     publier_heartbeat_flux("FULL_SBE", f"Amorçage carnets ({min(i+25, len(actifs))}/{len(actifs)})")
             wal_sync_carnets_et_ticks(carnets, profondeur, ticks_intraday, marche, isins_cibles=actifs if isins_cibles is not None else None)
+            try:
+                _relayer_tick_direct_frontal("sync_intraday", {"ticks_intraday": ticks_intraday, "carnets": carnets, "marche": marche})
+            except Exception:
+                pass
             if isins_cibles is None:
                 try:
                     _c_done = init_sqlite_wal()
