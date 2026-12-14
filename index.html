@@ -47,6 +47,62 @@
 })();
 </script>
 
+<script id="ch-ticks-seance-offline-shim">
+(function(){
+  if (window.__CH_TICKS_SEANCE_SHIM_V4) return;
+  window.__CH_TICKS_SEANCE_SHIM_V4 = true;
+  const _f0 = window.fetch.bind(window);
+  const _okJson = (obj) => new Response(JSON.stringify(obj), {
+    status: 200,
+    headers: { "Content-Type": "application/json; charset=utf-8" }
+  });
+  window.fetch = async function(input, init) {
+    const uStr = typeof input === "string" ? input : (input && input.url ? input.url : "");
+    let u = null;
+    try { u = new URL(uStr, window.location.origin); } catch (_) {}
+    if (u && u.origin === window.location.origin) {
+      const p = u.pathname;
+      const isGh = /github\.io$/i.test(window.location.hostname);
+      const isHf = /hf\.space$/i.test(window.location.hostname);
+      const _db = window.__BVMT_OFFLINE_DB || {};
+      if ((isGh || isHf) && /\/DonneesSource\.txt$/i.test(p)) {
+        return new Response("", { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+      }
+      if (p === "/api/ticks_seance") {
+        const valQ = String(u.searchParams.get("valeur") || "").trim().toUpperCase();
+        const isoQ = String(u.searchParams.get("seance_iso") || "").trim();
+        const arrRaw = (_db.ticks_live && _db.ticks_live[valQ] && _db.ticks_live[valQ][isoQ]) || [];
+        const ticksOut = arrRaw.map((r, i) => ({
+          idx: i + 1, heure: String(r[0] || ""), cours: Number(r[1] || 0), delta_qte: Number(r[2] || 1),
+          statut: String(r[3] || "ACHAT"), nature_operation: String(r[4] || ""), marq_vague: String(r[4] || ""),
+          qte_seance: Number(r[5] || 0), capitaux: Number(r[6] || 0), cloture_veille: Number(r[7] || 0), ouverture: Number(r[8] || 0)
+        }));
+        if (isGh || isHf || ticksOut.length > 0) {
+          return _okJson({ ok: true, source: "OFFLINE_DB", ticks: ticksOut });
+        }
+      }
+      if (p === "/api/chandeliers_window" && _db.bougies) {
+        const valC = String(u.searchParams.get("valeur") || "").trim().toUpperCase();
+        const utC = String(u.searchParams.get("ut") || "1J").trim();
+        const mapC = _db.bougies[valC] || {};
+        const arrC = Array.isArray(mapC[utC]) ? mapC[utC] : (Array.isArray(mapC["1J"]) ? mapC["1J"] : []);
+        if (isGh || isHf || arrC.length > 0) {
+          return _okJson({ ok: true, source: "OFFLINE_DB", bougies: arrC });
+        }
+      }
+      if ((isGh || isHf) && (p === "/api/status_flux" || p === "/api/microstructure" || p === "/api/delta" || p === "/bvmt_api/marche_580" || p === "/api/synthese_wal_all")) {
+        if (p === "/api/status_flux") return _okJson({ ok: true, actif: true, mode: "CLOUD_HYBRIDE", source: "OFFLINE_DB" });
+        if (p === "/api/microstructure") return _okJson({ ok: true, ticker: u.searchParams.get("ticker") || "", carnet: { achat: [], vente: [] }, source: "OFFLINE_DB" });
+        if (p === "/api/delta") return _okJson({ ok: true, seq: 0, deltas: [], rows: [], source: "OFFLINE_DB" });
+        if (p === "/bvmt_api/marche_580") return _okJson({ ok: true, items: [], rows: [], source: "OFFLINE_DB" });
+        if (p === "/api/synthese_wal_all") return _okJson({ ok: true, rows: [], seances: _db.seances_desc || [], source: "OFFLINE_DB" });
+      }
+    }
+    return _f0(input, init);
+  };
+})();
+</script>
+
 <script id="ch-amorce-offline-db">
 window._amorcerDepuisOfflineDb = function() {
   window.__CH_LOCK_UNIQUE_BOOT = true;
@@ -125,67 +181,26 @@ window._amorcerDepuisOfflineDb = function() {
 
 <script id="ch-logo-anti-loop">
 (function(){
-  const cache = (window.__CH_LOGO_DATA_CACHE = window.__CH_LOGO_DATA_CACHE || {});
-  const isHf = /hf\.space$/i.test(window.location.hostname);
-  const isGh = /github\.io$/i.test(window.location.hostname);
-
-  if (isGh) {
-    window.addEventListener("DOMContentLoaded", function() {
-      var s = document.createElement("script");
-      s.src = "bvmt_offline_db.js?t=" + Date.now();
-      document.head.appendChild(s);
-    });
-  }
-
-  async function _resolveLogoImg(el) {
-    if (!el || el.tagName !== "IMG") return;
-    const rawSrc = el.getAttribute("src") || el.src || "";
-    if (!rawSrc || rawSrc.startsWith("data:") || rawSrc.indexOf("logos/") === -1) return;
-    if (el.dataset.chLogoResolved === rawSrc) return;
-    el.dataset.chLogoResolved = rawSrc;
-    const fname = rawSrc.split("logos/").pop().split("?")[0].split("#")[0];
-    if (!fname) return;
-    if (cache[fname]) {
-      el.src = cache[fname];
-      el.style.visibility = "visible";
-      return;
-    }
-    if (isHf && typeof window.__CH_RPC_CALL === "function") {
-      try {
-        const res = await window.__CH_RPC_CALL({ cmd: "get_logo", cle: "logos/" + fname });
-        if (res && res.ok && res.data_uri) {
-          cache[fname] = res.data_uri;
-          el.src = res.data_uri;
-          el.style.visibility = "visible";
-          return;
-        }
-      } catch(_) {}
-    }
-    if (isHf) {
-      const cdnUrl = "https://github.io" + fname;
-      cache[fname] = cdnUrl;
-      el.src = cdnUrl;
-      el.style.visibility = "visible";
-    }
-  }
-
+  const failed = (window.__CH_FAILED_LOGOS = new Set());
   document.addEventListener("error", function(ev) {
-    if (ev.target && ev.target.tagName === "IMG") _resolveLogoImg(ev.target);
+    const el = ev.target;
+    if (el && el.tagName === "IMG" && el.src && el.src.includes("/logos/")) {
+      try { failed.add(new URL(el.src, window.location.origin).pathname); } catch(_) {}
+      el.onerror = null;
+      el.style.visibility = "hidden";
+    }
   }, true);
-
-  if (isHf) {
-    const obs = new MutationObserver(function(muts) {
-      muts.forEach(function(m) {
-        if (m.type === "attributes" && m.target && m.target.tagName === "IMG") _resolveLogoImg(m.target);
-        if (m.addedNodes) m.addedNodes.forEach(function(n) {
-          if (n && n.tagName === "IMG") _resolveLogoImg(n);
-          else if (n && n.querySelectorAll) n.querySelectorAll("img").forEach(_resolveLogoImg);
-        });
-      });
-    });
-    window.addEventListener("DOMContentLoaded", function() {
-      document.querySelectorAll("img").forEach(_resolveLogoImg);
-      obs.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["src"] });
+  const desc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
+  if (desc && desc.set) {
+    Object.defineProperty(HTMLImageElement.prototype, "src", {
+      set(val) {
+        try {
+          const p = new URL(String(val || ""), window.location.origin).pathname;
+          if (failed.has(p)) return;
+        } catch(_) {}
+        return desc.set.call(this, val);
+      },
+      get() { return desc.get.call(this); }
     });
   }
 })();
@@ -413,7 +428,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v02.12-1924" data-prev-version="v02.12-1924" />
+  <meta name="ch-version" content="v02.12-1918" data-prev-version="v02.12-1918" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -427,7 +442,7 @@ html.theme-clair #ch-cockpit-gauge {
 }
 </style>
 <style>
-/* HARMONISATION PROPORTIONNELLE CADRANS RADAR / BALADEUR (v02.12-1924) */
+/* HARMONISATION PROPORTIONNELLE CADRANS RADAR / BALADEUR (v02.12-1918) */
 #ch-radar-cockpit-box .rc-dials-row {
   align-items: stretch !important;
   padding-bottom: 10px !important;
@@ -444,7 +459,7 @@ html.theme-clair #ch-cockpit-gauge {
   display: none !important;
 }
 
-/* POSITION BOUTON BALADEUR A CHEVAL SUR LA BORDURE INFERIEURE (v02.12-1924) */
+/* POSITION BOUTON BALADEUR A CHEVAL SUR LA BORDURE INFERIEURE (v02.12-1918) */
 #ch-cockpit-gauge {
   padding-bottom: 14px !important;
   overflow: visible !important;
@@ -458,7 +473,7 @@ html.theme-clair #ch-cockpit-gauge {
   margin: 0 !important;
 }
 
-/* RENDU COCKPIT ULTRA-REALISTE (VERRE BOMBE, LUNETTE BISEAUTEE, GRADUATIONS & JAUGES LED) - v02.12-1924 */
+/* RENDU COCKPIT ULTRA-REALISTE (VERRE BOMBE, LUNETTE BISEAUTEE, GRADUATIONS & JAUGES LED) - v02.12-1918 */
 #ch-cockpit-gauge, #ch-radar-cockpit-box .rc-dials-row {
   background:
     radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.02) 48%, transparent 72%),
@@ -542,7 +557,7 @@ html.theme-clair #ch-cockpit-gauge {
     inset 0 1px 0 rgba(254, 240, 138, 0.4) !important;
 }
 
-/* BERCEAU INFERIEUR ALIGNE AU PIXEL PRES SANS REMONTÉE DE TRAIT (v02.12-1924) */
+/* BERCEAU INFERIEUR ALIGNE AU PIXEL PRES SANS REMONTÉE DE TRAIT (v02.12-1918) */
 #ch-cockpit-gauge::before {
   content: "" !important;
   position: absolute !important;
@@ -576,7 +591,7 @@ html.theme-clair #ch-cockpit-gauge {
   z-index: 50 !important;
 }
 
-/* CONCEPTION COCKPIT BOISE VERNI & CADRANS IVOIRE EN MODE CLAIR (v02.12-1924) */
+/* CONCEPTION COCKPIT BOISE VERNI & CADRANS IVOIRE EN MODE CLAIR (v02.12-1918) */
 body.theme-clair #ch-cockpit-gauge,
 body.theme-clair #ch-radar-cockpit-box .rc-dials-row {
   background:
@@ -738,7 +753,7 @@ body.theme-clair #ch-radar-cockpit-box .ch-dial-arc {
   opacity: 0.92 !important;
 }
 
-/* FORCE TEXTURE BOISEE SUR LE COMPTEUR AU REPOS EN MODE CLAIR (v02.12-1924) */
+/* FORCE TEXTURE BOISEE SUR LE COMPTEUR AU REPOS EN MODE CLAIR (v02.12-1918) */
 html body.theme-clair #ch-cockpit-gauge {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(92, 58, 24, 0.16) 100%),
@@ -764,7 +779,7 @@ html body.theme-clair #ch-cockpit-gauge::after {
   bottom: -1.5px !important;
 }
 
-/* CONCEPTION COCKPIT BOIS FONCE PRECIEUX (NOYER FUME / ACAJOU VERNI) EN MODE SOMBRE (v02.12-1924) */
+/* CONCEPTION COCKPIT BOIS FONCE PRECIEUX (NOYER FUME / ACAJOU VERNI) EN MODE SOMBRE (v02.12-1918) */
 html body:not(.theme-clair) #ch-cockpit-gauge,
 html body:not(.theme-clair) #ch-radar-cockpit-box .rc-dials-row {
   background:
@@ -3342,7 +3357,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v02.12-1924</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v02.12-1918</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -16059,20 +16074,12 @@ window.addEventListener("load", () => {
       visB2.forEach(b => {
         bVol += Number(b.vol_tot || b.volume || 0);
         bTks += Number(b.nb_ticks || 0);
-        const _qa = Number(b.qte_ach ?? b.qte_achat ?? 0), _qv = Number(b.qte_ven ?? b.qte_vente ?? 0), _qn = Number(b.qte_neu ?? b.qte_neutre ?? 0);
-        const _pxB = Number(b.close || b.dernier || b.open || 0);
-        bQA += _qa; bMA += Number(b.montant_ach ?? (_qa * _pxB)); bTA += Number(b.ticks_ach ?? b.nb_ticks_ach ?? 0);
-        bQV += _qv; bMV += Number(b.montant_ven ?? (_qv * _pxB)); bTV += Number(b.ticks_ven ?? b.nb_ticks_ven ?? 0);
-        bQN += _qn; bMN += Number(b.montant_neu ?? (_qn * _pxB)); bTN += Number(b.ticks_neu ?? b.nb_ticks_neu ?? 0);
+        bQA += Number(b.qte_ach || 0); bMA += Number(b.montant_ach || 0); bTA += Number(b.ticks_ach || 0);
+        bQV += Number(b.qte_ven || 0); bMV += Number(b.montant_ven || 0); bTV += Number(b.ticks_ven || 0);
+        bQN += Number(b.qte_neu || 0); bMN += Number(b.montant_neu || 0); bTN += Number(b.ticks_neu || 0);
       });
       if ((bQA + bQV + bQN) > 0) {
         visVolTot = bVol > 0 ? bVol : (bQA + bQV + bQN);
-        const sumParts = bQA + bQV + bQN;
-        if (visVolTot > 0 && Math.abs(sumParts - visVolTot) > 1) {
-          const ratio = visVolTot / sumParts;
-          bQA = Math.round(bQA * ratio);
-          bQV = Math.max(0, visVolTot - bQA - Math.round(bQN * ratio));
-        }
         visTicksTot = bTks > 0 ? bTks : (bTA + bTV + bTN);
         visSt = {
           qte_ach: bQA, cmp_ach: bQA > 0 ? bMA / bQA : 0, ticks_ach: bTA,
@@ -18874,7 +18881,7 @@ window.addEventListener("DOMContentLoaded", () => {
         const cur = im.getAttribute('src') || '';
         if (!cur.includes('logos/')) return;
         const baseClean = cur.split('?')[0];
-        const next = baseClean.replace(/\.webp$/i, '.jpg');
+        const next = isLight ? baseClean.replace(/\.webp$/i, '.jpg') : (baseClean.replace(/\.jpg$/i, '.webp') + '?v=7');
         if (next !== cur) im.src = next;
       });
     };
@@ -25192,7 +25199,6 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
 
 <script id="ch-offline-db-active-waiter">
 (function() {
-  /* GH_ONLY_ch-offline-db-active-waiter */ if (!/github\.io$/i.test(window.location.hostname)) return;
   if (window.__CH_POLL_OFFLINE_INIT) return;
   window.__CH_POLL_OFFLINE_INIT = true;
   let _triesDb = 0;
@@ -25239,7 +25245,7 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
 })();
 </script>
 
-<script id="ch-direct-offline-db-loader" data-src="Historique/bvmt_offline_db.js" onload="if(window._amorcerDepuisOfflineDb)window._amorcerDepuisOfflineDb();" onerror="var s=document.createElement('script');s.src='bvmt_offline_db.js';s.onload=window._amorcerDepuisOfflineDb;document.body.appendChild(s);"></script>
+<script id="ch-direct-offline-db-loader" src="Historique/bvmt_offline_db.js" onload="if(window._amorcerDepuisOfflineDb)window._amorcerDepuisOfflineDb();" onerror="var s=document.createElement('script');s.src='bvmt_offline_db.js';s.onload=window._amorcerDepuisOfflineDb;document.body.appendChild(s);"></script>
 
 <script id="ch-native-live-dev-probe">
 (function() {
@@ -25657,176 +25663,6 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
     mod.style.display = "flex";
     _chargerListeUsersAdmin();
   };
-})();
-</script>
-<script id="ch-unified-env-router">
-(function(){
-  if (window.__CH_UNIFIED_ROUTER_V1) return;
-  window.__CH_UNIFIED_ROUTER_V1 = true;
-
-  var isHf = /hf\.space$/i.test(window.location.hostname);
-  var isGh = /github\.io$/i.test(window.location.hostname);
-  var _f0 = window.fetch.bind(window);
-  var _okJson = function(obj) {
-    return new Response(JSON.stringify(obj), {
-      status: 200,
-      headers: { "Content-Type": "application/json; charset=utf-8" }
-    });
-  };
-
-  window.fetch = async function(input, init) {
-    var uStr = typeof input === "string" ? input : (input && input.url ? input.url : "");
-    var u = null;
-    try { u = new URL(uStr, window.location.origin); } catch (_) {}
-
-    if (u && u.origin === window.location.origin) {
-      var p = u.pathname;
-
-      // === MODE HUGGING FACE : 100% IDENTIQUE AU LOCAL (SQLITE WAL bvmt_live.db DIRECT) ===
-      if (isHf && typeof window.__CH_RPC_CALL === "function") {
-        if (p === "/api/ticks_seance") {
-          var resT = await window.__CH_RPC_CALL({
-            cmd: "ticks_seance",
-            valeur: u.searchParams.get("valeur") || "AMEN BANK",
-            seance_iso: u.searchParams.get("seance_iso") || ""
-          });
-          return _okJson(resT && resT.ok ? resT : { ok: true, source: "SQLITE_WAL", ticks: [] });
-        }
-        if (p === "/api/chandeliers_window") {
-          var resC = await window.__CH_RPC_CALL({
-            cmd: "chandeliers_window",
-            valeur: u.searchParams.get("valeur") || "AMEN BANK",
-            ut: u.searchParams.get("ut") || "1J",
-            seance_iso: u.searchParams.get("seance_iso") || "",
-            limit: Number(u.searchParams.get("limit") || 1500)
-          });
-          return _okJson(resC && resC.ok ? resC : { ok: true, source: "SQLITE_WAL", bougies: [] });
-        }
-        if (p === "/api/synthese_wal_all") {
-          var resS = await window.__CH_RPC_CALL({
-            cmd: "synthese_wal_all",
-            ticker: u.searchParams.get("ticker") || ""
-          });
-          return _okJson(resS && resS.ok ? resS : { ok: true, source: "SQLITE_WAL", rows: [], seances: [] });
-        }
-        if (/\/DonneesSource\.txt$/i.test(p)) {
-          return new Response("", { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8" } });
-        }
-        if (p === "/api/status_flux" || p === "/api/microstructure" || p === "/api/delta" || p === "/bvmt_api/marche_580") {
-          var nowMs = Date.now();
-          var tkSnap = u.searchParams.get("ticker") || "";
-          if (!window.__CH_HF_SNAP_CACHE || (nowMs - window.__CH_HF_SNAP_TS) > 3000 || (tkSnap && window.__CH_HF_SNAP_TK !== tkSnap)) {
-            window.__CH_HF_SNAP_TS = nowMs;
-            window.__CH_HF_SNAP_TK = tkSnap;
-            window.__CH_HF_SNAP_CACHE = await window.__CH_RPC_CALL({ cmd: "live_snapshot", ticker: tkSnap });
-          }
-          var snap = window.__CH_HF_SNAP_CACHE || { ok: true, actif: true, items: [], rows: [], deltas: [] };
-          return _okJson(snap);
-        }
-      }
-
-      // === MODE GITHUB PAGES : 100% STATIQUE VIA bvmt_offline_db.js CONTINU ===
-      if (isGh) {
-        var _db = window.__BVMT_OFFLINE_DB || {};
-        if (/\/DonneesSource\.txt$/i.test(p)) {
-          return new Response("", { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8" } });
-        }
-        if (p === "/api/ticks_seance") {
-          var valQ = String(u.searchParams.get("valeur") || "").trim().toUpperCase();
-          var isoQ = String(u.searchParams.get("seance_iso") || "").trim();
-          var arrRaw = (_db.ticks_live && _db.ticks_live[valQ] && _db.ticks_live[valQ][isoQ]) || [];
-          var ticksOut = arrRaw.map(function(r, i) {
-            return {
-              idx: i + 1, heure: String(r[0] || ""), cours: Number(r[1] || 0), delta_qte: Number(r[2] || 1),
-              statut: String(r[3] || "ACHAT"), nature_operation: String(r[4] || ""), marq_vague: String(r[4] || ""),
-              qte_seance: Number(r[5] || 0), capitaux: Number(r[6] || 0), cloture_veille: Number(r[7] || 0), ouverture: Number(r[8] || 0)
-            };
-          });
-          return _okJson({ ok: true, source: "OFFLINE_DB", ticks: ticksOut });
-        }
-        if (p === "/api/chandeliers_window" && _db.bougies) {
-          var valC = String(u.searchParams.get("valeur") || "").trim().toUpperCase();
-          var utC = String(u.searchParams.get("ut") || "1J").trim();
-          var mapC = _db.bougies[valC] || {};
-          var arrC = Array.isArray(mapC[utC]) ? mapC[utC] : (Array.isArray(mapC["1J"]) ? mapC["1J"] : []);
-          return _okJson({ ok: true, source: "OFFLINE_DB", bougies: arrC });
-        }
-        if (p === "/api/synthese_wal_all") {
-          return _okJson({ ok: true, rows: [], seances: _db.seances_desc || [], source: "OFFLINE_DB" });
-        }
-        if (p === "/api/status_flux" || p === "/api/microstructure" || p === "/api/delta" || p === "/bvmt_api/marche_580") {
-          return _okJson({ ok: true, actif: true, mode: "GITHUB_PAGES_LIVE", source: "OFFLINE_DB", items: [], rows: [], deltas: [] });
-        }
-      }
-    }
-    return _f0(input, init);
-  };
-
-  // Chargement direct des logos depuis logos_bvmt (bvmt_live.db) sur hf.space + fallback CDN
-  var _logoCache = {};
-  document.addEventListener("error", async function(e) {
-    var img = e.target;
-    if (!img || img.tagName !== "IMG" || !img.src || img.dataset.chLogoTried) return;
-    if (img.src.indexOf("/logos/") !== -1) {
-      img.dataset.chLogoTried = "1";
-      var fname = img.src.split("/logos/").pop().split("?")[0];
-      if (!fname) return;
-      if (_logoCache[fname]) { img.src = _logoCache[fname]; return; }
-      if (isHf && typeof window.__CH_RPC_CALL === "function") {
-        try {
-          var rL = await window.__CH_RPC_CALL({ cmd: "get_logo", cle: "logos/" + fname });
-          if (rL && rL.ok && rL.data_uri) {
-            _logoCache[fname] = rL.data_uri;
-            img.src = rL.data_uri;
-            return;
-          }
-        } catch (_) {}
-      }
-      img.src = "https://github.io" + fname;
-    }
-  }, true);
-
-  // Sur github.io : rafraichissement continu de bvmt_offline_db.js toutes les 60 secondes
-  if (isGh) {
-    setInterval(function() {
-      var s = document.createElement("script");
-      s.src = "bvmt_offline_db.js?t=" + Date.now();
-      s.onload = function() { s.remove(); };
-      s.onerror = function() { s.remove(); };
-      document.head.appendChild(s);
-    }, 60000);
-  }
-})();
-</script>
-<script id="ch-temps1-final-polish">
-(function(){
-  if (window.__CH_T1_POLISH) return;
-  window.__CH_T1_POLISH = true;
-  setInterval(function(){
-    var gd = window.globalData || {};
-    var mode = String(document.getElementById("selModeAffichage")?.value || "");
-    var isSingle = !mode.includes("multi");
-
-    // 1. Corriger le titre du camembert en Seance unique (eviter 28/09 -> 11/12 quand on est en Seance unique)
-    var topDiv = document.getElementById("ch-pie-w-top");
-    if (topDiv && isSingle) {
-      var dtSeance = gd.date_fr || document.getElementById("selDateLive")?.value || "";
-      if (dtSeance && topDiv.textContent.indexOf("→") !== -1 && topDiv.textContent.indexOf(":") === -1) {
-        topDiv.textContent = dtSeance;
-      }
-    }
-
-    // 2. Corriger Debut : undefined Fin : undefined dans le pied de page
-    var b0 = Array.isArray(gd.bougies) && gd.bougies.length ? gd.bougies[0] : null;
-    var b1 = Array.isArray(gd.bougies) && gd.bougies.length ? gd.bougies[gd.bougies.length - 1] : null;
-    var h0 = gd.heure_deb || (b0 && (b0.heure || b0.label)) || "09:00:00";
-    var h1 = gd.heure_fin || (b1 && (b1.heure || b1.label)) || "14:15:00";
-    document.querySelectorAll("span, div").forEach(function(el){
-      if (el.children.length === 0 && el.textContent && el.textContent.indexOf("undefined") !== -1) {
-        el.textContent = el.textContent.replace(/Début\s*:\s*undefined\s*Fin\s*:\s*undefined/g, "Début : " + h0 + "  Fin : " + h1);
-      }
-    });
-  }, 1200);
 })();
 </script>
 </body>
