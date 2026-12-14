@@ -4173,8 +4173,9 @@ def _rpc_data(payload_json: str):
                     del _bus['events'][:-300]
                 _bus['cond'].notify_all()
             return json.dumps({"status": 200, "ok": True, "seq": _s_id, "ticks_persisted": _nb_persisted})
+        _cmd_pub = str(b.get("cmd", "")).strip()
         tk = str(b.get("token", ""))
-        if not _restaurer_token_si_inconnu(tk):
+        if _cmd_pub not in ("index", "chandeliers_window", "ticks_seance") and not _restaurer_token_si_inconnu(tk):
             return json.dumps({"status": 401, "err": "Authentification requise"})
         cmd = str(b.get("cmd", ""))
 
