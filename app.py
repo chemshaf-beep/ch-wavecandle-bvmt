@@ -4438,9 +4438,7 @@ def _rpc_data(payload_json: str):
                             _c42[28] = _r[8]; _c42[31] = str(_r[5]); _c42[32] = str(_r[6]); _c42[33] = str(_r[6])
                             _out_lines.append(";".join(_c42))
                         with open(_csv_day, "w", encoding="utf-8", newline="") as _fc:
-                            _fc.write("
-".join(_out_lines) + "
-")
+                            _fc.write(chr(10).join(_out_lines) + chr(10))
             except Exception as _ex_ing_db:
                 print(f"[INGEST-DB-WARN] {_ex_ing_db}", flush=True)
             _bus = globals().setdefault('_CH_LIVE_BUS', {'seq': 0, 'events': [], 'cond': threading.Condition()})
