@@ -171,16 +171,21 @@ def _mac_frontal_loop():
                 f_url = "https://hafdev-ch-wavecandle.hf.space"
             f_tok = (os.environ.get("CH_INGEST_TOKEN") or "").strip()
             if f_url and f_tok:
+                _pkt_str = json.dumps(pkt, ensure_ascii=False)
                 req = _ur_mac_rt.Request(
-                    f"{f_url}/internal/ingest_delta",
-                    data=json.dumps(pkt, ensure_ascii=False).encode("utf-8"),
-                    headers={"Content-Type": "application/json; charset=utf-8", "Authorization": f"Bearer {f_tok}"},
+                    f"{f_url}/gradio_api/call/bvmt_data",
+                    data=json.dumps({"data": [_pkt_str]}, ensure_ascii=False).encode("utf-8"),
+                    headers={"Content-Type": "application/json; charset=utf-8"},
                     method="POST"
                 )
                 with _ur_mac_rt.urlopen(req, timeout=8.0) as r:
-                    r.read(64)
+                    _ev_res = json.loads(r.read().decode("utf-8") or "{}")
+                _ev_id = _ev_res.get("event_id")
+                if _ev_id:
+                    with _ur_mac_rt.urlopen(f"{f_url}/gradio_api/call/bvmt_data/{_ev_id}", timeout=8.0) as r2:
+                        r2.read(256)
         except Exception as _efp:
-            print(f"[FRONTAL-PUSH-ERR] ({f_url}/internal/ingest_delta) {_efp}")
+            print(f"[FRONTAL-PUSH-ERR] ({f_url}/gradio_api/call/bvmt_data) {_efp}")
         finally:
             _MAC_FRONTAL_Q.task_done()
 
