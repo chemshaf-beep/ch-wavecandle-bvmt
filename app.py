@@ -4160,6 +4160,27 @@ def _enregistrer_capture_mobile_et_push(payload_json):
         return json.dumps({"status": 500, "err": str(ex_cap)}, ensure_ascii=False)
 
 
+def _wal_live_snapshot_hf(ticker: str = ""):
+    import sqlite3
+    db_fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Historique", "bvmt_live.db")
+    if not os.path.isfile(db_fp):
+        return {"ok": True, "actif": False, "items": [], "rows": [], "deltas": []}
+    tk_q = str(ticker or "").strip().upper()
+    con = sqlite3.connect(f"file:{db_fp.replace(chr(92), '/')}?mode=ro", uri=True, timeout=1.5)
+    cur = con.execute("SELECT * FROM marche_580 LIMIT 600")
+    cols = [d[0] for d in (cur.description or [])]
+    items = [dict(zip(cols, r)) for r in cur.fetchall()]
+    carnet = []
+    if tk_q:
+        try:
+            c_cur = con.execute("SELECT * FROM profondeur_ordres WHERE UPPER(ticker)=? OR UPPER(valeur)=? LIMIT 20", (tk_q, tk_q))
+            c_cols = [d[0] for d in (c_cur.description or [])]
+            carnet = [dict(zip(c_cols, r)) for r in c_cur.fetchall()]
+        except Exception:
+            pass
+    con.close()
+    return {"ok": True, "actif": True, "source": "SQLITE_WAL", "items": items, "rows": items, "deltas": [], "carnet": carnet}
+
 def _wal_get_logo_b64(cle_logo: str):
     import sqlite3, base64
     db_fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Historique", "bvmt_live.db")
@@ -4503,7 +4524,7 @@ def _rpc_data(payload_json: str):
             return json.dumps({"status": 200, "ok": True, "seq": _s_id, "ticks_persisted": _nb_persisted})
         _cmd_pub = str(b.get("cmd", "")).strip()
         tk = str(b.get("token", ""))
-        if _cmd_pub not in ("index", "chandeliers_window", "ticks_seance", "synthese_wal_all", "get_logo") and not _restaurer_token_si_inconnu(tk):
+        if _cmd_pub not in ("index", "chandeliers_window", "ticks_seance", "synthese_wal_all", "get_logo", "live_snapshot") and not _restaurer_token_si_inconnu(tk):
             return json.dumps({"status": 401, "err": "Authentification requise"})
         cmd = str(b.get("cmd", ""))
 
@@ -4528,6 +4549,8 @@ def _rpc_data(payload_json: str):
             con.close()
             bougies = [{"seance": r[0], "date_iso": r[1], "heure": r[2], "open": r[3], "high": r[4], "low": r[5], "close": r[6], "volume": float(r[7] or 0), "capitaux": r[8], "nb_ticks": r[9] or 1, "verrou": r[10]} for r in rows]
             return json.dumps({"ok": True, "valeur": val_u, "ut": u_ut, "query_ms": round((time.perf_counter()-t0)*1000, 2), "bougies": bougies}, ensure_ascii=False)
+        if cmd == "live_snapshot":
+            return json.dumps(_wal_live_snapshot_hf(str(b.get("ticker") or "")), ensure_ascii=False, default=str)
         if cmd == "get_logo":
             return json.dumps(_wal_get_logo_b64(str(b.get("cle") or "")), ensure_ascii=False)
         if cmd == "ticks_seance":
