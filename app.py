@@ -5195,7 +5195,8 @@ def _sauvegarder_wal_vers_dataset_atomique(motif="PERIODIQUE_10MIN"):
         return False
     try:
         hf_tok = os.environ.get("HF_TOKEN") or os.environ.get("HUGGINGFACE_HUB_TOKEN") or ""
-        if not hf_tok or not os.path.exists(SQLITE_WAL_PATH):
+        _wal_p_real = globals().get('_WAL_DB_PATH') or globals().get('WAL_DB_PATH') or 'Historique/bvmt_live.db'
+        if not hf_tok or not os.path.exists(_wal_p_real):
             return False
         tmp_snap = "/tmp/bvmt_live_snapshot_upload.db"
         if os.path.exists(tmp_snap):
@@ -5203,7 +5204,7 @@ def _sauvegarder_wal_vers_dataset_atomique(motif="PERIODIQUE_10MIN"):
                 os.remove(tmp_snap)
             except Exception:
                 pass
-        src_c = _ch_sq3.connect(SQLITE_WAL_PATH, timeout=15)
+        src_c = _ch_sq3.connect(_wal_p_real, timeout=15)
         dst_c = _ch_sq3.connect(tmp_snap)
         with dst_c:
             src_c.backup(dst_c)
@@ -5262,7 +5263,7 @@ if "_CH_PERIODIC_DS_WORKER_STARTED" not in globals():
     except Exception:
         pass
 
-    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.51-HF (ASGI Direct + WAL Backup 10min/15h01 + RBAC)", flush=True)
+    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.52-HF (ASGI Direct + WAL Backup 10min/15h01 + RBAC)", flush=True)
     class _ChAsgiDirectRpcMiddleware:
         def __init__(self, inner_app):
             self.inner_app = inner_app
