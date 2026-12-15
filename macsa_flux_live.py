@@ -948,8 +948,8 @@ def main():
                             })
                     if lims_out:
                         if isin in carnets and carnets[isin]:
-                        globals().setdefault("prev_carnets", {})[isin] = list(carnets[isin])
-                    carnets[isin] = lims_out
+                            globals().setdefault("prev_carnets", {})[isin] = list(carnets[isin])
+                        carnets[isin] = lims_out
 
                     ords_out = []
                     d_items = raw_d.get('limits', []) if isinstance(raw_d, dict) else (raw_d if isinstance(raw_d, list) else [])
