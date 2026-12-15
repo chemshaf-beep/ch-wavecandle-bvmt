@@ -5282,7 +5282,7 @@ if "_CH_PERIODIC_DS_WORKER_STARTED" not in globals():
     _ch_atexit.register(_on_container_shutdown)
     pass
 
-    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.57-HF (ASGI Direct + WAL Backup 10min/15h01 + RBAC)", flush=True)
+    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.58-HF (ASGI Direct + WAL Backup 10min/15h01 + RBAC)", flush=True)
     class _ChAsgiDirectRpcMiddleware:
         def __init__(self, inner_app):
             self.inner_app = inner_app
@@ -5312,21 +5312,49 @@ if "_CH_PERIODIC_DS_WORKER_STARTED" not in globals():
                     try:
                         _d_direct = json.loads(arg0) if isinstance(arg0, str) else {}
                         if isinstance(_d_direct, dict) and str(_d_direct.get("cmd") or "").strip() == "sql_explorer":
-                            _tbl_d = str(_d_direct.get("table") or "").strip()
+                            _tbl_d = re.sub(r"[^a-zA-Z0-9_]", "", str(_d_direct.get("table") or "").strip()) or "ticks_live"
                             _sql_d = str(_d_direct.get("sql") or "").strip()
-                            if not _tbl_d and not _sql_d:
-                                _tbl_d = "ticks_live"
+                            _lim_d = max(1, min(500, int(_d_direct.get("limit") or 150)))
                             _sql_u = _sql_d.upper()
                             _ro_ok = (not _sql_u) or (_sql_u.startswith("SELECT ") and not any(k in _sql_u for k in ("INSERT ", "UPDATE ", "DELETE ", "DROP ", "ALTER ", "REPLACE ", "ATTACH ", "PRAGMA ")))
                             if _ro_ok:
-                                _res_sq = _wal_sql_explorer_hf(table=_tbl_d or "ticks_live", q=str(_d_direct.get("q") or ""), sql=_sql_d, limit=int(_d_direct.get("limit") or 150))
-                                if isinstance(_res_sq, dict):
-                                    if "rows" not in _res_sq and "items" in _res_sq:
-                                        _res_sq["rows"] = _res_sq["items"]
-                                    _res_sq.setdefault("ok", True)
-                                res_str = json.dumps(_res_sq, ensure_ascii=False, default=str)
-                    except Exception:
-                        res_str = None
+                                _db_f = globals().get("_WAL_DB_PATH") or globals().get("WAL_DB_PATH") or "Historique/bvmt_live.db"
+                                _sz_mb = round(os.path.getsize(_db_f) / (1024 * 1024), 2) if os.path.exists(_db_f) else 0.0
+                                _con = _ch_sq3.connect(_db_f, timeout=10)
+                                _cur = _con.cursor()
+                                _tbls = [r[0] for r in _cur.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").fetchall()]
+                                if not _sql_d:
+                                    _cols_info = _cur.execute(f"PRAGMA table_info({_tbl_d})").fetchall()
+                                    _col_names = [c[1] for c in _cols_info]
+                                    _ord_col = "seance_iso DESC, heure DESC" if ("seance_iso" in _col_names and "heure" in _col_names) else ("seance_iso DESC" if "seance_iso" in _col_names else "rowid DESC")
+                                    _q_txt = str(_d_direct.get("q") or "").strip()
+                                    if _q_txt and _col_names:
+                                        _like_cl = " OR ".join([f"CAST({cn} AS TEXT) LIKE ?" for cn in _col_names[:8]])
+                                        _params = [f"%{_q_txt}%"] * min(8, len(_col_names))
+                                        _tot_c = _cur.execute(f"SELECT COUNT(*) FROM {_tbl_d} WHERE {_like_cl}", _params).fetchone()[0]
+                                        _rows_raw = _cur.execute(f"SELECT * FROM {_tbl_d} WHERE {_like_cl} ORDER BY {_ord_col} LIMIT {_lim_d}", _params).fetchall()
+                                    else:
+                                        _tot_c = _cur.execute(f"SELECT COUNT(*) FROM {_tbl_d}").fetchone()[0]
+                                        _rows_raw = _cur.execute(f"SELECT * FROM {_tbl_d} ORDER BY {_ord_col} LIMIT {_lim_d}").fetchall()
+                                else:
+                                    _cur.execute(_sql_d)
+                                    _col_names = [desc[0] for desc in (_cur.description or [])]
+                                    _rows_raw = _cur.fetchmany(_lim_d)
+                                    _tot_c = len(_rows_raw)
+                                _con.close()
+                                _items_dicts = [dict(zip(_col_names, r)) for r in _rows_raw]
+                                res_str = json.dumps({
+                                    "ok": True,
+                                    "table": _tbl_d,
+                                    "tables": _tbls,
+                                    "columns": _col_names,
+                                    "rows": [list(r) for r in _rows_raw],
+                                    "items": _items_dicts,
+                                    "total": _tot_c,
+                                    "db_size_mb": _sz_mb
+                                }, ensure_ascii=False, default=str)
+                    except Exception as _ex_sq_d:
+                        res_str = json.dumps({"ok": False, "err": str(_ex_sq_d)}, ensure_ascii=False)
                     if res_str is None:
                         res_str = _rpc_data(arg0)
                     ev_id = f"ch_{int(time.time()*1000000)}_{len(_CH_FAST_SSE_STORE)}"
