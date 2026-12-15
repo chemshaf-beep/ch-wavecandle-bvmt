@@ -4408,12 +4408,42 @@ def _rpc_data(payload_json: str):
                 _s_compact = _now_tn.strftime("%d%m%Y")
                 _db_ing = os.path.join(_BASE_DIR, "Historique", "bvmt_live.db")
                 _marche_map = _pl.get("marche") if isinstance(_pl.get("marche"), dict) else {}
+                _tks_list_rt = _pl.get("ticks") if isinstance(_pl.get("ticks"), list) else []
+                if _tks_list_rt and os.path.exists(_db_ing):
+                    _con_rt = _sq_ing.connect(_db_ing, timeout=15.0)
+                    _cols_rt = [r[1] for r in _con_rt.execute("PRAGMA table_info(ticks_live)").fetchall()]
+                    _qm_rt = ",".join(["?"] * len(_cols_rt))
+                    for _tk_r in _tks_list_rt:
+                        _val_u = str(_tk_r.get("valeur") or "").strip().upper()
+                        if not _val_u: continue
+                        _iso_r = str(_pl.get("seance_iso") or _s_iso).strip()
+                        _p_r = _iso_r.split("-")
+                        _fr_r = f"{_p_r[2]}{_p_r[1]}{_p_r[0]}" if len(_p_r) == 3 else _s_compact
+                        _next_idx = int(_con_rt.execute("SELECT COALESCE(MAX(idx), 0) FROM ticks_live WHERE seance_iso=? AND UPPER(valeur)=?", (_iso_r, _val_u)).fetchone()[0]) + 1
+                        _kv_r = {
+                            "seance": _fr_r, "seance_iso": _iso_r, "valeur": _val_u, "idx": _next_idx,
+                            "heure": str(_tk_r.get("heure") or _now_tn.strftime("%H:%M:%S")),
+                            "cours": float(_tk_r.get("cours") or 0.0),
+                            "variation": float(_tk_r.get("variation") or 0.0),
+                            "qte_seance": float(_tk_r.get("qte_seance") or 0.0),
+                            "delta_qte": float(_tk_r.get("delta_qte") or 0.0),
+                            "capitaux": float(_tk_r.get("capitaux") or 0.0),
+                            "statut": str(_tk_r.get("statut") or _tk_r.get("sens") or "ACHAT"),
+                            "nature_operation": str(_tk_r.get("nature_operation") or _tk_r.get("regle_lr") or ""),
+                            "alerte_volatilis": str(_tk_r.get("alerte_volatilis") or ""),
+                            "cloture_veille": float(_tk_r.get("cloture_veille") or 0.0),
+                            "ouverture": float(_tk_r.get("ouverture") or 0.0)
+                        }
+                        _con_rt.execute(f"INSERT OR REPLACE INTO ticks_live VALUES ({_qm_rt})", tuple(_kv_r.get(c, None) for c in _cols_rt))
+                        _nb_persisted += 1
+                    _con_rt.commit()
+                    _con_rt.close()
                 _tks_map = _pl.get("ticks_intraday") if isinstance(_pl.get("ticks_intraday"), dict) else {}
                 if _tks_map and os.path.exists(_db_ing):
                     _rows_sql = []
                     for _isin, _tlist in _tks_map.items():
                         _m_inf = _marche_map.get(_isin) or {}
-                        _val_n = str(_m_inf.get("libelle") or _m_inf.get("ticker") or _isin).strip().upper()
+                        _val_n = str(_m_inf.get("Libelle") or _m_inf.get("Valeur") or _m_inf.get("libelle") or _m_inf.get("ticker") or _isin).strip().upper()
                         _clot_v = float(_m_inf.get("cloture_veille") or _m_inf.get("veille") or 0.0)
                         _ouv_v = float(_m_inf.get("ouverture") or 0.0)
                         _cum_q = 0.0
