@@ -3546,11 +3546,11 @@ def _construire_index():
         _db_idx = _get_wal_db_path()
         if os.path.isfile(_db_idx):
             _con_i = sqlite3.connect(_db_idx, timeout=1.5)
-            for (_s_id,) in _con_i.execute("SELECT seance FROM (SELECT DISTINCT seance, seance_iso FROM synthese_cloture ORDER BY seance_iso ASC)"):
+            for (_s_id,) in _con_i.execute("SELECT seance FROM (SELECT DISTINCT seance, seance_iso FROM synthese_cloture ORDER BY seance_iso DESC)"):
                 _rel_s = f"Synthese_cloture/synthese_cloture_reel_{_s_id}.csv"
                 hf.append(_rel_s)
                 hmeta[_rel_s] = {"size": 4096, "mtime": 1700000000000, "hash": f"wal_syn_{_s_id}"}
-            for (_s_hr,) in _con_i.execute("SELECT seance FROM (SELECT DISTINCT seance, seance_iso FROM ticks_live ORDER BY seance_iso ASC)"):
+            for (_s_hr,) in _con_i.execute("SELECT seance FROM (SELECT DISTINCT seance, seance_iso FROM ticks_live ORDER BY seance_iso DESC)"):
                 _rel_h = f"bourse_historique_reel/bourse_historique_reel_{_s_hr}.csv"
                 hf.append(_rel_h)
                 hmeta[_rel_h] = {"size": 16384, "mtime": 1700000000000, "hash": f"wal_hr_{_s_hr}"}
@@ -4259,7 +4259,7 @@ def _wal_synthese_all_hf(ticker: str = ""):
     tk_q = str(ticker or "").strip().upper()
     con = sqlite3.connect(f"file:{db_fp.replace(chr(92), '/')}?mode=ro", uri=True, timeout=1.5)
     if tk_q:
-        cur = con.execute("SELECT * FROM synthese_cloture WHERE UPPER(valeur)=? ORDER BY seance_iso ASC", (tk_q,))
+        cur = con.execute("SELECT * FROM synthese_cloture WHERE UPPER(valeur)=? ORDER BY seance_iso DESC", (tk_q,))
     else:
         cur = con.execute("SELECT * FROM synthese_cloture ORDER BY seance_iso DESC LIMIT 2500")
     cols = [d[0] for d in (cur.description or [])]
@@ -4286,7 +4286,7 @@ def _pousser_offline_db_vers_github_continu(force=False):
         con = _sq_gh.connect(f"file:{db_fp.replace(chr(92), '/')}?mode=ro", uri=True, timeout=2.0)
         cal_iso = [r[0] for r in con.execute("SELECT DISTINCT seance_iso FROM synthese_cloture WHERE seance_iso IS NOT NULL ORDER BY seance_iso DESC LIMIT 45").fetchall()]
         bougies_map = {}
-        for r in con.execute("SELECT valeur, seance, seance_iso, ut, ouverture, plus_haut, plus_bas, cloture, volume, capitaux, nb_ticks FROM chandeliers_multi_ut WHERE ut='1J' ORDER BY seance_iso ASC").fetchall():
+        for r in con.execute("SELECT valeur, seance, seance_iso, ut, ouverture, plus_haut, plus_bas, cloture, volume, capitaux, nb_ticks FROM chandeliers_multi_ut WHERE ut='1J' ORDER BY seance_iso DESC").fetchall():
             v = str(r[0] or "").strip().upper()
             if not v: continue
             bougies_map.setdefault(v, {}).setdefault("1J", []).append({
