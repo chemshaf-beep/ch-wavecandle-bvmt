@@ -5149,14 +5149,6 @@ if __name__ == "__main__":
         import gradio.routes as _gr_rt
         if getattr(demo, "app", None) is None:
             demo.app = _gr_rt.App.create_app(demo)
-        @demo.app.post("/api/rpc")
-        async def _hf_fastapi_direct_rpc(request: _FaReq):
-            _raw_b = (await request.body()).decode("utf-8", errors="ignore") or "{}"
-            _res_s = _rpc_data(_raw_b)
-            try:
-                return _FaJson(json.loads(_res_s), status_code=200)
-            except Exception:
-                return _FaJson({"ok": False, "err": "Invalid JSON", "raw": _res_s}, status_code=200)
         @demo.app.post("/internal/ingest_delta")
         async def _hf_fastapi_ingest_delta(request: _FaReq):
             _tok_exp = (os.environ.get("CH_INGEST_TOKEN") or "").strip()
@@ -5176,6 +5168,36 @@ if __name__ == "__main__":
                 return _FaJson({"ok": True, "raw": _res_str}, status_code=200)
     except Exception as _e_fa_ing:
         print(f"[WARN-INGEST-MOUNT] {_e_fa_ing}", flush=True)
+    class _ChAsgiDirectRpcMiddleware:
+        def __init__(self, inner_app):
+            self.inner_app = inner_app
+        async def __call__(self, scope, receive, send):
+            if scope.get("type") == "http" and scope.get("path") == "/api/rpc" and scope.get("method") == "POST":
+                body_chunks = []
+                while True:
+                    msg = await receive()
+                    if msg.get("type") == "http.request":
+                        body_chunks.append(msg.get("body", b""))
+                        if not msg.get("more_body", False):
+                            break
+                    elif msg.get("type") == "http.disconnect":
+                        break
+                raw_str = b"".join(body_chunks).decode("utf-8", errors="ignore") or "{}"
+                res_str = _rpc_data(raw_str)
+                out_bytes = res_str.encode("utf-8")
+                await send({
+                    "type": "http.response.start",
+                    "status": 200,
+                    "headers": [
+                        (b"content-type", b"application/json; charset=utf-8"),
+                        (b"content-length", str(len(out_bytes)).encode("ascii")),
+                        (b"access-control-allow-origin", b"*"),
+                    ],
+                })
+                await send({"type": "http.response.body", "body": out_bytes})
+                return
+            await self.inner_app(scope, receive, send)
+    demo.app = _ChAsgiDirectRpcMiddleware(demo.app)
     demo.launch(server_name="0.0.0.0", server_port=int(os.environ.get("PORT", "7860")), ssr_mode=False, app_kwargs={"middleware": [Middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])]})
 
 
