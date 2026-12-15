@@ -1006,31 +1006,52 @@ def main():
                     last_save = time.time()
                 except Exception:
                     pass
-            if time.time() - last_save >= 3.0:
+            if time.time() - last_save >= 0.2:
                 try:
                     _now_tn_p = datetime.now(_tz_tunis)
                     _hm_p = _now_tn_p.hour * 100 + _now_tn_p.minute
                     if (_now_tn_p.weekday() < 5) and (830 <= _hm_p <= 1505):
-                        _act_isins = [
-                            k for k, v in marche.items()
-                            if str(v.get('_valGroup') or '') in ('11', '12')
-                            or any(w in str(v.get('Compartiment') or '').lower() for w in ('continu', 'fixing', 'action'))
-                        ][:95]
-                        if _act_isins:
+                        _snap_mkt = page.evaluate("""async (tok) => {
+                            const h = {'Authorization': tok};
+                            for (const ep of ['/mktApi/sbe/quotes', '/mktApi/sbe/market', '/mktApi/sbe/values']) {
+                                try {
+                                    const r = await fetch(ep, {headers: h});
+                                    if (r.ok) return await r.json();
+                                } catch(_) {}
+                            }
+                            return null;
+                        }""", bearer_token)
+                        _isins_bouges = []
+                        _rows_mkt = _snap_mkt if isinstance(_snap_mkt, list) else ((_snap_mkt.get('data') or _snap_mkt.get('items') or _snap_mkt.get('values') or []) if isinstance(_snap_mkt, dict) else [])
+                        for _rm in _rows_mkt:
+                            if not isinstance(_rm, dict): continue
+                            _isin = str(_rm.get('isin') or _rm.get('codeIsin') or _rm.get('code') or '').strip()
+                            if not _isin: continue
+                            _q_new = float(_rm.get('qty') or _rm.get('quantity') or _rm.get('volume') or _rm.get('cumQty') or 0)
+                            _p_new = float(_rm.get('lastPrice') or _rm.get('price') or _rm.get('cours') or 0)
+                            _old_m = marche.get(_isin) or {}
+                            _q_old = _num(_old_m, 'Quantité', 'Quantite', 'Volume', 'Transactions')
+                            _p_old = _num(_old_m, 'Dernier', 'Cours')
+                            if (_q_new > _q_old) or (_p_new > 0 and _p_new != _p_old):
+                                if _isin in marche:
+                                    if _p_new > 0: marche[_isin]['Dernier'] = _p_new
+                                    if _q_new > 0: marche[_isin]['Quantite'] = _q_new
+                                _isins_bouges.append(_isin)
+                        if not _rows_mkt:
+                            # Secours rotation rapide par lot de 20 valeurs toutes les 0.2s (~1s pour tout le marche)
+                            _all_act = [k for k, v in marche.items() if str(v.get('_valGroup') or '') in ('11', '12')][:95]
+                            _rot_idx = globals().get('_CH_ROT_IDX', 0)
+                            _isins_bouges = _all_act[_rot_idx:_rot_idx + 20]
+                            globals()['_CH_ROT_IDX'] = (_rot_idx + 20) if (_rot_idx + 20) < len(_all_act) else 0
+                        if _isins_bouges:
                             _res_live = page.evaluate("""async ([isins, tok]) => {
                                 const h = {'Authorization': tok};
-                                const out = [];
-                                for (let i = 0; i < isins.length; i += 25) {
-                                    const lot = isins.slice(i, i + 25);
-                                    const part = await Promise.all(lot.map(async (isin) => {
-                                        const rI = await fetch('/mktApi/sbe/intraday/' + isin, {headers: h}).then(r => r.ok ? r.json() : null).catch(() => null);
-                                        return {isin, intraday: rI};
-                                    }));
-                                    out.push(...part);
-                                }
-                                return out;
-                            }""", [_act_isins, bearer_token])
-                            _changed = False
+                                return await Promise.all(isins.map(async (isin) => {
+                                    const rI = await fetch('/mktApi/sbe/intraday/' + isin, {headers: h}).then(r => r.ok ? r.json() : null).catch(() => null);
+                                    return {isin, intraday: rI};
+                                }));
+                            }""", [_isins_bouges, bearer_token])
+                            _changed_isins = {}
                             for _item in (_res_live or []):
                                 _isin = _item['isin']
                                 _raw_i = _item.get('intraday')
@@ -1047,16 +1068,17 @@ def main():
                                                 _fmt_t.append({'id': _eid, 'heure': _hr, 'qte': _qt, 'prix': _px})
                                     if _fmt_t and len(_fmt_t) != len(ticks_intraday.get(_isin) or []):
                                         ticks_intraday[_isin] = _fmt_t
-                                        _changed = True
-                            if _changed:
-                                _tks_nv = {k: v for k, v in ticks_intraday.items() if v}
-                                _mrk_nv = {k: marche[k] for k in _tks_nv if k in marche}
-                                _relayer_tick_direct_frontal("sync_intraday", {"ticks_intraday": _tks_nv, "marche": _mrk_nv})
-                                print(f"[LIVE-FLUX] {_now_tn_p.strftime('%H:%M:%S')} -> {sum(len(v) for v in _tks_nv.values())} ticks ({len(_tks_nv)} valeurs) relayés au Frontal !", flush=True)
+                                        _changed_isins[_isin] = _fmt_t
+                            if _changed_isins:
+                                _mrk_nv = {k: marche[k] for k in _changed_isins if k in marche}
+                                _relayer_tick_direct_frontal("sync_intraday", {"ticks_intraday": {k: v for k, v in ticks_intraday.items() if v}, "marche": _mrk_nv})
+                                print(f"[HFT-0.2S] {_now_tn_p.strftime('%H:%M:%S.%f')[:-4]} -> +{len(_changed_isins)} valeur(s) mise(s) à jour | Total={sum(len(v) for v in ticks_intraday.values())} ticks", flush=True)
                 except Exception as _e_poll:
-                    print(f"[LIVE-POLL-WARN] {_e_poll}", flush=True)
-                sauvegarder_ram_json()
-                publier_heartbeat_flux("FULL_SBE", f"FULL_SBE actif ({len(marche)} valeurs, {sum(len(v) for v in ticks_intraday.values())} ticks)")
+                    print(f"[HFT-0.2S-WARN] {_e_poll}", flush=True)
+                if time.time() - globals().get('_CH_LAST_RAM_SAVE', 0) >= 1.5:
+                    sauvegarder_ram_json()
+                    publier_heartbeat_flux("FULL_SBE", f"FULL_SBE 0.2s ({len(marche)} valeurs, {sum(len(v) for v in ticks_intraday.values())} ticks)")
+                    globals()['_CH_LAST_RAM_SAVE'] = time.time()
                 last_save = time.time()
             _now_dt = datetime.now(_tz_tunis)
             _today_tn_iso = _now_dt.strftime("%Y-%m-%d")
