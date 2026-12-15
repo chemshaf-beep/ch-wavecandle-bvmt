@@ -5282,7 +5282,7 @@ if "_CH_PERIODIC_DS_WORKER_STARTED" not in globals():
     _ch_atexit.register(_on_container_shutdown)
     pass
 
-    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.56-HF (ASGI Direct + WAL Backup 10min/15h01 + RBAC)", flush=True)
+    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.57-HF (ASGI Direct + WAL Backup 10min/15h01 + RBAC)", flush=True)
     class _ChAsgiDirectRpcMiddleware:
         def __init__(self, inner_app):
             self.inner_app = inner_app
@@ -5308,7 +5308,27 @@ if "_CH_PERIODIC_DS_WORKER_STARTED" not in globals():
                         arg0 = obj_in["data"][0] if isinstance(obj_in.get("data"), list) and obj_in["data"] else raw_str
                     except Exception:
                         arg0 = raw_str
-                    res_str = _rpc_data(arg0)
+                    res_str = None
+                    try:
+                        _d_direct = json.loads(arg0) if isinstance(arg0, str) else {}
+                        if isinstance(_d_direct, dict) and str(_d_direct.get("cmd") or "").strip() == "sql_explorer":
+                            _tbl_d = str(_d_direct.get("table") or "").strip()
+                            _sql_d = str(_d_direct.get("sql") or "").strip()
+                            if not _tbl_d and not _sql_d:
+                                _tbl_d = "ticks_live"
+                            _sql_u = _sql_d.upper()
+                            _ro_ok = (not _sql_u) or (_sql_u.startswith("SELECT ") and not any(k in _sql_u for k in ("INSERT ", "UPDATE ", "DELETE ", "DROP ", "ALTER ", "REPLACE ", "ATTACH ", "PRAGMA ")))
+                            if _ro_ok:
+                                _res_sq = _wal_sql_explorer_hf(table=_tbl_d or "ticks_live", q=str(_d_direct.get("q") or ""), sql=_sql_d, limit=int(_d_direct.get("limit") or 150))
+                                if isinstance(_res_sq, dict):
+                                    if "rows" not in _res_sq and "items" in _res_sq:
+                                        _res_sq["rows"] = _res_sq["items"]
+                                    _res_sq.setdefault("ok", True)
+                                res_str = json.dumps(_res_sq, ensure_ascii=False, default=str)
+                    except Exception:
+                        res_str = None
+                    if res_str is None:
+                        res_str = _rpc_data(arg0)
                     ev_id = f"ch_{int(time.time()*1000000)}_{len(_CH_FAST_SSE_STORE)}"
                     _CH_FAST_SSE_STORE[ev_id] = (time.time(), res_str)
                     if len(_CH_FAST_SSE_STORE) > 300:
