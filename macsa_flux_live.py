@@ -966,7 +966,8 @@ def main():
                 _tks_non_vides = {k: v for k, v in ticks_intraday.items() if v}
                 _mrk_actifs = {k: marche[k] for k in _tks_non_vides if k in marche}
                 _relayer_tick_direct_frontal("sync_intraday", {"ticks_intraday": _tks_non_vides, "marche": _mrk_actifs})
-                print(f"[LIVE-PUSH] Amorçage relayé au Frontal : {sum(len(v) for v in _tks_non_vides.values())} ticks sur {len(_tks_non_vides)} valeurs.", flush=True)
+                if isins_cibles is None:
+                    print(f"[LIVE-PUSH] Amorçage initial relayé au Frontal : {sum(len(v) for v in _tks_non_vides.values())} ticks sur {len(_tks_non_vides)} valeurs.", flush=True)
             except Exception as _e_rel0:
                 print(f"[LIVE-PUSH-ERR] {_e_rel0}", flush=True)
             if isins_cibles is None:
