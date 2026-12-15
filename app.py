@@ -5180,6 +5180,8 @@ if __name__ == "__main__":
     class _ChAsgiDirectRpcMiddleware:
         def __init__(self, inner_app):
             self.inner_app = inner_app
+        def __getattr__(self, name):
+            return getattr(self.inner_app, name)
         async def __call__(self, scope, receive, send):
             if scope.get("type") == "http":
                 p_http = scope.get("path") or ""
