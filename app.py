@@ -4596,6 +4596,24 @@ def _rpc_data(payload_json: str):
         if _cmd_pub not in ("index", "chandeliers_window", "ticks_seance", "synthese_wal_all", "get_logo", "live_snapshot") and not _restaurer_token_si_inconnu(tk):
             return json.dumps({"status": 401, "err": "Authentification requise"})
         cmd = str(b.get("cmd", ""))
+        if cmd == "sql_explorer":
+            if not str(d.get("table") or "").strip() and not str(d.get("sql") or "").strip():
+                d["table"] = "ticks_live"
+            _sql_q_chk = str(d.get("sql") or "").strip().upper()
+            _is_read_only = (not _sql_q_chk) or (_sql_q_chk.startswith("SELECT ") and not any(k in _sql_q_chk for k in ("INSERT ", "UPDATE ", "DELETE ", "DROP ", "ALTER ", "REPLACE ", "ATTACH ", "PRAGMA ")))
+            if (not _is_read_only) and (not _auth_check_role(d.get("token"), ("admin", "dev"))):
+                return json.dumps({"status": 401, "err": "Authentification Admin requise pour modification"}, ensure_ascii=False)
+            _res_sql = _wal_sql_explorer_hf(
+                table=str(d.get("table") or "ticks_live"),
+                q=str(d.get("q") or ""),
+                sql=str(d.get("sql") or ""),
+                limit=int(d.get("limit") or 150)
+            )
+            if isinstance(_res_sql, dict):
+                if "rows" not in _res_sql and "items" in _res_sql:
+                    _res_sql["rows"] = _res_sql["items"]
+                _res_sql.setdefault("ok", True)
+            return json.dumps(_res_sql, ensure_ascii=False, default=str)
 
         if cmd == "chandeliers_window":
             import sqlite3, time
@@ -5263,7 +5281,7 @@ if "_CH_PERIODIC_DS_WORKER_STARTED" not in globals():
     except Exception:
         pass
 
-    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.53-HF (ASGI Direct + WAL Backup 10min/15h01 + RBAC)", flush=True)
+    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.54-HF (ASGI Direct + WAL Backup 10min/15h01 + RBAC)", flush=True)
     class _ChAsgiDirectRpcMiddleware:
         def __init__(self, inner_app):
             self.inner_app = inner_app
