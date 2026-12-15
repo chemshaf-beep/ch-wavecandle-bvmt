@@ -190,22 +190,48 @@ def _mac_frontal_loop():
             _MAC_FRONTAL_Q.task_done()
 
 _CH_RETRY_QUEUE = []
+_CH_NEXT_PUSH_ALLOWED_TS = 0.0
+_CH_PENDING_BATCH_TICKS = []
+_CH_PENDING_BATCH_ISO = ""
 
 def _vider_file_reessai_frontal():
-    if not _CH_RETRY_QUEUE:
+    global _CH_NEXT_PUSH_ALLOWED_TS
+    if time.time() < _CH_NEXT_PUSH_ALLOWED_TS:
         return
-    restants = []
-    for ev_t, pl_t in list(_CH_RETRY_QUEUE):
-        if not _envoyer_unitaire_frontal(ev_t, pl_t):
-            restants.append((ev_t, pl_t))
-    _CH_RETRY_QUEUE[:] = restants[-50:]
+    if _CH_PENDING_BATCH_TICKS:
+        _batch = list(_CH_PENDING_BATCH_TICKS)
+        _iso_b = _CH_PENDING_BATCH_ISO
+        _CH_PENDING_BATCH_TICKS.clear()
+        _CH_NEXT_PUSH_ALLOWED_TS = time.time() + 1.5
+        if not _envoyer_unitaire_frontal("tick_delta", {"seance_iso": _iso_b, "ticks": _batch}):
+            _CH_PENDING_BATCH_TICKS[:0] = _batch[-200:]
+        return
+    if _CH_RETRY_QUEUE:
+        ev_t, pl_t = _CH_RETRY_QUEUE[0]
+        _CH_NEXT_PUSH_ALLOWED_TS = time.time() + 1.5
+        if _envoyer_unitaire_frontal(ev_t, pl_t):
+            _CH_RETRY_QUEUE.pop(0)
 
 def _relayer_tick_direct_frontal(event_type, payload):
-    _vider_file_reessai_frontal()
-    if not _envoyer_unitaire_frontal(event_type, payload):
+    global _CH_NEXT_PUSH_ALLOWED_TS, _CH_PENDING_BATCH_ISO
+    if event_type == "tick_delta" and isinstance(payload, dict):
+        _tks_b = payload.get("ticks") or []
+        if _tks_b:
+            _CH_PENDING_BATCH_ISO = str(payload.get("seance_iso") or _CH_PENDING_BATCH_ISO)
+            _CH_PENDING_BATCH_TICKS.extend(_tks_b)
+            if len(_CH_PENDING_BATCH_TICKS) > 300:
+                del _CH_PENDING_BATCH_TICKS[:-300]
+        _vider_file_reessai_frontal()
+        return
+    if time.time() < _CH_NEXT_PUSH_ALLOWED_TS:
+        # Remplacer l'ancien sync_intraday en attente par le plus recent
+        _CH_RETRY_QUEUE[:] = [(e, p) for (e, p) in _CH_RETRY_QUEUE if e != event_type]
         _CH_RETRY_QUEUE.append((event_type, payload))
-        if len(_CH_RETRY_QUEUE) > 50:
-            del _CH_RETRY_QUEUE[:-50]
+        return
+    _CH_NEXT_PUSH_ALLOWED_TS = time.time() + 2.0
+    if not _envoyer_unitaire_frontal(event_type, payload):
+        _CH_RETRY_QUEUE[:] = [(e, p) for (e, p) in _CH_RETRY_QUEUE if e != event_type]
+        _CH_RETRY_QUEUE.append((event_type, payload))
 
 def _envoyer_unitaire_frontal(event_type, payload):
     global _MAC_FRONTAL_ON
@@ -896,8 +922,8 @@ def main():
                 _hydratation_requise = (_nb_carnets_db < 40) or (_seance_hyd != _today_iso)
                 actifs = [
                     k for k, v in marche.items()
-                    if str(v.get('_valGroup') or '') in ('11', '12')
-                    or any(w in str(v.get('Compartiment') or '').lower() for w in ('continu', 'fixing', 'action'))
+                    if ('TUNINDEX' not in str(v.get('Libelle') or '').upper()) and ('INDICE' not in str(v.get('Libelle') or '').upper()) and (str(v.get('_valGroup') or '') in ('11', '12')
+                    or any(w in str(v.get('Compartiment') or '').lower() for w in ('continu', 'fixing', 'action')))
                     or (not _hydratation_requise and _num(v, 'Quantit?', 'Quantite', 'Qt?_Achat', 'Qte_Achat', 'Qt?_Vente', 'Qte_Vente', 'Transactions') > 0)
                 ]
             t_c0 = time.perf_counter()
@@ -998,12 +1024,18 @@ def main():
                 elif _tot_tks_m > _prev_tot_m:
                     globals()["_CH_PREV_TOT_TKS_MON"] = _tot_tks_m
                     for _is_d, _tl_d in _tks_non_vides.items():
+                        _m_d = marche.get(_is_d) or {}
+                        _nom_d = str(_m_d.get("Libelle") or _m_d.get("Valeur") or _is_d).strip()
+                        _nom_up = _nom_d.upper()
+                        _grp_d = str(_m_d.get("_valGroup") or "")
+                        _comp_d = str(_m_d.get("Compartiment") or "").lower()
+                        if ("TUNINDEX" in _nom_up) or ("INDICE" in _nom_up) or (_grp_d in ("90", "99", "IDX")) or ("indice" in _comp_d):
+                            globals().setdefault("_CH_PREV_CNT_ISIN", {})[_is_d] = len(_tl_d)
+                            continue
                         _old_cnt = globals().setdefault("_CH_PREV_CNT_ISIN", {}).get(_is_d, 0)
                         if len(_tl_d) > _old_cnt:
                             _nouvelles_ops = _tl_d[_old_cnt:]
                             globals()["_CH_PREV_CNT_ISIN"][_is_d] = len(_tl_d)
-                            _m_d = marche.get(_is_d) or {}
-                            _nom_d = str(_m_d.get("Libelle") or _m_d.get("Valeur") or _is_d).strip()
                             _c_t1 = _prev_c_map.get(_is_d) or carnets.get(_is_d) or []
                             _b1 = next((x for x in _c_t1 if x.get("sens") == "A"), None)
                             _a1 = next((x for x in _c_t1 if x.get("sens") == "V"), None)
@@ -1012,6 +1044,8 @@ def main():
                             for _op_i in _nouvelles_ops:
                                 _px_op = float(_op_i.get("prix") or 0)
                                 _qt_op = float(_op_i.get("qte") or 0)
+                                if _qt_op <= 0 or _px_op <= 0:
+                                    continue
                                 _sens_op = "ACHAT" if (_a1 and _px_op >= float(_a1.get("prix") or 0)) else ("VENTE" if (_b1 and _px_op <= float(_b1.get("prix") or 0)) else "COTATION")
                                 _nat_op = "BALAYAGE_LIMITES" if ((_a1 and _sens_op == "ACHAT" and _qt_op > float(_a1.get("qte") or 0)) or (_b1 and _sens_op == "VENTE" and _qt_op > float(_b1.get("qte") or 0))) else "ORDRE_DIRECT"
                                 print(f"[OP-EFFECTUEE {_op_i.get('heure','')}] {_nom_d} | {_sens_op} ({_nat_op}) | Qté={_qt_op:g} @ {_px_op} TND | {_car_str} (Total={_tot_tks_m})", flush=True)
@@ -1050,7 +1084,14 @@ def main():
         _seance_amorcee_iso = _now_tn0.strftime("%Y-%m-%d") if (_now_tn0.hour * 100 + _now_tn0.minute) >= 832 else ""
         _last_carnet_sync = time.time()
         while True:
-            page.wait_for_timeout(80)
+            page.wait_for_timeout(40)
+            _now_40 = datetime.now(_tz_tunis)
+            _tot_40 = sum(len(v) for v in ticks_intraday.values())
+            _lim_40 = sum(len(v) for v in carnets.values())
+            _clk_str = f"⏱️ MARCHÉ BVMT {_now_40.strftime('%H:%M:%S.%f')[:-3]} | Cycle 40ms ACTIF | Ticks: {_tot_40} | Carnets: {_lim_40} lim"
+            globals()["_CH_COLLECTOR_CLOCK_STR"] = _clk_str
+            if getattr(sys.stdout, "isatty", lambda: False)():
+                print(f"\r{_clk_str}   ", end="", flush=True)
             if isins_a_rafraichir and (time.time() - dernier_event_ts >= 0.08):
                 lot_delta = list(isins_a_rafraichir)
                 isins_a_rafraichir.clear()
@@ -1080,22 +1121,14 @@ def main():
                 except Exception as _e_init_c:
                     print(f"[CARNET-INIT-WARN] {_e_init_c}", flush=True)
             _en_seance = _jour_ouvre and (832 <= _hm_int <= 1505)
-            if _en_seance and (time.time() - dernier_event_ts >= 75.0) and (time.time() - globals().get('_CH_LAST_WS_RELOAD', 0) >= 180.0):
-                globals()['_CH_LAST_WS_RELOAD'] = time.time()
-                dernier_event_ts = time.time()
-                print(f"[WATCHDOG-WS {datetime.now().strftime('%H:%M:%S')}] Silence WebSocket > 75s : reconnexion automatique MAC SA...", flush=True)
-                try:
-                    page.reload(wait_until="domcontentloaded", timeout=15000)
-                except Exception:
-                    pass
             if _en_seance and (time.time() - _last_carnet_sync >= 0.5):
                 _last_carnet_sync = time.time()
                 _vider_file_reessai_frontal()
                 try:
                     _act_c = [
                         k for k, v in marche.items()
-                        if str(v.get('_valGroup') or '') in ('11', '12')
-                        or any(w in str(v.get('Compartiment') or '').lower() for w in ('continu', 'fixing', 'action'))
+                        if ('TUNINDEX' not in str(v.get('Libelle') or '').upper()) and ('INDICE' not in str(v.get('Libelle') or '').upper()) and (str(v.get('_valGroup') or '') in ('11', '12')
+                        or any(w in str(v.get('Compartiment') or '').lower() for w in ('continu', 'fixing', 'action')))
                     ][:77]
                     if _act_c:
                         _idx_c = globals().get('_CH_CARNET_SLICE_IDX', 0)
