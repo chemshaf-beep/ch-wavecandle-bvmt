@@ -1025,10 +1025,20 @@ def main():
                 except Exception as _e_init_c:
                     print(f"[CARNET-INIT-WARN] {_e_init_c}", flush=True)
             _en_seance = _jour_ouvre and (832 <= _hm_int <= 1505)
-            if _en_seance and (time.time() - _last_carnet_sync >= 300.0):
+            if _en_seance and (time.time() - _last_carnet_sync >= 10.0):
                 _last_carnet_sync = time.time()
                 try:
-                    sync_carnets_actifs()
+                    _act_c = [
+                        k for k, v in marche.items()
+                        if str(v.get('_valGroup') or '') in ('11', '12')
+                        or any(w in str(v.get('Compartiment') or '').lower() for w in ('continu', 'fixing', 'action'))
+                    ][:95]
+                    if _act_c:
+                        _idx_c = globals().get('_CH_CARNET_SLICE_IDX', 0)
+                        _micro_lot = _act_c[_idx_c:_idx_c + 5]
+                        globals()['_CH_CARNET_SLICE_IDX'] = (_idx_c + 5) if (_idx_c + 5) < len(_act_c) else 0
+                        if _micro_lot:
+                            sync_carnets_actifs(isins_cibles=_micro_lot)
                 except Exception as _e_per_c:
                     print(f"[CARNET-PERIOD-WARN] {_e_per_c}", flush=True)
             if (not _daemon_mode) and msvcrt and msvcrt.kbhit():
