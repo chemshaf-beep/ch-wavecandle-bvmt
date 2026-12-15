@@ -4224,6 +4224,18 @@ def _wal_ticks_seance_hf(valeur: str, seance_iso: str = ""):
             (val_q, iso_q)
         ).fetchall()]
     con.close()
+    if len(rows_out) >= 2 and all(str(r[5] or "").upper() == "ACHAT" for r in rows_out):
+        prev_p = float(rows_out[0][1] or 0)
+        prev_s = "ACHAT"
+        for idx_r, r in enumerate(rows_out):
+            px_r = float(r[1] or 0)
+            if idx_r > 0 and prev_p > 0:
+                if px_r > prev_p:
+                    prev_s = "ACHAT"
+                elif px_r < prev_p:
+                    prev_s = "VENTE"
+            r[5] = prev_s
+            prev_p = px_r
     return {"ok": True, "source": "SQLITE_WAL", "valeur": val_q, "seance_iso": iso_q, "ticks": rows_out}
 
 def _wal_synthese_all_hf(ticker: str = ""):
