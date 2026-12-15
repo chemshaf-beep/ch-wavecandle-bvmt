@@ -1,0 +1,2121 @@
+{
+  "constantes_unifiees": {},
+  "fichiers": {
+    "app.py": {
+      "nb_fonctions": 126,
+      "fonctions": [
+        {
+          "nom": "_filtered_stdout_write",
+          "ligne": 123
+        },
+        {
+          "nom": "decoder_prix_carnet",
+          "ligne": 246
+        },
+        {
+          "nom": "normaliser_heure_sbe",
+          "ligne": 280
+        },
+        {
+          "nom": "calculer_prix_execution_deduit",
+          "ligne": 292
+        },
+        {
+          "nom": "qualifier_sens_operation_etendu",
+          "ligne": 309
+        },
+        {
+          "nom": "detecter_rafale_atp_continu",
+          "ligne": 351
+        },
+        {
+          "nom": "synchroniser_calendrier_bvmt",
+          "ligne": 385
+        },
+        {
+          "nom": "est_jour_ferie_bvmt",
+          "ligne": 441
+        },
+        {
+          "nom": "_secondes_sommeil_hors_seance",
+          "ligne": 463
+        },
+        {
+          "nom": "_enregistrer_mouvements_carnet_08h30",
+          "ligne": 481
+        },
+        {
+          "nom": "_est_fenetre_active_bvmt",
+          "ligne": 581
+        },
+        {
+          "nom": "verifier_et_nettoyer_fichiers_veille",
+          "ligne": 589
+        },
+        {
+          "nom": "executer_purge_et_reinitialisation_seance_a_chaud",
+          "ligne": 624
+        },
+        {
+          "nom": "detecter_regime_horaire",
+          "ligne": 743
+        },
+        {
+          "nom": "convert_num",
+          "ligne": 775
+        },
+        {
+          "nom": "_forcer_float_reprise",
+          "ligne": 802
+        },
+        {
+          "nom": "verifier_phase_par_groupe",
+          "ligne": 835
+        },
+        {
+          "nom": "calculer_alerte_seuil_bvmt",
+          "ligne": 963
+        },
+        {
+          "nom": "exécuter_moteur_lee_ready",
+          "ligne": 1054
+        },
+        {
+          "nom": "analyser_boucle_microstructure",
+          "ligne": 1181
+        },
+        {
+          "nom": "finaliser_matrice_et_propulser",
+          "ligne": 1531
+        },
+        {
+          "nom": "compiler_et_sauvegarder_fichiers",
+          "ligne": 1749
+        },
+        {
+          "nom": "sauvegarder_etat_RAM_disque",
+          "ligne": 1883
+        },
+        {
+          "nom": "boucle_background_aspiration_falcon",
+          "ligne": 1923
+        },
+        {
+          "nom": "executer_requete_sbe_marche_live",
+          "ligne": 1990
+        },
+        {
+          "nom": "restaurer_etat_RAM_depuis_coupure",
+          "ligne": 2007
+        },
+        {
+          "nom": "declencher_coupe_circuit_operateur",
+          "ligne": 2043
+        },
+        {
+          "nom": "recuperer_et_analyser",
+          "ligne": 2094
+        },
+        {
+          "nom": "Hospitalier_max_time",
+          "ligne": 2187
+        },
+        {
+          "nom": "filtrer_et_unifier_dataframe_cote",
+          "ligne": 2198
+        },
+        {
+          "nom": "_sync_lot_vers_hf_space",
+          "ligne": 2243
+        },
+        {
+          "nom": "_sync_vers_hf_space",
+          "ligne": 2276
+        },
+        {
+          "nom": "_sync_vers_repo_bvmt_principal",
+          "ligne": 2298
+        },
+        {
+          "nom": "_fusionner_lignes_csv",
+          "ligne": 2317
+        },
+        {
+          "nom": "_fusionner_ram_vers_seance",
+          "ligne": 2330
+        },
+        {
+          "nom": "_purger_anciens_fichiers_github",
+          "ligne": 2358
+        },
+        {
+          "nom": "sync_github_cloud",
+          "ligne": 2392
+        },
+        {
+          "nom": "boucle_synchro_github",
+          "ligne": 2481
+        },
+        {
+          "nom": "demarrer_serveur_web",
+          "ligne": 2740
+        },
+        {
+          "nom": "lancer_collecteur_bvmt",
+          "ligne": 2743
+        },
+        {
+          "nom": "_hf_gpu_ping",
+          "ligne": 3007
+        },
+        {
+          "nom": "log_diag_py",
+          "ligne": 3018
+        },
+        {
+          "nom": "_pull_historique_github_complet",
+          "ligne": 3027
+        },
+        {
+          "nom": "_generer_index_et_whitelist",
+          "ligne": 3095
+        },
+        {
+          "nom": "_boucle_index_cloud",
+          "ligne": 3130
+        },
+        {
+          "nom": "_creer_token_persistant",
+          "ligne": 3170
+        },
+        {
+          "nom": "_verifier_token_persistant",
+          "ligne": 3176
+        },
+        {
+          "nom": "_charger_tokens_disque",
+          "ligne": 3192
+        },
+        {
+          "nom": "_sauver_tokens_disque",
+          "ligne": 3204
+        },
+        {
+          "nom": "_restaurer_token_si_inconnu",
+          "ligne": 3227
+        },
+        {
+          "nom": "_get_users_repo",
+          "ligne": 3256
+        },
+        {
+          "nom": "_pull_users_github",
+          "ligne": 3259
+        },
+        {
+          "nom": "_push_users_github",
+          "ligne": 3282
+        },
+        {
+          "nom": "_charger_users",
+          "ligne": 3311
+        },
+        {
+          "nom": "_sauver_users",
+          "ligne": 3322
+        },
+        {
+          "nom": "_hash_pwd",
+          "ligne": 3327
+        },
+        {
+          "nom": "_verifier_pwd",
+          "ligne": 3332
+        },
+        {
+          "nom": "_envoyer_code_mail",
+          "ligne": 3346
+        },
+        {
+          "nom": "_rpc_register",
+          "ligne": 3384
+        },
+        {
+          "nom": "_rpc_verify",
+          "ligne": 3410
+        },
+        {
+          "nom": "_bootstrap_admin_account",
+          "ligne": 3434
+        },
+        {
+          "nom": "_get_user_role",
+          "ligne": 3465
+        },
+        {
+          "nom": "_resolve_email_from_token",
+          "ligne": 3483
+        },
+        {
+          "nom": "_est_dev_ou_admin",
+          "ligne": 3493
+        },
+        {
+          "nom": "_est_admin",
+          "ligne": 3496
+        },
+        {
+          "nom": "_rpc_login",
+          "ligne": 3499
+        },
+        {
+          "nom": "_get_live_dirs",
+          "ligne": 3520
+        },
+        {
+          "nom": "_sha256_fichier_rapide",
+          "ligne": 3529
+        },
+        {
+          "nom": "_construire_index",
+          "ligne": 3542
+        },
+        {
+          "nom": "_calculer_multi_rapide",
+          "ligne": 3631
+        },
+        {
+          "nom": "_hf_data_cfg",
+          "ligne": 3694
+        },
+        {
+          "nom": "_sync_chat_depuis_github",
+          "ligne": 3699
+        },
+        {
+          "nom": "_push_fichier_gh",
+          "ligne": 3726
+        },
+        {
+          "nom": "_get_pg_conn",
+          "ligne": 3753
+        },
+        {
+          "nom": "_init_pg_tables",
+          "ligne": 3760
+        },
+        {
+          "nom": "_pg_charger_users",
+          "ligne": 3795
+        },
+        {
+          "nom": "_pg_sauver_users",
+          "ligne": 3813
+        },
+        {
+          "nom": "_pg_charger_messages",
+          "ligne": 3832
+        },
+        {
+          "nom": "_pg_sauver_messages",
+          "ligne": 3846
+        },
+        {
+          "nom": "_charger_messages_chat",
+          "ligne": 3875
+        },
+        {
+          "nom": "_sauver_messages_chat",
+          "ligne": 3908
+        },
+        {
+          "nom": "_enregistrer_media_direct",
+          "ligne": 3929
+        },
+        {
+          "nom": "_email_depuis_token",
+          "ligne": 3958
+        },
+        {
+          "nom": "_lire_xlsx_table",
+          "ligne": 3966
+        },
+        {
+          "nom": "_extraire_mini_apercu",
+          "ligne": 4004
+        },
+        {
+          "nom": "_generer_miniature_pdf_b64",
+          "ligne": 4044
+        },
+        {
+          "nom": "_clean_hf_print",
+          "ligne": 4080
+        },
+        {
+          "nom": "_enregistrer_capture_mobile_et_push",
+          "ligne": 4091
+        },
+        {
+          "nom": "_wal_live_snapshot_hf",
+          "ligne": 4163
+        },
+        {
+          "nom": "_wal_get_logo_b64",
+          "ligne": 4197
+        },
+        {
+          "nom": "_wal_ticks_seance_hf",
+          "ligne": 4221
+        },
+        {
+          "nom": "_wal_synthese_all_hf",
+          "ligne": 4254
+        },
+        {
+          "nom": "_pousser_offline_db_vers_github_continu",
+          "ligne": 4272
+        },
+        {
+          "nom": "_explorer_sqlite_wal",
+          "ligne": 4319
+        },
+        {
+          "nom": "_persister_wal_cloture_si_15h01",
+          "ligne": 4376
+        },
+        {
+          "nom": "_rpc_data",
+          "ligne": 4414
+        },
+        {
+          "nom": "_hf_reconstruire_memoire_depuis_csv",
+          "ligne": 5035
+        },
+        {
+          "nom": "_hf_verifier_avant_push_github",
+          "ligne": 5063
+        },
+        {
+          "nom": "_hf_executer_reprise_froid_github",
+          "ligne": 5079
+        },
+        {
+          "nom": "_hf_collecteur_leger_cycle",
+          "ligne": 5098
+        },
+        {
+          "nom": "_sauvegarder_wal_vers_dataset_atomique",
+          "ligne": 5210
+        },
+        {
+          "nom": "_worker_sauvegarde_periodique_wal",
+          "ligne": 5253
+        },
+        {
+          "nom": "_on_container_shutdown",
+          "ligne": 5273
+        },
+        {
+          "nom": "_wal_exec_atomique",
+          "ligne": 5405
+        },
+        {
+          "nom": "_importer_csv_vers_sqlite_wal",
+          "ligne": 5434
+        },
+        {
+          "nom": "do_POST",
+          "ligne": 2494
+        },
+        {
+          "nom": "log_message",
+          "ligne": 2532
+        },
+        {
+          "nom": "do_GET",
+          "ligne": 2533
+        },
+        {
+          "nom": "_worker",
+          "ligne": 3727
+        },
+        {
+          "nom": "_flt",
+          "ligne": 5481
+        },
+        {
+          "nom": "_quality",
+          "ligne": 5589
+        },
+        {
+          "nom": "_bkt",
+          "ligne": 5625
+        },
+        {
+          "nom": "_tx_i",
+          "ligne": 5651
+        },
+        {
+          "nom": "_align_col",
+          "ligne": 1607
+        },
+        {
+          "nom": "_hf_fastapi_internal_rpc",
+          "ligne": 5171
+        },
+        {
+          "nom": "_hf_fastapi_ingest_delta",
+          "ligne": 5179
+        },
+        {
+          "nom": "__init__",
+          "ligne": 5287
+        },
+        {
+          "nom": "__getattr__",
+          "ligne": 5289
+        },
+        {
+          "nom": "__call__",
+          "ligne": 5291
+        },
+        {
+          "nom": "_wrapped_create_app",
+          "ligne": 5394
+        },
+        {
+          "nom": "_score_synth",
+          "ligne": 5532
+        },
+        {
+          "nom": "_tx_s",
+          "ligne": 5556
+        },
+        {
+          "nom": "epurer_dico_ram",
+          "ligne": 2018
+        },
+        {
+          "nom": "GPU",
+          "ligne": 3000
+        },
+        {
+          "nom": "_push_cloture_immediate",
+          "ligne": 1849
+        },
+        {
+          "nom": "_dec",
+          "ligne": 3001
+        }
+      ],
+      "constantes": {
+        "_PURGED_TEMP_LOGS": [],
+        "MODE_SIMULATION_ACTIF": false,
+        "MODE_PRODUCTION": "<expr@L153>",
+        "DOSSIER_SCRIPT": "<expr@L156>",
+        "REPERTOIRE_HISTO": "<expr@L157>",
+        "DATE_JOUR_STR": "<expr@L173>",
+        "URL_API": "https://trading.macsa.com.tn/marketApi/sbe/market-report/11,12,13,32,33,99",
+        "FICHIER_SIMULE_SOURCE": "<expr@L177>",
+        "FICHIER_TEXTE_GRILLE": "<expr@L180>",
+        "REPERTOIRE_HISTO_REEL": "<expr@L183>",
+        "REPERTOIRE_SYNTHESE": "<expr@L184>",
+        "PREFIXE_LOG": "<expr@L191>",
+        "FICHIER_HISTO_RAMDISK": "<expr@L192>",
+        "FICHIER_HISTO_SEANCE": "<expr@L195>",
+        "BUFFER_TEXTE_RESEAU_FALCON": "",
+        "VERROU_PARTAGE_THREAD": "<expr@L207>",
+        "DATE_SEANCE_EN_COURS": "<expr@L208>",
+        "EST_ARCHIVE_FINALE_ENGAGEE": false,
+        "LISTE_ENTETES_OFFICIELS": [
+          "SbeMarket SheetValeur",
+          "Etat",
+          "Qt. A",
+          "Achat",
+          "Vente",
+          "Qt.V",
+          "Clôture",
+          "CTO",
+          "VTO",
+          "Ouverture",
+          "Dernier",
+          "Var.",
+          "CMP",
+          "Qté",
+          "Volume",
+          "P. Haut",
+          "P. Bas",
+          "Seuil.S. Haut",
+          "Seuil.S. Bas",
+          "Seuil.D. Haut",
+          "Seuil.D. Bas"
+        ],
+        "ENTETES_HISTORIQUE_CSV": [
+          "Ticker",
+          "Heure_Marche",
+          "Heure_Python",
+          "Nature_Operation",
+          "Delta_Qte",
+          "Prix_Execution",
+          "Delta_Vol",
+          "T_Phase_Reglementaire",
+          "T_Alerte_Volatilis",
+          "T_Alerte_Seuil",
+          "T_Graph_Flash",
+          "T0_CMP",
+          "T0_Etat",
+          "T0_Qt_A",
+          "T0_Achat",
+          "T0_Vente",
+          "T0_Qt_V",
+          "T0_Cloture",
+          "T0_CTO",
+          "T0_VTO",
+          "T0_Ouverture",
+          "T0_Dernier",
+          "T0_Var",
+          "T0_CMP_Brut",
+          "T0_Qte_Seance",
+          "T0_Volume_Seance",
+          "T0_Heure_Marche",
+          "T1_Etat",
+          "T1_Qt_A",
+          "T1_Achat",
+          "T1_Vente",
+          "T1_Qt_V",
+          "T1_Cloture",
+          "T1_CTO",
+          "T1_VTO",
+          "T1_Ouverture",
+          "T1_Dernier",
+          "T1_Var",
+          "T1_CMP",
+          "T1_Qte_Seance",
+          "T1_Volume_Seance",
+          "Date_Seance"
+        ],
+        "TZ_TUNIS_CORE": "<expr@L242>",
+        "JOURS_FERIES_BVMT_CACHE": [],
+        "_RAFALES_ATP_MEMOIRE": {},
+        "_MEMO_CARNET_08H30": {},
+        "_COLONNES_SURVEILLEES_CARNET": [
+          "Qt. A",
+          "Achat",
+          "Vente",
+          "Qt.V",
+          "CTO",
+          "VTO",
+          "Seuil.S. Haut",
+          "Seuil.S. Bas",
+          "Seuil.D. Haut",
+          "Seuil.D. Bas"
+        ],
+        "DICT_VALEURS_BVMT": {
+          "MONOPRIX": {
+            "groupe": 11
+          },
+          "SFBT": {
+            "groupe": 11
+          },
+          "TUNISAIR": {
+            "groupe": 11
+          },
+          "TUNISIE LEASING F": {
+            "groupe": 11
+          },
+          "BT": {
+            "groupe": 11
+          },
+          "STB": {
+            "groupe": 11
+          },
+          "BNA": {
+            "groupe": 11
+          },
+          "AMEN BANK": {
+            "groupe": 11
+          },
+          "ATB": {
+            "groupe": 11
+          },
+          "UIB": {
+            "groupe": 11
+          },
+          "SIMPAR": {
+            "groupe": 12
+          },
+          "CIL": {
+            "groupe": 11
+          },
+          "ATL": {
+            "groupe": 11
+          },
+          "POULINA GP HOLDING": {
+            "groupe": 11
+          },
+          "SOTETEL": {
+            "groupe": 11
+          },
+          "SOTUVER": {
+            "groupe": 11
+          },
+          "SOTUMAG": {
+            "groupe": 11
+          },
+          "SIAME": {
+            "groupe": 11
+          },
+          "ATTIJARI LEASING": {
+            "groupe": 11
+          },
+          "SOTRAPIL": {
+            "groupe": 11
+          },
+          "SOMOCER": {
+            "groupe": 11
+          },
+          "ASSAD": {
+            "groupe": 11
+          },
+          "ESSOUKNA": {
+            "groupe": 11
+          },
+          "TPR": {
+            "groupe": 11
+          },
+          "ARTES": {
+            "groupe": 11
+          },
+          "TUNIS RE": {
+            "groupe": 11
+          },
+          "CARTHAGE CEMENT": {
+            "groupe": 11
+          },
+          "ENNAKL AUTOMOBILES": {
+            "groupe": 11
+          },
+          "LAND OR": {
+            "groupe": 11
+          },
+          "ONE TECH HOLDING": {
+            "groupe": 11
+          },
+          "NEW BODY LINE": {
+            "groupe": 11
+          },
+          "CITY CARS": {
+            "groupe": 11
+          },
+          "EURO-CYCLES": {
+            "groupe": 11
+          },
+          "CELLCOM": {
+            "groupe": 11
+          },
+          "SAH": {
+            "groupe": 11
+          },
+          "MPBS": {
+            "groupe": 11
+          },
+          "SOTIPAPIER": {
+            "groupe": 11
+          },
+          "TAWASOL GP HOLDING": {
+            "groupe": 11
+          },
+          "DELICE HOLDING": {
+            "groupe": 11
+          },
+          "UADH": {
+            "groupe": 12
+          },
+          "UNIMED": {
+            "groupe": 11
+          },
+          "ATELIER MEUBLE INT": {
+            "groupe": 11
+          },
+          "BTE (ADP)": {
+            "groupe": 12
+          },
+          "SPDIT - SICAF": {
+            "groupe": 11
+          },
+          "AIR LIQUIDE TSIE": {
+            "groupe": 12
+          },
+          "PLAC. TSIE-SICAF": {
+            "groupe": 12
+          },
+          "ASTREE": {
+            "groupe": 12
+          },
+          "ALKIMIA": {
+            "groupe": 12
+          },
+          "TUNINVEST-SICAR": {
+            "groupe": 12
+          },
+          "STAR": {
+            "groupe": 11
+          },
+          "MAGASIN GENERAL": {
+            "groupe": 11
+          },
+          "BH ASSURANCE": {
+            "groupe": 12
+          },
+          "SIPHAT": {
+            "groupe": 12
+          },
+          "BH LEASING": {
+            "groupe": 12
+          },
+          "SITS": {
+            "groupe": 12
+          },
+          "WIFACK INT BANK": {
+            "groupe": 11
+          },
+          "CIMENTS DE BIZERTE": {
+            "groupe": 12
+          },
+          "BEST LEASE": {
+            "groupe": 12
+          },
+          "SOTEMAIL": {
+            "groupe": 12
+          },
+          "OFFICEPLAST": {
+            "groupe": 11
+          },
+          "SANIMED": {
+            "groupe": 12
+          },
+          "SITEX": {
+            "groupe": 12
+          },
+          "BNA ASSURANCES": {
+            "groupe": 11
+          },
+          "STE TUN. DU SUCRE": {
+            "groupe": 12
+          },
+          "STIP": {
+            "groupe": 12
+          },
+          "HANNIBAL LEASE": {
+            "groupe": 12
+          },
+          "ATTIJARI BANK": {
+            "groupe": 11
+          },
+          "TELNET HOLDING": {
+            "groupe": 11
+          },
+          "BH BANK": {
+            "groupe": 11
+          },
+          "ICF": {
+            "groupe": 11
+          },
+          "AETECH": {
+            "groupe": 12
+          },
+          "UBCI": {
+            "groupe": 11
+          },
+          "ASSUR MAGHREBIA": {
+            "groupe": 11
+          },
+          "BIAT": {
+            "groupe": 11
+          },
+          "SMART TUNISIE": {
+            "groupe": 11
+          },
+          "STA": {
+            "groupe": 11
+          },
+          "ASSU MAGHREBIA VIE": {
+            "groupe": 11
+          }
+        },
+        "LISTE_VALEURS_UNIFIEES": "<expr@L688>",
+        "HEURE_CENTRALE_BVMT": "08:30:00",
+        "TABLE_RAMADAN_BVMT": {
+          "2024": [
+            3,
+            11
+          ],
+          "2025": [
+            3,
+            1
+          ],
+          "2026": [
+            2,
+            18
+          ],
+          "2027": [
+            2,
+            7
+          ],
+          "2028": [
+            1,
+            27
+          ],
+          "2029": [
+            1,
+            16
+          ],
+          "2030": [
+            1,
+            5
+          ],
+          "2031": [
+            12,
+            25
+          ],
+          "2032": [
+            12,
+            14
+          ],
+          "2033": [
+            12,
+            3
+          ]
+        },
+        "GH_TOKEN": "<expr@L2239>",
+        "GH_REPO": "<expr@L2240>",
+        "_LAST_GH_SYNC": 0.0,
+        "_LAST_GH_PRUNE_DAY": "",
+        "_BASE_DIR": "<expr@L3010>",
+        "_HIST_DIR": "<expr@L3011>",
+        "_CACHE_DIR": "<expr@L3012>",
+        "_INDEX_FILE": "<expr@L3013>",
+        "_DIAG_PY": [],
+        "_LAST_PULL_DATE_TN": "",
+        "_USERS_FILE": "<expr@L3166>",
+        "_TOKENS_FILE": "<expr@L3167>",
+        "_SESSION_SECRET": "<expr@L3168>",
+        "_TOKENS_ACTIFS": "<expr@L3252>",
+        "_PENDING_OTP": {},
+        "_HASH_INDEX_CACHE": {},
+        "_MULTI_AGG_CACHE": {},
+        "_CHAT_FILE": "<expr@L3688>",
+        "_CHAT_MEDIA_DIR": "<expr@L3689>",
+        "_CHAT_LOCK": "<expr@L3691>",
+        "_CHAT_BOOT_SYNCED": false,
+        "_PG_READY": false,
+        "_PG_INIT_DONE": false,
+        "_CHAT_RAM_CACHE": {},
+        "_LAST_GH_SYNC_STATUS": "PostgreSQL Neon OK",
+        "_CHAT_SYNC_TIMER": null,
+        "_CHAT_SYNC_LOCK": "<expr@L3905>",
+        "_ADMIN_EMAILS": [
+          "chemshaf@gmail.com"
+        ],
+        "_LAST_GH_OFFLINE_PUSH_TS": 0.0,
+        "_LAST_CLOTURE_PERSIST_DATE": "",
+        "_HF_BOOT_SYNC_OK": false,
+        "_HF_ETAT_CUMUL_JOUR": {},
+        "_CH_DS_SYNC_LOCK": "<expr@L5206>",
+        "_CH_LAST_DS_BACKUP_TS": 0.0,
+        "_CH_LAST_DS_CLOTURE_ISO": "",
+        "_WAL_IMPORT_LOCK": "<expr@L5403>"
+      }
+    },
+    "app_windows.py": {
+      "nb_fonctions": 147,
+      "fonctions": [
+        {
+          "nom": "decoder_octets_bvmt",
+          "ligne": 127
+        },
+        {
+          "nom": "lire_texte_bvmt",
+          "ligne": 140
+        },
+        {
+          "nom": "_filtered_stdout_write",
+          "ligne": 183
+        },
+        {
+          "nom": "_purger_tous_fichiers_simulation",
+          "ligne": 252
+        },
+        {
+          "nom": "decoder_prix_carnet",
+          "ligne": 328
+        },
+        {
+          "nom": "normaliser_heure_sbe",
+          "ligne": 362
+        },
+        {
+          "nom": "calculer_prix_execution_deduit",
+          "ligne": 374
+        },
+        {
+          "nom": "qualifier_sens_operation_etendu",
+          "ligne": 391
+        },
+        {
+          "nom": "detecter_rafale_atp_continu",
+          "ligne": 429
+        },
+        {
+          "nom": "synchroniser_calendrier_bvmt",
+          "ligne": 460
+        },
+        {
+          "nom": "est_jour_ferie_bvmt",
+          "ligne": 511
+        },
+        {
+          "nom": "_secondes_sommeil_hors_seance",
+          "ligne": 531
+        },
+        {
+          "nom": "_enregistrer_mouvements_carnet_08h30",
+          "ligne": 548
+        },
+        {
+          "nom": "_est_fenetre_active_bvmt",
+          "ligne": 655
+        },
+        {
+          "nom": "verifier_et_nettoyer_fichiers_veille",
+          "ligne": 665
+        },
+        {
+          "nom": "executer_purge_et_reinitialisation_seance_a_chaud",
+          "ligne": 695
+        },
+        {
+          "nom": "detecter_regime_horaire",
+          "ligne": 805
+        },
+        {
+          "nom": "convert_num",
+          "ligne": 835
+        },
+        {
+          "nom": "_forcer_float_reprise",
+          "ligne": 858
+        },
+        {
+          "nom": "verifier_phase_par_groupe",
+          "ligne": 896
+        },
+        {
+          "nom": "calculer_alerte_seuil_bvmt",
+          "ligne": 1012
+        },
+        {
+          "nom": "exécuter_moteur_lee_ready",
+          "ligne": 1094
+        },
+        {
+          "nom": "analyser_boucle_microstructure",
+          "ligne": 1207
+        },
+        {
+          "nom": "finaliser_matrice_et_propulser",
+          "ligne": 1529
+        },
+        {
+          "nom": "compiler_et_sauvegarder_fichiers",
+          "ligne": 1730
+        },
+        {
+          "nom": "sauvegarder_etat_RAM_disque",
+          "ligne": 2001
+        },
+        {
+          "nom": "boucle_background_aspiration_falcon",
+          "ligne": 2049
+        },
+        {
+          "nom": "executer_requete_sbe_marche_live",
+          "ligne": 2208
+        },
+        {
+          "nom": "restaurer_etat_RAM_depuis_coupure",
+          "ligne": 2226
+        },
+        {
+          "nom": "declencher_coupe_circuit_operateur",
+          "ligne": 2258
+        },
+        {
+          "nom": "recuperer_et_analyser",
+          "ligne": 2304
+        },
+        {
+          "nom": "Hospitalier_max_time",
+          "ligne": 2378
+        },
+        {
+          "nom": "filtrer_et_unifier_dataframe_cote",
+          "ligne": 2385
+        },
+        {
+          "nom": "_worker_frontal_realtime",
+          "ligne": 2456
+        },
+        {
+          "nom": "_pousser_delta_vers_frontal",
+          "ligne": 2478
+        },
+        {
+          "nom": "_sync_lot_vers_hf_space",
+          "ligne": 2497
+        },
+        {
+          "nom": "_sync_vers_hf_space",
+          "ligne": 2532
+        },
+        {
+          "nom": "_sync_vers_repo_bvmt_principal",
+          "ligne": 2555
+        },
+        {
+          "nom": "_fusionner_lignes_csv",
+          "ligne": 2576
+        },
+        {
+          "nom": "_fusionner_ram_vers_seance",
+          "ligne": 2589
+        },
+        {
+          "nom": "_purger_anciens_fichiers_github",
+          "ligne": 2616
+        },
+        {
+          "nom": "sync_github_cloud",
+          "ligne": 2651
+        },
+        {
+          "nom": "boucle_synchro_github",
+          "ligne": 2736
+        },
+        {
+          "nom": "demarrer_serveur_web",
+          "ligne": 2871
+        },
+        {
+          "nom": "lancer_collecteur_bvmt",
+          "ligne": 2875
+        },
+        {
+          "nom": "log_diag_py",
+          "ligne": 3105
+        },
+        {
+          "nom": "_arbitrer_local_vs_hebergement_csv",
+          "ligne": 3113
+        },
+        {
+          "nom": "_pull_historique_github_complet",
+          "ligne": 3213
+        },
+        {
+          "nom": "_calculer_empreinte_repertoires",
+          "ligne": 3284
+        },
+        {
+          "nom": "_verifier_et_actualiser_index_si_modifie",
+          "ligne": 3304
+        },
+        {
+          "nom": "_generer_index_et_whitelist",
+          "ligne": 3313
+        },
+        {
+          "nom": "_boucle_index_cloud",
+          "ligne": 3348
+        },
+        {
+          "nom": "_get_users_repo",
+          "ligne": 3386
+        },
+        {
+          "nom": "_pull_users_github",
+          "ligne": 3389
+        },
+        {
+          "nom": "_push_users_github",
+          "ligne": 3412
+        },
+        {
+          "nom": "_charger_users",
+          "ligne": 3441
+        },
+        {
+          "nom": "_sauver_users",
+          "ligne": 3452
+        },
+        {
+          "nom": "_hash_pwd",
+          "ligne": 3457
+        },
+        {
+          "nom": "_verifier_pwd",
+          "ligne": 3462
+        },
+        {
+          "nom": "_envoyer_code_mail",
+          "ligne": 3476
+        },
+        {
+          "nom": "_rpc_register",
+          "ligne": 3514
+        },
+        {
+          "nom": "_rpc_verify",
+          "ligne": 3540
+        },
+        {
+          "nom": "_rpc_login",
+          "ligne": 3563
+        },
+        {
+          "nom": "_get_live_dirs",
+          "ligne": 3578
+        },
+        {
+          "nom": "_get_live_dirs_legacy",
+          "ligne": 3588
+        },
+        {
+          "nom": "_sha256_fichier_rapide",
+          "ligne": 3596
+        },
+        {
+          "nom": "_construire_index",
+          "ligne": 3610
+        },
+        {
+          "nom": "_calculer_multi_rapide",
+          "ligne": 3727
+        },
+        {
+          "nom": "_hf_data_cfg",
+          "ligne": 3789
+        },
+        {
+          "nom": "_sync_chat_depuis_github",
+          "ligne": 3794
+        },
+        {
+          "nom": "_push_fichier_gh",
+          "ligne": 3821
+        },
+        {
+          "nom": "_get_pg_conn",
+          "ligne": 3847
+        },
+        {
+          "nom": "_init_pg_tables",
+          "ligne": 3854
+        },
+        {
+          "nom": "_pg_charger_users",
+          "ligne": 3889
+        },
+        {
+          "nom": "_pg_sauver_users",
+          "ligne": 3907
+        },
+        {
+          "nom": "_pg_charger_messages",
+          "ligne": 3926
+        },
+        {
+          "nom": "_pg_sauver_messages",
+          "ligne": 3940
+        },
+        {
+          "nom": "_charger_messages_chat",
+          "ligne": 3969
+        },
+        {
+          "nom": "_sauver_messages_chat",
+          "ligne": 4001
+        },
+        {
+          "nom": "_enregistrer_media_direct",
+          "ligne": 4022
+        },
+        {
+          "nom": "_email_depuis_token",
+          "ligne": 4051
+        },
+        {
+          "nom": "_lire_xlsx_table",
+          "ligne": 4059
+        },
+        {
+          "nom": "_extraire_mini_apercu",
+          "ligne": 4097
+        },
+        {
+          "nom": "_generer_miniature_pdf_b64",
+          "ligne": 4137
+        },
+        {
+          "nom": "_clean_hf_print",
+          "ligne": 4173
+        },
+        {
+          "nom": "_rpc_data",
+          "ligne": 4184
+        },
+        {
+          "nom": "_enregistrer_capture_mobile_et_push",
+          "ligne": 4494
+        },
+        {
+          "nom": "_recuperer_captures_mobile_github",
+          "ligne": 4552
+        },
+        {
+          "nom": "_charger_registre_verifies_dev",
+          "ligne": 4587
+        },
+        {
+          "nom": "_sauver_registre_verifies_dev",
+          "ligne": 4596
+        },
+        {
+          "nom": "_est_fichier_deja_verifie_dev",
+          "ligne": 4603
+        },
+        {
+          "nom": "_taguer_fichier_verifie_dev",
+          "ligne": 4614
+        },
+        {
+          "nom": "_executer_audit_station_dev",
+          "ligne": 4626
+        },
+        {
+          "nom": "_synchroniser_fichiers_corriges_cloud",
+          "ligne": 4790
+        },
+        {
+          "nom": "_reparer_rubrique_station_dev",
+          "ligne": 4851
+        },
+        {
+          "nom": "_executer_deploiement_securise_hebergeurs",
+          "ligne": 5763
+        },
+        {
+          "nom": "_ouvrir_dans_chrome",
+          "ligne": 5966
+        },
+        {
+          "nom": "_nettoyer_fichiers_temporaires_arret",
+          "ligne": 5994
+        },
+        {
+          "nom": "_norm_comp_bvmt",
+          "ligne": 6060
+        },
+        {
+          "nom": "_get_wal_db_path",
+          "ligne": 6067
+        },
+        {
+          "nom": "_connect_wal_ro",
+          "ligne": 6076
+        },
+        {
+          "nom": "_servir_toute_synthese_wal",
+          "ligne": 6088
+        },
+        {
+          "nom": "_servir_csv_depuis_sqlite_wal",
+          "ligne": 6134
+        },
+        {
+          "nom": "_wal_exec_atomique",
+          "ligne": 6236
+        },
+        {
+          "nom": "_importer_csv_vers_sqlite_wal",
+          "ligne": 6265
+        },
+        {
+          "nom": "_maj_bougie_live_ut",
+          "ligne": 6499
+        },
+        {
+          "nom": "_servir_chandeliers_window",
+          "ligne": 6557
+        },
+        {
+          "nom": "_explorer_sqlite_wal",
+          "ligne": 6658
+        },
+        {
+          "nom": "_generer_export_uniforme_wal",
+          "ligne": 6720
+        },
+        {
+          "nom": "lire_marche_580_wal",
+          "ligne": 6842
+        },
+        {
+          "nom": "lire_microstructure_wal",
+          "ligne": 6902
+        },
+        {
+          "nom": "log_message",
+          "ligne": 2750
+        },
+        {
+          "nom": "do_GET",
+          "ligne": 2751
+        },
+        {
+          "nom": "_to_int",
+          "ligne": 3118
+        },
+        {
+          "nom": "_to_flt",
+          "ligne": 3124
+        },
+        {
+          "nom": "_worker",
+          "ligne": 3822
+        },
+        {
+          "nom": "add_chk",
+          "ligne": 4635
+        },
+        {
+          "nom": "_find_latest_csv",
+          "ligne": 4883
+        },
+        {
+          "nom": "log_message",
+          "ligne": 5210
+        },
+        {
+          "nom": "_send_cors",
+          "ligne": 5212
+        },
+        {
+          "nom": "do_OPTIONS",
+          "ligne": 5224
+        },
+        {
+          "nom": "do_POST",
+          "ligne": 5226
+        },
+        {
+          "nom": "do_GET",
+          "ligne": 5274
+        },
+        {
+          "nom": "do_POST",
+          "ligne": 5829
+        },
+        {
+          "nom": "_flt",
+          "ligne": 6312
+        },
+        {
+          "nom": "_quality",
+          "ligne": 6420
+        },
+        {
+          "nom": "_bkt",
+          "ligne": 6456
+        },
+        {
+          "nom": "_tx_i",
+          "ligne": 6482
+        },
+        {
+          "nom": "_fmt_date_fr",
+          "ligne": 6758
+        },
+        {
+          "nom": "_superviseur_connexion_principale_full_sbe",
+          "ligne": 7043
+        },
+        {
+          "nom": "_align_col",
+          "ligne": 1598
+        },
+        {
+          "nom": "_prep",
+          "ligne": 3145
+        },
+        {
+          "nom": "_extraire_hr_marche",
+          "ligne": 3161
+        },
+        {
+          "nom": "_clean_co",
+          "ligne": 3190
+        },
+        {
+          "nom": "_score_synth",
+          "ligne": 6363
+        },
+        {
+          "nom": "_tx_s",
+          "ligne": 6387
+        },
+        {
+          "nom": "_heberge_est_maitre_actif",
+          "ligne": 7049
+        },
+        {
+          "nom": "handle_error",
+          "ligne": 7107
+        },
+        {
+          "nom": "epurer_dico_ram",
+          "ligne": 2235
+        },
+        {
+          "nom": "_arret_serveur_pur_win",
+          "ligne": 5447
+        },
+        {
+          "nom": "_arret_serveur_differe",
+          "ligne": 5835
+        },
+        {
+          "nom": "_fv",
+          "ligne": 6939
+        },
+        {
+          "nom": "_push_cloture_immediate",
+          "ligne": 1935
+        },
+        {
+          "nom": "_mk_wal_42",
+          "ligne": 6181
+        },
+        {
+          "nom": "_f_sbe",
+          "ligne": 2132
+        },
+        {
+          "nom": "_fn",
+          "ligne": 1774
+        },
+        {
+          "nom": "_f_l",
+          "ligne": 1878
+        }
+      ],
+      "constantes": {
+        "_PURGED_TEMP_LOGS": [],
+        "MODE_SIMULATION_ACTIF": false,
+        "MODE_PRODUCTION": "<expr@L215>",
+        "DOSSIER_SCRIPT": "<expr@L217>",
+        "REPERTOIRE_HISTO": "<expr@L218>",
+        "DATE_JOUR_STR": "<expr@L234>",
+        "URL_API": "https://trading.macsa.com.tn/marketApi/sbe/market-report/11,12,13,32,33,99",
+        "FICHIER_SIMULE_SOURCE": "<expr@L237>",
+        "FICHIER_TEXTE_GRILLE": "<expr@L239>",
+        "REPERTOIRE_HISTO_REEL": "<expr@L241>",
+        "REPERTOIRE_SYNTHESE": "<expr@L242>",
+        "PREFIXE_LOG": "<expr@L247>",
+        "FICHIER_HISTO_RAMDISK": "<expr@L248>",
+        "FICHIER_HISTO_SEANCE": "<expr@L279>",
+        "BUFFER_TEXTE_RESEAU_FALCON": "",
+        "VERROU_PARTAGE_THREAD": "<expr@L289>",
+        "DATE_SEANCE_EN_COURS": "<expr@L290>",
+        "EST_ARCHIVE_FINALE_ENGAGEE": false,
+        "LISTE_ENTETES_OFFICIELS": [
+          "SbeMarket SheetValeur",
+          "Etat",
+          "Qt. A",
+          "Achat",
+          "Vente",
+          "Qt.V",
+          "Clôture",
+          "CTO",
+          "VTO",
+          "Ouverture",
+          "Dernier",
+          "Var.",
+          "CMP",
+          "Qté",
+          "Volume",
+          "P. Haut",
+          "P. Bas",
+          "Seuil.S. Haut",
+          "Seuil.S. Bas",
+          "Seuil.D. Haut",
+          "Seuil.D. Bas"
+        ],
+        "ENTETES_HISTORIQUE_CSV": [
+          "Ticker",
+          "Heure_Marche",
+          "Heure_Python",
+          "Nature_Operation",
+          "Delta_Qte",
+          "Prix_Execution",
+          "Delta_Vol",
+          "T_Phase_Reglementaire",
+          "T_Alerte_Volatilis",
+          "T_Alerte_Seuil",
+          "T_Graph_Flash",
+          "T0_CMP",
+          "T0_Etat",
+          "T0_Qt_A",
+          "T0_Achat",
+          "T0_Vente",
+          "T0_Qt_V",
+          "T0_Cloture",
+          "T0_CTO",
+          "T0_VTO",
+          "T0_Ouverture",
+          "T0_Dernier",
+          "T0_Var",
+          "T0_CMP_Brut",
+          "T0_Qte_Seance",
+          "T0_Volume_Seance",
+          "T0_Heure_Marche",
+          "T1_Etat",
+          "T1_Qt_A",
+          "T1_Achat",
+          "T1_Vente",
+          "T1_Qt_V",
+          "T1_Cloture",
+          "T1_CTO",
+          "T1_VTO",
+          "T1_Ouverture",
+          "T1_Dernier",
+          "T1_Var",
+          "T1_CMP",
+          "T1_Qte_Seance",
+          "T1_Volume_Seance",
+          "Date_Seance"
+        ],
+        "TZ_TUNIS_CORE": "<expr@L324>",
+        "JOURS_FERIES_BVMT_CACHE": [],
+        "_RAFALES_ATP_MEMOIRE": {},
+        "_MEMO_CARNET_08H30": {},
+        "_COLONNES_SURVEILLEES_CARNET": [
+          "Qt. A",
+          "Achat",
+          "Vente",
+          "Qt.V",
+          "CTO",
+          "VTO",
+          "Seuil.S. Haut",
+          "Seuil.S. Bas",
+          "Seuil.D. Haut",
+          "Seuil.D. Bas"
+        ],
+        "DICT_VALEURS_BVMT": {
+          "MONOPRIX": {
+            "groupe": 11
+          },
+          "SFBT": {
+            "groupe": 11
+          },
+          "TUNISAIR": {
+            "groupe": 11
+          },
+          "TUNISIE LEASING F": {
+            "groupe": 11
+          },
+          "BT": {
+            "groupe": 11
+          },
+          "STB": {
+            "groupe": 11
+          },
+          "BNA": {
+            "groupe": 11
+          },
+          "AMEN BANK": {
+            "groupe": 11
+          },
+          "ATB": {
+            "groupe": 11
+          },
+          "UIB": {
+            "groupe": 11
+          },
+          "SIMPAR": {
+            "groupe": 12
+          },
+          "CIL": {
+            "groupe": 11
+          },
+          "ATL": {
+            "groupe": 11
+          },
+          "POULINA GP HOLDING": {
+            "groupe": 11
+          },
+          "SOTETEL": {
+            "groupe": 11
+          },
+          "SOTUVER": {
+            "groupe": 11
+          },
+          "SOTUMAG": {
+            "groupe": 11
+          },
+          "SIAME": {
+            "groupe": 11
+          },
+          "ATTIJARI LEASING": {
+            "groupe": 11
+          },
+          "SOTRAPIL": {
+            "groupe": 11
+          },
+          "SOMOCER": {
+            "groupe": 11
+          },
+          "ASSAD": {
+            "groupe": 11
+          },
+          "ESSOUKNA": {
+            "groupe": 11
+          },
+          "TPR": {
+            "groupe": 11
+          },
+          "ARTES": {
+            "groupe": 11
+          },
+          "TUNIS RE": {
+            "groupe": 11
+          },
+          "CARTHAGE CEMENT": {
+            "groupe": 11
+          },
+          "ENNAKL AUTOMOBILES": {
+            "groupe": 11
+          },
+          "LAND OR": {
+            "groupe": 11
+          },
+          "ONE TECH HOLDING": {
+            "groupe": 11
+          },
+          "NEW BODY LINE": {
+            "groupe": 11
+          },
+          "CITY CARS": {
+            "groupe": 11
+          },
+          "EURO-CYCLES": {
+            "groupe": 11
+          },
+          "CELLCOM": {
+            "groupe": 11
+          },
+          "SAH": {
+            "groupe": 11
+          },
+          "MPBS": {
+            "groupe": 11
+          },
+          "SOTIPAPIER": {
+            "groupe": 11
+          },
+          "TAWASOL GP HOLDING": {
+            "groupe": 11
+          },
+          "DELICE HOLDING": {
+            "groupe": 11
+          },
+          "UADH": {
+            "groupe": 12
+          },
+          "UNIMED": {
+            "groupe": 11
+          },
+          "ATELIER MEUBLE INT": {
+            "groupe": 11
+          },
+          "BTE (ADP)": {
+            "groupe": 12
+          },
+          "SPDIT - SICAF": {
+            "groupe": 11
+          },
+          "AIR LIQUIDE TSIE": {
+            "groupe": 12
+          },
+          "PLAC. TSIE-SICAF": {
+            "groupe": 12
+          },
+          "ASTREE": {
+            "groupe": 12
+          },
+          "ALKIMIA": {
+            "groupe": 12
+          },
+          "TUNINVEST-SICAR": {
+            "groupe": 12
+          },
+          "STAR": {
+            "groupe": 11
+          },
+          "MAGASIN GENERAL": {
+            "groupe": 11
+          },
+          "BH ASSURANCE": {
+            "groupe": 12
+          },
+          "SIPHAT": {
+            "groupe": 12
+          },
+          "BH LEASING": {
+            "groupe": 12
+          },
+          "SITS": {
+            "groupe": 12
+          },
+          "WIFACK INT BANK": {
+            "groupe": 11
+          },
+          "CIMENTS DE BIZERTE": {
+            "groupe": 12
+          },
+          "BEST LEASE": {
+            "groupe": 12
+          },
+          "SOTEMAIL": {
+            "groupe": 12
+          },
+          "OFFICEPLAST": {
+            "groupe": 11
+          },
+          "SANIMED": {
+            "groupe": 12
+          },
+          "SITEX": {
+            "groupe": 12
+          },
+          "BNA ASSURANCES": {
+            "groupe": 11
+          },
+          "STE TUN. DU SUCRE": {
+            "groupe": 12
+          },
+          "STIP": {
+            "groupe": 12
+          },
+          "HANNIBAL LEASE": {
+            "groupe": 12
+          },
+          "ATTIJARI BANK": {
+            "groupe": 11
+          },
+          "TELNET HOLDING": {
+            "groupe": 11
+          },
+          "BH BANK": {
+            "groupe": 11
+          },
+          "ICF": {
+            "groupe": 11
+          },
+          "AETECH": {
+            "groupe": 12
+          },
+          "UBCI": {
+            "groupe": 11
+          },
+          "ASSUR MAGHREBIA": {
+            "groupe": 11
+          },
+          "BIAT": {
+            "groupe": 11
+          },
+          "SMART TUNISIE": {
+            "groupe": 11
+          },
+          "STA": {
+            "groupe": 11
+          },
+          "ASSU MAGHREBIA VIE": {
+            "groupe": 11
+          }
+        },
+        "LISTE_VALEURS_UNIFIEES": "<expr@L755>",
+        "HEURE_CENTRALE_BVMT": "08:30:00",
+        "TABLE_RAMADAN_BVMT": {
+          "2024": [
+            3,
+            11
+          ],
+          "2025": [
+            3,
+            1
+          ],
+          "2026": [
+            2,
+            18
+          ],
+          "2027": [
+            2,
+            7
+          ],
+          "2028": [
+            1,
+            27
+          ],
+          "2029": [
+            1,
+            16
+          ],
+          "2030": [
+            1,
+            5
+          ],
+          "2031": [
+            12,
+            25
+          ],
+          "2032": [
+            12,
+            14
+          ],
+          "2033": [
+            12,
+            3
+          ]
+        },
+        "GH_TOKEN": "<expr@L2446>",
+        "GH_REPO": "<expr@L2447>",
+        "_LAST_GH_SYNC": 0.0,
+        "_CH_FRONTAL_QUEUE": "<expr@L2453>",
+        "_CH_FRONTAL_WORKER_STARTED": false,
+        "_LAST_GH_PRUNE_DAY": "",
+        "_BASE_DIR": "<expr@L3097>",
+        "_HIST_DIR": "<expr@L3098>",
+        "_CACHE_DIR": "<expr@L3099>",
+        "_INDEX_FILE": "<expr@L3100>",
+        "_DIAG_PY": [],
+        "_LAST_PULL_DATE_TN": "",
+        "_LAST_DIR_SIG": "",
+        "_USERS_FILE": "<expr@L3381>",
+        "_TOKENS_ACTIFS": {},
+        "_PENDING_OTP": {},
+        "_HASH_INDEX_CACHE": {},
+        "_SERVER_BOOT_ID": "<expr@L3608>",
+        "_MULTI_AGG_CACHE": {},
+        "_CHAT_FILE": "<expr@L3783>",
+        "_CHAT_MEDIA_DIR": "<expr@L3784>",
+        "_CHAT_LOCK": "<expr@L3786>",
+        "_CHAT_BOOT_SYNCED": false,
+        "_PG_READY": false,
+        "_PG_INIT_DONE": false,
+        "_CHAT_RAM_CACHE": {},
+        "_LAST_GH_SYNC_STATUS": "PostgreSQL Neon OK",
+        "_CHAT_SYNC_TIMER": null,
+        "_CHAT_SYNC_LOCK": "<expr@L3998>",
+        "_ADMIN_EMAILS": [
+          "chemshaf@gmail.com"
+        ],
+        "_ENV_WIN_FP": "<expr@L4484>",
+        "_RPC_EVENTS_WIN": {},
+        "_TEMPS_SUPPRIMES_ARRET": false,
+        "_ARRET_SERVEUR_DEMANDE": "<expr@L5992>",
+        "_WAL_RAM_CACHE": {
+          "ts": 0.0,
+          "gz": null,
+          "raw": null
+        },
+        "_WAL_IMPORT_LOCK": "<expr@L6234>",
+        "PERIMETRES_BVMT_MAP": {
+          "actions": "{'ACTION', 'ACTIONS', 'CONTINU', 'FIXING', 'N?GOCIATION CONTINUE', 'N?GOCIATION AU FIXING', 'HORS COTE'}",
+          "secondaire": "{'DROIT', 'DROITS / LIGNES SECONDAIRES', 'LIGNES SECONDAIRES', 'DROITS', 'SECONDAIRE'}",
+          "obligations": "{'OBLIGATION', 'OBLIGATIONS'}",
+          "indices": "{'INDICE', 'INDICES BVMT', 'INDICES'}",
+          "all": null
+        }
+      }
+    },
+    "macsa_flux_live.py": {
+      "nb_fonctions": 23,
+      "fonctions": [
+        {
+          "nom": "init_sqlite_wal",
+          "ligne": 59
+        },
+        {
+          "nom": "_mac_frontal_loop",
+          "ligne": 165
+        },
+        {
+          "nom": "_vider_file_reessai_frontal",
+          "ligne": 197
+        },
+        {
+          "nom": "_relayer_tick_direct_frontal",
+          "ligne": 215
+        },
+        {
+          "nom": "_envoyer_unitaire_frontal",
+          "ligne": 236
+        },
+        {
+          "nom": "wal_upsert_marche",
+          "ligne": 256
+        },
+        {
+          "nom": "wal_sync_carnets_et_ticks",
+          "ligne": 285
+        },
+        {
+          "nom": "main",
+          "ligne": 378
+        },
+        {
+          "nom": "_decoder_prix",
+          "ligne": 387
+        },
+        {
+          "nom": "_heure_bvmt",
+          "ligne": 399
+        },
+        {
+          "nom": "traiter",
+          "ligne": 412
+        },
+        {
+          "nom": "sauvegarder_ram_json",
+          "ligne": 665
+        },
+        {
+          "nom": "_excel_time_num",
+          "ligne": 697
+        },
+        {
+          "nom": "exporter_excel",
+          "ligne": 706
+        },
+        {
+          "nom": "on_request",
+          "ligne": 757
+        },
+        {
+          "nom": "on_response",
+          "ligne": 786
+        },
+        {
+          "nom": "on_ws",
+          "ligne": 802
+        },
+        {
+          "nom": "_pare_feu_lecture_seule",
+          "ligne": 819
+        },
+        {
+          "nom": "_tenter_auto_login",
+          "ligne": 833
+        },
+        {
+          "nom": "sync_carnets_actifs",
+          "ligne": 902
+        },
+        {
+          "nom": "on_frame",
+          "ligne": 803
+        },
+        {
+          "nom": "_num",
+          "ligne": 903
+        },
+        {
+          "nom": "_pf",
+          "ligne": 475
+        }
+      ],
+      "constantes": {
+        "VERSION": "v2.41",
+        "BASE_DIR": "<expr@L31>",
+        "PROFILE_DIR": "<expr@L32>",
+        "CACHE": "<expr@L33>",
+        "COMPARTIMENTS": {
+          "11": "Négociation continue",
+          "99": "Négociation continue",
+          "12": "Négociation au fixing",
+          "13": "Négociation au fixing",
+          "32": "Droits / Lignes secondaires",
+          "33": "Lignes secondaires",
+          "21": "Obligations",
+          "80": "Indices BVMT"
+        },
+        "ENTETES_42": [
+          "Date",
+          "Heure",
+          "Ticker",
+          "Etat",
+          "Qt.A",
+          "Achat",
+          "Vente",
+          "Qt.V",
+          "Cloture",
+          "CTO",
+          "VTO",
+          "Ouverture",
+          "Dernier",
+          "Var",
+          "CMP",
+          "Qte",
+          "Volume",
+          "P.Haut",
+          "P.Bas",
+          "Seuil.S.Haut",
+          "Seuil.S.Bas",
+          "Seuil.D.Haut",
+          "Seuil.D.Bas",
+          "Sens",
+          "Delta_Qte",
+          "Delta_Vol",
+          "T0_Prix",
+          "T_Prix",
+          "T_CMP",
+          "T_Qte",
+          "T_Vol",
+          "T_Nb_Trd",
+          "T_Ouv",
+          "T_Haut",
+          "T_Bas",
+          "T_Var",
+          "T_Alerte_Seuil",
+          "T_Alerte_Volatilis",
+          "T_Alerte_Carnet",
+          "T_Score_Anomalie",
+          "T_Imbalance_Carnet",
+          "T_Spread_Pct"
+        ],
+        "DB_WAL_PATH": "<expr@L54>",
+        "_WAL_CONN": null,
+        "_SEQ_ID": 0,
+        "_AUTH_ENDPOINT_DETECTE": "",
+        "_MAC_FRONTAL_Q": "<expr@L162>",
+        "_MAC_FRONTAL_ON": false,
+        "_CH_RETRY_QUEUE": [],
+        "_CH_NEXT_PUSH_ALLOWED_TS": 0.0,
+        "_CH_PENDING_BATCH_TICKS": [],
+        "_CH_PENDING_BATCH_ISO": ""
+      }
+    }
+  }
+}
