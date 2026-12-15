@@ -967,8 +967,25 @@ def main():
                 _mrk_actifs = {k: marche[k] for k in _tks_non_vides if k in marche}
                 _relayer_tick_direct_frontal("sync_intraday", {"ticks_intraday": _tks_non_vides, "marche": _mrk_actifs})
                 _tot_tks_m = sum(len(v) for v in _tks_non_vides.values())
-                _hr_m = datetime.now().strftime("%H:%M:%S")
-                print(f"\r[LIVE-MONITOR] {_hr_m} | Ticks détectés : {_tot_tks_m} sur {len(_tks_non_vides)} valeurs | Carnets : {sum(len(v) for v in carnets.values())} limites   ", end="", flush=True)
+                _prev_tot_m = globals().get("_CH_PREV_TOT_TKS_MON", -1)
+                if _prev_tot_m == -1:
+                    globals()["_CH_PREV_TOT_TKS_MON"] = _tot_tks_m
+                    print(f"[INIT-OK] Amorçage terminé : {_tot_tks_m} ticks sur {len(_tks_non_vides)} valeurs | Surveillance temps réel active (silence si 0 nouvelle opération).", flush=True)
+                elif _tot_tks_m > _prev_tot_m:
+                    globals()["_CH_PREV_TOT_TKS_MON"] = _tot_tks_m
+                    for _is_d, _tl_d in _tks_non_vides.items():
+                        _old_cnt = globals().setdefault("_CH_PREV_CNT_ISIN", {}).get(_is_d, 0)
+                        if len(_tl_d) > _old_cnt:
+                            globals()["_CH_PREV_CNT_ISIN"][_is_d] = len(_tl_d)
+                            _last_op = _tl_d[-1]
+                            _m_d = marche.get(_is_d) or {}
+                            _nom_d = str(_m_d.get("Libelle") or _m_d.get("Valeur") or _is_d).strip()
+                            _c_d = carnets.get(_is_d) or []
+                            _b1 = next((x for x in _c_d if x.get("sens") == "A"), None)
+                            _a1 = next((x for x in _c_d if x.get("sens") == "V"), None)
+                            _car_str = f"Bid {_b1['prix']}x{_b1['qte']}" if _b1 else "Bid -"
+                            _car_str += f" | Ask {_a1['prix']}x{_a1['qte']}" if _a1 else " | Ask -"
+                            print(f"[OP-DETECTEE {_last_op.get('heure','')}] {_nom_d} | Qté={_last_op.get('qte',0)} @ {_last_op.get('prix',0)} TND | {_car_str} (Total={_tot_tks_m})", flush=True)
             except Exception as _e_rel0:
                 print(f"[LIVE-PUSH-ERR] {_e_rel0}", flush=True)
             if isins_cibles is None:
