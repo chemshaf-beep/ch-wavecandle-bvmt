@@ -5282,7 +5282,7 @@ if "_CH_PERIODIC_DS_WORKER_STARTED" not in globals():
     _ch_atexit.register(_on_container_shutdown)
     pass
 
-    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.59-HF (ASGI Direct + WAL Backup 10min/15h01 + RBAC)", flush=True)
+    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.60-HF (ASGI Direct + WAL Backup 10min/15h01 + RBAC)", flush=True)
     class _ChAsgiDirectRpcMiddleware:
         def __init__(self, inner_app):
             self.inner_app = inner_app
