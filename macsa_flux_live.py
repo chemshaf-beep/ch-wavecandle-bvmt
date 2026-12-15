@@ -968,9 +968,12 @@ def main():
                 _relayer_tick_direct_frontal("sync_intraday", {"ticks_intraday": _tks_non_vides, "marche": _mrk_actifs})
                 _tot_tks_m = sum(len(v) for v in _tks_non_vides.values())
                 _prev_tot_m = globals().get("_CH_PREV_TOT_TKS_MON", -1)
+                _hr_now_m = datetime.now().strftime("%H:%M:%S")
                 if _prev_tot_m == -1:
                     globals()["_CH_PREV_TOT_TKS_MON"] = _tot_tks_m
-                    print(f"[INIT-OK] Amorçage terminé : {_tot_tks_m} ticks sur {len(_tks_non_vides)} valeurs | Surveillance temps réel active (silence si 0 nouvelle opération).", flush=True)
+                    for _is_0, _tl_0 in _tks_non_vides.items():
+                        globals().setdefault("_CH_PREV_CNT_ISIN", {})[_is_0] = len(_tl_0)
+                    print(f"[INIT-OK] Amorçage : {_tot_tks_m} ticks sur {len(_tks_non_vides)} valeurs.", flush=True)
                 elif _tot_tks_m > _prev_tot_m:
                     globals()["_CH_PREV_TOT_TKS_MON"] = _tot_tks_m
                     for _is_d, _tl_d in _tks_non_vides.items():
@@ -985,7 +988,9 @@ def main():
                             _a1 = next((x for x in _c_d if x.get("sens") == "V"), None)
                             _car_str = f"Bid {_b1['prix']}x{_b1['qte']}" if _b1 else "Bid -"
                             _car_str += f" | Ask {_a1['prix']}x{_a1['qte']}" if _a1 else " | Ask -"
-                            print(f"[OP-DETECTEE {_last_op.get('heure','')}] {_nom_d} | Qté={_last_op.get('qte',0)} @ {_last_op.get('prix',0)} TND | {_car_str} (Total={_tot_tks_m})", flush=True)
+                            print(f"\n[OP-EFFECTUEE {_last_op.get('heure','')}] {_nom_d} | Qté={_last_op.get('qte',0)} @ {_last_op.get('prix',0)} TND | {_car_str} (Total={_tot_tks_m})", flush=True)
+                else:
+                    print(f"\r[VEILLE {_hr_now_m}] Ticks : {_tot_tks_m} ({len(_tks_non_vides)} val) | Carnets : {sum(len(v) for v in carnets.values())} lim   ", end="", flush=True)
             except Exception as _e_rel0:
                 print(f"[LIVE-PUSH-ERR] {_e_rel0}", flush=True)
             if isins_cibles is None:
