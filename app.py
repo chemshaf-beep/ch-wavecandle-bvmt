@@ -5176,36 +5176,58 @@ if __name__ == "__main__":
                 return _FaJson({"ok": True, "raw": _res_str}, status_code=200)
     except Exception as _e_fa_ing:
         print(f"[WARN-INGEST-MOUNT] {_e_fa_ing}", flush=True)
+    _CH_FAST_SSE_STORE = {}
     class _ChAsgiDirectRpcMiddleware:
         def __init__(self, inner_app):
             self.inner_app = inner_app
         async def __call__(self, scope, receive, send):
-            if scope.get("type") == "http" and scope.get("path") == "/internal/rpc" and scope.get("method") == "POST":
-                body_chunks = []
-                while True:
-                    msg = await receive()
-                    if msg.get("type") == "http.request":
-                        body_chunks.append(msg.get("body", b""))
-                        if not msg.get("more_body", False):
+            if scope.get("type") == "http":
+                p_http = scope.get("path") or ""
+                m_http = scope.get("method") or ""
+                if p_http == "/gradio_api/call/bvmt_data" and m_http == "POST":
+                    body_chunks = []
+                    while True:
+                        msg = await receive()
+                        if msg.get("type") == "http.request":
+                            body_chunks.append(msg.get("body", b""))
+                            if not msg.get("more_body", False):
+                                break
+                        elif msg.get("type") == "http.disconnect":
                             break
-                    elif msg.get("type") == "http.disconnect":
-                        break
-                raw_str = b"".join(body_chunks).decode("utf-8", errors="ignore") or "{}"
-                res_str = _rpc_data(raw_str)
-                out_bytes = res_str.encode("utf-8")
-                await send({
-                    "type": "http.response.start",
-                    "status": 200,
-                    "headers": [
-                        (b"content-type", b"application/json; charset=utf-8"),
-                        (b"content-length", str(len(out_bytes)).encode("ascii")),
-                        (b"access-control-allow-origin", b"*"),
-                    ],
-                })
-                await send({"type": "http.response.body", "body": out_bytes})
-                return
+                    raw_str = b"".join(body_chunks).decode("utf-8", errors="ignore") or "{}"
+                    try:
+                        obj_in = json.loads(raw_str)
+                        arg0 = obj_in["data"][0] if isinstance(obj_in.get("data"), list) and obj_in["data"] else raw_str
+                    except Exception:
+                        arg0 = raw_str
+                    res_str = _rpc_data(arg0)
+                    ev_id = f"ch_{int(time.time()*1000000)}_{len(_CH_FAST_SSE_STORE)}"
+                    _CH_FAST_SSE_STORE[ev_id] = (time.time(), res_str)
+                    if len(_CH_FAST_SSE_STORE) > 300:
+                        for k_old in list(_CH_FAST_SSE_STORE.keys())[:-150]:
+                            _CH_FAST_SSE_STORE.pop(k_old, None)
+                    out_b = json.dumps({"event_id": ev_id}).encode("utf-8")
+                    await send({"type": "http.response.start", "status": 200, "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(out_b)).encode("ascii"))]})
+                    await send({"type": "http.response.body", "body": out_b})
+                    return
+                if p_http.startswith("/gradio_api/call/bvmt_data/") and m_http == "GET":
+                    ev_q = p_http.rsplit("/", 1)[-1]
+                    item_ev = _CH_FAST_SSE_STORE.get(ev_q)
+                    res_s = item_ev[1] if item_ev else '{"ok":true,"items":[],"rows":[],"deltas":[]}'
+                    sse_payload = f"event: complete\ndata: {json.dumps([res_s], ensure_ascii=False)}\n\n".encode("utf-8")
+                    await send({"type": "http.response.start", "status": 200, "headers": [(b"content-type", b"text/event-stream; charset=utf-8"), (b"cache-control", b"no-cache")]})
+                    await send({"type": "http.response.body", "body": sse_payload})
+                    return
             await self.inner_app(scope, receive, send)
-    demo.app = _ChAsgiDirectRpcMiddleware(demo.app)
+    try:
+        import gradio.routes as _gr_r_mw
+        _orig_create_app = _gr_r_mw.App.create_app
+        def _wrapped_create_app(blocks, *args, **kwargs):
+            app_inst = _orig_create_app(blocks, *args, **kwargs)
+            return _ChAsgiDirectRpcMiddleware(app_inst)
+        _gr_r_mw.App.create_app = _wrapped_create_app
+    except Exception:
+        pass
     demo.launch(server_name="0.0.0.0", server_port=int(os.environ.get("PORT", "7860")), ssr_mode=False, app_kwargs={"middleware": [Middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])]})
 
 
