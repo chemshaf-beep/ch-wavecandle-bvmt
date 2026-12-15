@@ -5282,7 +5282,7 @@ if "_CH_PERIODIC_DS_WORKER_STARTED" not in globals():
     _ch_atexit.register(_on_container_shutdown)
     pass
 
-    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.58-HF (ASGI Direct + WAL Backup 10min/15h01 + RBAC)", flush=True)
+    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.59-HF (ASGI Direct + WAL Backup 10min/15h01 + RBAC)", flush=True)
     class _ChAsgiDirectRpcMiddleware:
         def __init__(self, inner_app):
             self.inner_app = inner_app
@@ -5318,6 +5318,7 @@ if "_CH_PERIODIC_DS_WORKER_STARTED" not in globals():
                             _sql_u = _sql_d.upper()
                             _ro_ok = (not _sql_u) or (_sql_u.startswith("SELECT ") and not any(k in _sql_u for k in ("INSERT ", "UPDATE ", "DELETE ", "DROP ", "ALTER ", "REPLACE ", "ATTACH ", "PRAGMA ")))
                             if _ro_ok:
+                                _t0_sq = time.time()
                                 _db_f = globals().get("_WAL_DB_PATH") or globals().get("WAL_DB_PATH") or "Historique/bvmt_live.db"
                                 _sz_mb = round(os.path.getsize(_db_f) / (1024 * 1024), 2) if os.path.exists(_db_f) else 0.0
                                 _con = _ch_sq3.connect(_db_f, timeout=10)
@@ -5341,15 +5342,27 @@ if "_CH_PERIODIC_DS_WORKER_STARTED" not in globals():
                                     _col_names = [desc[0] for desc in (_cur.description or [])]
                                     _rows_raw = _cur.fetchmany(_lim_d)
                                     _tot_c = len(_rows_raw)
+                                _counts_map = {}
+                                for _t_nm in _tbls:
+                                    try:
+                                        _counts_map[_t_nm] = _cur.execute(f"SELECT COUNT(*) FROM {_t_nm}").fetchone()[0]
+                                    except Exception:
+                                        _counts_map[_t_nm] = 0
                                 _con.close()
+                                _q_ms = round((time.time() - _t0_sq) * 1000.0, 2)
                                 _items_dicts = [dict(zip(_col_names, r)) for r in _rows_raw]
                                 res_str = json.dumps({
                                     "ok": True,
+                                    "db_name": os.path.basename(_db_f),
+                                    "size_mo": _sz_mb,
+                                    "query_ms": _q_ms,
                                     "table": _tbl_d,
                                     "tables": _tbls,
+                                    "counts": _counts_map,
                                     "columns": _col_names,
                                     "rows": [list(r) for r in _rows_raw],
                                     "items": _items_dicts,
+                                    "total_matched": _tot_c,
                                     "total": _tot_c,
                                     "db_size_mb": _sz_mb
                                 }, ensure_ascii=False, default=str)
