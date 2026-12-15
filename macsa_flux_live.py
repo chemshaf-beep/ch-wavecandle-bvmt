@@ -375,8 +375,57 @@ def wal_sync_carnets_et_ticks(carnets_dict, profondeur_dict, ticks_dict, marche_
     conn.commit()
 
 
+
+import uuid as _col_uuid
+_COL_VERSION = "v2.52-HFT"
+_COL_BOOT_DT = datetime.now(timezone(timedelta(hours=1)))
+_COL_BOOT_ID = f"COLLECTOR_{_COL_BOOT_DT.strftime('%Y%m%d_%H%M%S')}_{_col_uuid.uuid4().hex[:6]}"
+_COL_HM_BOOT = _COL_BOOT_DT.hour * 100 + _COL_BOOT_DT.minute
+_COL_STATUT_INTEGRITE = "INTACT_DEPUIS_OUVERTURE" if (_COL_HM_BOOT < 900 or _COL_HM_BOOT > 1505) else "REDEMARRE_EN_SEANCE"
+_COL_ALL_SEANCE_TICKS = []
+_COL_LAST_FRONTAL_BOOT_ID = ""
+
+def _signaler_lifecycle_collector(frontal_url: str, nb_val_act: int = 0):
+    global _COL_LAST_FRONTAL_BOOT_ID
+    if not frontal_url:
+        return False
+    try:
+        payload = {
+            "cmd": "collector_lifecycle_report",
+            "serveur_id": "COLLECTOR",
+            "version_moteur": _COL_VERSION,
+            "boot_id": _COL_BOOT_ID,
+            "heure_demarrage": _COL_BOOT_DT.strftime("%Y-%m-%d %H:%M:%S"),
+            "statut_integrite": _COL_STATUT_INTEGRITE,
+            "nb_ticks_memoire": len(_COL_ALL_SEANCE_TICKS),
+            "nb_valeurs_actives": int(nb_val_act)
+        }
+        r1 = urllib.request.urlopen(urllib.request.Request(
+            f"{frontal_url.rstrip('/')}/gradio_api/call/bvmt_data",
+            data=json.dumps({"data": [json.dumps(payload)]}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST"
+        ), timeout=10)
+        ev = json.loads(r1.read().decode("utf-8")).get("event_id")
+        if not ev:
+            return False
+        r2 = urllib.request.urlopen(f"{frontal_url.rstrip('/')}/gradio_api/call/bvmt_data/{ev}", timeout=10)
+        t2 = r2.read().decode("utf-8")
+        dl = [l for l in t2.splitlines() if l.startswith("data: ")][-1]
+        arr = json.loads(dl[6:])
+        res = json.loads(arr[0]) if isinstance(arr, str) else arr
+        f_bid = str(res.get("frontal_boot_id") or "")
+        if f_bid and f_bid != _COL_LAST_FRONTAL_BOOT_ID:
+            _COL_LAST_FRONTAL_BOOT_ID = f_bid
+            if res.get("demander_rattrapage_integral") and _COL_ALL_SEANCE_TICKS:
+                print(f"[RATTRAPAGE-INTEGRAL] Frontal redémarré ({f_bid}) et Collecteur INTACT_DEPUIS_OUVERTURE -> Rejeu de {len(_COL_ALL_SEANCE_TICKS)} ticks !", flush=True)
+                return True
+    except Exception:
+        pass
+    return False
+
 def main():
-    print("[CH-SERVER-COLLECTOR] Démarrage macsa_flux_live.py v2.50-HFT (Cycle 40ms + 4 Verrous Anti-Perte + Anti-429)", flush=True)
+    print("[CH-SERVER-COLLECTOR] Démarrage macsa_flux_live.py v2.52-HFT (Cycle 40ms + 4 Verrous Anti-Perte + Anti-429)", flush=True)
     marche, carnets, profondeur, ticks_intraday, sym_to_isin = {}, {}, {}, {}, {}
     isins_a_rafraichir = set()
     dernier_event_ts = 0.0

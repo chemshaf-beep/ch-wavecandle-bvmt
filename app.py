@@ -4596,6 +4596,36 @@ def _rpc_data(payload_json: str):
         if _cmd_pub not in ("index", "chandeliers_window", "ticks_seance", "synthese_wal_all", "get_logo", "live_snapshot") and not _restaurer_token_si_inconnu(tk):
             return json.dumps({"status": 401, "err": "Authentification requise"})
         cmd = str(b.get("cmd", ""))
+        if cmd == "collector_lifecycle_report":
+            _enregistrer_lifecycle_serveur(
+                serveur_id=str(d.get("serveur_id") or "COLLECTOR"),
+                version_moteur=str(d.get("version_moteur") or "v2.52-HFT"),
+                boot_id=str(d.get("boot_id") or ""),
+                heure_dem=str(d.get("heure_demarrage") or ""),
+                statut_int=str(d.get("statut_integrite") or "ACTIF"),
+                nb_ticks=int(d.get("nb_ticks_memoire") or 0),
+                nb_val=int(d.get("nb_valeurs_actives") or 0),
+                detail=json.dumps(d, ensure_ascii=False)
+            )
+            hm_b = _CH_SERVER_BOOT_DT.hour * 100 + _CH_SERVER_BOOT_DT.minute
+            frontal_redem = (835 <= hm_b <= 1500)
+            return json.dumps({
+                "ok": True,
+                "frontal_boot_id": _CH_SERVER_BOOT_ID,
+                "frontal_redemarre_en_seance": frontal_redem,
+                "demander_rattrapage_integral": bool(frontal_redem and str(d.get("statut_integrite") or "") == "INTACT_DEPUIS_OUVERTURE")
+            }, ensure_ascii=False)
+        if cmd == "serveurs_status":
+            _db_s = _get_wal_master_path()
+            _rows_s = []
+            if os.path.exists(_db_s):
+                _cs = _ch_sq3.connect(_db_s, timeout=10)
+                _rows_s = [dict(zip([c[0] for c in _cs.description], r)) for r in _cs.execute("SELECT * FROM serveurs_lifecycle_audit ORDER BY id DESC LIMIT 20").fetchall()]
+                _cs.close()
+            return json.dumps({"ok": True, "serveurs": _rows_s}, ensure_ascii=False)
+        if cmd == "force_backup_dataset":
+            ok_bk = _sauvegarder_wal_vers_dataset_atomique("MANUEL_ADMIN")
+            return json.dumps({"ok": bool(ok_bk), "msg": "Sauvegarde atomique Dataset exécutée" if ok_bk else "Verrou occupé ou token manquant"}, ensure_ascii=False)
         if cmd == "sql_explorer":
             if not str(d.get("table") or "").strip() and not str(d.get("sql") or "").strip():
                 d["table"] = "ticks_live"
@@ -5196,93 +5226,160 @@ if __name__ == "__main__":
         print(f"[WARN-INGEST-MOUNT] {_e_fa_ing}", flush=True)
     _CH_FAST_SSE_STORE = {}
 
-# === MOTEUR DE SAUVEGARDE PÉRIODIQUE ATOMIQUE (10 MIN EN SÉANCE + CLÔTURE 15H01 + SIGTERM) ===
-import datetime as _ch_dt_mod
-import atexit as _ch_atexit
-import signal as _ch_signal
-import sqlite3 as _ch_sq3
-import threading as _ch_thr
-
-_CH_DS_SYNC_LOCK = _ch_thr.Lock()
-_CH_LAST_DS_BACKUP_TS = 0.0
-_CH_LAST_DS_CLOTURE_ISO = ""
-
-def _sauvegarder_wal_vers_dataset_atomique(motif="PERIODIQUE_10MIN"):
-    global _CH_LAST_DS_BACKUP_TS
-    if not _CH_DS_SYNC_LOCK.acquire(blocking=False):
-        return False
-    try:
-        hf_tok = os.environ.get("HF_TOKEN") or os.environ.get("HUGGINGFACE_HUB_TOKEN") or ""
-        _wal_p_real = globals().get('_WAL_DB_PATH') or globals().get('WAL_DB_PATH') or 'Historique/bvmt_live.db'
-        if not hf_tok or not os.path.exists(_wal_p_real):
-            return False
-        tmp_snap = "/tmp/bvmt_live_snapshot_upload.db"
-        if os.path.exists(tmp_snap):
-            try:
-                os.remove(tmp_snap)
-            except Exception:
-                pass
-        src_c = _ch_sq3.connect(_wal_p_real, timeout=15)
-        dst_c = _ch_sq3.connect(tmp_snap)
-        with dst_c:
-            src_c.backup(dst_c)
-        dst_c.close()
-        src_c.close()
-        from huggingface_hub import HfApi
-        api = HfApi(token=hf_tok)
-        api.upload_file(
-            path_or_fileobj=tmp_snap,
-            path_in_repo="Historique/bvmt_live.db",
-            repo_id="HafDev/ch-wavecandle-data",
-            repo_type="dataset",
-            commit_message=f"Snapshot atomique WAL ({motif}) - {_ch_dt_mod.datetime.now(_ch_dt_mod.timezone(_ch_dt_mod.timedelta(hours=1))).strftime('%Y-%m-%d %H:%M:%S')}"
-        )
-        _CH_LAST_DS_BACKUP_TS = time.time()
-        print(f"[DATASET-SYNC-OK] Sauvegarde atomique réussie ({motif}) -> HafDev/ch-wavecandle-data", flush=True)
-        return True
-    except Exception as _ex_ds:
-        print(f"[DATASET-SYNC-WARN] ({motif}) : {_ex_ds}", flush=True)
-        return False
-    finally:
-        try:
-            if os.path.exists('/tmp/bvmt_live_snapshot_upload.db'): os.remove('/tmp/bvmt_live_snapshot_upload.db')
-        except Exception:
-            pass
-        _CH_DS_SYNC_LOCK.release()
-
-def _worker_sauvegarde_periodique_wal():
-    global _CH_LAST_DS_CLOTURE_ISO
-    tz_tn = _ch_dt_mod.timezone(_ch_dt_mod.timedelta(hours=1))
-    while True:
-        time.sleep(30)
-        try:
-            now_tn = _ch_dt_mod.datetime.now(tz_tn)
-            iso_tn = now_tn.strftime("%Y-%m-%d")
-            hm_tn = now_tn.hour * 100 + now_tn.minute
-            if now_tn.weekday() < 5:
-                # 1. Cloture officielle >= 15h01 (1 fois par jour)
-                if hm_tn >= 1501 and _CH_LAST_DS_CLOTURE_ISO != iso_tn:
-                    if _sauvegarder_wal_vers_dataset_atomique(f"CLOTURE_15H01_{iso_tn}"):
-                        _CH_LAST_DS_CLOTURE_ISO = iso_tn
-                # 2. Sauvegarde periodique de securite toutes les 10 minutes pendant la seance (08h32 -> 15h00)
-                elif 832 <= hm_tn <= 1500 and (time.time() - _CH_LAST_DS_BACKUP_TS >= 600.0):
-                    _sauvegarder_wal_vers_dataset_atomique(f"SEANCE_10MIN_{iso_tn}")
-        except Exception:
-            pass
-
-def _on_container_shutdown(*args):
-    try:
-        _sauvegarder_wal_vers_dataset_atomique("ARRET_CONTENEUR_SIGTERM")
-    except Exception:
-        pass
-
-if "_CH_PERIODIC_DS_WORKER_STARTED" not in globals():
-    globals()["_CH_PERIODIC_DS_WORKER_STARTED"] = True
     _ch_thr.Thread(target=_worker_sauvegarde_periodique_wal, daemon=True).start()
     _ch_atexit.register(_on_container_shutdown)
     pass
 
-    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.60-HF (ASGI Direct + WAL Backup 10min/15h01 + RBAC)", flush=True)
+    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.62-HF (ASGI Direct + WAL Backup 10min/15h01 + RBAC)", flush=True)
+# === BLOC A : HYDRATATION DATASET MAITRE + LIFECYCLE AUDIT + CONSOLIDATION MULTI-UT/CAMEMBERT ===
+import datetime as _ch_dt_mod
+import sqlite3 as _ch_sq3
+import threading as _ch_thr
+import uuid as _ch_uuid
+
+_CH_DS_SYNC_LOCK = _ch_thr.Lock()
+_CH_LAST_DS_BACKUP_TS = 0.0
+_CH_LAST_DS_CLOTURE_ISO = ""
+_CH_SERVER_BOOT_DT = _ch_dt_mod.datetime.now(_ch_dt_mod.timezone(_ch_dt_mod.timedelta(hours=1)))
+_CH_SERVER_BOOT_ID = f"FRONTAL_{_CH_SERVER_BOOT_DT.strftime('%Y%m%d_%H%M%S')}_{_ch_uuid.uuid4().hex[:6]}"
+_CH_SERVER_VERSION = "v2.62-HF"
+
+def _get_wal_master_path():
+    return globals().get("_WAL_DB_PATH") or globals().get("WAL_DB_PATH") or "Historique/bvmt_live.db"
+
+def _hydrater_wal_depuis_dataset_maitre():
+    try:
+        hf_tok = os.environ.get("HF_TOKEN") or os.environ.get("HUGGINGFACE_HUB_TOKEN") or ""
+        if not hf_tok:
+            return
+        from huggingface_hub import hf_hub_download
+        _db_dest = _get_wal_master_path()
+        os.makedirs(os.path.dirname(_db_dest) or "Historique", exist_ok=True)
+        dl_p = hf_hub_download(
+            repo_id="HafDev/ch-wavecandle-data",
+            filename="Historique/bvmt_live.db",
+            repo_type="dataset",
+            token=hf_tok,
+            force_download=True
+        )
+        shutil.copy2(dl_p, _db_dest)
+        print(f"[DATASET-BOOT-SYNC] Base maître hydratée depuis HafDev/ch-wavecandle-data -> {_db_dest} ({round(os.path.getsize(_db_dest)/(1024*1024), 2)} Mo)", flush=True)
+    except Exception as _ex_hy:
+        print(f"[DATASET-BOOT-WARN] {_ex_hy}", flush=True)
+
+_hydrater_wal_depuis_dataset_maitre()
+
+def _enregistrer_lifecycle_serveur(serveur_id="FRONTAL", version_moteur="v2.62-HF", boot_id="", heure_dem="", statut_int="", nb_ticks=0, nb_val=0, detail=""):
+    try:
+        db_p = _get_wal_master_path()
+        if not os.path.exists(db_p):
+            return
+        tz_tn = _ch_dt_mod.timezone(_ch_dt_mod.timedelta(hours=1))
+        now_s = _ch_dt_mod.datetime.now(tz_tn).strftime("%Y-%m-%d %H:%M:%S")
+        con = _ch_sq3.connect(db_p, timeout=10)
+        cur = con.cursor()
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS serveurs_lifecycle_audit (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                serveur_id TEXT NOT NULL,
+                version_moteur TEXT,
+                boot_id TEXT UNIQUE,
+                heure_demarrage TEXT,
+                heure_arret_estimee TEXT,
+                statut_integrite TEXT,
+                nb_ticks_memoire INTEGER DEFAULT 0,
+                nb_valeurs_actives INTEGER DEFAULT 0,
+                detail_json TEXT
+            )
+        """)
+        cur.execute("""
+            UPDATE serveurs_lifecycle_audit
+            SET statut_integrite = CASE WHEN statut_integrite = 'ACTIF' THEN 'ARRETE_OU_REDEMARRE' ELSE statut_integrite END
+            WHERE serveur_id = ? AND boot_id != ?
+        """, (serveur_id, boot_id))
+        cur.execute("""
+            INSERT INTO serveurs_lifecycle_audit (serveur_id, version_moteur, boot_id, heure_demarrage, heure_arret_estimee, statut_integrite, nb_ticks_memoire, nb_valeurs_actives, detail_json)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(boot_id) DO UPDATE SET
+                heure_arret_estimee = excluded.heure_arret_estimee,
+                statut_integrite = excluded.statut_integrite,
+                nb_ticks_memoire = excluded.nb_ticks_memoire,
+                nb_valeurs_actives = excluded.nb_valeurs_actives,
+                detail_json = excluded.detail_json
+        """, (serveur_id, version_moteur, boot_id, heure_dem or now_s, now_s, statut_int or "ACTIF", int(nb_ticks), int(nb_val), detail))
+        con.commit()
+        con.close()
+    except Exception:
+        pass
+
+def _consolider_bougies_et_camembert_seance(seance_iso: str):
+    try:
+        db_p = _get_wal_master_path()
+        if not os.path.exists(db_p):
+            return
+        con = _ch_sq3.connect(db_p, timeout=15)
+        cur = con.cursor()
+        rows = cur.execute("""
+            SELECT valeur, heure, cours, delta_qte, capitaux, ouverture, plus_haut, plus_bas, statut
+            FROM ticks_live
+            WHERE seance_iso = ? AND cours > 0
+            ORDER BY valeur ASC, heure ASC, idx ASC
+        """, (seance_iso,)).fetchall()
+        if not rows:
+            con.close()
+            return
+        from collections import defaultdict
+        by_val = defaultdict(list)
+        for r in rows:
+            by_val[r[0]].append(r)
+
+        def _bucket_ut(h_str, ut_code):
+            parts = str(h_str or "09:00:00").split(":")
+            hh = int(parts[0]) if len(parts) > 0 and parts[0].isdigit() else 9
+            mm = int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else 0
+            if ut_code == "1J":
+                return "09:00"
+            if ut_code == "1H":
+                return f"{hh:02d}:00"
+            step = 15 if ut_code == "15m" else 5
+            b_m = (mm // step) * step
+            return f"{hh:02d}:{b_m:02d}"
+
+        for val_nm, t_list in by_val.items():
+            for ut_c in ("1J", "1H", "15m", "5m"):
+                buckets = defaultdict(list)
+                for item in t_list:
+                    buckets[_bucket_ut(item[1], ut_c)].append(item)
+                for b_lbl, b_items in buckets.items():
+                    o_px = float(b_items[0][2])
+                    c_px = float(b_items[-1][2])
+                    h_px = max(float(x[2]) for x in b_items)
+                    l_px = min(float(x[2]) for x in b_items)
+                    vol_b = sum(int(x[3] or 0) for x in b_items)
+                    cap_b = round(sum(float(x[2] or 0) * int(x[3] or 0) for x in b_items), 3)
+                    q_ach = sum(int(x[3] or 0) for x in b_items if str(x[8] or "").upper() == "ACHAT")
+                    q_ven = sum(int(x[3] or 0) for x in b_items if str(x[8] or "").upper() == "VENTE")
+                    try:
+                        cur.execute("""
+                            INSERT INTO chandeliers_multi_ut (seance_iso, valeur, ut, bucket_heure, ouverture, plus_haut, plus_bas, cloture, volume, capitaux, qte_achat, qte_vente, nb_ticks)
+                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            ON CONFLICT(seance_iso, valeur, ut, bucket_heure) DO UPDATE SET
+                                plus_haut = excluded.plus_haut,
+                                plus_bas = excluded.plus_bas,
+                                cloture = excluded.cloture,
+                                volume = excluded.volume,
+                                capitaux = excluded.capitaux,
+                                qte_achat = excluded.qte_achat,
+                                qte_vente = excluded.qte_vente,
+                                nb_ticks = excluded.nb_ticks
+                        """, (seance_iso, val_nm, ut_c, b_lbl, o_px, h_px, l_px, c_px, vol_b, cap_b, q_ach, q_ven, len(b_items)))
+                    except Exception:
+                        pass
+        con.commit()
+        con.close()
+    except Exception as _ex_cons:
+        print(f"[CONSOLIDATION-UT-WARN] {_ex_cons}", flush=True)
+
     class _ChAsgiDirectRpcMiddleware:
         def __init__(self, inner_app):
             self.inner_app = inner_app
