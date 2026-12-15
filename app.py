@@ -4448,12 +4448,26 @@ def _rpc_data(payload_json: str):
                         _ouv_v = float(_m_inf.get("ouverture") or 0.0)
                         _cum_q = 0.0
                         _cum_c = 0.0
+                        _prev_px_lr = _clot_v if _clot_v > 0 else _ouv_v
+                        _prev_sens_lr = "ACHAT"
                         for _idx_t, _tk in enumerate(_tlist or [], 1):
                             _h_t = str(_tk.get("heure") or "09:00:00")
                             _px_t = float(_tk.get("prix") or 0.0)
                             _q_t = float(_tk.get("qte") or 0.0)
                             if _px_t <= 0 or _q_t <= 0:
                                 continue
+                            _sens_raw = str(_tk.get("sens") or _tk.get("statut") or "").strip().upper()
+                            if _sens_raw in ("ACHAT", "VENTE"):
+                                _sens_lr = _sens_raw
+                            elif _prev_px_lr > 0 and _px_t > _prev_px_lr:
+                                _sens_lr = "ACHAT"
+                            elif _prev_px_lr > 0 and _px_t < _prev_px_lr:
+                                _sens_lr = "VENTE"
+                            else:
+                                _sens_lr = _prev_sens_lr
+                            _prev_px_lr = _px_t
+                            _prev_sens_lr = _sens_lr
+                            _tk["statut"] = _sens_lr
                             _cum_q += _q_t
                             _cum_c = round(_cum_c + _px_t * _q_t, 3)
                             _rows_sql.append((
