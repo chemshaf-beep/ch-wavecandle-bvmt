@@ -989,8 +989,7 @@ def main():
                             _car_str = f"Bid {_b1['prix']}x{_b1['qte']}" if _b1 else "Bid -"
                             _car_str += f" | Ask {_a1['prix']}x{_a1['qte']}" if _a1 else " | Ask -"
                             print(f"\n[OP-EFFECTUEE {_last_op.get('heure','')}] {_nom_d} | Qté={_last_op.get('qte',0)} @ {_last_op.get('prix',0)} TND | {_car_str} (Total={_tot_tks_m})", flush=True)
-                else:
-                    print(f"\r[VEILLE {_hr_now_m}] Ticks : {_tot_tks_m} ({len(_tks_non_vides)} val) | Carnets : {sum(len(v) for v in carnets.values())} lim   ", end="", flush=True)
+
             except Exception as _e_rel0:
                 print(f"[LIVE-PUSH-ERR] {_e_rel0}", flush=True)
             if isins_cibles is None:
