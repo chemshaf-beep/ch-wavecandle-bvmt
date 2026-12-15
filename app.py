@@ -5216,7 +5216,7 @@ if __name__ == "__main__":
                     ev_q = p_http.rsplit("/", 1)[-1]
                     item_ev = _CH_FAST_SSE_STORE.get(ev_q)
                     res_s = item_ev[1] if item_ev else '{"ok":true,"items":[],"rows":[],"deltas":[]}'
-                    sse_payload = f"event: complete\ndata: {json.dumps([res_s], ensure_ascii=False)}\n\n".encode("utf-8")
+                    sse_payload = ("event: complete" + chr(10) + "data: " + json.dumps([res_s], ensure_ascii=False) + chr(10) + chr(10)).encode("utf-8")
                     await send({"type": "http.response.start", "status": 200, "headers": [(b"content-type", b"text/event-stream; charset=utf-8"), (b"cache-control", b"no-cache")]})
                     await send({"type": "http.response.body", "body": sse_payload})
                     return
