@@ -4179,7 +4179,20 @@ def _wal_live_snapshot_hf(ticker: str = ""):
         except Exception:
             pass
     con.close()
-    return {"ok": True, "actif": True, "source": "SQLITE_WAL", "items": items, "rows": items, "deltas": [], "carnet": carnet}
+    deltas_out = []
+    if tk_q:
+        try:
+            from datetime import datetime as _dt_s, timezone as _tz_s, timedelta as _td_s
+            _iso_today = _dt_s.now(_tz_s(_td_s(hours=1))).strftime("%Y-%m-%d")
+            _t_res = _wal_ticks_seance_hf(tk_q, _iso_today)
+            for _i_d, _tr in enumerate(_t_res.get("ticks") or [], 1):
+                deltas_out.append({
+                    "seq": _i_d, "valeur": tk_q, "heure": _tr[0], "cours": _tr[1],
+                    "delta_qte": _tr[2], "nature_operation": _tr[3], "statut": _tr[5], "qte_seance": _tr[6]
+                })
+        except Exception:
+            pass
+    return {"ok": True, "actif": True, "seq": len(deltas_out), "source": "SQLITE_WAL", "items": items, "rows": items, "deltas": deltas_out, "carnet": carnet}
 
 def _wal_get_logo_b64(cle_logo: str):
     import sqlite3, base64
