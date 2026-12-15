@@ -963,9 +963,12 @@ def main():
                     publier_heartbeat_flux("FULL_SBE", f"Amorçage carnets ({min(i+25, len(actifs))}/{len(actifs)})")
             wal_sync_carnets_et_ticks(carnets, profondeur, ticks_intraday, marche, isins_cibles=actifs if isins_cibles is not None else None)
             try:
-                _relayer_tick_direct_frontal("sync_intraday", {"ticks_intraday": ticks_intraday, "carnets": carnets, "marche": marche})
-            except Exception:
-                pass
+                _tks_non_vides = {k: v for k, v in ticks_intraday.items() if v}
+                _mrk_actifs = {k: marche[k] for k in _tks_non_vides if k in marche}
+                _relayer_tick_direct_frontal("sync_intraday", {"ticks_intraday": _tks_non_vides, "marche": _mrk_actifs})
+                print(f"[LIVE-PUSH] Amorçage relayé au Frontal : {sum(len(v) for v in _tks_non_vides.values())} ticks sur {len(_tks_non_vides)} valeurs.", flush=True)
+            except Exception as _e_rel0:
+                print(f"[LIVE-PUSH-ERR] {_e_rel0}", flush=True)
             if isins_cibles is None:
                 try:
                     _c_done = init_sqlite_wal()
@@ -1003,9 +1006,57 @@ def main():
                     last_save = time.time()
                 except Exception:
                     pass
-            if time.time() - last_save >= 1.5:
+            if time.time() - last_save >= 3.0:
+                try:
+                    _now_tn_p = datetime.now(_tz_tunis)
+                    _hm_p = _now_tn_p.hour * 100 + _now_tn_p.minute
+                    if (_now_tn_p.weekday() < 5) and (830 <= _hm_p <= 1505):
+                        _act_isins = [
+                            k for k, v in marche.items()
+                            if str(v.get('_valGroup') or '') in ('11', '12')
+                            or any(w in str(v.get('Compartiment') or '').lower() for w in ('continu', 'fixing', 'action'))
+                        ][:95]
+                        if _act_isins:
+                            _res_live = page.evaluate("""async ([isins, tok]) => {
+                                const h = {'Authorization': tok};
+                                const out = [];
+                                for (let i = 0; i < isins.length; i += 25) {
+                                    const lot = isins.slice(i, i + 25);
+                                    const part = await Promise.all(lot.map(async (isin) => {
+                                        const rI = await fetch('/mktApi/sbe/intraday/' + isin, {headers: h}).then(r => r.ok ? r.json() : null).catch(() => null);
+                                        return {isin, intraday: rI};
+                                    }));
+                                    out.push(...part);
+                                }
+                                return out;
+                            }""", [_act_isins, bearer_token])
+                            _changed = False
+                            for _item in (_res_live or []):
+                                _isin = _item['isin']
+                                _raw_i = _item.get('intraday')
+                                _t_list = _raw_i if isinstance(_raw_i, list) else (_raw_i.get('ticks') or _raw_i.get('trades') or _raw_i.get('data') or [] if isinstance(_raw_i, dict) else [])
+                                if _t_list:
+                                    _fmt_t = []
+                                    for _idx_t, _xt in enumerate(_t_list, 1):
+                                        if isinstance(_xt, dict):
+                                            _px = float(_xt.get('price') or _xt.get('cours') or _xt.get('lastPrice') or 0)
+                                            _qt = float(_xt.get('qty') or _xt.get('quantity') or _xt.get('qte') or _xt.get('volume') or 0)
+                                            _hr = _heure_bvmt(_xt.get('time') or _xt.get('heure') or _xt.get('execTime'))
+                                            _eid = str(_xt.get('id') or _xt.get('execId') or f"{_isin}_{_idx_t}_{_hr}_{_px}_{_qt}")
+                                            if _px > 0 and _qt > 0:
+                                                _fmt_t.append({'id': _eid, 'heure': _hr, 'qte': _qt, 'prix': _px})
+                                    if _fmt_t and len(_fmt_t) != len(ticks_intraday.get(_isin) or []):
+                                        ticks_intraday[_isin] = _fmt_t
+                                        _changed = True
+                            if _changed:
+                                _tks_nv = {k: v for k, v in ticks_intraday.items() if v}
+                                _mrk_nv = {k: marche[k] for k in _tks_nv if k in marche}
+                                _relayer_tick_direct_frontal("sync_intraday", {"ticks_intraday": _tks_nv, "marche": _mrk_nv})
+                                print(f"[LIVE-FLUX] {_now_tn_p.strftime('%H:%M:%S')} -> {sum(len(v) for v in _tks_nv.values())} ticks ({len(_tks_nv)} valeurs) relayés au Frontal !", flush=True)
+                except Exception as _e_poll:
+                    print(f"[LIVE-POLL-WARN] {_e_poll}", flush=True)
                 sauvegarder_ram_json()
-                publier_heartbeat_flux("FULL_SBE", f"FULL_SBE actif ({len(marche)} valeurs, {sum(len(v) for v in carnets.values())} limites)")
+                publier_heartbeat_flux("FULL_SBE", f"FULL_SBE actif ({len(marche)} valeurs, {sum(len(v) for v in ticks_intraday.values())} ticks)")
                 last_save = time.time()
             _now_dt = datetime.now(_tz_tunis)
             _today_tn_iso = _now_dt.strftime("%Y-%m-%d")
