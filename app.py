@@ -5215,7 +5215,7 @@ def _sauvegarder_wal_vers_dataset_atomique(motif="PERIODIQUE_10MIN"):
             path_in_repo="Historique/bvmt_live.db",
             repo_id="HafDev/ch-wavecandle-data",
             repo_type="dataset",
-            commit_message=f"Snapshot atomique WAL ({motif}) - {datetime.now(timezone(timedelta(hours=1))).strftime('%Y-%m-%d %H:%M:%S')}"
+            commit_message=f"Snapshot atomique WAL ({motif}) - {_ch_dt_mod.datetime.now(_ch_dt_mod.timezone(_ch_dt_mod.timedelta(hours=1))).strftime('%Y-%m-%d %H:%M:%S')}"
         )
         _CH_LAST_DS_BACKUP_TS = time.time()
         print(f"[DATASET-SYNC-OK] Sauvegarde atomique réussie ({motif}) -> HafDev/ch-wavecandle-data", flush=True)
@@ -5228,11 +5228,11 @@ def _sauvegarder_wal_vers_dataset_atomique(motif="PERIODIQUE_10MIN"):
 
 def _worker_sauvegarde_periodique_wal():
     global _CH_LAST_DS_CLOTURE_ISO
-    tz_tn = timezone(timedelta(hours=1))
+    tz_tn = _ch_dt_mod.timezone(_ch_dt_mod.timedelta(hours=1))
     while True:
         time.sleep(30)
         try:
-            now_tn = datetime.now(tz_tn)
+            now_tn = _ch_dt_mod.datetime.now(tz_tn)
             iso_tn = now_tn.strftime("%Y-%m-%d")
             hm_tn = now_tn.hour * 100 + now_tn.minute
             if now_tn.weekday() < 5:
@@ -5261,6 +5261,7 @@ if "_CH_PERIODIC_DS_WORKER_STARTED" not in globals():
     except Exception:
         pass
 
+    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.50-HF (ASGI Direct + WAL Backup 10min/15h01 + RBAC)", flush=True)
     class _ChAsgiDirectRpcMiddleware:
         def __init__(self, inner_app):
             self.inner_app = inner_app

@@ -376,6 +376,7 @@ def wal_sync_carnets_et_ticks(carnets_dict, profondeur_dict, ticks_dict, marche_
 
 
 def main():
+    print("[CH-SERVER-COLLECTOR] Démarrage macsa_flux_live.py v2.50-HFT (Cycle 40ms + 4 Verrous Anti-Perte + Anti-429)", flush=True)
     marche, carnets, profondeur, ticks_intraday, sym_to_isin = {}, {}, {}, {}, {}
     isins_a_rafraichir = set()
     dernier_event_ts = 0.0
