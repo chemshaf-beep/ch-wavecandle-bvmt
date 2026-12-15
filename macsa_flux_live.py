@@ -1012,23 +1012,26 @@ def main():
             _hm_int = _now_dt.hour * 100 + _now_dt.minute
             _jour_ouvre = (_now_dt.weekday() < 5)
             if _jour_ouvre and (_hm_int >= 832) and (_seance_amorcee_iso != _today_tn_iso):
-                try:
-                    print(f"\n[OUVERTURE-08H32] Nouvelle séance BVMT détectée ({_today_tn_iso}) : amorçage total des carnets...")
-                    ticks_intraday.clear()
-                    isins_a_rafraichir.clear()
-                    sync_carnets_actifs()
-                    sauvegarder_ram_json()
-                    _seance_amorcee_iso = _today_tn_iso
-                    _last_carnet_sync = time.time()
-                except Exception:
-                    pass
-            _en_seance = _jour_ouvre and (832 <= _hm_int <= 1435)
-            if _en_seance and (time.time() - _last_carnet_sync >= 180.0):
-                try:
-                    sync_carnets_actifs()
-                except Exception:
-                    pass
+                _seance_amorcee_iso = _today_tn_iso
                 _last_carnet_sync = time.time()
+                print(f"\n[OUVERTURE-08H32] Nouvelle séance BVMT détectée ({_today_tn_iso}) : flux live prioritaire actif (carnets en arrière-plan).", flush=True)
+                def _bg_init_carnets():
+                    try:
+                        isins_a_rafraichir.clear()
+                        sync_carnets_actifs()
+                        sauvegarder_ram_json()
+                    except Exception as _e_init_c:
+                        print(f"[CARNET-BG-WARN] {_e_init_c}", flush=True)
+                threading.Thread(target=_bg_init_carnets, daemon=True).start()
+            _en_seance = _jour_ouvre and (832 <= _hm_int <= 1505)
+            if _en_seance and (time.time() - _last_carnet_sync >= 180.0):
+                _last_carnet_sync = time.time()
+                def _bg_periodic_carnets():
+                    try:
+                        sync_carnets_actifs()
+                    except Exception as _e_per_c:
+                        print(f"[CARNET-BG-WARN] {_e_per_c}", flush=True)
+                threading.Thread(target=_bg_periodic_carnets, daemon=True).start()
             if (not _daemon_mode) and msvcrt and msvcrt.kbhit():
                 ch = msvcrt.getwch()
                 if ch in ("\r", "\n"):
