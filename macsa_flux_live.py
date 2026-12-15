@@ -1046,7 +1046,20 @@ def main():
                                 _qt_op = float(_op_i.get("qte") or 0)
                                 if _qt_op <= 0 or _px_op <= 0:
                                     continue
-                                _sens_op = "ACHAT" if (_a1 and _px_op >= float(_a1.get("prix") or 0)) else ("VENTE" if (_b1 and _px_op <= float(_b1.get("prix") or 0)) else "COTATION")
+                                _prev_px_s = globals().setdefault("_CH_LAST_PX_ISIN", {}).get(_is_d, _px_op)
+                                _prev_sens_s = globals().setdefault("_CH_LAST_SENS_ISIN", {}).get(_is_d, "ACHAT")
+                                if _a1 and _px_op >= float(_a1.get("prix") or 0):
+                                    _sens_op = "ACHAT"
+                                elif _b1 and _px_op <= float(_b1.get("prix") or 0):
+                                    _sens_op = "VENTE"
+                                elif _px_op > _prev_px_s:
+                                    _sens_op = "ACHAT"
+                                elif _px_op < _prev_px_s:
+                                    _sens_op = "VENTE"
+                                else:
+                                    _sens_op = _prev_sens_s
+                                globals()["_CH_LAST_PX_ISIN"][_is_d] = _px_op
+                                globals()["_CH_LAST_SENS_ISIN"][_is_d] = _sens_op
                                 _nat_op = "BALAYAGE_LIMITES" if ((_a1 and _sens_op == "ACHAT" and _qt_op > float(_a1.get("qte") or 0)) or (_b1 and _sens_op == "VENTE" and _qt_op > float(_b1.get("qte") or 0))) else "ORDRE_DIRECT"
                                 print(f"[OP-EFFECTUEE {_op_i.get('heure','')}] {_nom_d} | {_sens_op} ({_nat_op}) | Qté={_qt_op:g} @ {_px_op} TND | {_car_str} (Total={_tot_tks_m})", flush=True)
                 else:
