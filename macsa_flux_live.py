@@ -189,7 +189,25 @@ def _mac_frontal_loop():
         finally:
             _MAC_FRONTAL_Q.task_done()
 
+_CH_RETRY_QUEUE = []
+
+def _vider_file_reessai_frontal():
+    if not _CH_RETRY_QUEUE:
+        return
+    restants = []
+    for ev_t, pl_t in list(_CH_RETRY_QUEUE):
+        if not _envoyer_unitaire_frontal(ev_t, pl_t):
+            restants.append((ev_t, pl_t))
+    _CH_RETRY_QUEUE[:] = restants[-50:]
+
 def _relayer_tick_direct_frontal(event_type, payload):
+    _vider_file_reessai_frontal()
+    if not _envoyer_unitaire_frontal(event_type, payload):
+        _CH_RETRY_QUEUE.append((event_type, payload))
+        if len(_CH_RETRY_QUEUE) > 50:
+            del _CH_RETRY_QUEUE[:-50]
+
+def _envoyer_unitaire_frontal(event_type, payload):
     global _MAC_FRONTAL_ON
     f_url = (os.environ.get("CH_FRONTAL_URL") or "").strip()
     f_tok = (os.environ.get("CH_INGEST_TOKEN") or "").strip()
@@ -929,7 +947,9 @@ def main():
                                 'prix': x.get('price', 0)
                             })
                     if lims_out:
-                        carnets[isin] = lims_out
+                        if isin in carnets and carnets[isin]:
+                        globals().setdefault("prev_carnets", {})[isin] = list(carnets[isin])
+                    carnets[isin] = lims_out
 
                     ords_out = []
                     d_items = raw_d.get('limits', []) if isinstance(raw_d, dict) else (raw_d if isinstance(raw_d, list) else [])
@@ -969,27 +989,36 @@ def main():
                 _tot_tks_m = sum(len(v) for v in _tks_non_vides.values())
                 _prev_tot_m = globals().get("_CH_PREV_TOT_TKS_MON", -1)
                 _hr_now_m = datetime.now().strftime("%H:%M:%S")
+                _prev_c_map = globals().get("prev_carnets") or {}
                 if _prev_tot_m == -1:
                     globals()["_CH_PREV_TOT_TKS_MON"] = _tot_tks_m
                     for _is_0, _tl_0 in _tks_non_vides.items():
                         globals().setdefault("_CH_PREV_CNT_ISIN", {})[_is_0] = len(_tl_0)
-                    print(f"[INIT-OK] Amorçage : {_tot_tks_m} ticks sur {len(_tks_non_vides)} valeurs.", flush=True)
+                    print(f"[INIT-OK] Amorçage : {_tot_tks_m} ticks sur {len(_tks_non_vides)} valeurs | 4 verrous anti-perte actifs.", flush=True)
                 elif _tot_tks_m > _prev_tot_m:
                     globals()["_CH_PREV_TOT_TKS_MON"] = _tot_tks_m
                     for _is_d, _tl_d in _tks_non_vides.items():
                         _old_cnt = globals().setdefault("_CH_PREV_CNT_ISIN", {}).get(_is_d, 0)
                         if len(_tl_d) > _old_cnt:
+                            _nouvelles_ops = _tl_d[_old_cnt:]
                             globals()["_CH_PREV_CNT_ISIN"][_is_d] = len(_tl_d)
-                            _last_op = _tl_d[-1]
                             _m_d = marche.get(_is_d) or {}
                             _nom_d = str(_m_d.get("Libelle") or _m_d.get("Valeur") or _is_d).strip()
-                            _c_d = carnets.get(_is_d) or []
-                            _b1 = next((x for x in _c_d if x.get("sens") == "A"), None)
-                            _a1 = next((x for x in _c_d if x.get("sens") == "V"), None)
-                            _car_str = f"Bid {_b1['prix']}x{_b1['qte']}" if _b1 else "Bid -"
-                            _car_str += f" | Ask {_a1['prix']}x{_a1['qte']}" if _a1 else " | Ask -"
-                            print(f"\n[OP-EFFECTUEE {_last_op.get('heure','')}] {_nom_d} | Qté={_last_op.get('qte',0)} @ {_last_op.get('prix',0)} TND | {_car_str} (Total={_tot_tks_m})", flush=True)
-
+                            _c_t1 = _prev_c_map.get(_is_d) or carnets.get(_is_d) or []
+                            _b1 = next((x for x in _c_t1 if x.get("sens") == "A"), None)
+                            _a1 = next((x for x in _c_t1 if x.get("sens") == "V"), None)
+                            _car_str = f"Bid(t-1) {_b1['prix']}x{_b1['qte']}" if _b1 else "Bid -"
+                            _car_str += f" | Ask(t-1) {_a1['prix']}x{_a1['qte']}" if _a1 else " | Ask -"
+                            for _op_i in _nouvelles_ops:
+                                _px_op = float(_op_i.get("prix") or 0)
+                                _qt_op = float(_op_i.get("qte") or 0)
+                                _sens_op = "ACHAT" if (_a1 and _px_op >= float(_a1.get("prix") or 0)) else ("VENTE" if (_b1 and _px_op <= float(_b1.get("prix") or 0)) else "COTATION")
+                                _nat_op = "BALAYAGE_LIMITES" if ((_a1 and _sens_op == "ACHAT" and _qt_op > float(_a1.get("qte") or 0)) or (_b1 and _sens_op == "VENTE" and _qt_op > float(_b1.get("qte") or 0))) else "ORDRE_DIRECT"
+                                print(f"[OP-EFFECTUEE {_op_i.get('heure','')}] {_nom_d} | {_sens_op} ({_nat_op}) | Qté={_qt_op:g} @ {_px_op} TND | {_car_str} (Total={_tot_tks_m})", flush=True)
+                elif (time.time() - globals().get("_CH_LAST_VEILLE_TS", 0)) >= 60.0:
+                    globals()["_CH_LAST_VEILLE_TS"] = time.time()
+                    _q_retry = len(_CH_RETRY_QUEUE)
+                    print(f"[VEILLE {_hr_now_m}] Ticks : {_tot_tks_m} ({len(_tks_non_vides)} val) | Carnets : {sum(len(v) for v in carnets.values())} lim | RetryQ={_q_retry}", flush=True)
             except Exception as _e_rel0:
                 print(f"[LIVE-PUSH-ERR] {_e_rel0}", flush=True)
             if isins_cibles is None:
@@ -1048,8 +1077,17 @@ def main():
                 except Exception as _e_init_c:
                     print(f"[CARNET-INIT-WARN] {_e_init_c}", flush=True)
             _en_seance = _jour_ouvre and (832 <= _hm_int <= 1505)
-            if _en_seance and (time.time() - _last_carnet_sync >= 2.0):
+            if _en_seance and (time.time() - dernier_event_ts >= 75.0) and (time.time() - globals().get('_CH_LAST_WS_RELOAD', 0) >= 180.0):
+                globals()['_CH_LAST_WS_RELOAD'] = time.time()
+                dernier_event_ts = time.time()
+                print(f"[WATCHDOG-WS {datetime.now().strftime('%H:%M:%S')}] Silence WebSocket > 75s : reconnexion automatique MAC SA...", flush=True)
+                try:
+                    page.reload(wait_until="domcontentloaded", timeout=15000)
+                except Exception:
+                    pass
+            if _en_seance and (time.time() - _last_carnet_sync >= 0.5):
                 _last_carnet_sync = time.time()
+                _vider_file_reessai_frontal()
                 try:
                     _act_c = [
                         k for k, v in marche.items()
@@ -1058,8 +1096,8 @@ def main():
                     ][:77]
                     if _act_c:
                         _idx_c = globals().get('_CH_CARNET_SLICE_IDX', 0)
-                        _micro_lot = _act_c[_idx_c:_idx_c + 10]
-                        globals()['_CH_CARNET_SLICE_IDX'] = (_idx_c + 10) if (_idx_c + 10) < len(_act_c) else 0
+                        _micro_lot = _act_c[_idx_c:_idx_c + 20]
+                        globals()['_CH_CARNET_SLICE_IDX'] = (_idx_c + 20) if (_idx_c + 20) < len(_act_c) else 0
                         if _micro_lot:
                             sync_carnets_actifs(isins_cibles=_micro_lot)
                 except Exception as _e_per_c:
