@@ -5244,6 +5244,10 @@ def _sauvegarder_wal_vers_dataset_atomique(motif="PERIODIQUE_10MIN"):
         print(f"[DATASET-SYNC-WARN] ({motif}) : {_ex_ds}", flush=True)
         return False
     finally:
+        try:
+            if os.path.exists('/tmp/bvmt_live_snapshot_upload.db'): os.remove('/tmp/bvmt_live_snapshot_upload.db')
+        except Exception:
+            pass
         _CH_DS_SYNC_LOCK.release()
 
 def _worker_sauvegarde_periodique_wal():
@@ -5276,12 +5280,9 @@ if "_CH_PERIODIC_DS_WORKER_STARTED" not in globals():
     globals()["_CH_PERIODIC_DS_WORKER_STARTED"] = True
     _ch_thr.Thread(target=_worker_sauvegarde_periodique_wal, daemon=True).start()
     _ch_atexit.register(_on_container_shutdown)
-    try:
-        _ch_signal.signal(_ch_signal.SIGTERM, _on_container_shutdown)
-    except Exception:
-        pass
+    pass
 
-    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.55-HF (ASGI Direct + WAL Backup 10min/15h01 + RBAC)", flush=True)
+    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.56-HF (ASGI Direct + WAL Backup 10min/15h01 + RBAC)", flush=True)
     class _ChAsgiDirectRpcMiddleware:
         def __init__(self, inner_app):
             self.inner_app = inner_app
