@@ -5179,6 +5179,7 @@ if __name__ == "__main__":
     _CH_FAST_SSE_STORE = {}
 
 # === MOTEUR DE SAUVEGARDE PÉRIODIQUE ATOMIQUE (10 MIN EN SÉANCE + CLÔTURE 15H01 + SIGTERM) ===
+import datetime as _ch_dt_mod
 import atexit as _ch_atexit
 import signal as _ch_signal
 import sqlite3 as _ch_sq3
@@ -5261,7 +5262,7 @@ if "_CH_PERIODIC_DS_WORKER_STARTED" not in globals():
     except Exception:
         pass
 
-    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.50-HF (ASGI Direct + WAL Backup 10min/15h01 + RBAC)", flush=True)
+    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.51-HF (ASGI Direct + WAL Backup 10min/15h01 + RBAC)", flush=True)
     class _ChAsgiDirectRpcMiddleware:
         def __init__(self, inner_app):
             self.inner_app = inner_app
