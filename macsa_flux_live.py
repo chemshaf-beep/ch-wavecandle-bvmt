@@ -1014,24 +1014,20 @@ def main():
             if _jour_ouvre and (_hm_int >= 832) and (_seance_amorcee_iso != _today_tn_iso):
                 _seance_amorcee_iso = _today_tn_iso
                 _last_carnet_sync = time.time()
-                print(f"\n[OUVERTURE-08H32] Nouvelle séance BVMT détectée ({_today_tn_iso}) : flux live prioritaire actif (carnets en arrière-plan).", flush=True)
-                def _bg_init_carnets():
-                    try:
-                        isins_a_rafraichir.clear()
-                        sync_carnets_actifs()
-                        sauvegarder_ram_json()
-                    except Exception as _e_init_c:
-                        print(f"[CARNET-BG-WARN] {_e_init_c}", flush=True)
-                threading.Thread(target=_bg_init_carnets, daemon=True).start()
+                print(f"\n[OUVERTURE-08H32] Séance BVMT active ({_today_tn_iso}) : flux live prioritaire démarré.", flush=True)
+                try:
+                    isins_a_rafraichir.clear()
+                    sync_carnets_actifs()
+                    sauvegarder_ram_json()
+                except Exception as _e_init_c:
+                    print(f"[CARNET-INIT-WARN] {_e_init_c}", flush=True)
             _en_seance = _jour_ouvre and (832 <= _hm_int <= 1505)
-            if _en_seance and (time.time() - _last_carnet_sync >= 180.0):
+            if _en_seance and (time.time() - _last_carnet_sync >= 300.0):
                 _last_carnet_sync = time.time()
-                def _bg_periodic_carnets():
-                    try:
-                        sync_carnets_actifs()
-                    except Exception as _e_per_c:
-                        print(f"[CARNET-BG-WARN] {_e_per_c}", flush=True)
-                threading.Thread(target=_bg_periodic_carnets, daemon=True).start()
+                try:
+                    sync_carnets_actifs()
+                except Exception as _e_per_c:
+                    print(f"[CARNET-PERIOD-WARN] {_e_per_c}", flush=True)
             if (not _daemon_mode) and msvcrt and msvcrt.kbhit():
                 ch = msvcrt.getwch()
                 if ch in ("\r", "\n"):
