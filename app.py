@@ -5177,6 +5177,90 @@ if __name__ == "__main__":
     except Exception as _e_fa_ing:
         print(f"[WARN-INGEST-MOUNT] {_e_fa_ing}", flush=True)
     _CH_FAST_SSE_STORE = {}
+
+# === MOTEUR DE SAUVEGARDE PÉRIODIQUE ATOMIQUE (10 MIN EN SÉANCE + CLÔTURE 15H01 + SIGTERM) ===
+import atexit as _ch_atexit
+import signal as _ch_signal
+import sqlite3 as _ch_sq3
+import threading as _ch_thr
+
+_CH_DS_SYNC_LOCK = _ch_thr.Lock()
+_CH_LAST_DS_BACKUP_TS = 0.0
+_CH_LAST_DS_CLOTURE_ISO = ""
+
+def _sauvegarder_wal_vers_dataset_atomique(motif="PERIODIQUE_10MIN"):
+    global _CH_LAST_DS_BACKUP_TS
+    if not _CH_DS_SYNC_LOCK.acquire(blocking=False):
+        return False
+    try:
+        hf_tok = os.environ.get("HF_TOKEN") or os.environ.get("HUGGINGFACE_HUB_TOKEN") or ""
+        if not hf_tok or not os.path.exists(SQLITE_WAL_PATH):
+            return False
+        tmp_snap = "/tmp/bvmt_live_snapshot_upload.db"
+        if os.path.exists(tmp_snap):
+            try:
+                os.remove(tmp_snap)
+            except Exception:
+                pass
+        src_c = _ch_sq3.connect(SQLITE_WAL_PATH, timeout=15)
+        dst_c = _ch_sq3.connect(tmp_snap)
+        with dst_c:
+            src_c.backup(dst_c)
+        dst_c.close()
+        src_c.close()
+        from huggingface_hub import HfApi
+        api = HfApi(token=hf_tok)
+        api.upload_file(
+            path_or_fileobj=tmp_snap,
+            path_in_repo="Historique/bvmt_live.db",
+            repo_id="HafDev/ch-wavecandle-data",
+            repo_type="dataset",
+            commit_message=f"Snapshot atomique WAL ({motif}) - {datetime.now(timezone(timedelta(hours=1))).strftime('%Y-%m-%d %H:%M:%S')}"
+        )
+        _CH_LAST_DS_BACKUP_TS = time.time()
+        print(f"[DATASET-SYNC-OK] Sauvegarde atomique réussie ({motif}) -> HafDev/ch-wavecandle-data", flush=True)
+        return True
+    except Exception as _ex_ds:
+        print(f"[DATASET-SYNC-WARN] ({motif}) : {_ex_ds}", flush=True)
+        return False
+    finally:
+        _CH_DS_SYNC_LOCK.release()
+
+def _worker_sauvegarde_periodique_wal():
+    global _CH_LAST_DS_CLOTURE_ISO
+    tz_tn = timezone(timedelta(hours=1))
+    while True:
+        time.sleep(30)
+        try:
+            now_tn = datetime.now(tz_tn)
+            iso_tn = now_tn.strftime("%Y-%m-%d")
+            hm_tn = now_tn.hour * 100 + now_tn.minute
+            if now_tn.weekday() < 5:
+                # 1. Cloture officielle >= 15h01 (1 fois par jour)
+                if hm_tn >= 1501 and _CH_LAST_DS_CLOTURE_ISO != iso_tn:
+                    if _sauvegarder_wal_vers_dataset_atomique(f"CLOTURE_15H01_{iso_tn}"):
+                        _CH_LAST_DS_CLOTURE_ISO = iso_tn
+                # 2. Sauvegarde periodique de securite toutes les 10 minutes pendant la seance (08h32 -> 15h00)
+                elif 832 <= hm_tn <= 1500 and (time.time() - _CH_LAST_DS_BACKUP_TS >= 600.0):
+                    _sauvegarder_wal_vers_dataset_atomique(f"SEANCE_10MIN_{iso_tn}")
+        except Exception:
+            pass
+
+def _on_container_shutdown(*args):
+    try:
+        _sauvegarder_wal_vers_dataset_atomique("ARRET_CONTENEUR_SIGTERM")
+    except Exception:
+        pass
+
+if "_CH_PERIODIC_DS_WORKER_STARTED" not in globals():
+    globals()["_CH_PERIODIC_DS_WORKER_STARTED"] = True
+    _ch_thr.Thread(target=_worker_sauvegarde_periodique_wal, daemon=True).start()
+    _ch_atexit.register(_on_container_shutdown)
+    try:
+        _ch_signal.signal(_ch_signal.SIGTERM, _on_container_shutdown)
+    except Exception:
+        pass
+
     class _ChAsgiDirectRpcMiddleware:
         def __init__(self, inner_app):
             self.inner_app = inner_app
