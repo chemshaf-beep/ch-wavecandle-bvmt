@@ -1015,10 +1015,13 @@ def main():
                                 _sens_op = "ACHAT" if (_a1 and _px_op >= float(_a1.get("prix") or 0)) else ("VENTE" if (_b1 and _px_op <= float(_b1.get("prix") or 0)) else "COTATION")
                                 _nat_op = "BALAYAGE_LIMITES" if ((_a1 and _sens_op == "ACHAT" and _qt_op > float(_a1.get("qte") or 0)) or (_b1 and _sens_op == "VENTE" and _qt_op > float(_b1.get("qte") or 0))) else "ORDRE_DIRECT"
                                 print(f"[OP-EFFECTUEE {_op_i.get('heure','')}] {_nom_d} | {_sens_op} ({_nat_op}) | Qté={_qt_op:g} @ {_px_op} TND | {_car_str} (Total={_tot_tks_m})", flush=True)
-                elif (time.time() - globals().get("_CH_LAST_VEILLE_TS", 0)) >= 60.0:
-                    globals()["_CH_LAST_VEILLE_TS"] = time.time()
-                    _q_retry = len(_CH_RETRY_QUEUE)
-                    print(f"[VEILLE {_hr_now_m}] Ticks : {_tot_tks_m} ({len(_tks_non_vides)} val) | Carnets : {sum(len(v) for v in carnets.values())} lim | RetryQ={_q_retry}", flush=True)
+                else:
+                    _msg_v = f"[VEILLE {_hr_now_m}] Ticks : {_tot_tks_m} ({len(_tks_non_vides)} val) | Carnets : {sum(len(v) for v in carnets.values())} lim"
+                    if getattr(sys.stdout, "isatty", lambda: False)():
+                        print(f"\r{_msg_v}   ", end="", flush=True)
+                    elif (time.time() - globals().get("_CH_LAST_VEILLE_TS", 0)) >= 5.0:
+                        globals()["_CH_LAST_VEILLE_TS"] = time.time()
+                        publier_heartbeat_flux("FULL_SBE", _msg_v)
             except Exception as _e_rel0:
                 print(f"[LIVE-PUSH-ERR] {_e_rel0}", flush=True)
             if isins_cibles is None:
