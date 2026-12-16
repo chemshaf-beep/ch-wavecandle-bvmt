@@ -5233,7 +5233,7 @@ if __name__ == "__main__":
     def _get_wal_master_path():
         return globals().get("_WAL_DB_PATH") or globals().get("WAL_DB_PATH") or "Historique/bvmt_live.db"
 
-    def _enregistrer_lifecycle_serveur(serveur_id="FRONTAL", version_moteur="v2.73-HF", boot_id="", heure_dem="", statut_int="", nb_ticks=0, nb_val=0, detail=""):
+    def _enregistrer_lifecycle_serveur(serveur_id="FRONTAL", version_moteur="v2.74-HF", boot_id="", heure_dem="", statut_int="", nb_ticks=0, nb_val=0, detail=""):
         try:
             db_p = _get_wal_master_path()
             if not os.path.exists(db_p):
@@ -5393,7 +5393,7 @@ if __name__ == "__main__":
 
     _CH_LAST_DS_BACKUP_TS = 0.0
     _CH_LAST_DS_CLOTURE_ISO = ""
-    _CH_SERVER_VERSION = "v2.73-HF"
+    _CH_SERVER_VERSION = "v2.74-HF"
     _CH_SERVER_BOOT_DT = _ch_dt_mod.datetime.now(_ch_dt_mod.timezone(_ch_dt_mod.timedelta(hours=1)))
     _CH_SERVER_BOOT_ID = f"FRONTAL_{_CH_SERVER_BOOT_DT.strftime('%Y%m%d_%H%M%S')}_{_ch_uuid.uuid4().hex[:6]}"
     def _worker_sauvegarde_periodique_wal():
@@ -5434,7 +5434,7 @@ if __name__ == "__main__":
     _ch_thr.Thread(target=_worker_sauvegarde_periodique_wal, daemon=True).start()
     pass
 
-    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.73-HF (ASGI Direct + WAL Backup 5min/15h01 + Lifecycle + RBAC)", flush=True)
+    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.74-HF (ASGI Direct + WAL Backup 5min/15h01 + Lifecycle + RBAC)", flush=True)
     class _ChAsgiDirectRpcMiddleware:
         def __init__(self, inner_app):
             self.inner_app = inner_app

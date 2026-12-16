@@ -15589,6 +15589,7 @@ window.addEventListener("load", () => {
 </head><body style="margin:0;">${guideBodyHtml}
 
 
+<span id="chVersionBadgeTop" style="display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:6px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.45);color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;letter-spacing:0.4px;margin-left:6px;" title="Version Station CH-WaveCandle">v2.74-HF</span><select id="chTopEngineQuickSel" title="Basculer entre Pre-Baked GPU (Float64Array) et Standard (ECharts)" onchange="if(typeof basculerMoteurGraphique==='function')basculerMoteurGraphique(this.value);" style="margin-left:6px;padding:3px 7px;border-radius:6px;background:#0f172a;color:#38bdf8;border:1px solid rgba(56,189,248,0.45);font-size:11px;font-weight:700;cursor:pointer;"><option value="prebaked">⚡ Pre-Baked GPU</option><option value="echarts">📊 Standard ECharts</option></select>
 </body></html>`);
               pop.document.close();
               setTimeout(() => { try { pop.focus(); } catch(_){} }, 500);
@@ -23241,6 +23242,7 @@ let _lastBougiesRaw = [];
 
   async function basculerMoteurGraphique(mode) {
     window.__CH_ACTIVE_ENGINE = (mode === "prebaked") ? "prebaked" : "echarts";
+    const _qTop = document.getElementById("chTopEngineQuickSel"); if (_qTop) _qTop.value = window.__CH_ACTIVE_ENGINE;
     localStorage.setItem(ENGINE_KEY, window.__CH_ACTIVE_ENGINE);
     const st = ensureMainPreBakedStage();
     const sel = document.getElementById("chSelectGraphEngine");
