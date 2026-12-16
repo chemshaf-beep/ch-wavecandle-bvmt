@@ -5233,7 +5233,7 @@ if __name__ == "__main__":
     def _get_wal_master_path():
         return globals().get("_WAL_DB_PATH") or globals().get("WAL_DB_PATH") or "Historique/bvmt_live.db"
 
-    def _enregistrer_lifecycle_serveur(serveur_id="FRONTAL", version_moteur="v2.69-HF", boot_id="", heure_dem="", statut_int="", nb_ticks=0, nb_val=0, detail=""):
+    def _enregistrer_lifecycle_serveur(serveur_id="FRONTAL", version_moteur="v2.70-HF", boot_id="", heure_dem="", statut_int="", nb_ticks=0, nb_val=0, detail=""):
         try:
             db_p = _get_wal_master_path()
             if not os.path.exists(db_p):
@@ -5391,7 +5391,7 @@ if __name__ == "__main__":
                 pass
             _CH_DS_SYNC_LOCK.release()
 
-    _CH_SERVER_VERSION = "v2.69-HF"
+    _CH_SERVER_VERSION = "v2.70-HF"
     _CH_SERVER_BOOT_DT = _ch_dt_mod.datetime.now(_ch_dt_mod.timezone(_ch_dt_mod.timedelta(hours=1)))
     _CH_SERVER_BOOT_ID = f"FRONTAL_{_CH_SERVER_BOOT_DT.strftime('%Y%m%d_%H%M%S')}_{_ch_uuid.uuid4().hex[:6]}"
     def _worker_sauvegarde_periodique_wal():
@@ -5419,7 +5419,7 @@ if __name__ == "__main__":
     _ch_thr.Thread(target=_worker_sauvegarde_periodique_wal, daemon=True).start()
     pass
 
-    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.69-HF (ASGI Direct + WAL Backup 5min/15h01 + Lifecycle + RBAC)", flush=True)
+    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.70-HF (ASGI Direct + WAL Backup 5min/15h01 + Lifecycle + RBAC)", flush=True)
 # === BLOC A : HYDRATATION DATASET MAITRE + LIFECYCLE AUDIT + CONSOLIDATION MULTI-UT/CAMEMBERT ===
 import datetime as _ch_dt_mod
 import sqlite3 as _ch_sq3
@@ -5431,7 +5431,7 @@ _CH_LAST_DS_BACKUP_TS = 0.0
 _CH_LAST_DS_CLOTURE_ISO = ""
 _CH_SERVER_BOOT_DT = _ch_dt_mod.datetime.now(_ch_dt_mod.timezone(_ch_dt_mod.timedelta(hours=1)))
 _CH_SERVER_BOOT_ID = f"FRONTAL_{_CH_SERVER_BOOT_DT.strftime('%Y%m%d_%H%M%S')}_{_ch_uuid.uuid4().hex[:6]}"
-_CH_SERVER_VERSION = "v2.69-HF"
+_CH_SERVER_VERSION = "v2.70-HF"
 
 def _get_wal_master_path():
     return globals().get("_WAL_DB_PATH") or globals().get("WAL_DB_PATH") or "Historique/bvmt_live.db"
@@ -5441,6 +5441,7 @@ def _hydrater_wal_depuis_dataset_maitre():
         hf_tok = os.environ.get("HF_TOKEN") or os.environ.get("HUGGINGFACE_HUB_TOKEN") or ""
         if not hf_tok:
             return
+        import shutil as _sh_hy
         from huggingface_hub import hf_hub_download
         _db_dest = _get_wal_master_path()
         os.makedirs(os.path.dirname(_db_dest) or "Historique", exist_ok=True)
@@ -5451,13 +5452,13 @@ def _hydrater_wal_depuis_dataset_maitre():
             token=hf_tok,
             force_download=True
         )
-        shutil.copy2(dl_p, _db_dest)
+        _sh_hy.copy2(dl_p, _db_dest)
         print(f"[DATASET-BOOT-SYNC] Base maître hydratée depuis HafDev/ch-wavecandle-data -> {_db_dest} ({round(os.path.getsize(_db_dest)/(1024*1024), 2)} Mo)", flush=True)
     except Exception as _ex_hy:
         print(f"[DATASET-BOOT-WARN] {_ex_hy}", flush=True)
 
 
-def _enregistrer_lifecycle_serveur(serveur_id="FRONTAL", version_moteur="v2.69-HF", boot_id="", heure_dem="", statut_int="", nb_ticks=0, nb_val=0, detail=""):
+def _enregistrer_lifecycle_serveur(serveur_id="FRONTAL", version_moteur="v2.70-HF", boot_id="", heure_dem="", statut_int="", nb_ticks=0, nb_val=0, detail=""):
     try:
         db_p = _get_wal_master_path()
         if not os.path.exists(db_p):
