@@ -5233,7 +5233,7 @@ if __name__ == "__main__":
     def _get_wal_master_path():
         return globals().get("_WAL_DB_PATH") or globals().get("WAL_DB_PATH") or "Historique/bvmt_live.db"
 
-    def _enregistrer_lifecycle_serveur(serveur_id="FRONTAL", version_moteur="v2.68-HF", boot_id="", heure_dem="", statut_int="", nb_ticks=0, nb_val=0, detail=""):
+    def _enregistrer_lifecycle_serveur(serveur_id="FRONTAL", version_moteur="v2.69-HF", boot_id="", heure_dem="", statut_int="", nb_ticks=0, nb_val=0, detail=""):
         try:
             db_p = _get_wal_master_path()
             if not os.path.exists(db_p):
@@ -5391,10 +5391,11 @@ if __name__ == "__main__":
                 pass
             _CH_DS_SYNC_LOCK.release()
 
-    _CH_SERVER_VERSION = "v2.68-HF"
+    _CH_SERVER_VERSION = "v2.69-HF"
     _CH_SERVER_BOOT_DT = _ch_dt_mod.datetime.now(_ch_dt_mod.timezone(_ch_dt_mod.timedelta(hours=1)))
     _CH_SERVER_BOOT_ID = f"FRONTAL_{_CH_SERVER_BOOT_DT.strftime('%Y%m%d_%H%M%S')}_{_ch_uuid.uuid4().hex[:6]}"
     def _worker_sauvegarde_periodique_wal():
+        _hydrater_wal_depuis_dataset_maitre()
         global _CH_LAST_DS_CLOTURE_ISO
         tz_tn = _ch_dt_mod.timezone(_ch_dt_mod.timedelta(hours=1))
         hm_boot = _CH_SERVER_BOOT_DT.hour * 100 + _CH_SERVER_BOOT_DT.minute
@@ -5418,7 +5419,7 @@ if __name__ == "__main__":
     _ch_thr.Thread(target=_worker_sauvegarde_periodique_wal, daemon=True).start()
     pass
 
-    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.68-HF (ASGI Direct + WAL Backup 5min/15h01 + Lifecycle + RBAC)", flush=True)
+    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.69-HF (ASGI Direct + WAL Backup 5min/15h01 + Lifecycle + RBAC)", flush=True)
 # === BLOC A : HYDRATATION DATASET MAITRE + LIFECYCLE AUDIT + CONSOLIDATION MULTI-UT/CAMEMBERT ===
 import datetime as _ch_dt_mod
 import sqlite3 as _ch_sq3
@@ -5430,7 +5431,7 @@ _CH_LAST_DS_BACKUP_TS = 0.0
 _CH_LAST_DS_CLOTURE_ISO = ""
 _CH_SERVER_BOOT_DT = _ch_dt_mod.datetime.now(_ch_dt_mod.timezone(_ch_dt_mod.timedelta(hours=1)))
 _CH_SERVER_BOOT_ID = f"FRONTAL_{_CH_SERVER_BOOT_DT.strftime('%Y%m%d_%H%M%S')}_{_ch_uuid.uuid4().hex[:6]}"
-_CH_SERVER_VERSION = "v2.68-HF"
+_CH_SERVER_VERSION = "v2.69-HF"
 
 def _get_wal_master_path():
     return globals().get("_WAL_DB_PATH") or globals().get("WAL_DB_PATH") or "Historique/bvmt_live.db"
@@ -5455,9 +5456,8 @@ def _hydrater_wal_depuis_dataset_maitre():
     except Exception as _ex_hy:
         print(f"[DATASET-BOOT-WARN] {_ex_hy}", flush=True)
 
-_hydrater_wal_depuis_dataset_maitre()
 
-def _enregistrer_lifecycle_serveur(serveur_id="FRONTAL", version_moteur="v2.68-HF", boot_id="", heure_dem="", statut_int="", nb_ticks=0, nb_val=0, detail=""):
+def _enregistrer_lifecycle_serveur(serveur_id="FRONTAL", version_moteur="v2.69-HF", boot_id="", heure_dem="", statut_int="", nb_ticks=0, nb_val=0, detail=""):
     try:
         db_p = _get_wal_master_path()
         if not os.path.exists(db_p):
