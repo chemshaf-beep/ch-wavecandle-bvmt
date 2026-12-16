@@ -4232,10 +4232,40 @@ def _wal_ticks_seance_hf(valeur: str, seance_iso: str = ""):
         iso_q = (rm[0] if rm and rm[0] else "")
     rows_out = []
     if iso_q:
-        rows_out = [list(r) for r in cur.execute(
-            "SELECT heure, cours, delta_qte, nature_operation, alerte_volatilis, statut, qte_seance FROM ticks_live WHERE UPPER(valeur)=? AND seance_iso=? AND cours > 0 ORDER BY idx ASC",
-            (val_q, iso_q)
-        ).fetchall()]
+        full_rows = cur.execute("""
+            SELECT valeur, heure, COALESCE(NULLIF(heure_python,''), heure), COALESCE(NULLIF(statut,''), 'ACHAT'),
+                   COALESCE(delta_qte, 0), COALESCE(cours, 0), COALESCE(phase_reglementaire, 'Seance ordinaire'),
+                   COALESCE(alerte_volatilis, 'CONTINUATION'), COALESCE(alerte_seuil, 'Normal'),
+                   COALESCE(graph_flash, 'AAAAAH'), COALESCE(t0_cmp, cours), COALESCE(t0_etat, 'OUVERT'),
+                   COALESCE(t0_qt_a, 10), COALESCE(t0_achat, cours), COALESCE(t0_vente, cours), COALESCE(t0_qt_v, 10),
+                   COALESCE(t0_cloture, cloture_veille), COALESCE(t0_cto, 0), COALESCE(t0_vto, 0),
+                   COALESCE(t0_ouverture, ouverture), COALESCE(t0_dernier, cours), COALESCE(t0_var, variation),
+                   COALESCE(t0_cmp_brut, cours), COALESCE(t0_qte_seance, qte_seance), COALESCE(t0_volume_seance, capitaux),
+                   COALESCE(NULLIF(t0_heure_marche,''), heure), COALESCE(t1_etat, '5'), COALESCE(t1_qt_a, 10),
+                   COALESCE(t1_achat, cours), COALESCE(t1_vente, cours), COALESCE(t1_qt_v, 10),
+                   COALESCE(t1_cloture, cloture_veille), COALESCE(t1_cto, 0), COALESCE(t1_vto, 0),
+                   COALESCE(t1_ouverture, ouverture), COALESCE(t1_dernier, cours), COALESCE(t1_var, variation),
+                   COALESCE(t1_cmp, cours), COALESCE(t1_qte_seance, qte_seance), COALESCE(t1_volume_seance, capitaux),
+                   COALESCE(NULLIF(date_seance_fr,''), ?)
+            FROM ticks_live
+            WHERE UPPER(valeur)=? AND seance_iso=? AND cours > 0
+            ORDER BY idx ASC, heure ASC, rowid ASC
+        """, (f"{iso_q[8:10]}/{iso_q[5:7]}/{iso_q[0:4]}" if len(iso_q)>=10 else "", val_q, iso_q)).fetchall()
+        rows_out = []
+        csv_42_lines = []
+        for fr in full_rows:
+            dq_v = float(fr[4] or 0)
+            px_v = float(fr[5] or 0)
+            dvol_v = round(dq_v * px_v, 3)
+            rows_out.append([fr[1], px_v, dq_v, fr[3], fr[7], fr[3], fr[23]])
+            c42 = [
+                fr[0], fr[1], fr[2], fr[3],
+                int(dq_v) if dq_v.is_integer() else dq_v, px_v, dvol_v,
+                fr[6], fr[7], fr[8], fr[9],
+                fr[10], fr[11], fr[12], fr[13], fr[14], fr[15], fr[16], fr[17], fr[18], fr[19], fr[20], fr[21], fr[22], fr[23], fr[24], fr[25],
+                fr[26], fr[27], fr[28], fr[29], fr[30], fr[31], fr[32], fr[33], fr[34], fr[35], fr[36], fr[37], fr[38], fr[39], fr[40]
+            ]
+            csv_42_lines.append(";".join(str(x if x is not None else "") for x in c42))
     vagues_precalc = []
     camembert_precalc = None
     if iso_q:
@@ -4282,7 +4312,8 @@ def _wal_ticks_seance_hf(valeur: str, seance_iso: str = ""):
         "seance_iso": iso_q,
         "ticks": rows_out,
         "vagues_precalc": vagues_precalc,
-        "camembert_precalc": camembert_precalc
+        "camembert_precalc": camembert_precalc,
+        "csv_42": csv_42_lines
     }
 
 def _wal_synthese_all_hf(ticker: str = ""):
@@ -5279,7 +5310,7 @@ if __name__ == "__main__":
     def _get_wal_master_path():
         return globals().get("_WAL_DB_PATH") or globals().get("WAL_DB_PATH") or "Historique/bvmt_live.db"
 
-    def _enregistrer_lifecycle_serveur(serveur_id="FRONTAL", version_moteur="v2.79-HF", boot_id="", heure_dem="", statut_int="", nb_ticks=0, nb_val=0, detail=""):
+    def _enregistrer_lifecycle_serveur(serveur_id="FRONTAL", version_moteur="v2.81-HF", boot_id="", heure_dem="", statut_int="", nb_ticks=0, nb_val=0, detail=""):
         try:
             db_p = _get_wal_master_path()
             if not os.path.exists(db_p):
@@ -5439,7 +5470,7 @@ if __name__ == "__main__":
 
     _CH_LAST_DS_BACKUP_TS = 0.0
     _CH_LAST_DS_CLOTURE_ISO = ""
-    _CH_SERVER_VERSION = "v2.79-HF"
+    _CH_SERVER_VERSION = "v2.81-HF"
     _CH_SERVER_BOOT_DT = _ch_dt_mod.datetime.now(_ch_dt_mod.timezone(_ch_dt_mod.timedelta(hours=1)))
     _CH_SERVER_BOOT_ID = f"FRONTAL_{_CH_SERVER_BOOT_DT.strftime('%Y%m%d_%H%M%S')}_{_ch_uuid.uuid4().hex[:6]}"
     def _worker_sauvegarde_periodique_wal():
@@ -5480,7 +5511,7 @@ if __name__ == "__main__":
     _ch_thr.Thread(target=_worker_sauvegarde_periodique_wal, daemon=True).start()
     pass
 
-    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.79-HF (ASGI Direct + WAL Backup 5min/15h01 + Lifecycle + RBAC)", flush=True)
+    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.81-HF (ASGI Direct + WAL Backup 5min/15h01 + Lifecycle + RBAC)", flush=True)
     class _ChAsgiDirectRpcMiddleware:
         def __init__(self, inner_app):
             self.inner_app = inner_app
