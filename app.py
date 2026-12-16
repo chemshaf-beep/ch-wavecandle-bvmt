@@ -5230,11 +5230,79 @@ if __name__ == "__main__":
     import sqlite3 as _ch_sq3
     import threading as _ch_thr
     import uuid as _ch_uuid
+    def _sauvegarder_wal_vers_dataset_atomique(motif="PERIODIQUE_5MIN"):
+        global _CH_LAST_DS_BACKUP_TS
+        if not _CH_DS_SYNC_LOCK.acquire(blocking=False):
+            return False
+        tmp_snap = "/tmp/bvmt_live_snapshot_upload.db"
+        try:
+            tz_tn = _ch_dt_mod.timezone(_ch_dt_mod.timedelta(hours=1))
+            iso_tn = _ch_dt_mod.datetime.now(tz_tn).strftime("%Y-%m-%d")
+            _consolider_bougies_et_camembert_seance(iso_tn)
+            hf_tok = os.environ.get("HF_TOKEN") or os.environ.get("HUGGINGFACE_HUB_TOKEN") or ""
+            _wal_p_real = _get_wal_master_path()
+            if not hf_tok or not os.path.exists(_wal_p_real):
+                return False
+            if os.path.exists(tmp_snap):
+                try:
+                    os.remove(tmp_snap)
+                except Exception:
+                    pass
+            src_c = _ch_sq3.connect(_wal_p_real, timeout=15)
+            dst_c = _ch_sq3.connect(tmp_snap)
+            with dst_c:
+                src_c.backup(dst_c)
+            dst_c.close()
+            src_c.close()
+            from huggingface_hub import HfApi
+            api = HfApi(token=hf_tok)
+            api.upload_file(
+                path_or_fileobj=tmp_snap,
+                path_in_repo="Historique/bvmt_live.db",
+                repo_id="HafDev/ch-wavecandle-data",
+                repo_type="dataset",
+                commit_message=f"Snapshot atomique WAL + Multi-UT/Camembert ({motif}) - {_ch_dt_mod.datetime.now(tz_tn).strftime('%Y-%m-%d %H:%M:%S')}"
+            )
+            _CH_LAST_DS_BACKUP_TS = time.time()
+            print(f"[DATASET-SYNC-OK] Sauvegarde atomique 5min/Clôture ({motif}) -> HafDev/ch-wavecandle-data", flush=True)
+            return True
+        except Exception as _ex_ds:
+            print(f"[DATASET-SYNC-WARN] ({motif}) : {_ex_ds}", flush=True)
+            return False
+        finally:
+            try:
+                if os.path.exists(tmp_snap):
+                    os.remove(tmp_snap)
+            except Exception:
+                pass
+            _CH_DS_SYNC_LOCK.release()
+
+    def _worker_sauvegarde_periodique_wal():
+        global _CH_LAST_DS_CLOTURE_ISO
+        tz_tn = _ch_dt_mod.timezone(_ch_dt_mod.timedelta(hours=1))
+        hm_boot = _CH_SERVER_BOOT_DT.hour * 100 + _CH_SERVER_BOOT_DT.minute
+        statut_boot = "INTACT_DEPUIS_OUVERTURE" if (hm_boot < 900 or hm_boot > 1505) else "REDEMARRE_EN_SEANCE"
+        _enregistrer_lifecycle_serveur("FRONTAL", _CH_SERVER_VERSION, _CH_SERVER_BOOT_ID, _CH_SERVER_BOOT_DT.strftime("%Y-%m-%d %H:%M:%S"), statut_boot)
+        while True:
+            time.sleep(15)
+            try:
+                now_tn = _ch_dt_mod.datetime.now(tz_tn)
+                iso_tn = now_tn.strftime("%Y-%m-%d")
+                hm_tn = now_tn.hour * 100 + now_tn.minute
+                _enregistrer_lifecycle_serveur("FRONTAL", _CH_SERVER_VERSION, _CH_SERVER_BOOT_ID, _CH_SERVER_BOOT_DT.strftime("%Y-%m-%d %H:%M:%S"), statut_boot)
+                if now_tn.weekday() < 5:
+                    if hm_tn >= 1501 and _CH_LAST_DS_CLOTURE_ISO != iso_tn:
+                        if _sauvegarder_wal_vers_dataset_atomique(f"CLOTURE_15H01_{iso_tn}"):
+                            _CH_LAST_DS_CLOTURE_ISO = iso_tn
+                    elif 835 <= hm_tn <= 1500 and (time.time() - _CH_LAST_DS_BACKUP_TS >= 300.0):
+                        _sauvegarder_wal_vers_dataset_atomique(f"SEANCE_5MIN_{iso_tn}")
+            except Exception:
+                pass
     _ch_thr.Thread(target=_worker_sauvegarde_periodique_wal, daemon=True).start()
     _ch_atexit.register(_on_container_shutdown)
     pass
 
-    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.63-HF (ASGI Direct + WAL Backup 10min/15h01 + RBAC)", flush=True)
+    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.64-HF (ASGI Direct + WAL Backup 10min/15h01 + RBAC)", flush=True)
 # === BLOC A : HYDRATATION DATASET MAITRE + LIFECYCLE AUDIT + CONSOLIDATION MULTI-UT/CAMEMBERT ===
 import datetime as _ch_dt_mod
 import sqlite3 as _ch_sq3
@@ -5246,7 +5314,7 @@ _CH_LAST_DS_BACKUP_TS = 0.0
 _CH_LAST_DS_CLOTURE_ISO = ""
 _CH_SERVER_BOOT_DT = _ch_dt_mod.datetime.now(_ch_dt_mod.timezone(_ch_dt_mod.timedelta(hours=1)))
 _CH_SERVER_BOOT_ID = f"FRONTAL_{_CH_SERVER_BOOT_DT.strftime('%Y%m%d_%H%M%S')}_{_ch_uuid.uuid4().hex[:6]}"
-_CH_SERVER_VERSION = "v2.63-HF"
+_CH_SERVER_VERSION = "v2.64-HF"
 
 def _get_wal_master_path():
     return globals().get("_WAL_DB_PATH") or globals().get("WAL_DB_PATH") or "Historique/bvmt_live.db"
@@ -5273,7 +5341,7 @@ def _hydrater_wal_depuis_dataset_maitre():
 
 _hydrater_wal_depuis_dataset_maitre()
 
-def _enregistrer_lifecycle_serveur(serveur_id="FRONTAL", version_moteur="v2.63-HF", boot_id="", heure_dem="", statut_int="", nb_ticks=0, nb_val=0, detail=""):
+def _enregistrer_lifecycle_serveur(serveur_id="FRONTAL", version_moteur="v2.64-HF", boot_id="", heure_dem="", statut_int="", nb_ticks=0, nb_val=0, detail=""):
     try:
         db_p = _get_wal_master_path()
         if not os.path.exists(db_p):
