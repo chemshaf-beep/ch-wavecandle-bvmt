@@ -4609,11 +4609,23 @@ def _rpc_data(payload_json: str):
             )
             hm_b = _CH_SERVER_BOOT_DT.hour * 100 + _CH_SERVER_BOOT_DT.minute
             frontal_redem = (835 <= hm_b <= 1500)
+            nb_mem_col = int(d.get("nb_ticks_memoire") or 0)
+            nb_loc_fr = 0
+            try:
+                _db_chk = _get_wal_master_path()
+                if os.path.exists(_db_chk):
+                    _c_chk = _ch_sq3.connect(_db_chk, timeout=5)
+                    _iso_td = _ch_dt_mod.datetime.now(_ch_dt_mod.timezone(_ch_dt_mod.timedelta(hours=1))).strftime("%Y-%m-%d")
+                    nb_loc_fr = _c_chk.execute("SELECT COUNT(*) FROM ticks_live WHERE seance_iso=?", (_iso_td,)).fetchone()[0]
+                    _c_chk.close()
+            except Exception:
+                pass
+            besoin_rat = bool((frontal_redem or nb_mem_col > nb_loc_fr) and str(d.get("statut_integrite") or "") == "INTACT_DEPUIS_OUVERTURE" and nb_mem_col > 0)
             return json.dumps({
                 "ok": True,
                 "frontal_boot_id": _CH_SERVER_BOOT_ID,
                 "frontal_redemarre_en_seance": frontal_redem,
-                "demander_rattrapage_integral": bool(frontal_redem and str(d.get("statut_integrite") or "") == "INTACT_DEPUIS_OUVERTURE")
+                "demander_rattrapage_integral": besoin_rat
             }, ensure_ascii=False)
         if cmd == "serveurs_status":
             _db_s = _get_wal_master_path()
@@ -5233,7 +5245,7 @@ if __name__ == "__main__":
     def _get_wal_master_path():
         return globals().get("_WAL_DB_PATH") or globals().get("WAL_DB_PATH") or "Historique/bvmt_live.db"
 
-    def _enregistrer_lifecycle_serveur(serveur_id="FRONTAL", version_moteur="v2.74-HF", boot_id="", heure_dem="", statut_int="", nb_ticks=0, nb_val=0, detail=""):
+    def _enregistrer_lifecycle_serveur(serveur_id="FRONTAL", version_moteur="v2.77-HF", boot_id="", heure_dem="", statut_int="", nb_ticks=0, nb_val=0, detail=""):
         try:
             db_p = _get_wal_master_path()
             if not os.path.exists(db_p):
@@ -5393,7 +5405,7 @@ if __name__ == "__main__":
 
     _CH_LAST_DS_BACKUP_TS = 0.0
     _CH_LAST_DS_CLOTURE_ISO = ""
-    _CH_SERVER_VERSION = "v2.74-HF"
+    _CH_SERVER_VERSION = "v2.77-HF"
     _CH_SERVER_BOOT_DT = _ch_dt_mod.datetime.now(_ch_dt_mod.timezone(_ch_dt_mod.timedelta(hours=1)))
     _CH_SERVER_BOOT_ID = f"FRONTAL_{_CH_SERVER_BOOT_DT.strftime('%Y%m%d_%H%M%S')}_{_ch_uuid.uuid4().hex[:6]}"
     def _worker_sauvegarde_periodique_wal():
@@ -5434,7 +5446,7 @@ if __name__ == "__main__":
     _ch_thr.Thread(target=_worker_sauvegarde_periodique_wal, daemon=True).start()
     pass
 
-    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.74-HF (ASGI Direct + WAL Backup 5min/15h01 + Lifecycle + RBAC)", flush=True)
+    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.77-HF (ASGI Direct + WAL Backup 5min/15h01 + Lifecycle + RBAC)", flush=True)
     class _ChAsgiDirectRpcMiddleware:
         def __init__(self, inner_app):
             self.inner_app = inner_app
