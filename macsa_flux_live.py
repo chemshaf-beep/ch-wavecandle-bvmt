@@ -377,8 +377,9 @@ def wal_sync_carnets_et_ticks(carnets_dict, profondeur_dict, ticks_dict, marche_
 
 
 import uuid as _col_uuid
-_COL_VERSION = "v2.52-HFT"
-_COL_BOOT_DT = datetime.now(timezone(timedelta(hours=1)))
+_COL_VERSION = "v2.53-HFT"
+from datetime import datetime as _col_dt, timezone as _col_tz, timedelta as _col_td
+_COL_BOOT_DT = _col_dt.now(_col_tz(_col_td(hours=1)))
 _COL_BOOT_ID = f"COLLECTOR_{_COL_BOOT_DT.strftime('%Y%m%d_%H%M%S')}_{_col_uuid.uuid4().hex[:6]}"
 _COL_HM_BOOT = _COL_BOOT_DT.hour * 100 + _COL_BOOT_DT.minute
 _COL_STATUT_INTEGRITE = "INTACT_DEPUIS_OUVERTURE" if (_COL_HM_BOOT < 900 or _COL_HM_BOOT > 1505) else "REDEMARRE_EN_SEANCE"
@@ -425,7 +426,7 @@ def _signaler_lifecycle_collector(frontal_url: str, nb_val_act: int = 0):
     return False
 
 def main():
-    print("[CH-SERVER-COLLECTOR] Démarrage macsa_flux_live.py v2.52-HFT (Cycle 40ms + 4 Verrous Anti-Perte + Anti-429)", flush=True)
+    print("[CH-SERVER-COLLECTOR] Démarrage macsa_flux_live.py v2.53-HFT (Cycle 40ms + 4 Verrous Anti-Perte + Anti-429)", flush=True)
     marche, carnets, profondeur, ticks_intraday, sym_to_isin = {}, {}, {}, {}, {}
     isins_a_rafraichir = set()
     dernier_event_ts = 0.0
