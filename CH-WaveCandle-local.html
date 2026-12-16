@@ -4808,10 +4808,14 @@ function dessinerGraphique(data) {
           lineStyle: { color: 'rgba(148,163,184,0.22)', type: 'dashed', width: 1 },
           label: { show: true, rotate: 0, align: 'right', position: 'insideEndTop', formatter: '{b}', color: 'rgba(148,163,184,0.78)', fontSize: 10, fontFamily: 'Consolas' },
           data: [
-            { xAxis: 32400, name: '09:00 Ouv.', label: { align: 'left', offset: [4, 2] } },
+            { xAxis: 32100, name: '08:55 Pr\u00e9-Ouv.', label: { align: 'left', offset: [4, 2] } },
             { xAxis: 50400, name: '14:00 Pr\u00e9-Cl\u00f4t.', label: { offset: [-4, 2] } },
             { xAxis: 50700, name: '14:05 Fix', label: { offset: [-4, 14] } },
-            { xAxis: 51300, name: '14:15 TAL/Blocs', label: { offset: [-4, 26] } },
+            { xAxis: 51300, name: '14:15 TAL', label: { offset: [-4, 26] } },
+            { xAxis: 51600, name: '14:20 Blocs', label: { offset: [-4, 38] } },
+            { xAxis: 51900, name: '14:25 Fin Blocs', label: { offset: [-4, 50] } },
+            { xAxis: 53100, name: '14:45 Post-Cl\u00f4t.', label: { offset: [-4, 62] } },
+            { xAxis: 54000, name: '15:00 Cl\u00f4t.', label: { offset: [-4, 74] } },
             ...(Number(window.__CH_SEANCE_REF_PRICE || 0) > 0 ? [{ yAxis: Number(window.__CH_SEANCE_REF_PRICE), name: 'R?f Veille', lineStyle: { color: 'rgba(250,204,21,0.38)', type: 'dotted' }, label: { color: '#facc15' } }] : [])
           ]
         }
@@ -22071,10 +22075,14 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
 
       if (document.getElementById("selHorizon")?.value !== "MULTI") {
         const bvmtMarks = [
-          { sec: 32400, lbl: "09:00 Ouv.", yOff: 12, alignLeft: true },
+          { sec: 32100, lbl: "08:55 Pr\u00e9-Ouv.", yOff: 12, alignLeft: true },
           { sec: 50400, lbl: "14:00 Pr\u00e9-Cl\u00f4t.", yOff: 12 },
           { sec: 50700, lbl: "14:05 Fix", yOff: 24 },
-          { sec: 51300, lbl: "14:15 TAL/Blocs", yOff: 36 }
+          { sec: 51300, lbl: "14:15 TAL", yOff: 36 },
+          { sec: 51600, lbl: "14:20 Blocs", yOff: 48 },
+          { sec: 51900, lbl: "14:25 Fin Blocs", yOff: 60 },
+          { sec: 53100, lbl: "14:45 Post-Cl\u00f4t.", yOff: 72 },
+          { sec: 54000, lbl: "15:00 Cl\u00f4t.", yOff: 84 }
         ];
         pbCtx.save();
         pbCtx.setLineDash([4, 4]);
@@ -22214,6 +22222,16 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
       }
       pbCtx.textAlign = "left";
       pbCtx.restore();
+
+      const _cmSrc = (window.__CH_LAST_PRECALC && window.__CH_LAST_PRECALC.camembert) ? window.__CH_LAST_PRECALC.camembert : ((typeof globalData !== "undefined" && globalData && globalData.stats) ? globalData.stats : null);
+      if (_cmSrc) {
+        const _dtPie = (typeof globalData !== "undefined" && globalData && globalData.date_fr) ? `S\u00e9ance ${globalData.date_fr} (09:00 \u2192 15:00)` : "";
+        window.__CH_PB_VISIBLE_PIE = { st: _cmSrc, title: _dtPie };
+        window.__CH_VISIBLE_PIE_ST = _cmSrc;
+        window.__CH_LAST_PIE_ST = _cmSrc;
+        window.__CH_VISIBLE_PIE_TITLE = _dtPie;
+        if (typeof window.__CH_RENDER_PIE_WIDGET === "function") window.__CH_RENDER_PIE_WIDGET();
+      }
 
       return;
     }
