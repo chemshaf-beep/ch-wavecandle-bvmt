@@ -461,7 +461,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v02.12-1948" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v2.74-HF" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3392,7 +3392,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v02.12-1948</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;">🏷 v2.74-HF</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -15589,7 +15589,7 @@ window.addEventListener("load", () => {
 </head><body style="margin:0;">${guideBodyHtml}
 
 
-<span id="chVersionBadgeTop" style="display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:6px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.45);color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;letter-spacing:0.4px;margin-left:6px;" title="Version Station CH-WaveCandle">v2.74-HF</span><select id="chTopEngineQuickSel" title="Basculer entre Pre-Baked GPU (Float64Array) et Standard (ECharts)" onchange="if(typeof basculerMoteurGraphique==='function')basculerMoteurGraphique(this.value);" style="margin-left:6px;padding:3px 7px;border-radius:6px;background:#0f172a;color:#38bdf8;border:1px solid rgba(56,189,248,0.45);font-size:11px;font-weight:700;cursor:pointer;"><option value="prebaked">⚡ Pre-Baked GPU</option><option value="echarts">📊 Standard ECharts</option></select>
+
 </body></html>`);
               pop.document.close();
               setTimeout(() => { try { pop.focus(); } catch(_){} }, 500);
@@ -23008,6 +23008,14 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
         const lblDeb = fmtShortDt(_lastBougiesRaw[minIdxB], pbEngine.labels[minIdxB]);
         const lblFin = fmtShortDt(_lastBougiesRaw[maxIdxB], pbEngine.labels[maxIdxB]);
         const titleZoom = (lblDeb && lblFin && lblDeb !== lblFin) ? `${lblDeb} → ${lblFin}` : (lblDeb || lblFin || "");
+        try {
+          const _elDeb = document.getElementById("txtDebut") || document.querySelector("[id*='Debut']");
+          const _elFin = document.getElementById("txtFin") || document.querySelector("[id*='Fin']");
+          const _rawD = String(pbEngine.labels[minIdxB] || lblDeb || "").trim();
+          const _rawF = String(pbEngine.labels[maxIdxB] || lblFin || "").trim();
+          if (_elDeb && _rawD && _rawD !== "undefined") _elDeb.textContent = _rawD;
+          if (_elFin && _rawF && _rawF !== "undefined") _elFin.textContent = _rawF;
+        } catch (_eFt) {}
         const stZoom = {
           qte_ach: qA, cmp_ach: qA > 0 ? (mA / qA) : 0, ticks_ach: tA,
           qte_ven: qV, cmp_ven: qV > 0 ? (mV / qV) : 0, ticks_ven: tV,
