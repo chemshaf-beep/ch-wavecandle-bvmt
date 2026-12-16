@@ -5230,6 +5230,120 @@ if __name__ == "__main__":
     import sqlite3 as _ch_sq3
     import threading as _ch_thr
     import uuid as _ch_uuid
+    def _get_wal_master_path():
+        return globals().get("_WAL_DB_PATH") or globals().get("WAL_DB_PATH") or "Historique/bvmt_live.db"
+
+    def _enregistrer_lifecycle_serveur(serveur_id="FRONTAL", version_moteur="v2.67-HF", boot_id="", heure_dem="", statut_int="", nb_ticks=0, nb_val=0, detail=""):
+        try:
+            db_p = _get_wal_master_path()
+            if not os.path.exists(db_p):
+                return
+            tz_tn = _ch_dt_mod.timezone(_ch_dt_mod.timedelta(hours=1))
+            now_s = _ch_dt_mod.datetime.now(tz_tn).strftime("%Y-%m-%d %H:%M:%S")
+            con = _ch_sq3.connect(db_p, timeout=10)
+            cur = con.cursor()
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS serveurs_lifecycle_audit (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    serveur_id TEXT NOT NULL,
+                    version_moteur TEXT,
+                    boot_id TEXT UNIQUE,
+                    heure_demarrage TEXT,
+                    heure_arret_estimee TEXT,
+                    statut_integrite TEXT,
+                    nb_ticks_memoire INTEGER DEFAULT 0,
+                    nb_valeurs_actives INTEGER DEFAULT 0,
+                    detail_json TEXT
+                )
+            """)
+            cur.execute("""
+                UPDATE serveurs_lifecycle_audit
+                SET statut_integrite = CASE WHEN statut_integrite = 'ACTIF' THEN 'ARRETE_OU_REDEMARRE' ELSE statut_integrite END
+                WHERE serveur_id = ? AND boot_id != ?
+            """, (serveur_id, boot_id))
+            cur.execute("""
+                INSERT INTO serveurs_lifecycle_audit (serveur_id, version_moteur, boot_id, heure_demarrage, heure_arret_estimee, statut_integrite, nb_ticks_memoire, nb_valeurs_actives, detail_json)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(boot_id) DO UPDATE SET
+                    heure_arret_estimee = excluded.heure_arret_estimee,
+                    statut_integrite = excluded.statut_integrite,
+                    nb_ticks_memoire = excluded.nb_ticks_memoire,
+                    nb_valeurs_actives = excluded.nb_valeurs_actives,
+                    detail_json = excluded.detail_json
+            """, (serveur_id, version_moteur, boot_id, heure_dem or now_s, now_s, statut_int or "ACTIF", int(nb_ticks), int(nb_val), detail))
+            con.commit()
+            con.close()
+        except Exception:
+            pass
+
+    def _consolider_bougies_et_camembert_seance(seance_iso: str):
+        try:
+            db_p = _get_wal_master_path()
+            if not os.path.exists(db_p):
+                return
+            con = _ch_sq3.connect(db_p, timeout=15)
+            cur = con.cursor()
+            rows = cur.execute("""
+                SELECT valeur, heure, cours, delta_qte, capitaux, ouverture, plus_haut, plus_bas, statut
+                FROM ticks_live
+                WHERE seance_iso = ? AND cours > 0
+                ORDER BY valeur ASC, heure ASC, idx ASC
+            """, (seance_iso,)).fetchall()
+            if not rows:
+                con.close()
+                return
+            from collections import defaultdict
+            by_val = defaultdict(list)
+            for r in rows:
+                by_val[r[0]].append(r)
+
+            def _bucket_ut(h_str, ut_code):
+                parts = str(h_str or "09:00:00").split(":")
+                hh = int(parts[0]) if len(parts) > 0 and parts[0].isdigit() else 9
+                mm = int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else 0
+                if ut_code == "1J":
+                    return "09:00"
+                if ut_code == "1H":
+                    return f"{hh:02d}:00"
+                step = 15 if ut_code == "15m" else 5
+                b_m = (mm // step) * step
+                return f"{hh:02d}:{b_m:02d}"
+
+            for val_nm, t_list in by_val.items():
+                for ut_c in ("1J", "1H", "15m", "5m"):
+                    buckets = defaultdict(list)
+                    for item in t_list:
+                        buckets[_bucket_ut(item[1], ut_c)].append(item)
+                    for b_lbl, b_items in buckets.items():
+                        o_px = float(b_items[0][2])
+                        c_px = float(b_items[-1][2])
+                        h_px = max(float(x[2]) for x in b_items)
+                        l_px = min(float(x[2]) for x in b_items)
+                        vol_b = sum(int(x[3] or 0) for x in b_items)
+                        cap_b = round(sum(float(x[2] or 0) * int(x[3] or 0) for x in b_items), 3)
+                        q_ach = sum(int(x[3] or 0) for x in b_items if str(x[8] or "").upper() == "ACHAT")
+                        q_ven = sum(int(x[3] or 0) for x in b_items if str(x[8] or "").upper() == "VENTE")
+                        try:
+                            cur.execute("""
+                                INSERT INTO chandeliers_multi_ut (seance_iso, valeur, ut, bucket_heure, ouverture, plus_haut, plus_bas, cloture, volume, capitaux, qte_achat, qte_vente, nb_ticks)
+                                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                ON CONFLICT(seance_iso, valeur, ut, bucket_heure) DO UPDATE SET
+                                    plus_haut = excluded.plus_haut,
+                                    plus_bas = excluded.plus_bas,
+                                    cloture = excluded.cloture,
+                                    volume = excluded.volume,
+                                    capitaux = excluded.capitaux,
+                                    qte_achat = excluded.qte_achat,
+                                    qte_vente = excluded.qte_vente,
+                                    nb_ticks = excluded.nb_ticks
+                            """, (seance_iso, val_nm, ut_c, b_lbl, o_px, h_px, l_px, c_px, vol_b, cap_b, q_ach, q_ven, len(b_items)))
+                        except Exception:
+                            pass
+            con.commit()
+            con.close()
+        except Exception:
+            pass
+
     def _sauvegarder_wal_vers_dataset_atomique(motif="PERIODIQUE_5MIN"):
         global _CH_LAST_DS_BACKUP_TS
         if not _CH_DS_SYNC_LOCK.acquire(blocking=False):
@@ -5302,7 +5416,7 @@ if __name__ == "__main__":
     _ch_thr.Thread(target=_worker_sauvegarde_periodique_wal, daemon=True).start()
     pass
 
-    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.66-HF (ASGI Direct + WAL Backup 10min/15h01 + RBAC)", flush=True)
+    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.67-HF (ASGI Direct + WAL Backup 5min/15h01 + Lifecycle + RBAC)", flush=True)
 # === BLOC A : HYDRATATION DATASET MAITRE + LIFECYCLE AUDIT + CONSOLIDATION MULTI-UT/CAMEMBERT ===
 import datetime as _ch_dt_mod
 import sqlite3 as _ch_sq3
@@ -5314,7 +5428,7 @@ _CH_LAST_DS_BACKUP_TS = 0.0
 _CH_LAST_DS_CLOTURE_ISO = ""
 _CH_SERVER_BOOT_DT = _ch_dt_mod.datetime.now(_ch_dt_mod.timezone(_ch_dt_mod.timedelta(hours=1)))
 _CH_SERVER_BOOT_ID = f"FRONTAL_{_CH_SERVER_BOOT_DT.strftime('%Y%m%d_%H%M%S')}_{_ch_uuid.uuid4().hex[:6]}"
-_CH_SERVER_VERSION = "v2.66-HF"
+_CH_SERVER_VERSION = "v2.67-HF"
 
 def _get_wal_master_path():
     return globals().get("_WAL_DB_PATH") or globals().get("WAL_DB_PATH") or "Historique/bvmt_live.db"
@@ -5341,7 +5455,7 @@ def _hydrater_wal_depuis_dataset_maitre():
 
 _hydrater_wal_depuis_dataset_maitre()
 
-def _enregistrer_lifecycle_serveur(serveur_id="FRONTAL", version_moteur="v2.66-HF", boot_id="", heure_dem="", statut_int="", nb_ticks=0, nb_val=0, detail=""):
+def _enregistrer_lifecycle_serveur(serveur_id="FRONTAL", version_moteur="v2.67-HF", boot_id="", heure_dem="", statut_int="", nb_ticks=0, nb_val=0, detail=""):
     try:
         db_p = _get_wal_master_path()
         if not os.path.exists(db_p):
