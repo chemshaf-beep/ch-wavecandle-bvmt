@@ -4236,20 +4236,54 @@ def _wal_ticks_seance_hf(valeur: str, seance_iso: str = ""):
             "SELECT heure, cours, delta_qte, nature_operation, alerte_volatilis, statut, qte_seance FROM ticks_live WHERE UPPER(valeur)=? AND seance_iso=? AND cours > 0 ORDER BY idx ASC",
             (val_q, iso_q)
         ).fetchall()]
+    vagues_precalc = []
+    camembert_precalc = None
+    if iso_q:
+        try:
+            vp_rows = cur.execute("""
+                SELECT vague_idx, sens, heure_deb, heure_fin, prix_deb, prix_fin,
+                       prix_haut, prix_bas, cumul_qte, cumul_vol, cmp_vague, nb_ticks,
+                       nature_dominante, sommets_json
+                FROM vagues_polygonales
+                WHERE UPPER(valeur)=? AND seance_iso=?
+                ORDER BY vague_idx ASC
+            """, (val_q, iso_q)).fetchall()
+            for vr in vp_rows:
+                vagues_precalc.append({
+                    "vague_idx": vr[0], "sens": vr[1], "heure_deb": vr[2], "heure_fin": vr[3],
+                    "prix_deb": vr[4], "prix_fin": vr[5], "prix_haut": vr[6], "prix_bas": vr[7],
+                    "cumul": vr[8], "cumul_vol": vr[9], "cmp": vr[10], "nb_ticks": vr[11],
+                    "nature": vr[12], "ticks": json.loads(vr[13] or "[]")
+                })
+            cm_r = cur.execute("""
+                SELECT h_deb, h_fin, qte_ach, vol_ach, cmp_ach, ticks_ach,
+                       qte_ven, vol_ven, cmp_ven, ticks_ven,
+                       qte_neu, vol_neu, cmp_neu, ticks_neu,
+                       vol_total, cap_total, ticks_total, agressivite_ach_pct, nb_vagues
+                FROM stats_camembert_seance
+                WHERE UPPER(valeur)=? AND seance_iso=?
+            """, (val_q, iso_q)).fetchone()
+            if cm_r:
+                camembert_precalc = {
+                    "h_deb": cm_r[0], "h_fin": cm_r[1],
+                    "qte_ach": cm_r[2], "vol_ach": cm_r[3], "cmp_ach": cm_r[4], "ticks_ach": cm_r[5],
+                    "qte_ven": cm_r[6], "vol_ven": cm_r[7], "cmp_ven": cm_r[8], "ticks_ven": cm_r[9],
+                    "qte_neu": cm_r[10], "vol_neu": cm_r[11], "cmp_neu": cm_r[12], "ticks_neu": cm_r[13],
+                    "volume": cm_r[14], "capitaux": cm_r[15], "nb_ticks": cm_r[16],
+                    "agressivite_ach_pct": cm_r[17], "nb_vagues": cm_r[18]
+                }
+        except Exception:
+            pass
     con.close()
-    if len(rows_out) >= 2 and all(str(r[5] or "").upper() == "ACHAT" for r in rows_out):
-        prev_p = float(rows_out[0][1] or 0)
-        prev_s = "ACHAT"
-        for idx_r, r in enumerate(rows_out):
-            px_r = float(r[1] or 0)
-            if idx_r > 0 and prev_p > 0:
-                if px_r > prev_p:
-                    prev_s = "ACHAT"
-                elif px_r < prev_p:
-                    prev_s = "VENTE"
-            r[5] = prev_s
-            prev_p = px_r
-    return {"ok": True, "source": "SQLITE_WAL", "valeur": val_q, "seance_iso": iso_q, "ticks": rows_out}
+    return {
+        "ok": True,
+        "source": "SQLITE_WAL_PRECALC",
+        "valeur": val_q,
+        "seance_iso": iso_q,
+        "ticks": rows_out,
+        "vagues_precalc": vagues_precalc,
+        "camembert_precalc": camembert_precalc
+    }
 
 def _wal_synthese_all_hf(ticker: str = ""):
     import sqlite3
@@ -5245,7 +5279,7 @@ if __name__ == "__main__":
     def _get_wal_master_path():
         return globals().get("_WAL_DB_PATH") or globals().get("WAL_DB_PATH") or "Historique/bvmt_live.db"
 
-    def _enregistrer_lifecycle_serveur(serveur_id="FRONTAL", version_moteur="v2.77-HF", boot_id="", heure_dem="", statut_int="", nb_ticks=0, nb_val=0, detail=""):
+    def _enregistrer_lifecycle_serveur(serveur_id="FRONTAL", version_moteur="v2.79-HF", boot_id="", heure_dem="", statut_int="", nb_ticks=0, nb_val=0, detail=""):
         try:
             db_p = _get_wal_master_path()
             if not os.path.exists(db_p):
@@ -5405,7 +5439,7 @@ if __name__ == "__main__":
 
     _CH_LAST_DS_BACKUP_TS = 0.0
     _CH_LAST_DS_CLOTURE_ISO = ""
-    _CH_SERVER_VERSION = "v2.77-HF"
+    _CH_SERVER_VERSION = "v2.79-HF"
     _CH_SERVER_BOOT_DT = _ch_dt_mod.datetime.now(_ch_dt_mod.timezone(_ch_dt_mod.timedelta(hours=1)))
     _CH_SERVER_BOOT_ID = f"FRONTAL_{_CH_SERVER_BOOT_DT.strftime('%Y%m%d_%H%M%S')}_{_ch_uuid.uuid4().hex[:6]}"
     def _worker_sauvegarde_periodique_wal():
@@ -5446,7 +5480,7 @@ if __name__ == "__main__":
     _ch_thr.Thread(target=_worker_sauvegarde_periodique_wal, daemon=True).start()
     pass
 
-    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.77-HF (ASGI Direct + WAL Backup 5min/15h01 + Lifecycle + RBAC)", flush=True)
+    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.79-HF (ASGI Direct + WAL Backup 5min/15h01 + Lifecycle + RBAC)", flush=True)
     class _ChAsgiDirectRpcMiddleware:
         def __init__(self, inner_app):
             self.inner_app = inner_app
