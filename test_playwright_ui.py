@@ -28,7 +28,7 @@ def run_ui_audit():
 
         ver = page.evaluate("""() => {
             const b = document.body ? document.body.innerText : '';
-            const m = b.match(/v2\\.\\d+-HF/);
+            const m = b.match(/v[23]\\.\\d+-HF/);
             return m ? m[0] : 'INCONNUE';
         }""")
         pie_ok = page.evaluate("""() => {
