@@ -4,6 +4,7 @@ import ast
 import re
 import json
 import sqlite3
+import subprocess
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -136,6 +137,17 @@ def main():
         log_test("Module lexique_bvmt.py", len(attrs) > 0, f"{len(attrs)} symboles exportés")
     except Exception as e:
         log_test("Module lexique_bvmt.py", False, str(e))
+
+    # 9. Test navigateur réel Chromium headless (Playwright)
+    pw_script = BASE_DIR / "test_playwright_ui.py"
+    if pw_script.exists():
+        try:
+            r_pw = subprocess.run([sys.executable, str(pw_script)], cwd=str(BASE_DIR), capture_output=True, text=True, timeout=45)
+            ok_pw = (r_pw.returncode == 0 and "SUCCES" in r_pw.stdout)
+            detail_pw = "Chromium headless : 0 erreur JS, Canvas2D OK, 0 NaN" if ok_pw else (r_pw.stdout.strip().splitlines()[-1] if r_pw.stdout.strip() else "Echec Playwright")
+            log_test("Audit navigateur réel (Playwright)", ok_pw, detail_pw)
+        except Exception as e:
+            log_test("Audit navigateur réel (Playwright)", False, str(e))
 
     total = len(resultats)
     reussis = sum(1 for _, ok, _ in resultats if ok)
