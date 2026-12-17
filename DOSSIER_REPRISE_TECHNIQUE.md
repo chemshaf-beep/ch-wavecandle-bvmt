@@ -1,5 +1,5 @@
 # DOSSIER DE REPRISE TECHNIQUE COMPLET — STATION QUANTITATIVE BVMT `CH-WaveCandle HFT`
-*Dernière mise à jour automatique : `2026-12-17 10:37:47` — Frontal `v3.06-HF` + Collecteur `v2.54-HFT` (`26/26 TESTS RÉUSSIS`)*
+*Dernière mise à jour automatique : `2026-12-17 10:41:12` — Frontal `v3.06-HF` + Collecteur `v2.54-HFT` (`26/26 TESTS RÉUSSIS`)*
 
 ---
 
@@ -23,7 +23,7 @@
 ## 2. TOPOLOGIE DES DÉPÔTS, SPACES & FICHIERS MAÎTRES
 * **Répertoire maître local :** `C:\Bourse\Station_CH_Wavecandle\`
 * **Frontal Production (HF Space) :** `HafDev/ch-wavecandle` (`zero-a10g`, `RUNNING`) — **`v3.06-HF`** déployé et validé (`26/26`).
-* **Collecteur HFT Privé (HF Space) :** `HafDev/ch-wavecandle-collector` (`zero-a10g`, `RUNNING`) — **`v2.54-HFT`** déployé et actif (`app.py du collecteur su hugingface\app.py` + `macsa_flux_live.py` + `orderflow_engine.py`).
+* **Collecteur HFT Privé (HF Space) :** `HafDev/ch-wavecandle-collector` (`zero-a10g`, `RUNNING`) — **`v2.54-HFT`** déployé et validé en production (`0 tick` aspiré le jour férié `2026-12-17`, 4 verrous actifs).
 * **Dataset Maître Persistant (HF Dataset) :** `HafDev/ch-wavecandle-data` -> `Historique/bvmt_live.db` (propre, 0 reliquat `2026-12-17`).
 * **Miroir Public Hybride (GitHub Pages) :** `ch-wavecandle/ch-wavecandle.github.io` -> `index.html` + `Historique/bvmt_offline_db.js`.
 * **Stock de Sécurité Code Source (GitHub) :** `chemshaf-beep/ch-wavecandle-bvmt`.
