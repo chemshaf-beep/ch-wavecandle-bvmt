@@ -1,3 +1,32 @@
+from datetime import datetime, timezone, timedelta
+JOURS_FERIES_BVMT_2026 = {
+    "2026-01-01", "2026-03-20", "2026-04-09", "2026-05-01",
+    "2026-05-27", "2026-05-28", "2026-06-16", "2026-07-25",
+    "2026-08-13", "2026-08-25", "2026-10-15", "2026-12-17",
+}
+TZ_TUNIS_HFT = timezone(timedelta(hours=1))
+
+def _est_jour_ouvre_bvmt(dt_tn=None):
+    d = dt_tn or datetime.now(TZ_TUNIS_HFT)
+    return (d.weekday() < 5) and (d.strftime("%Y-%m-%d") not in JOURS_FERIES_BVMT_2026)
+
+def _sauver_dump_seance_ram(ticks_list, seance_iso):
+    try:
+        dump_fp = "/tmp/chw_seance_ram.json" if os.name != "nt" else os.path.join(os.environ.get("TEMP", "."), "chw_seance_ram.json")
+        tmp_fp = dump_fp + ".tmp"
+        with open(tmp_fp, "w", encoding="utf-8") as _df:
+            json.dump({"version": "v2.54-HFT", "seance_iso": seance_iso, "count": len(ticks_list), "ticks": ticks_list}, _df, ensure_ascii=False)
+        os.replace(tmp_fp, dump_fp)
+    except Exception:
+        pass
+
+def _purger_operations_seance_achevee(seance_iso, raison="ACK_BASE_FRONTAL"):
+    global _COL_ALL_SEANCE_TICKS
+    nb_purges = len(_COL_ALL_SEANCE_TICKS)
+    if nb_purges > 0:
+        _COL_ALL_SEANCE_TICKS.clear()
+        _sauver_dump_seance_ram([], seance_iso)
+        print(f"[PURGE-COLLECTOR-OK] {nb_purges} opérations de la séance {seance_iso} vidées ({raison}).", flush=True)
 # === [TABLEAU_INDEX_ARCHITECTURE_DEBUT] ===
 # FICHIER : macsa_flux_live.py | Collecteur Temps Reel WebSocket/REST MAC SA (77 valeurs BVMT -> SQLite WAL ticks_reels, ticks_live, limites_carnet, carnet_variations)
 # TOTAL   : 977 lignes | 4 definitions principales (Recherche rapide : Ctrl+F [IDX-])
@@ -377,7 +406,7 @@ def wal_sync_carnets_et_ticks(carnets_dict, profondeur_dict, ticks_dict, marche_
 
 
 import uuid as _col_uuid
-_COL_VERSION = "v2.53-HFT"
+_COL_VERSION = "v2.54-HFT"
 from datetime import datetime as _col_dt, timezone as _col_tz, timedelta as _col_td
 _COL_BOOT_DT = _col_dt.now(_col_tz(_col_td(hours=1)))
 _COL_BOOT_ID = f"COLLECTOR_{_COL_BOOT_DT.strftime('%Y%m%d_%H%M%S')}_{_col_uuid.uuid4().hex[:6]}"
@@ -401,6 +430,7 @@ def _signaler_lifecycle_collector(frontal_url: str, nb_val_act: int = 0):
             "nb_ticks_memoire": len(_COL_ALL_SEANCE_TICKS),
             "nb_valeurs_actives": int(nb_val_act)
         }
+        import urllib.request
         r1 = urllib.request.urlopen(urllib.request.Request(
             f"{frontal_url.rstrip('/')}/gradio_api/call/bvmt_data",
             data=json.dumps({"data": [json.dumps(payload)]}).encode("utf-8"),
@@ -426,7 +456,7 @@ def _signaler_lifecycle_collector(frontal_url: str, nb_val_act: int = 0):
     return False
 
 def main():
-    print("[CH-SERVER-COLLECTOR] Démarrage macsa_flux_live.py v2.53-HFT (Cycle 40ms + 4 Verrous Anti-Perte + Anti-429)", flush=True)
+    print("[CH-SERVER-COLLECTOR] Démarrage macsa_flux_live.py v2.54-HFT (Cycle 40ms + 4 Verrous Anti-Perte + Anti-429)", flush=True)
     marche, carnets, profondeur, ticks_intraday, sym_to_isin = {}, {}, {}, {}, {}
     isins_a_rafraichir = set()
     dernier_event_ts = 0.0
@@ -447,7 +477,7 @@ def main():
             return 0.0, ""
 
     def _heure_bvmt(h_raw=""):
-        now = datetime.now()
+        now = datetime.now(TZ_TUNIS_HFT)
         if now.hour > 15 or (now.hour == 15 and (now.minute > 0 or now.second > 0)):
             return "15:00:00"
         s = str(h_raw or "").strip()
@@ -678,8 +708,9 @@ def main():
         if batch_ticks_live:
             try:
                 _c_tl = init_sqlite_wal()
-                _s_dmy = datetime.now().strftime("%d%m%Y")
-                _s_iso = datetime.now().strftime("%Y-%m-%d")
+                _now_btl = datetime.now(TZ_TUNIS_HFT)
+                _s_dmy = _now_btl.strftime("%d%m%Y")
+                _s_iso = _now_btl.strftime("%Y-%m-%d")
                 _mx_i = int(_c_tl.execute("SELECT COALESCE(MAX(idx), 0) FROM ticks_live WHERE seance_iso=?", (_s_iso,)).fetchone()[0] or 0)
                 _rows_tl = []
                 for _k_tl, _bt in enumerate(batch_ticks_live, 1):
@@ -1058,14 +1089,14 @@ def main():
                         ticks_intraday[isin] = tks
                 if isins_cibles is None:
                     publier_heartbeat_flux("FULL_SBE", f"Amorçage carnets ({min(i+25, len(actifs))}/{len(actifs)})")
-            wal_sync_carnets_et_ticks(carnets, profondeur, ticks_intraday, marche, isins_cibles=actifs if isins_cibles is not None else None)
+            _lr_events_lot = []
             try:
                 _tks_non_vides = {k: v for k, v in ticks_intraday.items() if v}
-                _mrk_actifs = {k: marche[k] for k in _tks_non_vides if k in marche}
-                _relayer_tick_direct_frontal("sync_intraday", {"ticks_intraday": _tks_non_vides, "marche": _mrk_actifs})
                 _tot_tks_m = sum(len(v) for v in _tks_non_vides.values())
                 _prev_tot_m = globals().get("_CH_PREV_TOT_TKS_MON", -1)
-                _hr_now_m = datetime.now().strftime("%H:%M:%S")
+                _now_tn_m = datetime.now(TZ_TUNIS_HFT)
+                _hr_now_m = _now_tn_m.strftime("%H:%M:%S")
+                _seance_tn_m = _now_tn_m.strftime("%Y-%m-%d")
                 _prev_c_map = globals().get("prev_carnets") or {}
                 if _prev_tot_m == -1:
                     globals()["_CH_PREV_TOT_TKS_MON"] = _tot_tks_m
@@ -1090,6 +1121,8 @@ def main():
                             _c_t1 = _prev_c_map.get(_is_d) or carnets.get(_is_d) or []
                             _b1 = next((x for x in _c_t1 if x.get("sens") == "A"), None)
                             _a1 = next((x for x in _c_t1 if x.get("sens") == "V"), None)
+                            _b1_px = float(_b1["prix"]) if _b1 else 0.0
+                            _a1_px = float(_a1["prix"]) if _a1 else 0.0
                             _car_str = f"Bid(t-1) {_b1['prix']}x{_b1['qte']}" if _b1 else "Bid -"
                             _car_str += f" | Ask(t-1) {_a1['prix']}x{_a1['qte']}" if _a1 else " | Ask -"
                             for _op_i in _nouvelles_ops:
@@ -1099,9 +1132,9 @@ def main():
                                     continue
                                 _prev_px_s = globals().setdefault("_CH_LAST_PX_ISIN", {}).get(_is_d, _px_op)
                                 _prev_sens_s = globals().setdefault("_CH_LAST_SENS_ISIN", {}).get(_is_d, "ACHAT")
-                                if _a1 and _px_op >= float(_a1.get("prix") or 0):
+                                if _a1_px > 0 and _px_op >= _a1_px:
                                     _sens_op = "ACHAT"
-                                elif _b1 and _px_op <= float(_b1.get("prix") or 0):
+                                elif _b1_px > 0 and _px_op <= _b1_px:
                                     _sens_op = "VENTE"
                                 elif _px_op > _prev_px_s:
                                     _sens_op = "ACHAT"
@@ -1112,20 +1145,75 @@ def main():
                                 globals()["_CH_LAST_PX_ISIN"][_is_d] = _px_op
                                 globals()["_CH_LAST_SENS_ISIN"][_is_d] = _sens_op
                                 _nat_op = "BALAYAGE_LIMITES" if ((_a1 and _sens_op == "ACHAT" and _qt_op > float(_a1.get("qte") or 0)) or (_b1 and _sens_op == "VENTE" and _qt_op > float(_b1.get("qte") or 0))) else "ORDRE_DIRECT"
-                                print(f"[OP-EFFECTUEE {_op_i.get('heure','')}] {_nom_d} | {_sens_op} ({_nat_op}) | Qté={_qt_op:g} @ {_px_op} TND | {_car_str} (Total={_tot_tks_m})", flush=True)
+                                _op_i["sens_lr"] = _sens_op
+                                _op_i["nature"] = _nat_op
+                                _op_i["bid_ref"] = _b1_px
+                                _op_i["ask_ref"] = _a1_px
+                                _ev_lr = {
+                                    "seance_iso": _seance_tn_m,
+                                    "isin": _is_d,
+                                    "valeur": _nom_d,
+                                    "exec_id": str(_op_i.get("id") or ""),
+                                    "heure": str(_op_i.get("heure") or _hr_now_m),
+                                    "prix": _px_op,
+                                    "qte": _qt_op,
+                                    "sens_lr": _sens_op,
+                                    "nature": _nat_op,
+                                    "bid_ref": _b1_px,
+                                    "ask_ref": _a1_px,
+                                }
+                                _lr_events_lot.append(_ev_lr)
+                                _COL_ALL_SEANCE_TICKS.append(_ev_lr)
+                                print(f"[OP-EFFECTUEE {_ev_lr['heure']}] {_nom_d} | {_sens_op} ({_nat_op}) | Qté={_qt_op:g} @ {_px_op} TND | {_car_str} (Total={_tot_tks_m})", flush=True)
+                    if _lr_events_lot:
+                        _sauver_dump_seance_ram(_COL_ALL_SEANCE_TICKS, _seance_tn_m)
                 else:
                     _msg_v = f"[VEILLE {_hr_now_m}] Ticks : {_tot_tks_m} ({len(_tks_non_vides)} val) | Carnets : {sum(len(v) for v in carnets.values())} lim"
                     if getattr(sys.stdout, "isatty", lambda: False)():
-                        print(f"\r{_msg_v}   ", end="", flush=True)
+                        print(chr(13) + f"{_msg_v}   ", end="", flush=True)
                     elif (time.time() - globals().get("_CH_LAST_VEILLE_TS", 0)) >= 5.0:
                         globals()["_CH_LAST_VEILLE_TS"] = time.time()
                         publier_heartbeat_flux("FULL_SBE", _msg_v)
             except Exception as _e_rel0:
                 print(f"[LIVE-PUSH-ERR] {_e_rel0}", flush=True)
+
+            wal_sync_carnets_et_ticks(carnets, profondeur, ticks_intraday, marche, isins_cibles=actifs if isins_cibles is not None else None)
+
+            if _lr_events_lot:
+                try:
+                    _c_lr = init_sqlite_wal()
+                    for _ev in _lr_events_lot:
+                        _c_lr.execute(
+                            "UPDATE ticks_reels SET sens_lr=?, nature=?, bid_ref=?, ask_ref=? WHERE seance_iso=? AND exec_id=?",
+                            (_ev["sens_lr"], _ev["nature"], _ev["bid_ref"], _ev["ask_ref"], _ev["seance_iso"], _ev["exec_id"])
+                        )
+                    _c_lr.commit()
+                except Exception:
+                    pass
+
+            try:
+                _tks_non_vides_p = {k: v for k, v in ticks_intraday.items() if v}
+                _mrk_actifs_p = {k: marche[k] for k in _tks_non_vides_p if k in marche}
+                _ack_ok = _relayer_tick_direct_frontal("sync_intraday", {
+                    "ticks_intraday": _tks_non_vides_p,
+                    "marche": _mrk_actifs_p,
+                    "ticks_leeready": _lr_events_lot,
+                })
+                _now_p_tn = datetime.now(TZ_TUNIS_HFT)
+                _hm_ack = _now_p_tn.hour * 100 + _now_p_tn.minute
+                if _COL_ALL_SEANCE_TICKS and (_hm_ack >= 1502 or not _est_jour_ouvre_bvmt(_now_p_tn)):
+                    _s_col = str(_COL_ALL_SEANCE_TICKS[0].get("seance_iso") or _now_p_tn.strftime("%Y-%m-%d"))
+                    _purger_operations_seance_achevee(_s_col, "VERIF_SQLITE_CLOTURE")
+                _hm_ack = datetime.now(TZ_TUNIS_HFT).hour * 100 + datetime.now(TZ_TUNIS_HFT).minute
+                if _ack_ok and (_hm_ack >= 1502 or not _est_jour_ouvre_bvmt()):
+                    _purger_operations_seance_achevee(datetime.now(TZ_TUNIS_HFT).strftime("%Y-%m-%d"), "ACK_BASE_SEANCE_ACHEVEE")
+            except Exception as _e_push_p:
+                print(f"[LIVE-PUSH-ERR] {_e_push_p}", flush=True)
+
             if isins_cibles is None:
                 try:
                     _c_done = init_sqlite_wal()
-                    _c_done.execute("INSERT OR REPLACE INTO meta_session VALUES ('carnets_hydratation_seance', ?)", (datetime.now().strftime("%Y-%m-%d"),))
+                    _c_done.execute("INSERT OR REPLACE INTO meta_session VALUES ('carnets_hydratation_seance', ?)", (datetime.now(TZ_TUNIS_HFT).strftime("%Y-%m-%d"),))
                     _c_done.execute("INSERT OR REPLACE INTO meta_session VALUES ('carnets_hydratation_ts', ?)", (f"{time.time():.1f}",))
                     _c_done.commit()
                 except Exception:
@@ -1173,11 +1261,26 @@ def main():
             _now_dt = datetime.now(_tz_tunis)
             _today_tn_iso = _now_dt.strftime("%Y-%m-%d")
             _hm_int = _now_dt.hour * 100 + _now_dt.minute
-            _jour_ouvre = (_now_dt.weekday() < 5)
+            _jour_ouvre = _est_jour_ouvre_bvmt(_now_dt)
             if _jour_ouvre and (_hm_int >= 832) and (_seance_amorcee_iso != _today_tn_iso):
                 _seance_amorcee_iso = _today_tn_iso
                 _last_carnet_sync = time.time()
-                print(f"\n[OUVERTURE-08H32] Séance BVMT active ({_today_tn_iso}) : flux live prioritaire démarré.", flush=True)
+                _purger_operations_seance_achevee(_today_tn_iso, "RESET_OUVERTURE_08H32")
+                ticks_intraday.clear()
+                globals()["_CH_PREV_TOT_TKS_MON"] = -1
+                globals()["_CH_PREV_CNT_ISIN"] = {}
+                globals()["_CH_LAST_PX_ISIN"] = {}
+                globals()["_CH_LAST_SENS_ISIN"] = {}
+                print(f"\n[OUVERTURE-08H32] Séance BVMT active ({_today_tn_iso}) : mémoire vidée et mémoire vérifiée en base et flux live prioritaire démarré.", flush=True)
+                if _COL_ALL_SEANCE_TICKS:
+                    _s_prev_col = str(_COL_ALL_SEANCE_TICKS[0].get("seance_iso") or "")
+                    if _s_prev_col and _s_prev_col != _today_tn_iso:
+                        _purger_operations_seance_achevee(_s_prev_col, "VERIF_SQLITE_PRE_OUVERTURE_08H32")
+                ticks_intraday.clear()
+                globals()["_CH_PREV_TOT_TKS_MON"] = -1
+                globals()["_CH_PREV_CNT_ISIN"] = {}
+                globals()["_CH_LAST_PX_ISIN"] = {}
+                globals()["_CH_LAST_SENS_ISIN"] = {}
                 try:
                     isins_a_rafraichir.clear()
                     sync_carnets_actifs()

@@ -4558,7 +4558,7 @@ def _rpc_data(payload_json: str):
                             _q_t = float(_tk.get("qte") or 0.0)
                             if _px_t <= 0 or _q_t <= 0:
                                 continue
-                            _sens_raw = str(_tk.get("sens") or _tk.get("statut") or "").strip().upper()
+                            _sens_raw = str(_tk.get("sens_lr") or _tk.get("sens") or _tk.get("statut") or "").strip().upper()
                             if _sens_raw in ("ACHAT", "VENTE"):
                                 _sens_lr = _sens_raw
                             elif _prev_px_lr > 0 and _px_t > _prev_px_lr:
@@ -4574,7 +4574,7 @@ def _rpc_data(payload_json: str):
                             _cum_c = round(_cum_c + _px_t * _q_t, 3)
                             _rows_sql.append((
                                 _val_n, _s_fr, _s_iso, _idx_t, _h_t, _px_t, _q_t,
-                                _sens_lr, str(_tk.get("nature_operation") or "COTATION"), "COTATION", _cum_q, _cum_c, _clot_v, _ouv_v, _isin, 1
+                                _sens_lr, str(_tk.get("nature") or _tk.get("nature_operation") or "COTATION"), "COTATION", _cum_q, _cum_c, _clot_v, _ouv_v, _isin, 1
                             ))
                     if _rows_sql:
                         _con_ing = _sq_ing.connect(_db_ing, timeout=30.0)
@@ -4673,6 +4673,34 @@ def _rpc_data(payload_json: str):
         if _cmd_pub not in ("index", "chandeliers_window", "ticks_seance", "synthese_wal_all", "get_logo", "live_snapshot") and not _restaurer_token_si_inconnu(tk):
             return json.dumps({"status": 401, "err": "Authentification requise"})
         cmd = str(b.get("cmd", ""))
+        if cmd == "verifier_reception_seance":
+            _s_ver = str(d.get("seance_iso") or "").strip()
+            _exp_cnt = int(d.get("expected_count") or 0)
+            _db_v = _get_db_path()
+            _cnt_tl = 0
+            _cnt_tr = 0
+            _qc_ok = False
+            if _s_ver and os.path.exists(_db_v):
+                _cv = sqlite3.connect(_db_v, timeout=15.0)
+                try:
+                    _qc = str(_cv.execute("PRAGMA quick_check").fetchone()[0] or "").lower()
+                    _qc_ok = (_qc == "ok")
+                    _cnt_tl = int(_cv.execute("SELECT COUNT(*) FROM ticks_live WHERE seance_iso=?", (_s_ver,)).fetchone()[0] or 0)
+                    _cnt_tr = int(_cv.execute("SELECT COUNT(*) FROM ticks_reels WHERE seance_iso=?", (_s_ver,)).fetchone()[0] or 0)
+                finally:
+                    _cv.close()
+            _max_db = max(_cnt_tl, _cnt_tr)
+            _valide = _qc_ok and (_max_db > 0) and (_max_db >= _exp_cnt)
+            return json.dumps({
+                "status": 200,
+                "ok": True,
+                "valide_en_base": bool(_valide),
+                "seance_iso": _s_ver,
+                "expected_count": _exp_cnt,
+                "db_ticks_live": _cnt_tl,
+                "db_ticks_reels": _cnt_tr,
+                "quick_check": _qc_ok
+            }, ensure_ascii=False)
         if cmd == "collector_lifecycle_report":
             _enregistrer_lifecycle_serveur(
                 serveur_id=str(d.get("serveur_id") or "COLLECTOR"),
