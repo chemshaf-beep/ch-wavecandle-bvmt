@@ -149,6 +149,28 @@ def main():
         except Exception as e:
             log_test("Audit navigateur réel (Playwright)", False, str(e))
 
+    # 10. Audit statique ultra-rapide HTML/CSS/JS (Biome v2)
+    biome_bin = BASE_DIR / "tools" / "biome.exe"
+    if biome_bin.exists():
+        try:
+            r_bm = subprocess.run([str(biome_bin), "lint", str(BASE_DIR / "CH-WaveCandle-local.html")], cwd=str(BASE_DIR), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20)
+            ok_bm = (r_bm.returncode == 0)
+            log_test("Audit statique HTML/CSS/JS (Biome)", ok_bm, "0 erreur critique sur 2,9 Mo" if ok_bm else (r_bm.stderr or r_bm.stdout).strip()[:160])
+        except Exception as e:
+            log_test("Audit statique HTML/CSS/JS (Biome)", False, str(e))
+
+    # 11. Audit navigateur réel en direct sur HF Space Iframe (Playwright Live)
+    pw_hf_script = BASE_DIR / "test_playwright_hf_live.py"
+    if pw_hf_script.exists():
+        try:
+            r_hf = subprocess.run([sys.executable, str(pw_hf_script)], cwd=str(BASE_DIR), capture_output=True, text=True, timeout=60)
+            ok_hf = (r_hf.returncode == 0 and "SUCCES" in r_hf.stdout)
+            lines_hf = [x.strip() for x in r_hf.stdout.strip().splitlines() if x.strip()]
+            detail_hf = lines_hf[-2] if len(lines_hf) >= 2 else "HF Space Iframe verifie"
+            log_test("Audit direct HF Space Iframe (Playwright)", ok_hf, detail_hf)
+        except Exception as e:
+            log_test("Audit direct HF Space Iframe (Playwright)", False, str(e))
+
     total = len(resultats)
     reussis = sum(1 for _, ok, _ in resultats if ok)
     print(f"\n=== BILAN VALIDATION : {reussis}/{total} TESTS RÉUSSIS ===")
