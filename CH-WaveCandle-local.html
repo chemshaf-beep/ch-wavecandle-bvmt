@@ -56,11 +56,11 @@
     const isBgLive = urlStr.includes("live=1") || bodyStr.includes('"live":1') || bodyStr.includes('"live": 1') || bodyStr.includes('"cmd":"sync_intraday"') || bodyStr.includes('"cmd": "sync_intraday"');
     const now = Date.now();
 
+    if (now < _cooldownUntil) {
+      return Promise.resolve(new Response(JSON.stringify({ ok: false, cooldown_429: true, items: [], rows: [], bougies: [], ticks: [] }), { status: 200, headers: { "Content-Type": "application/json" } }));
+    }
     if (isBgLive) {
-      if (now < _cooldownUntil) {
-        return Promise.resolve(new Response(JSON.stringify({ ok: true, cooldown_429: true }), { status: 200, headers: { "Content-Type": "application/json" } }));
-      }
-      const minGap = _estHorsSeanceTunis() ? 20000 : 1200;
+      const minGap = _estHorsSeanceTunis() ? 25000 : 1200;
       if (now - _lastBgPollTs < minGap) {
         return Promise.resolve(new Response(JSON.stringify({ ok: true, throttled_bg: true }), { status: 200, headers: { "Content-Type": "application/json" } }));
       }
@@ -74,7 +74,7 @@
 
     const pReq = _origFetch(input, init).then(resp => {
       if (resp && resp.status === 429) {
-        _cooldownUntil = Date.now() + 12000;
+        _cooldownUntil = Date.now() + 45000;
       }
       return resp;
     }).finally(() => {
@@ -535,7 +535,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v2.81-HF" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v2.96-HF" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -2893,17 +2893,50 @@ window.__getOfflineSeanceCsvText = function(sId) {
   }
 
   const __chInflightGradio = new Map();
+  const __chGradioRespCache = new Map();
   let __chHfBackoffUntil = 0;
+  let __chGradioQueueTail = Promise.resolve();
+  let __chLastGradioStartTs = 0;
   async function appelerGradioApi(apiName, payloadObj) {
     const _now = Date.now();
-    if (_now < __chHfBackoffUntil) {
-      throw new Error('HTTP 429 cooldown HF actif');
+    const _pObj = payloadObj || {};
+    if (_pObj.live === 1 || _pObj.live === '1' || _pObj.cmd === 'sync_intraday') {
+      try {
+        const _tn = new Date(new Date().toLocaleString('en-US', { timeZone: 'Africa/Tunis' }));
+        const _hm = _tn.getHours() * 100 + _tn.getMinutes();
+        const _wd = _tn.getDay();
+        if (_wd === 0 || _wd === 6 || _hm < 830 || _hm > 1505) {
+          return { ok: true, hist: [], live: [], hors_seance: true };
+        }
+      } catch (_) {}
     }
-    const _keyG = apiName + '::' + JSON.stringify(payloadObj || {});
+    const _keyG = apiName + '::' + JSON.stringify(_pObj);
+    const _cachedG = __chGradioRespCache.get(_keyG);
+    if (_cachedG && (_now - _cachedG.ts) < 30000) {
+      return _cachedG.val;
+    }
+    if (_now < __chHfBackoffUntil) {
+      if (_cachedG) return _cachedG.val;
+      return { ok: false, cooldown_429: true, items: [], rows: [], bougies: [], ticks: [], hist: [], live: [] };
+    }
     if (__chInflightGradio.has(_keyG)) {
       return await __chInflightGradio.get(_keyG);
     }
     const _taskG = (async () => {
+      const _prevQ = __chGradioQueueTail;
+      let _relQ;
+      __chGradioQueueTail = new Promise(r => { _relQ = r; });
+      await _prevQ;
+      try {
+        const _waitMs = Math.max(0, 650 - (Date.now() - __chLastGradioStartTs));
+        if (_waitMs > 0) await new Promise(r => setTimeout(r, _waitMs));
+        __chLastGradioStartTs = Date.now();
+        if (Date.now() < __chHfBackoffUntil) {
+          return { ok: false, cooldown_429: true, items: [], rows: [], bougies: [], ticks: [], hist: [], live: [] };
+        }
+      } finally {
+        setTimeout(_relQ, 120);
+      }
       const r1 = await origFetch((window.location.hostname.endsWith('.hf.space') ? '' : 'https://hafdev-ch-wavecandle.hf.space') + '/gradio_api/call/' + apiName, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -2918,6 +2951,10 @@ window.__getOfflineSeanceCsvText = function(sId) {
     const eventId = j1.event_id;
     const r2 = await origFetch((window.location.hostname.endsWith('.hf.space') ? '' : 'https://hafdev-ch-wavecandle.hf.space') + '/gradio_api/call/' + apiName + '/' + eventId);
     const txt = await r2.text();
+    const _tTrim = txt.trim();
+    if (_tTrim.startsWith('{') && _tTrim.endsWith('}')) {
+      try { return JSON.parse(_tTrim); } catch (_) {}
+    }
     if (txt.includes('event: error')) {
       tracerDiag('GRADIO_SSE_ERR', apiName + ' -> ' + txt.slice(0, 240));
       throw new Error('Erreur serveur Gradio sur ' + apiName);
@@ -2927,7 +2964,9 @@ window.__getOfflineSeanceCsvText = function(sId) {
       if (lignes[i].startsWith('data: ')) {
         const arr = JSON.parse(lignes[i].slice(6));
         const brut = Array.isArray(arr) ? arr.shift() : arr;
-        return typeof brut === 'string' ? JSON.parse(brut) : brut;
+        const parsedG = typeof brut === 'string' ? JSON.parse(brut) : brut;
+        __chGradioRespCache.set(_keyG, { ts: Date.now(), val: parsedG });
+        return parsedG;
       }
     }
       tracerDiag('GRADIO_EMPTY', apiName + ' -> Flux SSE vide : ' + txt.slice(0, 160));
@@ -3084,7 +3123,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
       const resW = await appelerGradioApi('bvmt_data', pW);
       return new Response(JSON.stringify(resW || { ok: false }), { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
     }
-    if (!isLocalWin && (url.includes('/api/index') || url.includes('/api/files/') || url.includes('/api/index') || url.includes('/api/files/'))) {
+    if (!isLocalWin && (url.includes('/api/index') || url.includes('/api/files/'))) {
       const tk = sessionStorage.getItem("ch_bvmt_auth_token") || localStorage.getItem("ch_bvmt_auth_token") || "";
       if (!tk) {
         tracerDiag('AUTH_MISSING', 'Jeton de session absent pour ' + url);
@@ -3489,7 +3528,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;">🏷 v2.81-HF</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v2.96-HF</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -4362,13 +4401,28 @@ function dessinerChandeliersMulti(data) { if (document.getElementById('selHorizo
     tooltip: {
       trigger: 'item', z: 999, backgroundColor: 'rgba(18,18,18,0.96)', borderColor: '#444', textStyle: { color: '#FFF', fontFamily: 'Consolas', fontSize: 12 },
       formatter: p => {
-        const b = p.data.bougie;
+        const b = p && p.data ? p.data.bougie : null;
         if (!b) return '';
+        const fmtDt = (s) => {
+          const str = String(s || '').trim();
+          const m8 = str.match(/^(\d{2})(\d{2})(\d{4})(.*)$/);
+          if (m8) return `${m8[1]}/${m8[2]}/${m8[3]}${m8[4]}`;
+          const mIso = str.match(/^(\d{4})-(\d{2})-(\d{2})(.*)$/);
+          if (mIso) return `${mIso[3]}/${mIso[2]}/${mIso[1]}${mIso[4]}`;
+          return str;
+        };
+        const lblDt = fmtDt(b.date_full || b.label || b.cle || '');
         if (b.vide || b.open === null) {
-          return b.prixRef ? `<b style="color:#999">${b.date_full}</b><br/>Créneau inactif (0 tick) — Cours maintenu : <b>${b.prixRef.toFixed(2)} TND</b>` : '';
+          return b.prixRef ? `<b style="color:#999">${lblDt}</b><br/>Créneau inactif (0 tick) — Cours maintenu : <b>${Number(b.prixRef).toFixed(2)} TND</b>` : '';
         }
-        const _cmpB = Number(b.cmp != null ? b.cmp : (b.close || 0));
-        return `<b style="color:#FFD700">${b.date_full || b.label || ''}</b> (${Number(b.nb_ticks || 0)} ticks)<br/>Ouv: <b>${Number(b.open || 0).toFixed(2)}</b> | Haut: <b>${Number(b.high || 0).toFixed(2)}</b> | Bas: <b>${Number(b.low || 0).toFixed(2)}</b> | Clô: <b>${Number(b.close || 0).toFixed(2)}</b><br/>Volume: <b>${Number(b.vol_tot || 0).toLocaleString('fr-FR')}</b> (CMP: ${_cmpB.toFixed(2)})<br/><span style="color:#80FFAA">Achats: ${Number(b.qte_ach || 0).toLocaleString('fr-FR')}</span> | <span style="color:#FF8A8A">Ventes: ${Number(b.qte_ven || 0).toLocaleString('fr-FR')}</span>`;
+        const qAch = Math.round(Number(b.qte_ach || 0));
+        const qVen = Math.round(Number(b.qte_ven || 0));
+        const vol = Math.round(Number(b.vol_tot ?? b.volume ?? (qAch + qVen)));
+        const tks = Math.max(vol > 0 ? 1 : 0, Math.round(Number(b.nb_ticks ?? b.ticks ?? 0)));
+        const mnt = Number(b.montant_tot ?? b.capitaux ?? 0);
+        const rawCmp = Number(b.cmp || 0);
+        const cmp = (rawCmp > 0 && rawCmp >= Number(b.low || 0) * 0.9 && rawCmp <= Number(b.high || 0) * 1.1) ? rawCmp : ((mnt > 0 && vol > 0) ? (mnt / vol) : Number(b.close || 0));
+        return `<b style="color:#FFD700">${lblDt}</b> (${tks.toLocaleString('fr-FR')} tick${tks > 1 ? 's' : ''})<br/>Ouv: <b>${Number(b.open || 0).toFixed(2)}</b> | Haut: <b>${Number(b.high || 0).toFixed(2)}</b> | Bas: <b>${Number(b.low || 0).toFixed(2)}</b> | Clô: <b>${Number(b.close || 0).toFixed(2)}</b><br/>Volume: <b>${vol.toLocaleString('fr-FR')}</b> (CMP: ${cmp.toFixed(2)})<br/><span style="color:#80FFAA">Achats: ${qAch.toLocaleString('fr-FR')}</span> | <span style="color:#FF8A8A">Ventes: ${qVen.toLocaleString('fr-FR')}</span>`;
       }
     },
     dataZoom: [
@@ -4500,10 +4554,13 @@ function dessinerChandeliersMulti(data) { if (document.getElementById('selHorizo
       creerSerieCamembertUnique(s, pieAuto.pos)
     ]
   };
-  try { chart.clear(); } catch (_) {}
-  chart.setOption(option, true);
-  appliquerThemeGraphique();
-  dessinerMarqueursMoisAxe(); placerLabelAgressivite(pieAuto.pos, s);
+  if (chart && !chart.isDisposed()) {
+    chart.resize();
+    chart.setOption(option, true);
+    appliquerThemeGraphique();
+    placerLabelAgressivite(pieAuto.pos, s);
+    setTimeout(() => { try { if (chart && !chart.isDisposed()) dessinerMarqueursMoisAxe(); } catch (_) {} }, 30);
+  }
 }
 
 function dessinerChandeliersIntraday(data, pasMinutes) { const rp = String(pasMinutes||"15").trim().toUpperCase(); pasMinutes = (rp==="5M"||rp==="5")?5:(rp==="10M"||rp==="10")?10:(rp==="15M"||rp==="15")?15:(rp==="30M"||rp==="30")?30:(rp==="1H"||rp==="60")?60:15;
@@ -5613,7 +5670,13 @@ document.getElementById('btnDossierRacine').onclick = async () => {
     try { dirHandleLive = await rootHandle.getDirectoryHandle('Cache_Live'); } catch (e) { dirHandleLive = null; }
     ['btnDossierRacine','btnAutoSetup'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
     if (seancesLocales.length > 0) {
-      const _savedH = ((typeof idx !== 'undefined' && idx && Array.isArray(idx.live) && idx.live.length > 0) ? 'LIVE' : 'UNIQUE'); const _sH = document.getElementById('selHorizon'); if (_sH) _sH.value = _savedH; const _sRep = document.getElementById('selReplayDate'); if (_sRep) _sRep.value = ''; if (_savedH === 'MULTI') { chargerMultiSeances(); return; } if (_savedH === 'LIVE' && typeof demarrerModeLive === 'function') { demarrerModeLive(); return; }
+      const _sH = document.getElementById('selHorizon');
+      const _lsH = (localStorage.getItem('ch_horizon') || localStorage.getItem('selHorizon') || (_sH ? _sH.value : '') || '').toUpperCase();
+      const _savedH = (_lsH === 'MULTI') ? 'MULTI' : ((typeof idx !== 'undefined' && idx && Array.isArray(idx.live) && idx.live.length > 0) ? 'LIVE' : 'UNIQUE');
+      if (_sH) _sH.value = _savedH;
+      const _sRep = document.getElementById('selReplayDate'); if (_sRep) _sRep.value = '';
+      if (_savedH === 'MULTI') { chargerMultiSeances(); return; }
+      if (_savedH === 'LIVE' && typeof demarrerModeLive === 'function') { demarrerModeLive(); return; }
       chargerDonnees(seancesLocales.at(0).date_iso, "", false);
     }
   } catch (err) {
@@ -6365,7 +6428,34 @@ async function demarrageAutomatiqueHttp() {
   } catch (e) { document.getElementById('statusText').style.color = '#FF3B3B'; document.getElementById('statusText').innerText = 'ERREUR AUTO : ' + e.message; }
 }
 initialiserTheme();
-demarrageAutomatiqueHttp();
+demarrageAutomatiqueHttp().then(() => {
+  setTimeout(() => {
+    try {
+      if (window.__CH_ACTIVE_ENGINE !== "prebaked") {
+        const domEc0 = document.getElementById("chart-container");
+        if (domEc0) {
+          domEc0.style.height = "calc(100vh - 112px)";
+          domEc0.style.minHeight = "460px";
+          Array.from(domEc0.children).forEach(ch => {
+            if (ch.id !== "chNativePreBakedStage") {
+              ch.style.visibility = "visible";
+              ch.style.opacity = "1";
+              if (getComputedStyle(ch).display === "none") ch.style.display = "block";
+            }
+          });
+        }
+        if (typeof chart !== "undefined" && chart && !chart.isDisposed()) {
+          chart.resize();
+          if (document.getElementById("selHorizon")?.value === "MULTI" && typeof dessinerChandeliersMulti === "function" && window.globalData && Array.isArray(window.globalData.bougies) && window.globalData.bougies.length > 0) {
+            dessinerChandeliersMulti(window.globalData);
+          } else if (typeof dessinerGraphique === "function" && window.globalData && Array.isArray(window.globalData.vagues) && window.globalData.vagues.length > 0) {
+            dessinerGraphique(window.globalData);
+          }
+        }
+      }
+    } catch (_) {}
+  }, 150);
+});
 
 </script>
 <div id="modalSuperDiag" class="modal-overlay" style="z-index:99999;">
@@ -6494,6 +6584,8 @@ window.addEventListener('load', () => {
     }
 
     reinitialiserControlesInitiaux();
+    try { indexedDB.deleteDatabase("CH_Instant_Boot_DB"); } catch (_) {}
+    return;
 
     if (!snap || !snap.data || !Array.isArray(snap.data.vagues) || snap.data.vagues.length === 0) return;
     try {
@@ -16037,13 +16129,20 @@ window.addEventListener("load", () => {
     canvasDiv.style.width = baseDiam + "px";
     canvasDiv.style.height = baseDiam + "px";
 
-    let txtTitre = (typeof window.__CH_VISIBLE_PIE_TITLE === "string" && window.__CH_VISIBLE_PIE_TITLE.trim()) ? window.__CH_VISIBLE_PIE_TITLE.trim() : "";
-    if (!txtTitre && typeof globalData !== "undefined" && globalData) {
-      if (globalData.date_deb_fr && globalData.date_fin_fr && globalData.date_deb_fr !== globalData.date_fin_fr) {
+    let txtTitre = "";
+    const _hzPie = document.getElementById("selHorizon")?.value || "UNIQUE";
+    if (_hzPie === "MULTI" && typeof window.__CH_VISIBLE_PIE_TITLE === "string" && window.__CH_VISIBLE_PIE_TITLE.trim()) {
+      txtTitre = window.__CH_VISIBLE_PIE_TITLE.trim();
+    } else if (typeof globalData !== "undefined" && globalData) {
+      if (_hzPie === "MULTI" && globalData.date_deb_fr && globalData.date_fin_fr) {
         txtTitre = `${globalData.date_deb_fr} → ${globalData.date_fin_fr}`;
       } else if (globalData.date_fr) {
         txtTitre = `Séance ${globalData.date_fr} (09:00 → 15:00)`;
       }
+    }
+    if (!txtTitre) {
+      const _dtInp = (document.getElementById("txtDateSeance")?.value || "").trim();
+      if (_dtInp) txtTitre = `Séance ${_dtInp} (09:00 → 15:00)`;
     }
     if (topDiv) {
       if (txtTitre && topDiv.textContent !== txtTitre) topDiv.textContent = txtTitre;
@@ -16080,7 +16179,7 @@ window.addEventListener("load", () => {
       const innerFs = Math.max(8.5, Math.round(10.2 * wScale));
       ctx.font = `bold ${innerFs}px Consolas, monospace`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
       for (const p of parts) {
-        const val = Math.max(0, Number(p.value || 0)); if (val <= 0) continue;
+        const val = Math.round(Math.max(0, Number(p.value || 0))); if (val <= 0) continue;
         const slice = (val / totalVal) * Math.PI * 2, angMid = angStart + slice * 0.5;
         ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, rad, angStart, angStart + slice); ctx.closePath();
         ctx.fillStyle = (p.itemStyle && p.itemStyle.color) ? p.itemStyle.color : (p.name === "ACHAT" ? "rgba(35,85,22,0.92)" : (p.name === "VENTE" ? "rgba(145,12,12,0.92)" : "rgba(95,95,95,0.92)"));
@@ -21865,16 +21964,25 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
           if (hit && hit.b) {
             const b = hit.b;
             let htmlTip = "";
-            const lblDate = b.date_full || b.label || b.cle || "";
+            const _fmtDtPb = (s) => {
+              const str = String(s || "").trim();
+              const m8 = str.match(/^(\d{2})(\d{2})(\d{4})(.*)$/);
+              if (m8) return `${m8[1]}/${m8[2]}/${m8[3]}${m8[4]}`;
+              const mIso = str.match(/^(\d{4})-(\d{2})-(\d{2})(.*)$/);
+              if (mIso) return `${mIso[3]}/${mIso[2]}/${mIso[1]}${mIso[4]}`;
+              return str;
+            };
+            const lblDate = _fmtDtPb(b.date_full || b.label || b.cle || "");
             if (b.vide || b.open === null || b.open === undefined) {
               htmlTip = b.prixRef ? `<b style="color:#999">${lblDate}</b><br/>Créneau inactif (0 tick) — Cours maintenu : <b>${Number(b.prixRef).toFixed(2)} TND</b>` : "";
             } else {
-              const qAchN = Number(b.qte_ach || 0), qVenN = Number(b.qte_ven || 0);
-              const volN = Number(b.vol_tot ?? b.volume ?? (qAchN + qVenN));
-              const ticksN = Number(b.nb_ticks ?? b.ticks ?? 0);
+              const qAchN = Math.round(Number(b.qte_ach || 0)), qVenN = Math.round(Number(b.qte_ven || 0));
+              const volN = Math.round(Number(b.vol_tot ?? b.volume ?? (qAchN + qVenN)));
+              const ticksN = Math.max(volN > 0 ? 1 : 0, Math.round(Number(b.nb_ticks ?? b.ticks ?? 0)));
+              const mntN = Number(b.montant_tot ?? b.capitaux ?? 0);
               const rawCmp = Number(b.cmp || 0);
-              const calcCmp = (rawCmp >= Number(b.low) * 0.9 && rawCmp <= Number(b.high) * 1.1) ? rawCmp : ((Number(b.montant_tot || 0) > 0 && volN > 0) ? (Number(b.montant_tot) / volN) : Number(b.close));
-              htmlTip = `<b style="color:#FFD700">${lblDate}</b> (${ticksN} ticks)<br/>Ouv: <b>${Number(b.open).toFixed(2)}</b> | Haut: <b>${Number(b.high).toFixed(2)}</b> | Bas: <b>${Number(b.low).toFixed(2)}</b> | Clô: <b>${Number(b.close).toFixed(2)}</b><br/>Volume: <b>${volN.toLocaleString("fr-FR")}</b> (CMP: ${calcCmp.toFixed(2)})<br/><span style="color:#80FFAA">Achats: ${qAchN.toLocaleString("fr-FR")}</span> | <span style="color:#FF8A8A">Ventes: ${qVenN.toLocaleString("fr-FR")}</span>`;
+              const calcCmp = (rawCmp > 0 && rawCmp >= Number(b.low) * 0.9 && rawCmp <= Number(b.high) * 1.1) ? rawCmp : ((mntN > 0 && volN > 0) ? (mntN / volN) : Number(b.close));
+              htmlTip = `<b style="color:#FFD700">${lblDate}</b> (${ticksN.toLocaleString("fr-FR")} tick${ticksN > 1 ? "s" : ""})<br/>Ouv: <b>${Number(b.open).toFixed(2)}</b> | Haut: <b>${Number(b.high).toFixed(2)}</b> | Bas: <b>${Number(b.low).toFixed(2)}</b> | Clô: <b>${Number(b.close).toFixed(2)}</b><br/>Volume: <b>${volN.toLocaleString("fr-FR")}</b> (CMP: ${calcCmp.toFixed(2)})<br/><span style="color:#80FFAA">Achats: ${qAchN.toLocaleString("fr-FR")}</span> | <span style="color:#FF8A8A">Ventes: ${qVenN.toLocaleString("fr-FR")}</span>`;
             }
             if (htmlTip) {
               pbTip.innerHTML = htmlTip;
@@ -23119,6 +23227,14 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
       pbCtx.setLineDash([]);
     }
 
+    if (_hzVal === "MULTI" && Array.isArray(_lastBougiesRaw) && _lastBougiesRaw.length > 0 && typeof appliquerStatsBandeau === "function" && typeof globalData !== "undefined" && globalData && globalData.stats) {
+      const _bLastPb = _lastBougiesRaw[_lastBougiesRaw.length - 1];
+      const _qLastPb = Number(_bLastPb.qte_dern_op ?? _bLastPb.volume ?? _bLastPb.vol_tot ?? 0);
+      const _cLastPb = Number(_bLastPb.close ?? _bLastPb.cloture ?? 0);
+      const _mLastPb = Number(_bLastPb.montant_dern_op ?? _bLastPb.capitaux ?? _bLastPb.montant_tot ?? (_qLastPb * _cLastPb));
+      appliquerStatsBandeau._lastSig = "";
+      appliquerStatsBandeau({ ...globalData.stats, qte_dern: _qLastPb, montant_dern: _mLastPb });
+    }
     const us = Math.round((performance.now() - t0) * 1000);
     const hud = document.getElementById("chPbTopInfo");
     const selTk = document.getElementById("selTicker");
@@ -23170,14 +23286,15 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
         if (typeof window.__CH_RENDER_PIE_WIDGET === "function") window.__CH_RENDER_PIE_WIDGET();
       }
     } else if (Array.isArray(_lastBougiesRaw) && _lastBougiesRaw.length > 0) {
+      const _srcPieArr = (typeof globalData !== "undefined" && globalData && Array.isArray(globalData.bougies) && globalData.bougies.length === _lastBougiesRaw.length) ? globalData.bougies : _lastBougiesRaw;
       const zKey = `${tkName}:${window.__CH_PB_CURRENT_UT || ""}:${pbEngine.n}:${i0}:${i1}`;
       if (window.__CH_PB_LAST_PIE_KEY !== zKey) {
         window.__CH_PB_LAST_PIE_KEY = zKey;
         let qA = 0, mA = 0, tA = 0, qV = 0, mV = 0, tV = 0, qN = 0, mN = 0, tN = 0, totVol = 0, totTicks = 0;
-        const maxIdxB = Math.min(_lastBougiesRaw.length - 1, i1);
+        const maxIdxB = Math.min(_srcPieArr.length - 1, i1);
         const minIdxB = Math.max(0, Math.min(i0, maxIdxB));
         for (let k = minIdxB; k <= maxIdxB; k++) {
-          const b = _lastBougiesRaw[k];
+          const b = _srcPieArr[k];
           if (!b) continue;
           const volB = Number(b.volume || 0);
           const pxB = Number(b.close || b.open || 0);
@@ -23485,12 +23602,6 @@ let _lastBougiesRaw = [];
     } else {
       if (st) { st.style.display = "none"; st.style.pointerEvents = "none"; }
       const hzEc = document.getElementById("selHorizon")?.value || "UNIQUE";
-      if (hzEc === "MULTI" && typeof chargerMultiSeances === "function") chargerMultiSeances();
-      else if (hzEc !== "LIVE" && typeof chargerDonnees === "function") {
-        const dTxtEc = document.getElementById("txtDateSeance")?.value || "";
-        const isoEc = (typeof validerEtConvertirDateFr === "function" && dTxtEc) ? (validerEtConvertirDateFr(dTxtEc) || "") : "";
-        chargerDonnees(isoEc, document.getElementById("selTicker")?.value || "", false);
-      }
       try {
         window.__CH_SAVED_PERIOD_ZOOM = null;
         const cc = document.getElementById("chart-container");
@@ -24474,24 +24585,51 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
         }
       } catch (_) {}
 
-      if (!rows.length && window.BVMT_OFFLINE_DB) {
-        const odb = window.BVMT_OFFLINE_DB;
-        const bSrc = (odb.bougies && odb.bougies[tkClean]) ? odb.bougies[tkClean] : (Array.isArray(odb.rows) ? odb.rows.filter(r => String((r.valeur || r.ticker || '')).toUpperCase() === tkClean) : []);
-        if (Array.isArray(bSrc) && bSrc.length > 0) {
-          rows = bSrc.map(b => Array.isArray(b) ? b : [
-            b.seance_iso || b.date_iso || '',
-            b.bucket_heure || b.heure || '14:59',
-            Number(b.ouverture ?? b.open ?? b.close ?? 0),
-            Number(b.plus_haut ?? b.high ?? b.close ?? 0),
-            Number(b.plus_bas ?? b.low ?? b.close ?? 0),
-            Number(b.cloture ?? b.close ?? 0),
-            Number(b.volume ?? b.qte_seance ?? 0),
-            Number(b.capitaux ?? 0),
-            Number(b.nb_ticks ?? 1),
-            Number(b.qte_ach ?? 0),
-            Number(b.qte_ven ?? 0),
-            Number(b.qte_neu ?? 0)
+      const odb = window.__BVMT_OFFLINE_DB || window.BVMT_OFFLINE_DB;
+      if (!rows.length && odb && odb.bougies && odb.bougies[tkClean]) {
+        const bDict = odb.bougies[tkClean];
+        const bArr = (utSql === '1J' || utSql === '1S' || utSql === '1M') ? (bDict['1J'] || []) : (bDict['5m'] || bDict['1J'] || []);
+        if (Array.isArray(bArr) && bArr.length > 0) {
+          rows = bArr.map(b => [
+            b.date_iso || '',
+            b.heure || '14:59',
+            Number(b.open || b.close || 0),
+            Number(b.high || b.close || 0),
+            Number(b.low || b.close || 0),
+            Number(b.close || 0),
+            Number(b.volume || 0),
+            Number(b.capitaux || 0),
+            Number(b.nb_ticks || 1),
+            Number(b.qte_ach || 0),
+            Number(b.qte_ven || 0),
+            Number(b.qte_neu || 0)
           ]).filter(r => r[0] && r[5] > 0);
+        }
+      }
+      if (!rows.length && odb && odb.ticks_live && odb.ticks_live[tkClean]) {
+        const byDate = odb.ticks_live[tkClean];
+        for (const isoK of Object.keys(byDate).sort()) {
+          const tList = byDate[isoK];
+          if (!Array.isArray(tList) || !tList.length) continue;
+          let oD = 0, hD = -Infinity, lD = Infinity, cD = 0, vD = 0, capD = 0, qaD = 0, qvD = 0, qnD = 0;
+          for (const tk of tList) {
+            const px = Number(Array.isArray(tk) ? tk[1] : (tk.cours ?? tk.prix ?? 0));
+            const dq = Math.max(0, Number(Array.isArray(tk) ? tk[2] : (tk.delta_qte ?? tk.qte ?? 0)));
+            const st = String(Array.isArray(tk) ? tk[3] : (tk.statut ?? '')).toUpperCase();
+            if (px <= 0) continue;
+            if (oD <= 0) oD = px;
+            if (px > hD) hD = px;
+            if (px < lD) lD = px;
+            cD = px;
+            vD += dq;
+            capD += dq * px;
+            if (st === 'ACHAT') qaD += dq;
+            else if (st === 'VENTE') qvD += dq;
+            else qnD += dq;
+          }
+          if (cD > 0) {
+            rows.push([isoK, '14:59', oD, hD, lD, cD, vD, capD, tList.length, qaD, qvD, qnD]);
+          }
         }
       }
       const seancesOuvertes = (utSql === '1J') ? Array.from(new Set(rows.map(r => r[0]).filter(Boolean))).sort() : [];
@@ -24612,9 +24750,9 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
           volume: vTot, volume_total: vTot, montant_total: mTot,
           nb_ticks: bougies.reduce((a, x) => a + x.nb_ticks, 0),
           cmp: vTot > 0 ? mTot / vTot : 0,
-          qte_ach: qA, cmp_ach: qA > 0 ? vA / qA : 0,
-          qte_ven: qV, cmp_ven: qV > 0 ? vV / qV : 0,
-          qte_neu: qN, cmp_neu: qN > 0 ? vN / qN : 0,
+          qte_ach: qA, cmp_ach: qA > 0 ? vA / qA : 0, ticks_ach: (qA + qV + qN) > 0 ? Math.round(bougies.reduce((a, x) => a + x.nb_ticks, 0) * (qA / (qA + qV + qN))) : 0,
+          qte_ven: qV, cmp_ven: qV > 0 ? vV / qV : 0, ticks_ven: (qA + qV + qN) > 0 ? Math.round(bougies.reduce((a, x) => a + x.nb_ticks, 0) * (qV / (qA + qV + qN))) : 0,
+          qte_neu: qN, cmp_neu: qN > 0 ? vN / qN : 0, ticks_neu: (qA + qV + qN) > 0 ? Math.round(bougies.reduce((a, x) => a + x.nb_ticks, 0) * (qN / (qA + qV + qN))) : 0,
           ecart_qte: qA - qV,
           h_deb_derniere: bougies[0].label, h_fin_derniere: bougies[bougies.length - 1].label
         }
@@ -24644,10 +24782,15 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
           if (ecInst) {
             ecInst.resize();
             dessinerChandeliersMulti(globalData);
+            setTimeout(() => {
+              if (document.getElementById("selHorizon")?.value === "MULTI" && window.__CH_ACTIVE_ENGINE !== "prebaked" && typeof dessinerChandeliersMulti === "function" && window.globalData) {
+                try { ecInst.resize(); dessinerChandeliersMulti(window.globalData); } catch (_) {}
+              }
+            }, 180);
           }
         } catch (errMulti) { console.error("[CH-MULTI-STD-ERR]", errMulti); }
       }
-      if (window.__CH_ACTIVE_ENGINE === "prebaked" && window.CH_MAIN_ENGINE && (document.getElementById("selHorizon")?.value !== "MULTI")) {
+      if (window.__CH_ACTIVE_ENGINE === "prebaked" && window.CH_MAIN_ENGINE && (document.getElementById("selHorizon")?.value === "MULTI")) {
         await window.CH_MAIN_ENGINE.chargerDonneesStagePreBaked(true);
       }
     } catch (_) {}
@@ -25387,7 +25530,7 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
     setTimeout(connectSse, 1200);
     setTimeout(() => {
       try {
-        if (window.__BVMT_OFFLINE_DB && Array.isArray(window.__BVMT_OFFLINE_DB.cal_iso) && window.__BVMT_OFFLINE_DB.cal_iso.length > 0) {
+        if (document.getElementById("selHorizon")?.value !== "MULTI" && (!window.globalData || !Array.isArray(window.globalData.bougies) || !window.globalData.bougies.length) && window.__BVMT_OFFLINE_DB && Array.isArray(window.__BVMT_OFFLINE_DB.cal_iso) && window.__BVMT_OFFLINE_DB.cal_iso.length > 0) {
           const lastIso = window.__BVMT_OFFLINE_DB.cal_iso[window.__BVMT_OFFLINE_DB.cal_iso.length - 1];
           const hzEl = document.getElementById("selHorizon");
           if (hzEl && hzEl.value !== "UNIQUE") {
@@ -25413,7 +25556,7 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
               seancesLocales.push({ seance: s.seance, date_iso: s.date_iso, date_fr: s.date_fr, source_sqlite: true });
             });
           }
-          const gdNotReal = (!window.globalData || !Array.isArray(window.globalData.vagues) || window.globalData.vagues.length <= 1);
+          const gdNotReal = (document.getElementById("selHorizon")?.value !== "MULTI") && (!window.globalData || ((!Array.isArray(window.globalData.vagues) || window.globalData.vagues.length <= 1) && (!Array.isArray(window.globalData.bougies) || window.globalData.bougies.length === 0)));
           if (gdNotReal && typeof chargerDonnees === "function") {
             if (typeof arreterModeLive === "function") { try { arreterModeLive(); } catch(_) {} }
             const hzEl = document.getElementById("selHorizon");
