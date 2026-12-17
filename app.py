@@ -4496,6 +4496,13 @@ def _rpc_data(payload_json: str):
                 _s_fr = _now_tn.strftime("%d/%m/%Y")
                 _s_iso = _now_tn.strftime("%Y-%m-%d")
                 _s_compact = _now_tn.strftime("%d%m%Y")
+                _JOURS_FERIES_BVMT_2026 = {
+                    "2026-01-01", "2026-03-20", "2026-04-09", "2026-05-01",
+                    "2026-05-27", "2026-05-28", "2026-06-16", "2026-07-25",
+                    "2026-08-13", "2026-08-25", "2026-10-15", "2026-12-17"
+                }
+                if _s_iso in _JOURS_FERIES_BVMT_2026 or _now_tn.weekday() >= 5:
+                    return json.dumps({"ok": True, "ignored_holiday_or_weekend": _s_iso}, ensure_ascii=False)
                 _db_ing = os.path.join(_BASE_DIR, "Historique", "bvmt_live.db")
                 _marche_map = _pl.get("marche") if isinstance(_pl.get("marche"), dict) else {}
                 _tks_list_rt = _pl.get("ticks") if isinstance(_pl.get("ticks"), list) else []
@@ -4541,7 +4548,12 @@ def _rpc_data(payload_json: str):
                         _prev_px_lr = _clot_v if _clot_v > 0 else _ouv_v
                         _prev_sens_lr = "ACHAT"
                         for _idx_t, _tk in enumerate(_tlist or [], 1):
-                            _h_t = str(_tk.get("heure") or "09:00:00")
+                            _eid_raw = str(_tk.get("exec_id") or _tk.get("ExecID") or "").strip()
+                            _h_t = str(_tk.get("heure") or "").strip()
+                            if len(_eid_raw) >= 14 and _eid_raw[:14].isdigit():
+                                _h_t = f"{_eid_raw[8:10]}:{_eid_raw[10:12]}:{_eid_raw[12:14]}"
+                            elif not _h_t:
+                                _h_t = "09:00:00"
                             _px_t = float(_tk.get("prix") or 0.0)
                             _q_t = float(_tk.get("qte") or 0.0)
                             if _px_t <= 0 or _q_t <= 0:
@@ -4562,7 +4574,7 @@ def _rpc_data(payload_json: str):
                             _cum_c = round(_cum_c + _px_t * _q_t, 3)
                             _rows_sql.append((
                                 _val_n, _s_fr, _s_iso, _idx_t, _h_t, _px_t, _q_t,
-                                "ACHAT", "COTATION", "COTATION", _cum_q, _cum_c, _clot_v, _ouv_v, "", 1
+                                _sens_lr, str(_tk.get("nature_operation") or "COTATION"), "COTATION", _cum_q, _cum_c, _clot_v, _ouv_v, _isin, 1
                             ))
                     if _rows_sql:
                         _con_ing = _sq_ing.connect(_db_ing, timeout=30.0)

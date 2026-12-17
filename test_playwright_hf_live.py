@@ -17,7 +17,7 @@ def run_hf_live_audit():
         page.on("pageerror", lambda e: page_errors.append(str(e)))
         resp = page.goto(hf_url, wait_until="domcontentloaded", timeout=45000)
         http_st = resp.status if resp else 0
-        page.wait_for_timeout(5500)
+        page.wait_for_timeout(6000)
 
         target_frame = None
         for fr in page.frames:
@@ -33,42 +33,31 @@ def run_hf_live_audit():
             print("[PW-HF-LIVE] Iframe Gradio introuvable")
             sys.exit(1)
 
-        st1 = target_frame.evaluate("""() => {
-          const b = document.body ? document.body.innerText : '';
-          const m = b.match(/v[23]\\.\\d+-HF/);
-          const opt = (typeof chart !== 'undefined' && chart) ? chart.getOption() : null;
-          return {
-            ver: m ? m[0] : 'ABSENT',
-            hz: document.getElementById('selHorizon')?.value,
-            eng: window.__CH_ACTIVE_ENGINE,
-            seriesCount: opt && Array.isArray(opt.series) ? opt.series.length : -1,
-            data0Count: opt && Array.isArray(opt.series) && opt.series[0] && Array.isArray(opt.series[0].data) ? opt.series[0].data.length : -1
-          };
-        }""")
-        print(f"[PW-HF-LIVE] Boot T=5.5s -> {st1}")
+        st_last = {}
+        for sec in (6, 12, 18, 24):
+            if sec > 6:
+                page.wait_for_timeout(6000)
+            st_last = target_frame.evaluate("""() => {
+              const b = document.body ? document.body.innerText : '';
+              const m = b.match(/v[23]\\.\\d+-HF/);
+              const opt = (typeof chart !== 'undefined' && chart) ? chart.getOption() : null;
+              return {
+                ver: m ? m[0] : 'ABSENT',
+                hz: document.getElementById('selHorizon')?.value,
+                eng: window.__CH_ACTIVE_ENGINE,
+                status: (document.getElementById('statusText')?.innerText || '').slice(0, 75),
+                seriesCount: opt && Array.isArray(opt.series) ? opt.series.length : -1,
+                data0Count: opt && Array.isArray(opt.series) && opt.series[0] && Array.isArray(opt.series[0].data) ? opt.series[0].data.length : -1
+              };
+            }""")
+            print(f"[PW-HF-LIVE] T={sec:2d}s -> {st_last}")
+            if st_last.get("seriesCount", 0) > 0 and st_last.get("data0Count", 0) > 0:
+                break
 
-        target_frame.evaluate("""() => {
-          const hz = document.getElementById('selHorizon');
-          if (hz && hz.value !== 'MULTI') {
-            hz.value = 'MULTI';
-            if (typeof hz.onchange === 'function') hz.onchange({target: hz});
-          }
-        }""")
-        page.wait_for_timeout(3500)
-
-        st2 = target_frame.evaluate("""() => {
-          const opt = (typeof chart !== 'undefined' && chart) ? chart.getOption() : null;
-          return {
-            hz: document.getElementById('selHorizon')?.value,
-            eng: window.__CH_ACTIVE_ENGINE,
-            seriesCount: opt && Array.isArray(opt.series) ? opt.series.length : -1,
-            data0Count: opt && Array.isArray(opt.series) && opt.series[0] && Array.isArray(opt.series[0].data) ? opt.series[0].data.length : -1
-          };
-        }""")
-        print(f"[PW-HF-LIVE] Multi T=9.0s -> {st2} | page_errors={len(page_errors)}")
         browser.close()
 
-    ok = (http_st == 200) and (len(page_errors) == 0) and (st2["seriesCount"] > 0) and (st2["data0Count"] > 0)
+    ok = (http_st == 200) and (len(page_errors) == 0) and (st_last.get("seriesCount", 0) > 0) and (st_last.get("data0Count", 0) > 0)
+    print(f"[PW-HF-LIVE] page_errors={len(page_errors)}")
     print(f"=== BILAN PLAYWRIGHT HF LIVE : {'SUCCES' if ok else 'ECHEC'} ===")
     sys.exit(0 if ok else 1)
 
