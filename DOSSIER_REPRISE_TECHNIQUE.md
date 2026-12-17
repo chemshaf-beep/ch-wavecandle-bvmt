@@ -1,5 +1,5 @@
 # DOSSIER DE REPRISE TECHNIQUE COMPLET — STATION QUANTITATIVE BVMT `CH-WaveCandle HFT`
-*Dernière mise à jour automatique : `2026-12-17 10:41:12` — Frontal `v3.06-HF` + Collecteur `v2.54-HFT` (`26/26 TESTS RÉUSSIS`)*
+*Dernière mise à jour automatique : `2026-12-17 10:41:12` — Frontal `v3.07-HF` + Collecteur `v2.54-HFT` (`26/26 TESTS RÉUSSIS`)*
 
 ---
 
@@ -20,16 +20,24 @@
 
 ---
 
+
+### Règle architecturale des 3 fichiers HTML (Topologie & Synchronisation)
+* **`index.html`** : dédié **exclusivement** à **GitHub Pages (`ch-wavecandle/ch-wavecandle.github.io`)** (portail hybride / miroir public). Ne jamais l'uploader sur `HafDev/ch-wavecandle`.
+* **`CH-WaveCandle.html`** : dédié **exclusivement** à **Hugging Face Space (`HafDev/ch-wavecandle`)** (station cloud temps réel).
+* **`CH-WaveCandle-local.html`** : dédié **exclusivement** à **la station locale Windows (`app_windows.py`)**.
+* **Principe de synchronisation :** Ces 3 fichiers peuvent différer selon leur cible d'hébergement (pas d'obligation d'identité binaire strictement identique), mais **chaque évolution fonctionnelle ou correctif doit être appliqué et déployé de manière synchronisée sur les 3 cibles**.
+* **Discipline console :** Toujours limiter chaque sortie console à **35–40 lignes maximum** par tranche et découper les scripts longs en **au moins 2 parties courtes**.
+
 ## 2. TOPOLOGIE DES DÉPÔTS, SPACES & FICHIERS MAÎTRES
 * **Répertoire maître local :** `C:\Bourse\Station_CH_Wavecandle\`
-* **Frontal Production (HF Space) :** `HafDev/ch-wavecandle` (`zero-a10g`, `RUNNING`) — **`v3.06-HF`** déployé et validé (`26/26`).
+* **Frontal Production (HF Space) :** `HafDev/ch-wavecandle` (`zero-a10g`, `RUNNING`) — **`v3.07-HF`** déployé et validé (`26/26`).
 * **Collecteur HFT Privé (HF Space) :** `HafDev/ch-wavecandle-collector` (`zero-a10g`, `RUNNING`) — **`v2.54-HFT`** déployé et validé en production (`0 tick` aspiré le jour férié `2026-12-17`, 4 verrous actifs).
 * **Dataset Maître Persistant (HF Dataset) :** `HafDev/ch-wavecandle-data` -> `Historique/bvmt_live.db` (propre, 0 reliquat `2026-12-17`).
 * **Miroir Public Hybride (GitHub Pages) :** `ch-wavecandle/ch-wavecandle.github.io` -> `index.html` + `Historique/bvmt_offline_db.js`.
 * **Stock de Sécurité Code Source (GitHub) :** `chemshaf-beep/ch-wavecandle-bvmt`.
 
 ### Index des fichiers clés & Mécanismes déployés
-* `CH-WaveCandle-local.html`, `CH-WaveCandle.html`, `index.html` : Monolithe UI **`v3.06-HF`** (`2,892,638` octets, parité 100 % à l'octet près, 435 fonctions JS). Double moteur ECharts + Pre-Baked GPU Canvas 2D (`drawPreBakedChart`), Camembert Canvas 2D (`#ch-pie-w-canvas`), file séquentielle `appelerGradioApi()` (anti-429).
+* `CH-WaveCandle-local.html`, `CH-WaveCandle.html`, `index.html` : Monolithe UI **`v3.07-HF`** (`2,892,638` octets, parité 100 % à l'octet près, 435 fonctions JS). Double moteur ECharts + Pre-Baked GPU Canvas 2D (`drawPreBakedChart`), Camembert Canvas 2D (`#ch-pie-w-canvas`), file séquentielle `appelerGradioApi()` (anti-429).
 * `app.py` : Serveur ASGI/Gradio Frontal (`HafDev/ch-wavecandle`). Contient `JOURS_FERIES_BVMT_2026`, consommation prioritaire de `sens_lr` et `nature` Lee-Ready `Bid(t-1)/Ask(t-1)` dans `sync_intraday`, et l'endpoint **`verifier_reception_seance`** (`PRAGMA quick_check` + comptage exact `ticks_live` / `ticks_reels` en SQLite).
 * `macsa_flux_live.py` & `app.py du collecteur su hugingface\app.py` : Collecteur **`v2.54-HFT`**. Intègre `JOURS_FERIES_BVMT_2026`, fuseau `TZ_TUNIS_HFT` unifié, qualification Lee-Ready `Bid(t-1)/Ask(t-1)` avant écriture SQLite WAL & push Frontal, endpoint `/dump_seance_ram` et **purge automatique sécurisée** (`_purger_operations_seance_achevee`) qui vérifie d'abord la persistance en base sur le Frontal via `verifier_reception_seance` avant de vider la mémoire du collecteur.
 * `orderflow_engine.py` : Moteur microstructure Lee-Ready 6 niveaux (`qualifier_tick_lee_ready_6n`, `calculer_wobi_reglementaire`, `detecter_nature_et_alertes`).
@@ -46,6 +54,6 @@
 ---
 
 ## 4. AVANCEMENT DE LA FEUILLE DE ROUTE
-* **[FAIT & VALIDÉ 26/26] Étape 1 :** Clôture `v3.06-HF`, purge `2026-12-17` sur Dataset `HafDev/ch-wavecandle-data`, sauvegarde Stock de Sécurité.
+* **[FAIT & VALIDÉ 26/26] Étape 1 :** Clôture `v3.07-HF`, purge `2026-12-17` sur Dataset `HafDev/ch-wavecandle-data`, sauvegarde Stock de Sécurité.
 * **[FAIT & VALIDÉ 26/26] Étape 2.2b :** Déploiement Collecteur **`v2.54-HFT`** + Frontal **`app.py`** (Lee-Ready `Bid(t-1)/Ask(t-1)` temps réel, Jours Fériés 2026, `TZ_TUNIS`, `/dump_seance_ram`, vérification SQLite `verifier_reception_seance` avant purge).
 * **[PROCHAINE ÉTAPE] Étape 2.2a :** Créer `engine/indicateurs_cqrs.py`, peupler la table `indicateurs_multi_ut` (**23 indicateurs**) sur toutes les paires `(valeur, ut)` de `chandeliers_multi_ut` (`['5m', '10m', '15m', '1h', '1J', '3M', '6M', '1A']`), exposer `indicateurs_snapshot` (`< 150 ms`) + `delta_ticks_since` (`last_ts`) dans `app.py` et brancher les 23 indicateurs dans le frontend.
