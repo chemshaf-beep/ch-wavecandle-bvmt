@@ -1,0 +1,33 @@
+{
+  "files": {
+    "maxSize": 10485760,
+    "includes": [
+      "CH-WaveCandle-local.html"
+    ]
+  },
+  "html": {
+    "experimentalFullSupportEnabled": true
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "none",
+      "correctness": {
+        "noInvalidUseBeforeDeclaration": "error",
+        "noUnreachable": "error",
+        "noPrecisionLoss": "error",
+        "noSelfAssign": "error",
+        "noUnsafeFinally": "error"
+      },
+      "suspicious": {
+        "noDuplicateObjectKeys": "error",
+        "noDuplicateCase": "error",
+        "noDuplicateParameters": "error",
+        "noFallthroughSwitchClause": "error"
+      }
+    }
+  },
+  "formatter": {
+    "enabled": false
+  }
+}
