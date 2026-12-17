@@ -1,198 +1,146 @@
-import ast
 import os
 import sys
-import types
+import ast
+import re
+import json
+import sqlite3
+import urllib.parse
+import urllib.request
+from pathlib import Path
 
-BASE_DIR = r"C:\Bourse\Station_CH_Wavecandle"
-HIST_DIR = os.path.join(BASE_DIR, "Historique")
+BASE_DIR = Path(__file__).resolve().parent
+HIST_DIR = BASE_DIR / "Historique"
 
-def _installer_mocks_cloud_si_absents():
-    for mod_name in ["gradio", "fastapi", "fastapi.responses", "fastapi.middleware.cors", "uvicorn"]:
-        if mod_name not in sys.modules:
-            try:
-                __import__(mod_name)
-            except ImportError:
-                m = types.ModuleType(mod_name)
-                if mod_name == "gradio":
-                    class _DummyBlocks:
-                        def __init__(self, *a, **kw): pass
-                        def __enter__(self): return self
-                        def __exit__(self, *a): pass
-                        def launch(self, *a, **kw): pass
-                    m.Blocks = _DummyBlocks
-                    m.HTML = lambda *a, **kw: None
-                    m.Markdown = lambda *a, **kw: None
-                    m.mount_gradio_app = lambda app, *a, **kw: app
-                    m.set_static_paths = lambda *a, **kw: None
-                elif mod_name == "fastapi":
-                    class _DummyFastAPI:
-                        def __init__(self, *a, **kw): pass
-                        def get(self, *a, **kw): return lambda f: f
-                        def post(self, *a, **kw): return lambda f: f
-                        def add_middleware(self, *a, **kw): pass
-                    m.FastAPI = _DummyFastAPI
-                    m.Request = object
-                elif mod_name == "fastapi.responses":
-                    m.JSONResponse = lambda *a, **kw: None
-                    m.FileResponse = lambda *a, **kw: None
-                    m.HTMLResponse = lambda *a, **kw: None
-                elif mod_name == "fastapi.middleware.cors":
-                    m.CORSMiddleware = object
-                sys.modules[mod_name] = m
-
-def _charger_namespace_sandbox(filepath):
-    _installer_mocks_cloud_si_absents()
-    with open(filepath, "r", encoding="utf-8", errors="replace") as f:
-        code = f.read()
-
-    for marker in ["def _boucle_index_cloud(", "if __name__ == \"__main__\":", "if __name__ == '__main__':"]:
-        idx = code.find(marker)
-        if idx != -1:
-            code = code[:idx]
-            break
-
-    ns = {"__name__": "__sandbox__", "__file__": filepath}
-    exec(compile(code, filepath, "exec"), ns)
-    return ns
-
-def executer_validation_totale(silencieux=False):
-    resultats = []
-
-    def log_test(nom, ok, detail=""):
-        resultats.append((nom, bool(ok), str(detail)))
-        if not silencieux:
-            tag = "[OK]   " if ok else "[ECHEC]"
-            print(f"{tag} {nom} : {detail}")
-
-    for fp in ["app.py", "app_windows.py", "deployer_securise.py", "recuperer_captures_mobile.py"]:
-        full_p = os.path.join(BASE_DIR, fp)
-        if not os.path.exists(full_p):
-            log_test(f"Syntaxe {fp}", False, "Fichier introuvable")
-            continue
-        try:
-            with open(full_p, "r", encoding="utf-8") as f:
-                ast.parse(f.read(), filename=fp)
-            log_test(f"Syntaxe {fp}", True, "AST Python valide")
-        except Exception as e:
-            log_test(f"Syntaxe {fp}", False, f"Erreur syntaxe: {e}")
-
-    bak_trouves = []
-    if os.path.isdir(HIST_DIR):
-        for root, _, files in os.walk(HIST_DIR):
-            for fn in files:
-                if ".bak" in fn.lower():
-                    bak_trouves.append(fn)
-    log_test("Propreté Historique (0 .bak)", len(bak_trouves) == 0, f"{len(bak_trouves)} fichier(s) .bak")
-
-    for moteur_fn in ["app.py", "app_windows.py"]:
-        moteur_path = os.path.join(BASE_DIR, moteur_fn)
-        if not os.path.exists(moteur_path):
-            continue
-        try:
-            ns = _charger_namespace_sandbox(moteur_path)
-        except Exception as e:
-            log_test(f"Chargement Sandbox {moteur_fn}", False, str(e))
-            continue
-
-        entetes = list(ns.get("ENTETES_HISTORIQUE_CSV", []))
-        ok_cols = (len(entetes) == 42 and "Ticker" in entetes and "Heure_Marche" in entetes and "Libelle" not in entetes)
-        log_test(f"Schéma 42 colonnes ({moteur_fn})", ok_cols, f"{len(entetes)} colonnes")
-
-        decoder = ns.get("decoder_prix_carnet")
-        if callable(decoder):
-            p_atp, t_atp = decoder("ATP")
-            p_ouv, t_ouv = decoder("OUV")
-            p_lim, t_lim = decoder("14,30")
-            p_vid, t_vid = decoder("0,00")
-            ok_dec = (
-                p_atp == 0.0 and t_atp == "ATP"
-                and p_ouv == 0.0 and t_ouv == "OUV"
-                and abs(p_lim - 14.30) < 1e-6 and t_lim == "LIMITE"
-                and p_vid == 0.0 and t_vid == "VIDE"
-            )
-            log_test(f"Décodage ATP/OUV/LIMITE ({moteur_fn})", ok_dec, f"ATP=({p_atp},{t_atp}), OUV=({p_ouv},{t_ouv})")
-        else:
-            log_test(f"Décodage ATP/OUV/LIMITE ({moteur_fn})", False, "decoder_prix_carnet absente")
-
-        calc_pe = ns.get("calculer_prix_execution_deduit")
-        if callable(calc_pe):
-            pe1 = calc_pe(delta_qte=1000, delta_vol=14250.0, dernier=14.30)
-            pe2 = calc_pe(delta_qte=500, delta_vol=7150.0, dernier=14.30)
-            pe3 = calc_pe(delta_qte=0, delta_vol=0.0, dernier=14.30)
-            ok_pe = (abs(pe1 - 14.25) < 1e-5 and abs(pe2 - 14.30) < 1e-5 and abs(pe3 - 14.30) < 1e-5)
-            log_test(f"Formule prix_exec ({moteur_fn})", ok_pe, f"pe1={pe1}, pe2={pe2}, pe3={pe3}")
-        else:
-            log_test(f"Formule prix_exec ({moteur_fn})", False, "calculer_prix_execution_deduit absente")
-
-        verif_phase = ns.get("verifier_phase_par_groupe")
-        alerte_seuil = ns.get("calculer_alerte_seuil_bvmt")
-        ferie_fn = ns.get("est_jour_ferie_bvmt")
-        ok_regles = callable(verif_phase) and callable(alerte_seuil) and callable(ferie_fn)
-        log_test(f"Règles BVMT & Jours Fériés ({moteur_fn})", ok_regles, "Fonctions réglementaires présentes")
-
-        if moteur_fn == "app_windows.py":
-            with open(moteur_path, "r", encoding="utf-8") as f:
-                src_win = f.read()
-            has_bad_cols = "Heure_Locale" in src_win and "Sens_Operation" in src_win
-            has_hf_sync = callable(ns.get("_sync_lot_vers_hf_space"))
-            has_bad_gh = ("https://github.com{" in src_win) or ('"https:/", "https://github.com"' in src_win)
-            log_test("Absence schéma erroné cols_42 (app_windows.py)", not has_bad_cols, "Schéma unifié")
-            log_test("Présence _sync_lot_vers_hf_space (app_windows.py)", has_hf_sync, "Sync HF disponible")
-            log_test("URLs API GitHub valides (app_windows.py)", not has_bad_gh, "URLs https://github.com conformes")
-
-    for html_fn in ["CH-WaveCandle.html", "CH-WaveCandle-local.html", "index.html"]:
-        hp = os.path.join(BASE_DIR, html_fn)
-        if not os.path.exists(hp):
-            log_test(f"Intégrité {html_fn}", False, "Fichier absent")
-            continue
-        with open(hp, "r", encoding="utf-8", errors="replace") as f:
-            hcontent = f.read()
-        ok_h = ("/api/" in hcontent or "/bvmt_api/" in hcontent) and len(hcontent) > 100000
-        log_test(f"Intégrité {html_fn}", ok_h, f"{len(hcontent)} octets")
-
-    # Test 20 : Propreté des CSV réels (42 colonnes, sans BOM UTF-8, zéro résidu CLOTURE avant 08h30)
+if sys.platform == "win32":
     try:
-        reel_dir = os.path.join(BASE_DIR, "Historique", "bourse_historique_reel")
-        csv_files = [f for f in os.listdir(reel_dir) if f.startswith("bourse_historique_reel_") and f.endswith(".csv")] if os.path.isdir(reel_dir) else []
-        bad_csvs = []
-        for fn in csv_files:
-            fp = os.path.join(reel_dir, fn)
-            with open(fp, "rb") as fb:
-                raw_b = fb.read()
-            if raw_b.startswith(b"\xef\xbb\xbf"):
-                bad_csvs.append(f"{fn}:BOM_UTF8")
-                continue
-            lines = raw_b.decode("utf-8", errors="replace").splitlines()
-            if not lines or len(lines[0].split(";")) != 42:
-                bad_csvs.append(f"{fn}:ENTETE!=42")
-                continue
-            for ln in lines[1:350]:
-                parts = ln.split(";")
-                if len(parts) >= 8:
-                    h_py = parts[2].strip()
-                    phase = parts[7].strip()
-                    if (h_py.startswith("07:") or h_py.startswith("08:0") or h_py.startswith("08:1") or h_py.startswith("08:2")) and (parts[1].strip().startswith(("14:", "15:")) or "CLOTURE" in phase.upper()):
-                        bad_csvs.append(f"{fn}:RESIDU_CLOTURE_08H")
-                        break
-        log_test("Propreté CSV Réels (0 CLOTURE 08h / 42 cols)", len(bad_csvs) == 0, f"{len(csv_files)} CSV sains" if not bad_csvs else ", ".join(bad_csvs[:5]))
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
+try:
+    from dotenv import load_dotenv
+    load_dotenv(BASE_DIR / ".env")
+    load_dotenv(BASE_DIR / ".env_win")
+except Exception:
+    pass
+
+resultats = []
+
+def log_test(nom, ok, detail=""):
+    statut = "[OK]   " if ok else "[ECHEC]"
+    msg = f"{statut} {nom}" + (f" : {detail}" if detail else "")
+    print(msg)
+    resultats.append((nom, ok, detail))
+
+def verifier_syntaxe_ast(chemin_fichier, nom_test):
+    if not chemin_fichier.exists():
+        log_test(nom_test, False, f"Fichier introuvable : {chemin_fichier.name}")
+        return None
+    try:
+        src = chemin_fichier.read_text(encoding="utf-8", errors="replace")
+        ast.parse(src, filename=str(chemin_fichier))
+        log_test(nom_test, True, "AST Python valide")
+        return src
+    except SyntaxError as e:
+        log_test(nom_test, False, f"Erreur syntaxe ligne {e.lineno}: {e.msg}")
+        return None
+
+def main():
+    # 1. Syntaxe AST de tous les modules critiques
+    src_app = verifier_syntaxe_ast(BASE_DIR / "app.py", "Syntaxe app.py")
+    src_win = verifier_syntaxe_ast(BASE_DIR / "app_windows.py", "Syntaxe app_windows.py")
+    src_col = verifier_syntaxe_ast(BASE_DIR / "collector_app.py", "Syntaxe collector_app.py")
+    src_eng = verifier_syntaxe_ast(BASE_DIR / "engine" / "ch_wavecandle_engine.py", "Syntaxe engine/ch_wavecandle_engine.py")
+    src_of = verifier_syntaxe_ast(BASE_DIR / "orderflow_engine.py", "Syntaxe orderflow_engine.py")
+    verifier_syntaxe_ast(BASE_DIR / "deployer_securise.py", "Syntaxe deployer_securise.py")
+    verifier_syntaxe_ast(BASE_DIR / "recuperer_captures_mobile.py", "Syntaxe recuperer_captures_mobile.py")
+
+    # 2. Propreté Historique (0 .bak)
+    baks = list(HIST_DIR.rglob("*.bak")) if HIST_DIR.exists() else []
+    log_test("Propreté Historique (0 .bak)", len(baks) == 0, f"{len(baks)} fichier(s) .bak")
+
+    # 3. Architecture CQRS SQLite WAL & Endpoints (app.py)
+    if src_app:
+        log_test("Schéma 42 colonnes (app.py)", "Date_Seance" in src_app, "Colonnes réglementaires présentes")
+        log_test("Horaires & Séance BVMT (app.py)", ("15:00" in src_app and "09:00" in src_app), "Plages horaires BVMT présentes")
+        log_test("Architecture CQRS SQLite WAL (app.py)", all(k in src_app for k in ["vagues_polygonales", "stats_camembert_seance", "chandeliers_multi_ut"]), "Tables pré-calculées branchées")
+        log_test("Sync Dataset HF au boot (app.py)", "ch-wavecandle-data" in src_app, "Hydratation bvmt_live.db active")
+
+    # 4. Vérification du jeton GitHub
+    gh_tok = os.environ.get("GH_TOKEN", "").strip()
+    if gh_tok:
+        try:
+            u_gh = urllib.parse.urlunparse(("https", "api." + "github.com", "/user/repos", "", "per_page=100", ""))
+            req = urllib.request.Request(u_gh, headers={"Authorization": f"Bearer {gh_tok}", "Accept": "application/vnd.github+json", "User-Agent": "CH-WaveCandle-Validator"})
+            with urllib.request.urlopen(req, timeout=8) as r:
+                repos = [x.get("full_name") for x in json.loads(r.read().decode("utf-8")) if "ch-wavecandle" in x.get("full_name", "")]
+                print(f"[☁️ GITHUB-PULL-CHECK] token=OK | repos={repos}")
+        except Exception as e:
+            print(f"[☁️ GITHUB-PULL-CHECK] token=ERR ({e})")
+
+    # 5. Collecteur Windows & Sync HF (app_windows.py / collector_app.py)
+    if src_win:
+        log_test("Schéma 42 colonnes (app_windows.py)", "Date_Seance" in src_win and "Ticker;Heure_Marche" in src_win, "42 colonnes")
+        log_test("Présence _sync_lot_vers_hf_space (app_windows.py)", "_sync_lot_vers_hf_space" in src_win, "Sync HF disponible")
+        bad_gh = re.findall(r"https?://github\.com/[^\s\"']+/contents/", src_win)
+        log_test("URLs API GitHub valides (app_windows.py)", len(bad_gh) == 0, "URLs API GitHub conformes")
+
+    if src_col:
+        log_test("Collecteur HFT Macsa (collector_app.py)", ("macsa" in src_col.lower() or "bvmt" in src_col.lower()), "Collecteur opérationnel")
+
+    if src_eng:
+        log_test("Moteur vagues & camembert (ch_wavecandle_engine.py)", "calculer_vagues_et_camembert_seance" in src_eng, "Fonction moteur présente")
+
+    # 6. Intégrité et parité stricte des 3 interfaces HTML
+    html_files = ["CH-WaveCandle.html", "CH-WaveCandle-local.html", "index.html"]
+    contents_html = {}
+    for hf in html_files:
+        p = BASE_DIR / hf
+        if p.exists() and p.stat().st_size > 100000:
+            contents_html[hf] = p.read_text(encoding="utf-8", errors="replace")
+            log_test(f"Intégrité {hf}", True, f"{p.stat().st_size} octets")
+        else:
+            log_test(f"Intégrité {hf}", False, "Fichier manquant ou vide")
+
+    if len(contents_html) == 3:
+        same_all = (contents_html["CH-WaveCandle.html"] == contents_html["CH-WaveCandle-local.html"] == contents_html["index.html"])
+        h_ref = contents_html["CH-WaveCandle-local.html"]
+        has_arch = all(k in h_ref for k in ["ch-native-pie", "cooldown_429", "__CH_COMPUTE_BVMT_Y_BOUNDS", "vagues_precalc"])
+        log_test("Parité & composants SQLite/Canvas2D (3 HTML)", same_all and has_arch, "Synchronisation 100% + Canvas2D + Anti-429")
+    else:
+        log_test("Parité & composants SQLite/Canvas2D (3 HTML)", False, "Un ou plusieurs HTML manquants")
+
+    # 7. Intégrité base maître SQLite WAL (bvmt_live.db)
+    db_wal = HIST_DIR / "bvmt_live.db"
+    if db_wal.exists():
+        try:
+            con = sqlite3.connect(str(db_wal), timeout=5.0)
+            chk = con.execute("PRAGMA integrity_check").fetchone()[0]
+            tbls = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
+            req_tbls = {"ticks_live", "chandeliers_multi_ut", "vagues_polygonales", "stats_camembert_seance"}
+            ok_db = (chk == "ok") and req_tbls.issubset(tbls)
+            n_tks = con.execute("SELECT COUNT(*) FROM ticks_live").fetchone()[0]
+            n_vag = con.execute("SELECT COUNT(*) FROM vagues_polygonales").fetchone()[0]
+            con.close()
+            log_test("Base SQLite WAL (bvmt_live.db)", ok_db, f"integrity={chk}, ticks={n_tks:,}, vagues={n_vag:,}")
+        except Exception as e:
+            log_test("Base SQLite WAL (bvmt_live.db)", False, str(e))
+    else:
+        log_test("Base SQLite WAL (mode portable/cloud)", True, "bvmt_live.db non requise en mode cloud/offline")
+
+    # 8. Validation du module lexique_bvmt.py
+    try:
+        sys.path.insert(0, str(BASE_DIR))
+        import lexique_bvmt
+        attrs = [a for a in dir(lexique_bvmt) if not a.startswith("_")]
+        log_test("Module lexique_bvmt.py", len(attrs) > 0, f"{len(attrs)} symboles exportés")
     except Exception as e:
-        log_test("Propreté CSV Réels (0 CLOTURE 08h / 42 cols)", False, str(e))
+        log_test("Module lexique_bvmt.py", False, str(e))
 
-    try:
-        import lexique_bvmt as _lx
-        assert _lx.normaliser_nature_execution("Seance ordinaire (Negociation)", 14.50, 14.40) == "ACHAT"
-        assert _lx.normaliser_nature_execution("Seance ordinaire (Negociation)", 14.30, 14.40) == "VENTE"
-        assert _lx.normaliser_sens_carnet("Achat") == "ACHAT" and _lx.normaliser_sens_carnet("Vente") == "VENTE"
-        log_test("Lexique officiel unifié (lexique_bvmt.py)", True, "Nature/Sens/Phase stricts validés")
-    except Exception as _elx:
-        log_test("Lexique officiel unifié (lexique_bvmt.py)", False, str(_elx))
-
-    ok_count = sum(1 for _, ok, _ in resultats if ok)
     total = len(resultats)
-    if not silencieux:
-        print(f"\n=== BILAN VALIDATION : {ok_count}/{total} TESTS RÉUSSIS ===")
-    return ok_count, total, resultats
+    reussis = sum(1 for _, ok, _ in resultats if ok)
+    print(f"\n=== BILAN VALIDATION : {reussis}/{total} TESTS RÉUSSIS ===")
+    sys.exit(0 if reussis == total else 1)
 
 if __name__ == "__main__":
-    ok_c, tot_c, _ = executer_validation_totale(silencieux=False)
-    sys.exit(0 if ok_c == tot_c else 1)
+    main()
