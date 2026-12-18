@@ -82,6 +82,28 @@ def build_offline_db():
     ):
         ticks_map.setdefault(val_t, {}).setdefault(iso_t, []).append([hr_t, px_t, dq_t, st_t, nat_t, qs_t, cap_t, cv_t, ouv_t, rl_t])
 
+    vagues_map = {}
+    for val_v, iso_v, v_idx, sens_v, hd_v, hf_v, pd_v, pf_v, ph_v, pb_v, cq_v, cv_v, cmp_v, nt_v, nat_v, som_v in cur.execute(
+        "SELECT UPPER(valeur), seance_iso, vague_idx, sens, heure_deb, heure_fin, prix_deb, prix_fin, prix_haut, prix_bas, cumul_qte, cumul_vol, cmp_vague, nb_ticks, nature_dominante, sommets_json FROM vagues_polygonales ORDER BY vague_idx ASC"
+    ):
+        vagues_map.setdefault(val_v, {}).setdefault(iso_v, []).append({
+            "vague_idx": v_idx, "sens": sens_v, "heure_deb": hd_v, "heure_fin": hf_v,
+            "prix_deb": pd_v, "prix_fin": pf_v, "prix_haut": ph_v, "prix_bas": pb_v,
+            "cumul": cq_v, "cumul_vol": cv_v, "cmp": cmp_v, "nb_ticks": nt_v,
+            "nature": nat_v, "ticks": json.loads(som_v or "[]")
+        })
+
+    cam_map = {}
+    for val_c, iso_c, hd_c, hf_c, qa_c, va_c, ca_c, ta_c, qv_c, vv_c, cv_c, tv_c, qn_c, vn_c, cn_c, tn_c, vt_c, ct_c, tt_c, ag_c, nv_c in cur.execute(
+        "SELECT UPPER(valeur), seance_iso, h_deb, h_fin, qte_ach, vol_ach, cmp_ach, ticks_ach, qte_ven, vol_ven, cmp_ven, ticks_ven, qte_neu, vol_neu, cmp_neu, ticks_neu, vol_total, cap_total, ticks_total, agressivite_ach_pct, nb_vagues FROM stats_camembert_seance"
+    ):
+        cam_map.setdefault(val_c, {})[iso_c] = {
+            "h_deb": hd_c, "h_fin": hf_c, "qte_ach": qa_c, "vol_ach": va_c, "cmp_ach": ca_c, "ticks_ach": ta_c,
+            "qte_ven": qv_c, "vol_ven": vv_c, "cmp_ven": cv_c, "ticks_ven": tv_c,
+            "qte_neu": qn_c, "vol_neu": vn_c, "cmp_neu": cn_c, "ticks_neu": tn_c,
+            "volume": vt_c, "capitaux": ct_c, "nb_ticks": tt_c, "agressivite_ach_pct": ag_c, "nb_vagues": nv_c
+        }
+
     bundle = {
         "generated_at": datetime.now().isoformat(),
         "marche_580": marche_580_list,
@@ -91,7 +113,9 @@ def build_offline_db():
         "cal_iso": cal_iso,
         "seances_desc": [{"seance": s, "date_iso": d, "date_fr": f"{d[8:10]}/{d[5:7]}/{d[0:4]}"} for s, d in seances_desc],
         "cloture_veille": cv_map,
-        "bougies": bougies_map
+        "bougies": bougies_map,
+        "vagues_precalc": vagues_map,
+        "camembert_precalc": cam_map
     }
     OUT_JS.write_text("window.__BVMT_OFFLINE_DB = " + json.dumps(bundle, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
     print(f"Etape 1/4 OK : {OUT_JS} genere en JSON pur ({OUT_JS.stat().st_size} octets, {len(cmu_compact)} bougies, {len(cal_iso)} seances, 0 CSV)")

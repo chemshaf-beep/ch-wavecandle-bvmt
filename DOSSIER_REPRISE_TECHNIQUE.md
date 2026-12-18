@@ -123,3 +123,7 @@
 * `Compute_BVMT_Y_Bounds_DynFloor` : `CH-WaveCandle.html:L23654`
 * `Sync_Live_Sqlite_250ms` : `CH-WaveCandle.html:L23761`
 * `Admin_Watermark_Under_Title` : `CH-WaveCandle.html:L25769`
+
+### JALON DE SAUVEGARDE TOTALE : `passage_prebaked` (20261218_160543)
+* **Archive locale complète :** `C:\Bourse\Station_CH_Wavecandle\Backups_Jalons\passage_prebaked_20261218_160543.zip` (`21.3 Mo` — code intégral `v3.33-HF` + `bvmt_live.db` + `bvmt_offline_db.js` avec les 2 moteurs `Standard ECharts` et `Pre-Baked GPU` encore présents).
+* **Objectif suivant :** Suppression complète du moteur `Standard (ECharts)` et du sélecteur de moteur pour ne conserver exclusivement que le moteur natif **`Pre-Baked GPU`**.

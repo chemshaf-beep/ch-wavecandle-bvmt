@@ -1,3 +1,4 @@
+from config_adresses import ch_gerer_erreur
 # -*- coding: utf-8 -*-
 # ====================================================================================================
 # LEXIQUE OFFICIEL UNIFIE DE LA STATION CH-WAVECANDLE (BVMT / MAC SA / CBF / SQLITE WAL)
@@ -81,8 +82,8 @@ def normaliser_nature_execution(val_brute, prix_exec=None, prix_ref=None, bid=No
                 return "ACHAT"
             if px < mid - 1e-6:
                 return "VENTE"
-    except Exception:
-        pass
+    except Exception as _ch_err:
+        ch_gerer_erreur("lexique_bvmt.py:L84", _ch_err)
 
     # Repli Tick-Rule par rapport au cours precedent
     try:
@@ -93,8 +94,8 @@ def normaliser_nature_execution(val_brute, prix_exec=None, prix_ref=None, bid=No
                 return "ACHAT"
             if px < pr - 1e-6:
                 return "VENTE"
-    except Exception:
-        pass
+    except Exception as _ch_err:
+        ch_gerer_erreur("lexique_bvmt.py:L96", _ch_err)
 
     return "NEUTRE"
 

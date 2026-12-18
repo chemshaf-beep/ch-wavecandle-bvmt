@@ -1,3 +1,4 @@
+from config_adresses import ch_gerer_erreur
 import os
 import sys
 import ast
@@ -15,15 +16,15 @@ HIST_DIR = BASE_DIR / "Historique"
 if sys.platform == "win32":
     try:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    except Exception:
-        pass
+    except Exception as _ch_err:
+        ch_gerer_erreur("test_integrite_totale.py:L18", _ch_err)
 
 try:
     from dotenv import load_dotenv
     load_dotenv(BASE_DIR / ".env")
     load_dotenv(BASE_DIR / ".env_win")
-except Exception:
-    pass
+except Exception as _ch_err:
+    ch_gerer_erreur("test_integrite_totale.py:L25", _ch_err)
 
 resultats = []
 
