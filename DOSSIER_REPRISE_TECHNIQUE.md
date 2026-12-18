@@ -59,7 +59,7 @@
 * **[PROCHAINE ÉTAPE] Étape 2.2a :** Créer `engine/indicateurs_cqrs.py`, peupler la table `indicateurs_multi_ut` (**23 indicateurs**) sur toutes les paires `(valeur, ut)` de `chandeliers_multi_ut` (`['5m', '10m', '15m', '1h', '1J', '3M', '6M', '1A']`), exposer `indicateurs_snapshot` (`< 150 ms`) + `delta_ticks_since` (`last_ts`) dans `app.py` et brancher les 23 indicateurs dans le frontend.
 
 ## JOURNAL VIVANT D'AVANCEMENT (MIS À JOUR AUTOMATIQUEMENT)
-* **État local prêt pour validation (`v3.32-HF`, zéro commit en attente) :** Badge `<meta name="ch-version">` et `#ch-auto-ver-badge` synchronisés sur les 3 HTML.
+* **État local prêt pour validation (`v3.33-HF`, zéro commit en attente) :** Badge `<meta name="ch-version">` et `#ch-auto-ver-badge` synchronisés sur les 3 HTML.
 * **Politique stricte des Polygones Vague nature (100 % unifiée entre `Standard ECharts` et `Pre-Baked GPU`) :**
   1. **Plancher direct tick-à-tick :** La base du polygone relie directement chaque tick `(x_k, y_k)` au suivant `(x_{k+1}, y_{k+1})` en suivant l'évolution réelle des prix (sans palier horizontal artificiel `endX`).
   2. **Hauteur strictement proportionnelle aux quantités :** Chaque tick `k` a pour hauteur `h_k = Math.max(2, (q_k / maxTickQteSeance) * pasGraduationYPx)`, où `maxTickQteSeance` est le volume unitaire maximal d'un tick sur toute la séance (`864` titres sur `AMEN BANK` 16/12/2026) et `pasGraduationYPx` est la distance exacte en pixels entre deux graduations de cours de l'axe Y, sans écrêtage `yTopGrid` grâce à la marge haute de `+1 graduation` sur `yAxis.max`.
@@ -114,3 +114,12 @@
 * `Sync_Live_Sqlite_250ms` : `CH-WaveCandle.html:L23761`
 * `Move_Live_Admin_Autres` : `CH-WaveCandle.html:L25767`
 * **Auto-reconnexion MAC SA sur navigation Playwright (`macsa_flux_live.py:L1326`) :** Rechargement automatique `page.goto('https://macsa.com.tn')` + `_tenter_auto_login(page)` dès qu'une navigation détruit le contexte Playwright.
+* **Nouvelle règle hauteur max des ticks :** La hauteur maximale d'un tick est strictement plafonnée à **`25 %` de la longueur totale de l'axe Y** (`0.25 * hPrix` en Pre-Baked GPU et `0.25 * hPrixPlot` en Standard ECharts).
+
+### CARTE DES LIGNES CLÉS (INDEX ACTIF — 25844 lignes)
+* `Dessiner_Stage_PreBaked_GPU` : `CH-WaveCandle.html:L22110`
+* `ECharts_Y_Axis_4_Badges` : `CH-WaveCandle.html:L5114`
+* `PreBaked_Y_Axis_4_Badges` : `CH-WaveCandle.html:L22218`
+* `Compute_BVMT_Y_Bounds_DynFloor` : `CH-WaveCandle.html:L23654`
+* `Sync_Live_Sqlite_250ms` : `CH-WaveCandle.html:L23761`
+* `Admin_Watermark_Under_Title` : `CH-WaveCandle.html:L25769`
