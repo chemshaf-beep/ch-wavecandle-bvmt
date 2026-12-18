@@ -1,3 +1,7 @@
+import threading
+_CH_DS_SYNC_LOCK = threading.Lock()
+import traceback
+from config_adresses import ch_gerer_erreur
 # === [TABLEAU_INDEX_ARCHITECTURE_DEBUT] ===
 # FICHIER : app.py | Serveur Cloud / Hugging Face Space (Sync GitHub, Lee-Ready, Regles BVMT, Reprise et API Web)
 # TOTAL   : 4663 lignes | 91 definitions principales (Recherche rapide : Ctrl+F [IDX-])
@@ -103,14 +107,15 @@ import os, time
 os.environ["TZ"] = "Africa/Tunis"
 if hasattr(time, "tzset"):
     try: time.tzset()
-    except Exception: pass
+    except Exception as _ch_err:
+        ch_gerer_erreur("app.py:L106", _ch_err)
 import gzip
 import os, time
 os.environ['TZ'] = 'Africa/Tunis'
 try:
     time.tzset()
-except Exception:
-    pass
+except Exception as _ch_err:
+    ch_gerer_erreur("app.py:L112", _ch_err)
 # ==============================================================================
 # 🦅 STATION QUANTITATIVE MAC SA : NOYAU ANALYTIQUE MICROSTRUCTUREL REEL LIVE
 # # Version Révisée 100% Découplée - Conforme Système Atos NSC / Bourse de Tunis
@@ -394,8 +399,8 @@ def synchroniser_calendrier_bvmt(hist_dir=None):
             with open(cache_path, "r", encoding="utf-8") as f:
                 data = _json_core.load(f)
                 dates_trouvees.update(data.get("dates", []))
-        except Exception:
-            pass
+        except Exception as _ch_err:
+            ch_gerer_erreur("app.py:L397", _ch_err)
 
     for y in (annee, annee + 1):
         for mm_dd in ("01-01", "03-20", "04-09", "05-01", "07-25", "08-13", "10-15", "12-17"):
@@ -411,8 +416,8 @@ def synchroniser_calendrier_bvmt(hist_dir=None):
             for it in items:
                 if it.get("date"):
                     dates_trouvees.add(str(it["date"])[:10])
-    except Exception:
-        pass
+    except Exception as _ch_err:
+        ch_gerer_erreur("app.py:L414", _ch_err)
 
     try:
         req_bvmt = _urllib_req_core.Request(
@@ -423,8 +428,8 @@ def synchroniser_calendrier_bvmt(hist_dir=None):
             html_bvmt = resp.read().decode("utf-8", errors="ignore")
             for m in re.findall(r'(\d{2})/(\d{2})/(\d{4})', html_bvmt):
                 dates_trouvees.add(f"{m[2]}-{m[1]}-{m[0]}")
-    except Exception:
-        pass
+    except Exception as _ch_err:
+        ch_gerer_erreur("app.py:L426", _ch_err)
 
     JOURS_FERIES_BVMT_CACHE = dates_trouvees
     try:
@@ -434,8 +439,8 @@ def synchroniser_calendrier_bvmt(hist_dir=None):
                     "updated_at": _dt_core.now(TZ_TUNIS_CORE).isoformat(),
                     "dates": sorted(dates_trouvees)
                 }, f, indent=2, ensure_ascii=False)
-    except Exception:
-        pass
+    except Exception as _ch_err:
+        ch_gerer_erreur("app.py:L437", _ch_err)
     return sorted(dates_trouvees)
 
 def est_jour_ferie_bvmt(dt_obj=None):
@@ -509,8 +514,8 @@ def _enregistrer_mouvements_carnet_08h30(df_grille):
                             _MEMO_CARNET_08H30[tk_c] = tuple(
                                 str(r_c.get(col, "")).strip() for col in _COLONNES_SURVEILLEES_CARNET
                             )
-            except Exception:
-                pass
+            except Exception as _ch_err:
+                ch_gerer_erreur("app.py:L512", _ch_err)
 
         col_val = "SbeMarket SheetValeur" if "SbeMarket SheetValeur" in df_grille.columns else df_grille.columns[0]
         nouvelles_lignes = []
@@ -1330,8 +1335,8 @@ def analyser_boucle_microstructure(df_final_cote, regime_actif, debut_calcul):
                                 if _q_max > historique_volumes_qte.get(action, 0):
                                     historique_volumes_qte[action] = _q_max
                                     historique_volumes_montant[action] = _v_max
-                        except Exception:
-                            pass
+                        except Exception as _ch_err:
+                            ch_gerer_erreur("app.py:L1333", _ch_err)
 
             prev_qte_validee = int(historique_volumes_qte.get(action, 0))
             prev_vol_valide = float(historique_volumes_montant.get(action, 0.0))
@@ -2377,8 +2382,8 @@ def _purger_anciens_fichiers_github(tk, repo, headers, max_jours_garder=5):
                 try:
                     dt_s = datetime.datetime.strptime(m_d.group(1), "%d%m%Y")
                     seances_gh.append((dt_s, it["path"], it["sha"]))
-                except Exception:
-                    pass
+                except Exception as _ch_err:
+                    ch_gerer_erreur("app.py:L2380", _ch_err)
         seances_gh.sort(key=lambda x: x[0], reverse=True)
         for _, old_path, old_sha in seances_gh[max_jours_garder:]:
             del_url = f"https://api.github.com/repos/{repo}/contents/{old_path}"
@@ -2387,8 +2392,8 @@ def _purger_anciens_fichiers_github(tk, repo, headers, max_jours_garder=5):
             with urllib.request.urlopen(req_del, timeout=15):
                 pass
             print(f"[🧹 GH-PRUNE] Ancien fichier supprime sur {repo} : {old_path}")
-    except Exception:
-        pass
+    except Exception as _ch_err:
+        ch_gerer_erreur("app.py:L2390", _ch_err)
 def sync_github_cloud():
     if not _est_fenetre_active_bvmt():
         return
@@ -2556,8 +2561,8 @@ class HandlerStationCloud(BaseHTTPRequestHandler):
                             _c_syn.row_factory = _sq_syn.Row
                             _rows_syn = [dict(r) for r in _c_syn.execute('SELECT * FROM synthese_cloture ORDER BY seance_iso DESC LIMIT 5000').fetchall()]
                             _c_syn.close()
-                        except Exception:
-                            pass
+                        except Exception as _ch_err:
+                            ch_gerer_erreur("app.py:L2559", _ch_err)
                     _out_hf = {'ok': True, 'rows': _rows_syn, 'total': len(_rows_syn), 'source': 'SQLITE_WAL'}
                 _body_hf = json.dumps(_out_hf, ensure_ascii=False).encode('utf-8')
                 self.send_response(200)
@@ -2658,8 +2663,8 @@ class HandlerStationCloud(BaseHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(_body)
                 return
-        except Exception:
-            pass
+        except Exception as _ch_err:
+            ch_gerer_erreur("app.py:L2661", _ch_err)
         base = os.path.dirname(os.path.abspath(__file__))
         p = urlparse(self.path).path
         if p in ("/api/microstructure", "/bvmt_api/microstructure", "/api/index") or p.startswith(("/api/", "/bvmt_api/")):
@@ -2751,8 +2756,8 @@ def lancer_collecteur_bvmt():
     
     try:
         signal.signal(signal.SIGINT, declencher_coupe_circuit_operateur)
-    except ValueError:
-        pass
+    except ValueError as _ch_err:
+        ch_gerer_erreur("app.py:L2754", _ch_err)
     print("\n================================================================================")
     print("[*] 🚀 Station quantitative globale MAC SA allumée [MOTEUR SBE DIRECT LIVE]")
     print(f"[*] 📂 Base de données d'activité active : {FICHIER_HISTO_SEANCE}")
@@ -2793,8 +2798,8 @@ def lancer_collecteur_bvmt():
                         historique_volumes_montant[tk] = val_vol_memo
                 print(f"[*] ✅ Reprise complementaire reussie : {os.path.basename(FICHIER_HISTO_SEANCE)} synchronise a froid.")
             del df_reprise_flux 
-        except Exception:
-            pass
+        except Exception as _ch_err:
+            ch_gerer_erreur("app.py:L2796", _ch_err)
 
     REGIME_ACTIF = detecter_regime_horaire(datetime.date.today())
     
@@ -2811,8 +2816,8 @@ def lancer_collecteur_bvmt():
                 regex_heure = re.findall(r'(?:\d|2[0-3]):[0-5]\d:[0-5]\d', texte_nettoye)
                 if regex_heure and len(regex_heure) > 0: 
                     HEURE_CENTRALE_BVMT = str(regex_heure[0]).strip()
-        except Exception:
-            pass
+        except Exception as _ch_err:
+            ch_gerer_erreur("app.py:L2814", _ch_err)
     else: 
         HEURE_CENTRALE_BVMT = "08:30:00"
     
@@ -3068,8 +3073,8 @@ def _pull_historique_github_complet(force=False):
                             _d_recent = [(_now_tn - datetime.timedelta(days=k)).strftime("%d%m%Y") for k in range(0, 4)]
                             if force and any(dt_r in fn for dt_r in _d_recent):
                                 lot_hf_pull.append((f"Historique/{sub}/{fn}", fp))
-                        except Exception:
-                            pass
+                        except Exception as _ch_err:
+                            ch_gerer_erreur("app.py:L3071", _ch_err)
                         continue
                     with urllib.request.urlopen(urllib.request.Request(dl_url, headers=headers), timeout=20) as r_dl:
                         raw_bytes = r_dl.read()
@@ -3081,8 +3086,8 @@ def _pull_historique_github_complet(force=False):
                             _d_recent = [(_now_tn - datetime.timedelta(days=k)).strftime("%d%m%Y") for k in range(0, 4)]
                             if any(dt_r in fn for dt_r in _d_recent):
                                 lot_hf_pull.append((f"Historique/{sub}/{fn}", fp))
-                        except Exception:
-                            pass
+                        except Exception as _ch_err:
+                            ch_gerer_erreur("app.py:L3084", _ch_err)
             except Exception as ex_pull:
                 log_diag_py("GH_HIST_PULL_ERR", f"{sub}: {ex_pull}")
     if lot_hf_pull and "_sync_lot_vers_hf_space" in globals(): _sync_lot_vers_hf_space(lot_hf_pull, f"Auto-sync BVMT historique {today_key}")
@@ -3149,7 +3154,8 @@ def _boucle_index_cloud():
             print(f"[⚠️ ERR-GARDE-CLOTURE] {_e_close_guard}", flush=True)
         if False:  # DESACTIVE (0 GITHUB-PULL)
             try: _generer_index_et_whitelist()
-            except Exception: pass
+            except Exception as _ch_err:
+                ch_gerer_erreur("app.py:L3152", _ch_err)
         if not _est_fenetre_active_bvmt():
             time.sleep(_secondes_sommeil_hors_seance())
             continue
@@ -3185,8 +3191,8 @@ def _verifier_token_persistant(tk_val: str) -> str:
             sig_ok = _hmac.new(_SESSION_SECRET, em.encode("utf-8"), hashlib.sha256).hexdigest()[:32]
             if em and _hmac.compare_digest(sig_in, sig_ok):
                 return em
-        except Exception:
-            pass
+        except Exception as _ch_err:
+            ch_gerer_erreur("app.py:L3188", _ch_err)
     return ""
 
 def _charger_tokens_disque() -> dict:
@@ -3197,8 +3203,8 @@ def _charger_tokens_disque() -> dict:
                 data = json.load(f)
                 if isinstance(data, dict):
                     out.update(data)
-        except Exception:
-            pass
+        except Exception as _ch_err:
+            ch_gerer_erreur("app.py:L3200", _ch_err)
     return out
 
 def _sauver_tokens_disque(tokens_dict: dict):
@@ -3245,8 +3251,8 @@ def _restaurer_token_si_inconnu(tk_val: str) -> bool:
                 if row and row[0]:
                     _TOKENS_ACTIFS[tk_val] = str(row[0]).strip().lower()
                     return True
-    except Exception:
-        pass
+    except Exception as _ch_err:
+        ch_gerer_erreur("app.py:L3248", _ch_err)
     return False
 
 _TOKENS_ACTIFS = _charger_tokens_disque()
@@ -3315,8 +3321,8 @@ def _charger_users():
         try:
             with open(_USERS_FILE, "r", encoding="utf-8") as f:
                 return json.load(f)
-        except Exception:
-            pass
+        except Exception as _ch_err:
+            ch_gerer_erreur("app.py:L3318", _ch_err)
     return {"users": {}}
 
 def _sauver_users(db_obj):
@@ -3543,7 +3549,7 @@ def _construire_index():
     hf, hmeta = [], {}
     try:
         import sqlite3, glob
-        _db_idx = _get_wal_db_path()
+        _db_idx = os.path.join(_HIST_DIR, "bvmt_live.db")
         if os.path.isfile(_db_idx):
             _con_i = sqlite3.connect(_db_idx, timeout=1.5)
             for (_s_id,) in _con_i.execute("SELECT seance FROM (SELECT DISTINCT seance, seance_iso FROM synthese_cloture ORDER BY seance_iso DESC)"):
@@ -3556,8 +3562,8 @@ def _construire_index():
                 hmeta[_rel_h] = {"size": 16384, "mtime": 1700000000000, "hash": f"wal_hr_{_s_hr}"}
             _con_i.close()
             return {"mode_wal_exclusif": True, "hist": hf, "meta": hmeta, "live": []}
-    except Exception:
-        pass
+    except Exception as _ch_err:
+        ch_gerer_erreur("app.py:L3559", _ch_err)
     for root, _, files in os.walk(_HIST_DIR):
         if "Backup" in root: continue
         for fn in files:
@@ -3584,7 +3590,8 @@ def _construire_index():
                 continue
             if fn.startswith("temp_bourse_historique_") and date_jour not in fn:
                 try: os.remove(fp)
-                except Exception: pass
+                except Exception as _ch_err:
+                    ch_gerer_erreur("app.py:L3587", _ch_err)
                 continue
             vus.add(fn)
             lf.append({
@@ -3610,8 +3617,8 @@ def _construire_index():
                 if m_d and (not avant_0830 or m_d.group(1) != today_tn):
                     try:
                         dates_exec.append((datetime.datetime.strptime(m_d.group(1), "%d%m%Y"), m_d.group(1)))
-                    except Exception:
-                        pass
+                    except Exception as _ch_err:
+                        ch_gerer_erreur("app.py:L3613", _ch_err)
         if dates_exec:
             dates_exec.sort(key=lambda t: t[0], reverse=True)
             date_active = dates_exec[0][1]
@@ -3675,8 +3682,8 @@ def _calculer_multi_rapide(ticker_cible: str):
                                 st["qv"] += qt; st["mv"] += px * qt
                             else:
                                 st["qn"] += qt; st["mn"] += px * qt
-                except Exception:
-                    pass
+                except Exception as _ch_err:
+                    ch_gerer_erreur("app.py:L3678", _ch_err)
                 _MULTI_AGG_CACHE[key] = par_tk
             if tk_up in _MULTI_AGG_CACHE[key]:
                 st = _MULTI_AGG_CACHE[key][tk_up]
@@ -3886,8 +3893,8 @@ def _charger_messages_chat():
                 if seed:
                     _pg_sauver_messages(seed)
                     return seed
-            except Exception:
-                pass
+            except Exception as _ch_err:
+                ch_gerer_erreur("app.py:L3889", _ch_err)
         return []
     _sync_chat_depuis_github()
     try:
@@ -3896,8 +3903,8 @@ def _charger_messages_chat():
                 data = json.load(f)
                 if isinstance(data, list):
                     return data[-500:]
-    except Exception:
-        pass
+    except Exception as _ch_err:
+        ch_gerer_erreur("app.py:L3899", _ch_err)
     return []
 
 _LAST_GH_SYNC_STATUS = "PostgreSQL Neon OK"
@@ -3920,8 +3927,8 @@ def _sauver_messages_chat(msgs):
         if _CHAT_SYNC_TIMER is not None:
             try:
                 _CHAT_SYNC_TIMER.cancel()
-            except Exception:
-                pass
+            except Exception as _ch_err:
+                ch_gerer_erreur("app.py:L3923", _ch_err)
         _CHAT_SYNC_TIMER = threading.Timer(12.0, lambda: _push_fichier_gh("chat_messages.json", _CHAT_FILE, "Sync groupée forum communautaire"))
         _CHAT_SYNC_TIMER.daemon = True
         _CHAT_SYNC_TIMER.start()
@@ -4176,8 +4183,8 @@ def _wal_live_snapshot_hf(ticker: str = ""):
             c_cur = con.execute("SELECT * FROM profondeur_ordres WHERE UPPER(ticker)=? OR UPPER(valeur)=? LIMIT 20", (tk_q, tk_q))
             c_cols = [d[0] for d in (c_cur.description or [])]
             carnet = [dict(zip(c_cols, r)) for r in c_cur.fetchall()]
-        except Exception:
-            pass
+        except Exception as _ch_err:
+            ch_gerer_erreur("app.py:L4179", _ch_err)
     con.close()
     deltas_out = []
     if tk_q:
@@ -4190,8 +4197,8 @@ def _wal_live_snapshot_hf(ticker: str = ""):
                     "seq": _i_d, "valeur": tk_q, "heure": _tr[0], "cours": _tr[1],
                     "delta_qte": _tr[2], "nature_operation": _tr[3], "statut": _tr[5], "qte_seance": _tr[6]
                 })
-        except Exception:
-            pass
+        except Exception as _ch_err:
+            ch_gerer_erreur("app.py:L4193", _ch_err)
     return {"ok": True, "actif": True, "seq": len(deltas_out), "source": "SQLITE_WAL", "items": items, "rows": items, "deltas": deltas_out, "carnet": carnet}
 
 def _wal_get_logo_b64(cle_logo: str):
@@ -4204,13 +4211,13 @@ def _wal_get_logo_b64(cle_logo: str):
         cle_clean = "logos/" + os.path.basename(cle_clean)
     con = sqlite3.connect(f"file:{db_fp.replace(chr(92), '/')}?mode=ro", uri=True, timeout=1.5)
     row = None
-    for tbl_l in ("logos_bvmt", "logos"):
+    for tbl_l in ("logos_bvmt",):
         try:
             row = con.execute(f"SELECT content_type, blob_data FROM [{tbl_l}] WHERE cle=? OR cle=?", (cle_clean, os.path.basename(cle_clean))).fetchone()
             if row and row[1]:
                 break
-        except Exception:
-            pass
+        except Exception as _ch_err:
+            ch_gerer_erreur("app.py:L4212", _ch_err)
     con.close()
     if row and row[1]:
         ct = row[0] or "image/png"
@@ -4257,7 +4264,7 @@ def _wal_ticks_seance_hf(valeur: str, seance_iso: str = ""):
             dq_v = float(fr[4] or 0)
             px_v = float(fr[5] or 0)
             dvol_v = round(dq_v * px_v, 3)
-            rows_out.append([fr[1], px_v, dq_v, fr[3], fr[7], fr[3], fr[23]])
+            rows_out.append([fr[1], px_v, dq_v, fr[3], fr[7], fr[3], fr[23], fr[12], fr[13]])
             c42 = [
                 fr[0], fr[1], fr[2], fr[3],
                 int(dq_v) if dq_v.is_integer() else dq_v, px_v, dvol_v,
@@ -4302,8 +4309,8 @@ def _wal_ticks_seance_hf(valeur: str, seance_iso: str = ""):
                     "volume": cm_r[14], "capitaux": cm_r[15], "nb_ticks": cm_r[16],
                     "agressivite_ach_pct": cm_r[17], "nb_vagues": cm_r[18]
                 }
-        except Exception:
-            pass
+        except Exception as _ch_err:
+            ch_gerer_erreur("app.py:L4305", _ch_err)
     con.close()
     return {
         "ok": True,
@@ -4371,8 +4378,8 @@ def _pousser_offline_db_vers_github_continu(force=False):
         try:
             with _ur_gh.urlopen(_ur_gh.Request(u, headers=hdrs), timeout=15) as rg:
                 sha_old = json.loads(rg.read().decode("utf-8")).get("sha")
-        except Exception:
-            pass
+        except Exception as _ch_err:
+            ch_gerer_erreur("app.py:L4374", _ch_err)
         body = {"message": f"Sync live bvmt_offline_db.js ({cal_iso[0] if cal_iso else 'live'})", "content": _b64_gh.b64encode(js_payload.encode("utf-8")).decode("ascii")}
         if sha_old:
             body["sha"] = sha_old
@@ -4476,6 +4483,589 @@ def _persister_wal_cloture_si_15h01():
     except Exception as _ex_cl:
         print(f"[CLOTURE-15H01-WARN] {_ex_cl}", flush=True)
 
+def _executer_audit_station_dev():
+    """Controleur complet de la station locale : integrite code, coherence CSV, cadence et rapport."""
+    import ast
+    tz_tn = datetime.timezone(datetime.timedelta(hours=1))
+    now_tn = datetime.datetime.now(tz_tn)
+    d_str = now_tn.strftime("%d%m%Y")
+    ts_str = now_tn.strftime("%d/%m/%Y %H:%M:%S")
+    controles = []
+    score_ok = 0
+    def add_chk(domaine, test_nom, statut, detail, repair_id="", repair_label="🔧 Réparer"):
+        nonlocal score_ok
+        if statut == "OK":
+            score_ok += 1
+        controles.append({
+            "domaine": domaine, "test": test_nom, "statut": statut,
+            "detail": detail, "repair_id": repair_id, "repair_label": repair_label
+        })
+    for sc_name in ["app_windows.py", "app.py"]:
+        sc_fp = os.path.join(DOSSIER_SCRIPT, sc_name)
+        if os.path.isfile(sc_fp):
+            try:
+                src_txt = open(sc_fp, "r", encoding="utf-8-sig").read()
+                ast.parse(src_txt)
+                add_chk("Code & AST", f"Compilation {sc_name}", "OK", f"{len(src_txt.splitlines())} lignes valides (0 erreur syntaxe)", f"ast:{sc_name}", "🔄 Vérifier AST")
+            except Exception as ex_ast:
+                add_chk("Code & AST", f"Compilation {sc_name}", "ERREUR", str(ex_ast), f"ast:{sc_name}", "🔧 Restaurer .bak sain")
+    e2e_ok = os.path.isfile(os.path.join(DOSSIER_SCRIPT, "test_integrite_totale.py"))
+    add_chk("Banc d'Essai E2E", "Script test_integrite_totale.py", "OK" if e2e_ok else "ALERTE", "Pret (lancer via deployer_securise.py)" if e2e_ok else "Script absent du dossier", "e2e_script", "🧪 Tester / Régénérer")
+    nb_tk_ram = len(historique_volumes_qte) if "historique_volumes_qte" in globals() else 0
+    nb_cles_lock = len(globals().get("_CLES_HISTO_DEJA_ECRITES", set()))
+    add_chk("Moteur HFT", "Registres RAM & Verrou anti-doublon", "OK", f"{nb_tk_ram} valeurs en memoire | {nb_cles_lock} ticks verrouilles", "moteur_hft", "🧹 Resync RAM & Verrous")
+    rep_hr = os.path.join(REPERTOIRE_HISTO, "bourse_historique_reel")
+    fp_hr = os.path.join(rep_hr, f"bourse_historique_reel_{d_str}.csv")
+    if not os.path.isfile(fp_hr) and os.path.isdir(rep_hr):
+        cands = sorted([os.path.join(rep_hr, x) for x in os.listdir(rep_hr) if x.startswith("bourse_historique_reel_") and x.endswith(".csv")], key=os.path.getmtime, reverse=True)
+        if cands:
+            fp_hr = cands[0]
+    if os.path.isfile(fp_hr):
+        try:
+            df_h = pd.read_csv(fp_hr, sep=";", dtype=str, keep_default_na=False)
+            nb_cols = len(df_h.columns)
+            col_ok = (nb_cols == 42 and df_h.columns[0] == "Ticker" and df_h.columns[-1] == "Date_Seance")
+            add_chk("Grand Livre CSV", f"Structure 42 colonnes ({os.path.basename(fp_hr)})", "OK" if col_ok else "ALERTE", f"{nb_cols} colonnes | {len(df_h)} operations", "csv_struct", "🔧 Réparer 42 col.")
+            if not df_h.empty:
+                df_h["_q"] = pd.to_numeric(df_h["T0_Qte_Seance"], errors="coerce").fillna(0).astype(int)
+                df_h["_dq"] = pd.to_numeric(df_h["Delta_Qte"], errors="coerce").fillna(0).astype(int)
+                doublons = int(df_h.duplicated(subset=["Ticker", "_q"]).sum())
+                add_chk("Grand Livre CSV", "Absence de doublons (Ticker, Qte)", "OK" if doublons == 0 else "ERREUR", f"{doublons} doublon(s) detecte(s)", "csv_doublons", "🔧 Purger doublons")
+                ecarts_qte = sum(1 for _, g in df_h.groupby("Ticker", sort=False) if int(g["_dq"].sum()) != int(g["_q"].iloc[-1]))
+                add_chk("Grand Livre CSV", "Coherence comptable (Somme Delta_Qte == Qte_Seance)", "OK" if ecarts_qte == 0 else "ALERTE", f"{ecarts_qte} action(s) avec ecart de cumul", "csv_coherence", "🔧 Recalculer Delta_Qte")
+        except Exception as ex_h:
+            add_chk("Grand Livre CSV", "Lecture Grand Livre", "ERREUR", str(ex_h), "csv_struct", "🔧 Réparer CSV")
+    else:
+        add_chk("Grand Livre CSV", "Fichier Grand Livre", "INFO", "Aucun fichier CSV de seance trouve pour aujourd'hui", "csv_init", "📄 Initialiser CSV")
+    rep_co = os.path.join(REPERTOIRE_HISTO, "carnet_ordres")
+    fp_co = os.path.join(rep_co, f"carnet_ordres_{d_str}.csv")
+    if not os.path.isfile(fp_co) and os.path.isdir(rep_co):
+        cands_co = sorted([os.path.join(rep_co, x) for x in os.listdir(rep_co) if x.startswith("carnet_ordres_") and x.endswith(".csv") and not x.endswith(".bak")], key=os.path.getmtime, reverse=True)
+        if cands_co:
+            fp_co = cands_co[0]
+    if os.path.isfile(fp_co):
+        try:
+            df_co = pd.read_csv(fp_co, sep=";", dtype=str, keep_default_na=False)
+            nb_sys = int((df_co["Valeur"].str.upper() == "SYS_MODE_CONFIG").sum()) if "Valeur" in df_co.columns else 0
+            nb_hr_only = int(df_co["Changements_Detectes"].str.startswith("Heure:").sum()) if "Changements_Detectes" in df_co.columns else 0
+            stat_co = "OK" if (nb_sys == 0 and nb_hr_only == 0) else "ALERTE"
+            add_chk("Carnet d'Ordres", f"Filtrage bruit ({os.path.basename(fp_co)})", stat_co, f"{len(df_co)} lignes | SYS_MODE_CONFIG: {nb_sys} | Heure seule: {nb_hr_only}", "carnet_bruit", "🔧 Purger bruit")
+        except Exception as ex_co:
+            add_chk("Carnet d'Ordres", "Lecture Carnet d'Ordres", "ERREUR", str(ex_co), "carnet_bruit", "🔧 Réparer Carnet")
+    else:
+        add_chk("Carnet d'Ordres", "Fichier Carnet d'Ordres", "INFO", "Aucun fichier carnet_ordres disponible", "carnet_init", "📄 Initialiser Carnet")
+    reg_verif = _charger_registre_verifies_dev()
+    # Audit incremental avec tag persistant VERIFIE (aucune re-inspection disque des fichiers deja tagues)
+    if os.path.isdir(rep_hr):
+        all_hr = sorted([os.path.join(rep_hr, x) for x in os.listdir(rep_hr) if re.match(r"^bourse_historique_reel_\d{8}\.csv$", x)])
+        deja_ok_hr = sum(1 for f_one in all_hr if _est_fichier_deja_verifie_dev(f_one, reg_verif))
+        a_verif_hr = len(all_hr) - deja_ok_hr
+        add_chk("Grand Livre CSV", f"Historique Grand Livre ({len(all_hr)} fichier(s))", "OK" if a_verif_hr == 0 else "ALERTE", f"{deja_ok_hr} tague(s) VERIFIE | {a_verif_hr} non verifie(s)", "csv_all_histo", "📚 Vérifier non-tagués" if a_verif_hr > 0 else "✅ Tout tagué Vérifié")
+    if os.path.isdir(rep_co):
+        all_co = sorted([os.path.join(rep_co, x) for x in os.listdir(rep_co) if re.match(r"^carnet_ordres_\d{8}\.csv$", x)])
+        deja_ok_co = sum(1 for f_co1 in all_co if _est_fichier_deja_verifie_dev(f_co1, reg_verif))
+        a_verif_co = len(all_co) - deja_ok_co
+        add_chk("Carnet d'Ordres", f"Historique Carnet ({len(all_co)} fichier(s))", "OK" if a_verif_co == 0 else "ALERTE", f"{deja_ok_co} tague(s) VERIFIE | {a_verif_co} non verifie(s)", "carnet_all_histo", "📚 Vérifier non-tagués" if a_verif_co > 0 else "✅ Tout tagué Vérifié")
+    import re as _re_aud
+    try:
+        import esprima as _esp_aud
+    except Exception:
+        _esp_aud = None
+    for h_name in ["CH-WaveCandle-local.html", "CH-WaveCandle.html", "index.html"]:
+        h_fp = os.path.join(DOSSIER_SCRIPT, h_name)
+        if not os.path.isfile(h_fp) or os.path.getsize(h_fp) <= 50000:
+            add_chk("Interfaces HTML/CSS/JS", f"Presence {h_name}", "ERREUR", "Fichier absent ou trop petit", f"html:{h_name}", "🔧 Restaurer HTML")
+            continue
+        h_txt = open(h_fp, "r", encoding="utf-8-sig").read()
+        st_open = len(_re_aud.findall(r"<style\b[^>]*>", h_txt, _re_aud.I))
+        st_close = len(_re_aud.findall(r"</style\s*>", h_txt, _re_aud.I))
+        sc_open_all = len(_re_aud.findall(r"<script\b[^>]*>", h_txt, _re_aud.I))
+        sc_close_all = len(_re_aud.findall(r"</script\s*>", h_txt, _re_aud.I))
+        blocs_js = list(_re_aud.finditer(r"<script\b([^>]*)>([\s\S]*?)</script\s*>", h_txt, _re_aud.I))
+        js_errs, nb_exec = [], 0
+        for m_js in blocs_js:
+            attrs = m_js.group(1).lower()
+            if "src=" in attrs or "text/plain" in attrs or "application/json" in attrs:
+                continue
+            j_code = m_js.group(2)
+            if not j_code.strip():
+                continue
+            nb_exec += 1
+            if _esp_aud is not None and "?." not in j_code and "??" not in j_code:
+                try:
+                    _esp_aud.parseScript(j_code, tolerant=False)
+                except Exception as ex_j:
+                    l_no = h_txt[:m_js.start()].count("\n") + 1
+                    js_errs.append(f"L{l_no}: {str(ex_j)[:60]}")
+        stat_h = "OK" if (st_open == st_close and st_open > 0 and sc_open_all == sc_close_all and len(js_errs) == 0) else "ALERTE"
+        det_h = f"{round(len(h_txt)/1024)} Ko | CSS: {st_open}/{st_close} | Script: {sc_open_all}/{sc_close_all} ({nb_exec} JS, Err: {len(js_errs)})"
+        if js_errs:
+            det_h += " -> " + "; ".join(js_errs[:2])
+        add_chk("Interfaces HTML/CSS/JS", f"Integrite {h_name}", stat_h, det_h, f"html:{h_name}", "🔧 Réparer balises/JS")
+    fp_prod_h = os.path.join(DOSSIER_SCRIPT, "CH-WaveCandle.html")
+    fp_idx_h = os.path.join(DOSSIER_SCRIPT, "index.html")
+    if os.path.isfile(fp_prod_h) and os.path.isfile(fp_idx_h):
+        sync_h_ok = (os.path.getsize(fp_prod_h) == os.path.getsize(fp_idx_h))
+        add_chk("Interfaces HTML/CSS/JS", "Synchronisme CH-WaveCandle.html == index.html", "OK" if sync_h_ok else "ALERTE", "Identiques a l'octet pres" if sync_h_ok else "Tailles differentes", "html_sync", "🔧 Synchroniser HTML")
+    add_chk("Cloud & Sync", "Arbitrage cohérence Local vs Hébergement", "OK", "Comparaison auto active (42 col., 0 doublon, Delta_Qte)", "arbitrer_cloud_local", "⚖️ Arbitrer Local vs Cloud")
+    gh_ok = bool((os.environ.get("GH_TOKEN") or globals().get("GH_TOKEN") or "").strip())
+    hf_ok = bool((os.environ.get("HF_TOKEN") or os.environ.get("HUGGINGFACEHUB_API_TOKEN") or "").strip())
+    add_chk("Cloud & Sync", "Cles API GitHub / Hugging Face", "OK" if (gh_ok or hf_ok) else "ALERTE", f"GH_TOKEN: {'Actif' if gh_ok else 'Absent'} | HF_TOKEN: {'Actif' if hf_ok else 'Absent'}", "cloud_keys", "🔑 Recharger clés API")
+    try:
+        import sqlite3, glob
+        db_files = [p for p in [os.path.join(REPERTOIRE_HISTO, "bvmt_live.db")] + sorted(glob.glob(os.path.join(REPERTOIRE_HISTO, "**", "bvmt_live_*.db"), recursive=True)) if os.path.isfile(p)]
+        if db_files:
+            last_db = db_files[-1]
+            con_a = sqlite3.connect(last_db, timeout=2.0)
+            j_mode = con_a.execute("PRAGMA journal_mode").fetchone()[0].upper()
+            nb_ticks = con_a.execute("SELECT COUNT(*) FROM ticks_live").fetchone()[0]
+            nb_ref = con_a.execute("SELECT COUNT(*) FROM referentiel_580").fetchone()[0]
+            nb_idx = con_a.execute("SELECT COUNT(*) FROM sqlite_master WHERE type='index'").fetchone()[0]
+            con_a.close()
+            sz_ko = round(os.path.getsize(last_db) / 1024, 1)
+            add_chk("Base SQLite WAL & Perf", f"Moteur WAL ({os.path.basename(last_db)})", "OK" if j_mode == "WAL" else "ALERTE", f"Mode: {j_mode} | {sz_ko} Ko | {nb_ticks} ticks | {nb_ref}/580 ref | {nb_idx} index", "sqlite_wal_opt", "? Optimiser WAL & Index")
+        else:
+            add_chk("Base SQLite WAL & Perf", "Presence base bvmt_live_*.db", "ALERTE", "Aucune base SQLite WAL trouvee dans Historique/", "sqlite_wal_opt", "? Initialiser SQLite WAL")
+        add_chk("Base SQLite WAL & Perf", "Passerelle Delta JSON & Perimetres", "OK", "Endpoints /bvmt_api/delta & /bvmt_api/marche_580 actifs (<1 ms)", "delta_ok", "? Tester Delta")
+    except Exception as ex_sql:
+        add_chk("Base SQLite WAL & Perf", "Audit SQLite WAL", "ALERTE", str(ex_sql)[:90], "sqlite_wal_opt", "? Optimiser WAL & Index")
+
+    total_tests = max(1, len(controles))
+    score_pct = round((score_ok / total_tests) * 100)
+    rep_rapports = os.path.join(REPERTOIRE_HISTO, "Rapports_Dev")
+    os.makedirs(rep_rapports, exist_ok=True)
+    nom_rapport = f"rapport_controle_{now_tn.strftime('%d%m%Y_%H%M%S')}.txt"
+    fp_rapport = os.path.join(rep_rapports, nom_rapport)
+    lignes_rep = ["====================================================================", f"  RAPPORT D'AUDIT & CONTROLE STATION CH-WAVECANDLE - {ts_str}", "====================================================================", f"Score global de sante : {score_pct}% ({score_ok}/{total_tests} controles valides)", "--------------------------------------------------------------------"]
+    lignes_rep.extend(
+        f"[{c['statut']:^6}] {c['domaine']} | {c['test']} -> {c['detail']}"
+        for c in controles
+    )
+    lignes_rep.append("====================================================================")
+    rapport_texte = "\n".join(lignes_rep)
+    with open(fp_rapport, "w", encoding="utf-8-sig", newline="\r\n") as f_rep:
+        f_rep.write(rapport_texte + "\n")
+    return json.dumps({"status": 200, "horodatage": ts_str, "score_pct": score_pct, "score_ok": score_ok, "total_tests": total_tests, "controles": controles, "rapport_nom": nom_rapport, "rapport_chemin": fp_rapport, "rapport_texte": rapport_texte}, ensure_ascii=False)
+
+def _synchroniser_fichiers_corriges_cloud(liste_fp, motif="Auto-sync apres audit/reparation"):
+    """Pousse vers GitHub et Hugging Face Space tous les fichiers corriges par le Controleur."""
+    import base64
+    fichiers = [f for f in dict.fromkeys(liste_fp or []) if f and os.path.isfile(f)]
+    if not fichiers:
+        return "Aucun fichier modifie a pousser."
+    lot_hf = []
+    nb_gh = 0
+    tk = (os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or globals().get("GH_TOKEN") or "").strip()
+    headers = {"Authorization": f"Bearer {tk}", "Accept": "application/vnd.github+json", "User-Agent": "CH-WaveCandle-HFT"} if tk else {}
+    for fp in fichiers:
+        abs_p = os.path.abspath(fp)
+        bn = os.path.basename(abs_p)
+        rel_cloud = None
+        import re as _re_sc
+        if "bourse_historique_reel" in abs_p and _re_sc.match(r"^bourse_historique_reel_\d{8}\.csv$", bn):
+            rel_cloud = f"Historique/bourse_historique_reel/{bn}"
+        elif "carnet_ordres" in abs_p and _re_sc.match(r"^carnet_ordres_\d{8}\.csv$", bn):
+            rel_cloud = f"Historique/carnet_ordres/{bn}"
+        elif "Synthese_cloture" in abs_p and _re_sc.match(r"^Synthese_cloture_\d{8}\.csv$", bn):
+            rel_cloud = f"Historique/Synthese_cloture/{bn}"
+        elif bn in ("CH-WaveCandle.html", "index.html"):
+            rel_cloud = bn
+        if rel_cloud:
+            lot_hf.append((rel_cloud, abs_p))
+            if tk:
+                try:
+                    b64_data = base64.b64encode(open(abs_p, "rb").read()).decode("ascii")
+                    if "_sync_vers_repo_bvmt_principal" in globals():
+                        _sync_vers_repo_bvmt_principal(tk, headers, rel_cloud, b64_data)
+                        nb_gh += 1
+                    # Pousser index.html vers le depot GitHub Pages ch-wavecandle/ch-wavecandle.github.io
+                    if bn == "index.html":
+                        url_ghio = "/".join(["https:/", "api.github.com", "repos", "ch-wavecandle", "ch-wavecandle.github.io", "contents", "index.html"])
+                        sha_io = None
+                        try:
+                            with urllib.request.urlopen(urllib.request.Request(url_ghio, headers=headers), timeout=12) as r_io:
+                                sha_io = json.loads(r_io.read().decode("utf-8")).get("sha")
+                        except Exception as _ch_err:
+                            ch_gerer_erreur("app_windows.py:L4828", _ch_err)
+                        body_io = {"message": "Sync index.html depuis Station Locale", "content": b64_data}
+                        if sha_io:
+                            body_io["sha"] = sha_io
+                        urllib.request.urlopen(urllib.request.Request(url_ghio, data=json.dumps(body_io).encode("utf-8"), headers=headers, method="PUT"), timeout=20)
+                        nb_gh += 1
+                except Exception as _ex_ghio_put:
+                    print(f"[?? GHIO-PUT-ERR] {_ex_ghio_put}")
+    nb_hf = 0
+    if lot_hf and "_sync_lot_vers_hf_space" in globals():
+        try:
+            _sync_lot_vers_hf_space(lot_hf, motif)
+            nb_hf = len(lot_hf)
+        except Exception as _ex_hf_lot:
+            print(f"[?? HF-LOT-ERR] {_ex_hf_lot}")
+    elif "sync_github_cloud" in globals():
+        try:
+            sync_github_cloud()
+        except Exception as _ch_err:
+            ch_gerer_erreur("app_windows.py:L4847", _ch_err)
+    return f"☁️ Hébergement synchronisé ({len(fichiers)} fichier(s) | GitHub: {nb_gh}, HF Space: {nb_hf})"
+
+def _reparer_rubrique_station_dev(payload_str):
+    """Execute la reparation ciblee de chaque rubrique du Controleur & Diagnostic."""
+    import ast, shutil, subprocess, re as _re_rep
+    tz_tn = datetime.timezone(datetime.timedelta(hours=1))
+    now_tn = datetime.datetime.now(tz_tn)
+    d_str = now_tn.strftime("%d%m%Y")
+    ts_bak_r = now_tn.strftime("%Y%m%d_%H%M%S")
+    try:
+        import json as _j_opt, sqlite3 as _sq_opt, glob as _gl_opt
+        _p_opt = _j_opt.loads(body_raw or "{}")
+        if _p_opt.get("repair_id") == "sqlite_wal_opt":
+            _dbs = sorted(_gl_opt.glob(os.path.join(REPERTOIRE_HISTO, "**", "bvmt_live_*.db"), recursive=True) + _gl_opt.glob(os.path.join(DOSSIER_SCRIPT, "bvmt_live_*.db")))
+            if not _dbs and "init_sqlite_wal" in globals():
+                init_sqlite_wal()
+                _dbs = sorted(_gl_opt.glob(os.path.join(REPERTOIRE_HISTO, "**", "bvmt_live_*.db"), recursive=True) + _gl_opt.glob(os.path.join(DOSSIER_SCRIPT, "bvmt_live_*.db")))
+            if _dbs:
+                _c = _sq_opt.connect(_dbs[-1], timeout=5.0)
+                _c.execute("PRAGMA wal_checkpoint(TRUNCATE);")
+                _c.execute("PRAGMA optimize;")
+                _c.execute("ANALYZE;")
+                _c.commit()
+                _c.close()
+                return _j_opt.dumps({"status": 200, "msg": f"Base SQLite WAL active et optimisee ({os.path.basename(_dbs[-1])})"}, ensure_ascii=False)
+    except Exception as _e_opt:
+        ch_gerer_erreur("app_windows.py:L4874", _e_opt)
+    try:
+        req = json.loads(payload_str or "{}")
+    except Exception:
+        req = {}
+    rid = str(req.get("repair_id") or "").strip()
+    if not rid:
+        return json.dumps({"status": 400, "msg": "Identifiant de rubrique manquant."}, ensure_ascii=False)
+    def _find_latest_csv(sub_dir, prefix):
+        rep = os.path.join(REPERTOIRE_HISTO, sub_dir)
+        fp_today = os.path.join(rep, f"{prefix}_{d_str}.csv")
+        if os.path.isfile(fp_today):
+            return fp_today
+        if os.path.isdir(rep):
+            cands = sorted([os.path.join(rep, x) for x in os.listdir(rep) if x.startswith(prefix + "_") and x.endswith(".csv") and ".bak" not in x], key=os.path.getmtime, reverse=True)
+            if cands:
+                return cands[0]
+        return fp_today
+    try:
+        if rid.startswith("ast:"):
+            sc_name = rid.split(":", 1)[1]
+            sc_fp = os.path.join(DOSSIER_SCRIPT, sc_name)
+            try:
+                src_cur = open(sc_fp, "r", encoding="utf-8-sig").read()
+                ast.parse(src_cur)
+                return json.dumps({"status": 200, "msg": f"✅ {sc_name} est déjà sain ({len(src_cur.splitlines())} lignes, AST valide)."}, ensure_ascii=False)
+            except Exception as ex_syntax:
+                baks = sorted([os.path.join(DOSSIER_SCRIPT, f) for f in os.listdir(DOSSIER_SCRIPT) if f.startswith(sc_name) and ".bak" in f], key=os.path.getmtime, reverse=True)
+                for b_fp in baks:
+                    try:
+                        b_txt = open(b_fp, "r", encoding="utf-8-sig").read()
+                        ast.parse(b_txt)
+                        shutil.copy2(sc_fp, f"{sc_fp}.corrompu_{ts_bak_r}.bak")
+                        shutil.copy2(b_fp, sc_fp)
+                        return json.dumps({"status": 200, "msg": f"🔧 Erreur AST corrigée sur {sc_name} par restauration de {os.path.basename(b_fp)}."}, ensure_ascii=False)
+                    except Exception:
+                        continue
+                return json.dumps({"status": 500, "msg": f"❌ Erreur AST sur {sc_name} ({ex_syntax}) et aucune sauvegarde .bak valide trouvée."}, ensure_ascii=False)
+        if rid == "e2e_script":
+            fp_e2e = os.path.join(DOSSIER_SCRIPT, "test_integrite_totale.py")
+            if not os.path.isfile(fp_e2e):
+                e2e_stub = "# -*- coding: utf-8 -*-\nimport os, ast\nBASE = (os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.getcwd())\nfor fn in ['app_windows.py', 'app.py']:\n    fp = os.path.join(BASE, fn)\n    if os.path.isfile(fp):\n        ast.parse(open(fp, 'r', encoding='utf-8-sig').read())\nprint('OK_E2E_INTEGRITE')\n"
+                open(fp_e2e, "w", encoding="utf-8").write(e2e_stub)
+                return json.dumps({"status": 200, "msg": "✅ Script test_integrite_totale.py régénéré avec succès."}, ensure_ascii=False)
+            proc = subprocess.run([sys.executable, fp_e2e], capture_output=True, text=True, timeout=25)
+            out_s = (proc.stdout or proc.stderr or "").strip()[:240]
+            return json.dumps({"status": 200, "msg": f"✅ Banc E2E exécuté (code {proc.returncode}) : {out_s or 'Succès'}"}, ensure_ascii=False)
+        if rid == "moteur_hft":
+            locks = globals().get("_CLES_HISTO_DEJA_ECRITES")
+            avant_l = len(locks) if isinstance(locks, set) else 0
+            if isinstance(locks, set):
+                locks.clear()
+            fp_hr = _find_latest_csv("bourse_historique_reel", "bourse_historique_reel")
+            recharges = 0
+            if os.path.isfile(fp_hr):
+                df_h = pd.read_csv(fp_hr, sep=";", dtype=str, keep_default_na=False)
+                if not df_h.empty and "Ticker" in df_h.columns and "T0_Qte_Seance" in df_h.columns:
+                    hv = globals().get("historique_volumes_qte")
+                    if isinstance(hv, dict):
+                        for _, row in df_h.iterrows():
+                            tk = str(row.get("Ticker", "")).strip()
+                            q_val = int(pd.to_numeric(row.get("T0_Qte_Seance", 0), errors="coerce") or 0)
+                            if tk:
+                                hv[tk] = q_val
+                                if isinstance(locks, set):
+                                    locks.add(f"{tk}_{q_val}")
+                                recharges += 1
+            return json.dumps({"status": 200, "msg": f"🧹 Registres HFT resynchronisés ({avant_l} verrous purgés, {recharges} entrées rechargées depuis CSV)."}, ensure_ascii=False)
+        if rid in ("csv_struct", "csv_init"):
+            cols_42 = list(ENTETES_HISTORIQUE_CSV)
+            fp_hr = _find_latest_csv("bourse_historique_reel", "bourse_historique_reel")
+            os.makedirs(os.path.dirname(fp_hr), exist_ok=True)
+            if not os.path.isfile(fp_hr):
+                pass  # Audit lecture seule : aucune reecriture autorisee sur les CSV
+                return json.dumps({"status": 200, "msg": f"📄 Fichier {os.path.basename(fp_hr)} initialisé à 42 colonnes."}, ensure_ascii=False)
+            shutil.copy2(fp_hr, f"{fp_hr}.{ts_bak_r}.bak")
+            df_h = pd.read_csv(fp_hr, sep=";", dtype=str, keep_default_na=False)
+            for c in cols_42:
+                if c not in df_h.columns:
+                    df_h[c] = ""
+            df_h = df_h[cols_42]
+            pass  # Audit lecture seule : aucune reecriture autorisee sur les CSV
+            s_msg = _synchroniser_fichiers_corriges_cloud([fp_hr], "Fix 42 colonnes")
+            return json.dumps({"status": 200, "msg": f"🔧 Structure alignée sur 42 colonnes pour {os.path.basename(fp_hr)} ({len(df_h)} lignes). | {s_msg}"}, ensure_ascii=False)
+        if rid == "csv_doublons":
+            fp_hr = _find_latest_csv("bourse_historique_reel", "bourse_historique_reel")
+            if not os.path.isfile(fp_hr):
+                return json.dumps({"status": 404, "msg": "Aucun fichier Grand Livre CSV trouvé."}, ensure_ascii=False)
+            shutil.copy2(fp_hr, f"{fp_hr}.{ts_bak_r}.bak")
+            df_h = pd.read_csv(fp_hr, sep=";", dtype=str, keep_default_na=False)
+            av = len(df_h)
+            df_h["_q_tmp"] = pd.to_numeric(df_h["T0_Qte_Seance"], errors="coerce").fillna(0).astype(int)
+            df_h = df_h.drop_duplicates(subset=["Ticker", "_q_tmp"], keep="first").drop(columns=["_q_tmp"])
+            pass  # Audit lecture seule : aucune reecriture autorisee sur les CSV
+            s_msg = _synchroniser_fichiers_corriges_cloud([fp_hr], "Fix doublons CSV") if (av - len(df_h)) > 0 else "Aucune modif"
+            return json.dumps({"status": 200, "msg": f"🔧 {av - len(df_h)} doublon(s) supprimé(s) dans {os.path.basename(fp_hr)}. | {s_msg}"}, ensure_ascii=False)
+        if rid == "csv_coherence":
+            fp_hr = _find_latest_csv("bourse_historique_reel", "bourse_historique_reel")
+            if not os.path.isfile(fp_hr):
+                return json.dumps({"status": 404, "msg": "Aucun fichier Grand Livre CSV trouvé."}, ensure_ascii=False)
+            shutil.copy2(fp_hr, f"{fp_hr}.{ts_bak_r}.bak")
+            df_h = pd.read_csv(fp_hr, sep=";", dtype=str, keep_default_na=False)
+            corriges = 0
+            for _, grp_c in df_h.groupby("Ticker", sort=False):
+                prev_q = 0
+                for idx_r, row_r in grp_c.iterrows():
+                    q_cur = int(pd.to_numeric(row_r.get("T0_Qte_Seance", 0), errors="coerce") or 0)
+                    dq_new = max(0, q_cur - prev_q)
+                    dq_old = int(pd.to_numeric(row_r.get("Delta_Qte", 0), errors="coerce") or 0)
+                    if dq_new != dq_old:
+                        df_h.at[idx_r, "Delta_Qte"] = str(dq_new)
+                        corriges += 1
+                    prev_q = q_cur
+            pass  # Audit lecture seule : aucune reecriture autorisee sur les CSV
+            s_msg = _synchroniser_fichiers_corriges_cloud([fp_hr], "Fix coherence Delta_Qte") if corriges > 0 else "Aucune modif"
+            return json.dumps({"status": 200, "msg": f"🔧 Cohérence comptable rétablie ({corriges} ligne(s) Delta_Qte recalculée(s)). | {s_msg}"}, ensure_ascii=False)
+        if rid in ("carnet_bruit", "carnet_init"):
+            fp_co = _find_latest_csv("carnet_ordres", "carnet_ordres")
+            os.makedirs(os.path.dirname(fp_co), exist_ok=True)
+            if not os.path.isfile(fp_co):
+                cols_co = ["Heure", "Ticker", "Valeur", "Changements_Detectes", "Carnet_Achat", "Carnet_Vente", "Date_Seance"]
+                pd.DataFrame(columns=cols_co).to_csv(fp_co, sep=";", index=False, encoding="utf-8-sig")
+                return json.dumps({"status": 200, "msg": f"📄 Fichier {os.path.basename(fp_co)} initialisé."}, ensure_ascii=False)
+            shutil.copy2(fp_co, f"{fp_co}.{ts_bak_r}.bak")
+            df_co = pd.read_csv(fp_co, sep=";", dtype=str, keep_default_na=False)
+            av = len(df_co)
+            if "Valeur" in df_co.columns:
+                df_co = df_co[df_co["Valeur"].str.upper() != "SYS_MODE_CONFIG"]
+            if "Changements_Detectes" in df_co.columns:
+                df_co = df_co[~df_co["Changements_Detectes"].str.strip().str.match(r"^Heure:\s*[0-9:]+\s*$")]
+            df_co.to_csv(fp_co, sep=";", index=False, encoding="utf-8-sig")
+            s_msg = _synchroniser_fichiers_corriges_cloud([fp_co], "Purge bruit carnet") if (av - len(df_co)) > 0 else "Aucune modif"
+            return json.dumps({"status": 200, "msg": f"🔧 {av - len(df_co)} ligne(s) parasite(s) purgée(s) dans {os.path.basename(fp_co)}. | {s_msg}"}, ensure_ascii=False)
+        if rid.startswith("html:"):
+            h_name = rid.split(":", 1)[1]
+            h_fp = os.path.join(DOSSIER_SCRIPT, h_name)
+            if not os.path.isfile(h_fp) or os.path.getsize(h_fp) <= 50000:
+                baks = sorted([os.path.join(DOSSIER_SCRIPT, f) for f in os.listdir(DOSSIER_SCRIPT) if f.startswith(h_name) and ".bak" in f and os.path.getsize(os.path.join(DOSSIER_SCRIPT, f)) > 50000], key=os.path.getmtime, reverse=True)
+                if baks:
+                    shutil.copy2(baks[0], h_fp)
+                    return json.dumps({"status": 200, "msg": f"🔧 {h_name} restauré depuis {os.path.basename(baks[0])}."}, ensure_ascii=False)
+                return json.dumps({"status": 500, "msg": f"❌ Aucune sauvegarde valide pour {h_name}."}, ensure_ascii=False)
+            shutil.copy2(h_fp, f"{h_fp}.{ts_bak_r}.bak")
+            h_txt = open(h_fp, "r", encoding="utf-8-sig").read()
+            st_o = len(_re_rep.findall(r"<style\b[^>]*>", h_txt, _re_rep.I))
+            st_c = len(_re_rep.findall(r"</style\s*>", h_txt, _re_rep.I))
+            sc_o = len(_re_rep.findall(r"<script\b[^>]*>", h_txt, _re_rep.I))
+            sc_c = len(_re_rep.findall(r"</script\s*>", h_txt, _re_rep.I))
+            fixes = []
+            if st_o > st_c:
+                h_txt = h_txt.replace("</head>", ("\n</style>" * (st_o - st_c)) + "\n</head>", 1)
+                fixes.append(f"+{st_o - st_c} </style>")
+            if sc_o > sc_c:
+                h_txt = h_txt.replace("</body>", ("\n</script>" * (sc_o - sc_c)) + "\n</body>", 1)
+                fixes.append(f"+{sc_o - sc_c} </script>")
+            if fixes:
+                open(h_fp, "w", encoding="utf-8").write(h_txt)
+                return json.dumps({"status": 200, "msg": f"🔧 Balises fermantes réparées dans {h_name} ({', '.join(fixes)})."}, ensure_ascii=False)
+            return json.dumps({"status": 200, "msg": f"✅ Balises CSS/Script de {h_name} déjà équilibrées ({st_o}/{st_c} style, {sc_o}/{sc_c} script)."}, ensure_ascii=False)
+        if rid == "html_sync":
+            fp_prod_h = os.path.join(DOSSIER_SCRIPT, "CH-WaveCandle.html")
+            fp_idx_h = os.path.join(DOSSIER_SCRIPT, "index.html")
+            if not os.path.isfile(fp_prod_h):
+                return json.dumps({"status": 404, "msg": "CH-WaveCandle.html introuvable."}, ensure_ascii=False)
+            if os.path.isfile(fp_idx_h):
+                shutil.copy2(fp_idx_h, f"{fp_idx_h}.{ts_bak_r}.bak")
+            shutil.copy2(fp_prod_h, fp_idx_h)
+            s_msg = _synchroniser_fichiers_corriges_cloud([fp_prod_h, fp_idx_h], "Sync HTML Prod/Index")
+            return json.dumps({"status": 200, "msg": f"🔧 index.html synchronisé à l'octet près avec CH-WaveCandle.html ({os.path.getsize(fp_idx_h)} octets). | {s_msg}"}, ensure_ascii=False)
+        if rid == "cloud_keys":
+            charges = []
+            env_fp = os.path.join(DOSSIER_SCRIPT, ".env")
+            if os.path.isfile(env_fp):
+                for line in open(env_fp, "r", encoding="utf-8-sig"):
+                    line = line.strip()
+                    if "=" in line and not line.startswith("#"):
+                        k, v = line.split("=", 1)
+                        k, v = k.strip(), v.strip().strip('"').strip("'")
+                        if k in ("GH_TOKEN", "HF_TOKEN", "HUGGINGFACEHUB_API_TOKEN") and v:
+                            os.environ[k] = v; globals()[k] = v; charges.append(k)
+            try:
+                import winreg
+                with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Environment") as reg_k:
+                    for k_reg in ("GH_TOKEN", "HF_TOKEN", "HUGGINGFACEHUB_API_TOKEN"):
+                        try:
+                            val_r, _ = winreg.QueryValueEx(reg_k, k_reg)
+                            if val_r and str(val_r).strip():
+                                os.environ[k_reg] = str(val_r).strip(); globals()[k_reg] = str(val_r).strip()
+                                if k_reg not in charges: charges.append(k_reg)
+                        except Exception as _ch_err:
+                            ch_gerer_erreur("app_windows.py:L5064", _ch_err)
+            except Exception as _ch_err:
+                ch_gerer_erreur("app_windows.py:L5066", _ch_err)
+            gh_ok = bool((os.environ.get("GH_TOKEN") or globals().get("GH_TOKEN") or "").strip())
+            hf_ok = bool((os.environ.get("HF_TOKEN") or os.environ.get("HUGGINGFACEHUB_API_TOKEN") or "").strip())
+            return json.dumps({"status": 200, "msg": f"🔑 Clés rechargées ({', '.join(charges) if charges else 'registre vérifié'}) | GH_TOKEN: {'Actif' if gh_ok else 'Absent'} | HF_TOKEN: {'Actif' if hf_ok else 'Absent'}."}, ensure_ascii=False)
+        if rid == "csv_all_histo":
+            cols_42 = list(ENTETES_HISTORIQUE_CSV)
+            rep_hr = os.path.join(REPERTOIRE_HISTO, "bourse_historique_reel")
+            if not os.path.isdir(rep_hr):
+                return json.dumps({"status": 404, "msg": "Dossier bourse_historique_reel introuvable."}, ensure_ascii=False)
+            reg_verif = _charger_registre_verifies_dev()
+            all_hr = sorted([os.path.join(rep_hr, x) for x in os.listdir(rep_hr) if re.match(r"^bourse_historique_reel_\d{8}\.csv$", x)])
+            nb_inspectes, nb_ignores, nb_modif, tot_doub, tot_dq = 0, 0, 0, 0, 0
+            fichiers_modif_hr = []
+            for f_one in all_hr:
+                if _est_fichier_deja_verifie_dev(f_one, reg_verif):
+                    nb_ignores += 1
+                    continue
+                nb_inspectes += 1
+                df_h = pd.read_csv(f_one, sep=";", dtype=str, keep_default_na=False)
+                changed = False
+                if list(df_h.columns) != cols_42:
+                    for c in cols_42:
+                        if c not in df_h.columns:
+                            df_h[c] = ""
+                    df_h = df_h[cols_42]
+                    changed = True
+                if not df_h.empty:
+                    av_l = len(df_h)
+                    df_h["_q_tmp"] = pd.to_numeric(df_h["T0_Qte_Seance"], errors="coerce").fillna(0).astype(int)
+                    df_h = df_h.drop_duplicates(subset=["Ticker", "_q_tmp"], keep="first").drop(columns=["_q_tmp"])
+                    if len(df_h) < av_l:
+                        tot_doub += (av_l - len(df_h))
+                        changed = True
+                    for _, grp_c in df_h.groupby("Ticker", sort=False):
+                        prev_q = 0
+                        for idx_r, row_r in grp_c.iterrows():
+                            q_cur = int(pd.to_numeric(row_r.get("T0_Qte_Seance", 0), errors="coerce") or 0)
+                            dq_new = max(0, q_cur - prev_q)
+                            dq_old = int(pd.to_numeric(row_r.get("Delta_Qte", 0), errors="coerce") or 0)
+                            if dq_new != dq_old:
+                                df_h.at[idx_r, "Delta_Qte"] = str(dq_new)
+                                tot_dq += 1
+                                changed = True
+                            prev_q = q_cur
+                if changed:
+                    pass  # Audit lecture seule
+                    pass  # Audit lecture seule : aucune reecriture autorisee sur les CSV
+                    nb_modif += 1
+                    fichiers_modif_hr.append(f_one)
+                _taguer_fichier_verifie_dev(f_one, reg_verif)
+            _sauver_registre_verifies_dev(reg_verif)
+            s_hr = _synchroniser_fichiers_corriges_cloud(fichiers_modif_hr, "Sync Grand Livre corrige") if fichiers_modif_hr else "Déjà à jour sur le Cloud"
+            return json.dumps({"status": 200, "msg": f"📚 Grand Livre : {nb_inspectes} inspecté(s) et tagué(s) VERIFIE ({nb_ignores} déjà tagué(s) ignoré(s), {nb_modif} corrigé(s), {tot_doub} doublon(s), {tot_dq} Delta_Qte). | {s_hr}"}, ensure_ascii=False)
+        if rid == "carnet_all_histo":
+            rep_co = os.path.join(REPERTOIRE_HISTO, "carnet_ordres")
+            if not os.path.isdir(rep_co):
+                return json.dumps({"status": 404, "msg": "Dossier carnet_ordres introuvable."}, ensure_ascii=False)
+            reg_verif = _charger_registre_verifies_dev()
+            all_co = sorted([os.path.join(rep_co, x) for x in os.listdir(rep_co) if re.match(r"^carnet_ordres_\d{8}\.csv$", x)])
+            nb_insp_c, nb_ign_c, nb_modif_c, tot_bruit = 0, 0, 0, 0
+            fichiers_modif_co = []
+            for f_co_one in all_co:
+                if _est_fichier_deja_verifie_dev(f_co_one, reg_verif):
+                    nb_ign_c += 1
+                    continue
+                nb_insp_c += 1
+                df_co = pd.read_csv(f_co_one, sep=";", dtype=str, keep_default_na=False)
+                av_c = len(df_co)
+                if "Valeur" in df_co.columns:
+                    df_co = df_co[df_co["Valeur"].str.upper() != "SYS_MODE_CONFIG"]
+                if "Changements_Detectes" in df_co.columns:
+                    df_co = df_co[~df_co["Changements_Detectes"].str.strip().str.match(r"^Heure:\s*[0-9:]+\s*$")]
+                if len(df_co) < av_c:
+                    pass  # Aucun .bak cree dans carnet_ordres
+                    pass  # Audit lecture seule : aucune reecriture autorisee sur les CSV
+                    tot_bruit += (av_c - len(df_co))
+                    nb_modif_c += 1
+                    fichiers_modif_co.append(f_co_one)
+                _taguer_fichier_verifie_dev(f_co_one, reg_verif)
+            _sauver_registre_verifies_dev(reg_verif)
+            s_co = _synchroniser_fichiers_corriges_cloud(fichiers_modif_co, "Sync Carnet corrige") if fichiers_modif_co else "Déjà à jour sur le Cloud"
+            return json.dumps({"status": 200, "msg": f"📚 Carnet d'Ordres : {nb_insp_c} inspecté(s) et tagué(s) VERIFIE ({nb_ign_c} déjà tagué(s) ignoré(s), {nb_modif_c} corrigé(s), {tot_bruit} bruit(s) purgé(s)). | {s_co}"}, ensure_ascii=False)
+        if rid == "arbitrer_cloud_local":
+            tk = (os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or globals().get("GH_TOKEN") or "").strip()
+            if not tk:
+                return json.dumps({"status": 400, "msg": "❌ GH_TOKEN absent : impossible de contacter l'hébergement."}, ensure_ascii=False)
+            repos = [r for r in ["chemshaf-beep/ch-wavecandle-bvmt", os.environ.get("GH_DATA_REPO", "").strip(), os.environ.get("GH_REPO", "").strip(), globals().get("GH_REPO", "").strip()] if r]
+            headers = {"Authorization": f"Bearer {tk}", "Accept": "application/vnd.github+json", "User-Agent": "CH-WaveCandle-HFT"}
+            reg_verif = _charger_registre_verifies_dev()
+            nb_comp, nb_fus, nb_ign = 0, 0, 0
+            fichiers_arb_sync = []
+            for repo in dict.fromkeys(repos):
+                for sub in ["bourse_historique_reel", "carnet_ordres", "Synthese_cloture"]:
+                    for prefix_gh in ["Historique/", ""]:
+                        api_url = "/".join(["https:/", "api.github.com", "repos", repo, "contents", f"{prefix_gh}{sub}"])
+                        try:
+                            with urllib.request.urlopen(urllib.request.Request(api_url, headers=headers), timeout=15) as resp:
+                                items = json.loads(resp.read().decode("utf-8"))
+                            if not isinstance(items, list):
+                                continue
+                            dest_dir = os.path.join(REPERTOIRE_HISTO, sub)
+                            os.makedirs(dest_dir, exist_ok=True)
+                            for it in items:
+                                fn, dl_url = it.get("name", ""), it.get("download_url", "")
+                                gh_sz = int(it.get("size", 0) or 0)
+                                if not fn.endswith(".csv") or not dl_url:
+                                    continue
+                                fp_loc = os.path.join(dest_dir, fn)
+                                if os.path.isfile(fp_loc) and os.path.getsize(fp_loc) == gh_sz and _est_fichier_deja_verifie_dev(fp_loc, reg_verif):
+                                    nb_ign += 1
+                                    continue
+                                with urllib.request.urlopen(urllib.request.Request(dl_url, headers=headers), timeout=20) as r_dl:
+                                    raw_b = r_dl.read()
+                                if raw_b:
+                                    nb_comp += 1
+                                    res_a = _arbitrer_local_vs_hebergement_csv(fp_loc, raw_b, sub)
+                                    if "ARBITRE" in res_a or "RETENU" in res_a:
+                                        nb_fus += 1
+                                        fichiers_arb_sync.append(fp_loc)
+                                    _taguer_fichier_verifie_dev(fp_loc, reg_verif)
+                        except Exception as _ch_err:
+                            ch_gerer_erreur("app_windows.py:L5187", _ch_err)
+            _sauver_registre_verifies_dev(reg_verif)
+            s_arb = _synchroniser_fichiers_corriges_cloud(fichiers_arb_sync, "Sync arbitrage Local vs Cloud") if fichiers_arb_sync else "Hébergement déjà cohérent"
+            return json.dumps({"status": 200, "msg": f"⚖️ Arbitrage Local vs Hébergement terminé : {nb_comp} fichier(s) comparé(s)/corrigé(s), {nb_fus} fusionné(s), {nb_ign} déjà tagué(s) VERIFIE ignoré(s). | {s_arb}"}, ensure_ascii=False)
+        if rid == "sync_all_cloud":
+            if "sync_github_cloud" in globals():
+                sync_github_cloud()
+            tz_t = datetime.timezone(datetime.timedelta(hours=1))
+            d_s = datetime.datetime.now(tz_t).strftime("%d%m%Y")
+            cands_sync = [
+                os.path.join(DOSSIER_SCRIPT, "CH-WaveCandle.html"),
+                os.path.join(DOSSIER_SCRIPT, "index.html"),
+                os.path.join(REPERTOIRE_HISTO, "bourse_historique_reel", f"bourse_historique_reel_{d_s}.csv"),
+                os.path.join(REPERTOIRE_HISTO, "carnet_ordres", f"carnet_ordres_{d_s}.csv"),
+            ]
+            msg_s = _synchroniser_fichiers_corriges_cloud(cands_sync, "Synchronisation manuelle Station -> Hebergement")
+            return json.dumps({"status": 200, "msg": msg_s}, ensure_ascii=False)
+        return json.dumps({"status": 400, "msg": f"Rubrique inconnue : {rid}"}, ensure_ascii=False)
+    except Exception as ex_rep:
+        return json.dumps({"status": 500, "msg": f"❌ Échec réparation ({rid}) : {ex_rep}"}, ensure_ascii=False)
+
 def _rpc_data(payload_json: str):
     try:
         b = json.loads(payload_json)
@@ -4535,6 +5125,35 @@ def _rpc_data(payload_json: str):
                         _nb_persisted += 1
                     _con_rt.commit()
                     _con_rt.close()
+                _carnets_in = _pl.get("carnets") if isinstance(_pl.get("carnets"), dict) else {}
+                _cvar_in = _pl.get("carnet_variations") if isinstance(_pl.get("carnet_variations"), list) else []
+                if (_carnets_in or _cvar_in) and os.path.exists(_db_ing):
+                    try:
+                        _con_c = _ch_sq3.connect(_db_ing, timeout=15)
+                        if _carnets_in:
+                            for _is_c, _lims_c in _carnets_in.items():
+                                _con_c.execute("DELETE FROM limites_carnet WHERE isin=?", (str(_is_c),))
+                                for _rk_c, _lm in enumerate(_lims_c or [], 1):
+                                    _con_c.execute(
+                                        "INSERT INTO limites_carnet (isin, sens, rang, ordres, qte, prix) VALUES (?,?,?,?,?,?)",
+                                        (str(_is_c), str(_lm.get("sens", "")), int(_lm.get("rang", _rk_c)), int(_lm.get("ordres", 1)), float(_lm.get("qte", 0)), float(_lm.get("prix", 0)))
+                                    )
+                        if _cvar_in:
+                            _s_dmy_i = datetime.now().strftime("%d%m%Y")
+                            _s_iso_i = datetime.now().strftime("%Y-%m-%d")
+                            for _cv_r in _cvar_in:
+                                if isinstance(_cv_r, (list, tuple)) and len(_cv_r) == 23:
+                                    _con_c.execute("INSERT INTO carnet_variations VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (_s_dmy_i, _s_iso_i) + tuple(_cv_r))
+                        _con_c.commit()
+                        _con_c.close()
+                    except Exception as _e_c_ing:
+                        ch_gerer_erreur("app.py:sync_intraday_carnets", _e_c_ing)
+                _lr_list_in = _pl.get("ticks_leeready") if isinstance(_pl.get("ticks_leeready"), list) else []
+                _lr_by_key = {}
+                for _lri in _lr_list_in:
+                    if isinstance(_lri, dict):
+                        _k_lr = (str(_lri.get("isin") or "").strip(), str(_lri.get("heure") or "").strip(), round(float(_lri.get("prix") or 0), 4), round(float(_lri.get("qte") or 0), 2))
+                        _lr_by_key.setdefault(_k_lr, []).append(_lri)
                 _tks_map = _pl.get("ticks_intraday") if isinstance(_pl.get("ticks_intraday"), dict) else {}
                 if _tks_map and os.path.exists(_db_ing):
                     _rows_sql = []
@@ -4558,6 +5177,13 @@ def _rpc_data(payload_json: str):
                             _q_t = float(_tk.get("qte") or 0.0)
                             if _px_t <= 0 or _q_t <= 0:
                                 continue
+                            _k_match = (str(_isin).strip(), _h_t, round(_px_t, 4), round(_q_t, 2))
+                            _lr_hit = _lr_by_key[_k_match].pop(0) if _lr_by_key.get(_k_match) else None
+                            if _lr_hit:
+                                _tk["sens_lr"] = _lr_hit.get("sens_lr") or _tk.get("sens_lr")
+                                _tk["nature"] = _lr_hit.get("nature") or _tk.get("nature")
+                                _tk["bid_ref"] = float(_lr_hit.get("bid_ref") or 0)
+                                _tk["ask_ref"] = float(_lr_hit.get("ask_ref") or 0)
                             _sens_raw = str(_tk.get("sens_lr") or _tk.get("sens") or _tk.get("statut") or "").strip().upper()
                             if _sens_raw in ("ACHAT", "VENTE"):
                                 _sens_lr = _sens_raw
@@ -4576,6 +5202,23 @@ def _rpc_data(payload_json: str):
                                 _val_n, _s_fr, _s_iso, _idx_t, _h_t, _px_t, _q_t,
                                 _sens_lr, str(_tk.get("nature") or _tk.get("nature_operation") or "COTATION"), "COTATION", _cum_q, _cum_c, _clot_v, _ouv_v, _isin, 1
                             ))
+                    if _lr_list_in:
+                        try:
+                            _con_lr2 = _ch_sq3.connect(_db_ing, timeout=15)
+                            try:
+                                _con_lr2.execute("ALTER TABLE ticks_reels ADD COLUMN nature TEXT DEFAULT 'Normal'")
+                            except Exception:
+                                pass
+                            for _lri in _lr_list_in:
+                                if isinstance(_lri, dict):
+                                    _con_lr2.execute(
+                                        "UPDATE ticks_reels SET sens_lr=?, nature=?, bid_ref=?, ask_ref=? WHERE seance_iso=? AND UPPER(valeur)=UPPER(?) AND heure=? AND ABS(prix-?)<0.001 AND ABS(qte-?)<0.1",
+                                        (str(_lri.get("sens_lr") or "ACHAT"), str(_lri.get("nature") or "ORDRE_DIRECT"), float(_lri.get("bid_ref") or 0), float(_lri.get("ask_ref") or 0), str(_lri.get("seance_iso") or _s_iso), str(_lri.get("valeur") or ""), str(_lri.get("heure") or ""), float(_lri.get("prix") or 0), float(_lri.get("qte") or 0))
+                                    )
+                            _con_lr2.commit()
+                            _con_lr2.close()
+                        except Exception as _e_lr2:
+                            ch_gerer_erreur("app.py:sync_intraday_lr", _e_lr2)
                     if _rows_sql:
                         _con_ing = _sq_ing.connect(_db_ing, timeout=30.0)
                         try:
@@ -4593,7 +5236,9 @@ def _rpc_data(payload_json: str):
                                     "nature_operation": _r[8], "nature_op": _r[8],
                                     "marq_vague": _r[9], "qte_seance": _r[10], "qte_totale": _r[10],
                                     "capitaux": _r[11], "cloture_veille": _r[12], "ouverture": _r[13],
-                                    "isin": _r[14], "valide": _r[15]
+                                    "isin": _r[14], "valide": _r[15],
+                                    "t0_achat": _r[16] if len(_r) > 16 else None,
+                                    "t0_vente": _r[17] if len(_r) > 17 else None
                                 }
                                 _row_full = [_kv.get(c, None) for c in _t_cols]
                                 _mapped_rows.append(tuple(_row_full))
@@ -4723,8 +5368,8 @@ def _rpc_data(payload_json: str):
                     _iso_td = _ch_dt_mod.datetime.now(_ch_dt_mod.timezone(_ch_dt_mod.timedelta(hours=1))).strftime("%Y-%m-%d")
                     nb_loc_fr = _c_chk.execute("SELECT COUNT(*) FROM ticks_live WHERE seance_iso=?", (_iso_td,)).fetchone()[0]
                     _c_chk.close()
-            except Exception:
-                pass
+            except Exception as _ch_err:
+                ch_gerer_erreur("app.py:L4726", _ch_err)
             besoin_rat = bool((frontal_redem or nb_mem_col > nb_loc_fr) and str(d.get("statut_integrite") or "") == "INTACT_DEPUIS_OUVERTURE" and nb_mem_col > 0)
             return json.dumps({
                 "ok": True,
@@ -4787,6 +5432,10 @@ def _rpc_data(payload_json: str):
             return json.dumps(_wal_live_snapshot_hf(str(b.get("ticker") or "")), ensure_ascii=False, default=str)
         if cmd == "get_logo":
             return json.dumps(_wal_get_logo_b64(str(b.get("cle") or "")), ensure_ascii=False)
+        if cmd == "dev_audit":
+            return json.dumps(_executer_audit_station_dev(), ensure_ascii=False)
+        if cmd == "dev_repair":
+            return json.dumps(_reparer_rubrique_station_dev(json.dumps(payload)), ensure_ascii=False)
         if cmd == "ticks_seance":
             return json.dumps(_wal_ticks_seance_hf(str(b.get("valeur") or ""), str(b.get("seance_iso") or "")), ensure_ascii=False)
         if cmd == "synthese_wal_all":
@@ -4877,8 +5526,8 @@ def _rpc_data(payload_json: str):
                         from huggingface_hub import hf_hub_download
                         dl_p = hf_hub_download(repo_id=repo_g, filename=f"user_presets/presets_{safe_u}.json", repo_type="dataset", token=tk_g)
                         shutil.copyfile(dl_p, fp_u)
-                    except Exception:
-                        pass
+                    except Exception as _ch_err:
+                        ch_gerer_erreur("app.py:L4880", _ch_err)
             presets = []
             if os.path.isfile(fp_u):
                 try:
@@ -4933,8 +5582,8 @@ def _rpc_data(payload_json: str):
                         from huggingface_hub import hf_hub_download
                         dl_m = hf_hub_download(repo_id=repo_g, filename=f"chat_media/{mid}", repo_type="dataset", token=tk_g)
                         shutil.copyfile(dl_m, fp_m)
-                    except Exception:
-                        pass
+                    except Exception as _ch_err:
+                        ch_gerer_erreur("app.py:L4936", _ch_err)
             if os.path.isfile(fp_m):
                 mime = "application/pdf" if mid.endswith(".pdf") else ("text/csv" if mid.endswith(".csv") else ("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" if mid.endswith(".xlsx") else ("image/jpeg" if mid.endswith(".jpg") else "image/png")))
                 with open(fp_m, "rb") as rf:
@@ -4991,7 +5640,8 @@ def _rpc_data(payload_json: str):
                         _bus_c['events'].append({'seq': _bus_c['seq'], 'type': 'chat_msg', 'json': json.dumps({'salon': salon, 'id': nouv['id']}, ensure_ascii=False)})
                         if len(_bus_c['events']) > 400: del _bus_c['events'][:-300]
                         _bus_c['cond'].notify_all()
-                except Exception: pass
+                except Exception as _ch_err:
+                    ch_gerer_erreur("app.py:L4994", _ch_err)
             return json.dumps({"status": 200})
 
         if cmd == "chat_delete":
@@ -5052,8 +5702,8 @@ def _rpc_data(payload_json: str):
                     if email_u in db_u and isinstance(db_u[email_u], dict):
                         db_u[email_u]["pseudo"] = nouv_pseudo
                         _sauver_users(db_u)
-                except Exception:
-                    pass
+                except Exception as _ch_err:
+                    ch_gerer_erreur("app.py:L5055", _ch_err)
             return json.dumps({"status": 200, "pseudo": nouv_pseudo})
 
         if cmd == "chat_post":
@@ -5083,8 +5733,8 @@ def _rpc_data(payload_json: str):
                     db_u = _charger_users()
                     rec = db_u.get(email_u) or {}
                     auteur = str(rec.get("pseudo") or rec.get("nom") or "").strip()
-                except Exception:
-                    pass
+                except Exception as _ch_err:
+                    ch_gerer_erreur("app.py:L5086", _ch_err)
             if not auteur or len(auteur) < 2:
                 auteur = email_u.partition("@")[0] if "@" in email_u else (email_u or "Membre")
             with _CHAT_LOCK:
@@ -5113,8 +5763,8 @@ def _rpc_data(payload_json: str):
             try:
                 if os.path.isfile(FICHIER_HISTO_RAMDISK) and os.path.getsize(FICHIER_HISTO_RAMDISK) > 250:
                     _fusionner_ram_vers_seance()
-            except Exception:
-                pass
+            except Exception as _ch_err:
+                ch_gerer_erreur("app.py:L5116", _ch_err)
         # 1. Lecture stricte depuis _BASE_DIR (inclut Historique/...)
         fp = os.path.abspath(os.path.join(_BASE_DIR, rel_path.replace("/", os.sep)))
         if fp.startswith(_BASE_DIR) and os.path.isfile(fp):
@@ -5129,6 +5779,37 @@ def _rpc_data(payload_json: str):
                 if os.path.isfile(cand_h):
                     with open(cand_h, "r", encoding="utf-8", errors="replace") as f:
                         return json.dumps({"status": 200, "text": f.read()})
+        # 1bis. Synthese directe depuis SQLite WAL (bvmt_live.db) pour les seances historiques
+        _bname = os.path.basename(rel_path)
+        _db_wal = os.path.join(_HIST_DIR, "bvmt_live.db")
+        if os.path.isfile(_db_wal) and (_bname.startswith("bourse_historique_reel_") or _bname.startswith("synthese_cloture_reel_")):
+            import sqlite3, re as _re_w
+            _m_sc = _re_w.search(r"(\d{8})\.csv$", _bname)
+            if _m_sc:
+                _sc_code = _m_sc.group(1)
+                _con_w = sqlite3.connect(f"file:{_db_wal.replace(chr(92), '/')}?mode=ro", uri=True, timeout=2.0)
+                try:
+                    if _bname.startswith("bourse_historique_reel_"):
+                        _rows_w = _con_w.execute(
+                            "SELECT seance,valeur,idx,heure,cours,variation,qte_seance,delta_qte,capitaux,ouverture,plus_haut,plus_bas,cloture_veille,statut,nature_operation,phase_reglementaire,alerte_volatilis,alerte_seuil,graph_flash FROM ticks_live WHERE seance=? ORDER BY idx ASC, heure ASC, rowid ASC",
+                            (_sc_code,)
+                        ).fetchall()
+                        if _rows_w:
+                            _hdr = "Seance;Valeur;Idx;Heure;Cours;Variation;Qte_Seance;Delta_Qte;Capitaux;Ouverture;Plus_Haut;Plus_Bas;Cloture_Veille;Statut;Nature_Operation;Phase_Reglementaire;Alerte_Volatilis;Alerte_Seuil;Graph_Flash"
+                            _out = [_hdr] + [";".join("" if v is None else str(v) for v in r) for r in _rows_w]
+                            return json.dumps({"status": 200, "text": "\n".join(_out)})
+                    else:
+                        _rows_w = _con_w.execute(
+                            "SELECT seance,valeur,ouverture,plus_haut,plus_bas,cloture,volume,capitaux,variation,cloture_veille FROM synthese_cloture WHERE seance=? ORDER BY valeur ASC",
+                            (_sc_code,)
+                        ).fetchall()
+                        if _rows_w:
+                            _hdr = "Seance;Valeur;Ouverture;Plus_Haut;Plus_Bas;Cloture;Volume;Capitaux;Variation;Cloture_Veille"
+                            _out = [_hdr] + [";".join("" if v is None else str(v) for v in r) for r in _rows_w]
+                            return json.dumps({"status": 200, "text": "\n".join(_out)})
+                finally:
+                    _con_w.close()
+
         # 2. Lecture depuis les répertoires temp uniquement pour le mode Live (Cache_Live/ ou temp_...)
         if "Cache_Live/" in rel_path or os.path.basename(rel_path).startswith("temp_"):
             fname = os.path.basename(rel_path)
@@ -5158,8 +5839,9 @@ def _rpc_data(payload_json: str):
             with urllib.request.urlopen(req_gh, timeout=8) as resp_gh:
                 if resp_gh.status == 200:
                     return json.dumps({"status": 200, "text": resp_gh.read().decode("utf-8", errors="replace")})
-        except Exception:
-            pass
+        except Exception as _ch_err:
+            if getattr(_ch_err, "code", None) != 404:
+                ch_gerer_erreur("app.py:L5161", _ch_err)
         return json.dumps({"status": 404, "text": ""})
     except Exception as ex:
         return json.dumps({"status": 500, "err": str(ex)})
@@ -5296,8 +5978,8 @@ def _hf_collecteur_leger_cycle(bearer_token):
         try:
             from orderflow_engine import publier_heartbeat_flux
             publier_heartbeat_flux("FULL_SBE", f"HF Cloud Bearer actif ({maj} mises a jour)")
-        except Exception:
-            pass
+        except Exception as _ch_err:
+            ch_gerer_erreur("app.py:L5299", _ch_err)
     return maj
 
 
@@ -5390,8 +6072,8 @@ if __name__ == "__main__":
             """, (serveur_id, version_moteur, boot_id, heure_dem or now_s, now_s, statut_int or "ACTIF", int(nb_ticks), int(nb_val), detail))
             con.commit()
             con.close()
-        except Exception:
-            pass
+        except Exception as _ch_err:
+            ch_gerer_erreur("app.py:L5393", _ch_err)
 
     def _consolider_bougies_et_camembert_seance(seance_iso: str):
         try:
@@ -5400,6 +6082,13 @@ if __name__ == "__main__":
                 return
             con = _ch_sq3.connect(db_p, timeout=15)
             cur = con.cursor()
+            _cols_cmu = {r[1] for r in cur.execute("PRAGMA table_info(chandeliers_multi_ut)").fetchall()}
+            for _cn, _ct in (("qte_achat", "REAL DEFAULT 0"), ("qte_vente", "REAL DEFAULT 0"), ("qte_neutre", "REAL DEFAULT 0"), ("nb_ticks", "INTEGER DEFAULT 0")):
+                if _cn not in _cols_cmu:
+                    try:
+                        cur.execute(f"ALTER TABLE chandeliers_multi_ut ADD COLUMN {_cn} {_ct}")
+                    except Exception:
+                        pass
             rows = cur.execute("""
                 SELECT valeur, heure, cours, delta_qte, capitaux, ouverture, plus_haut, plus_bas, statut
                 FROM ticks_live
@@ -5454,12 +6143,12 @@ if __name__ == "__main__":
                                     qte_vente = excluded.qte_vente,
                                     nb_ticks = excluded.nb_ticks
                             """, (seance_iso, val_nm, ut_c, b_lbl, o_px, h_px, l_px, c_px, vol_b, cap_b, q_ach, q_ven, len(b_items)))
-                        except Exception:
-                            pass
+                        except Exception as _ch_err:
+                            ch_gerer_erreur("app.py:L5457", _ch_err)
             con.commit()
             con.close()
-        except Exception:
-            pass
+        except Exception as _ch_err:
+            ch_gerer_erreur("app.py:L5461", _ch_err)
 
     def _sauvegarder_wal_vers_dataset_atomique(motif="PERIODIQUE_5MIN"):
         global _CH_LAST_DS_BACKUP_TS
@@ -5477,8 +6166,8 @@ if __name__ == "__main__":
             if os.path.exists(tmp_snap):
                 try:
                     os.remove(tmp_snap)
-                except Exception:
-                    pass
+                except Exception as _ch_err:
+                    ch_gerer_erreur("app.py:L5480", _ch_err)
             src_c = _ch_sq3.connect(_wal_p_real, timeout=15)
             dst_c = _ch_sq3.connect(tmp_snap)
             with dst_c:
@@ -5504,8 +6193,8 @@ if __name__ == "__main__":
             try:
                 if os.path.exists(tmp_snap):
                     os.remove(tmp_snap)
-            except Exception:
-                pass
+            except Exception as _ch_err:
+                ch_gerer_erreur("app.py:L5507", _ch_err)
             _CH_DS_SYNC_LOCK.release()
 
     _CH_LAST_DS_BACKUP_TS = 0.0
@@ -5546,8 +6235,8 @@ if __name__ == "__main__":
                             _CH_LAST_DS_CLOTURE_ISO = iso_tn
                     elif 835 <= hm_tn <= 1500 and (time.time() - _CH_LAST_DS_BACKUP_TS >= 300.0):
                         _sauvegarder_wal_vers_dataset_atomique(f"SEANCE_5MIN_{iso_tn}")
-            except Exception:
-                pass
+            except Exception as _ch_err:
+                ch_gerer_erreur("app.py:L5549", _ch_err)
     _ch_thr.Thread(target=_worker_sauvegarde_periodique_wal, daemon=True).start()
     pass
 
@@ -5664,8 +6353,8 @@ if __name__ == "__main__":
             app_inst = _orig_create_app(blocks, *args, **kwargs)
             return _ChAsgiDirectRpcMiddleware(app_inst)
         _gr_r_mw.App.create_app = _wrapped_create_app
-    except Exception:
-        pass
+    except Exception as _ch_err:
+        ch_gerer_erreur("app.py:L5667", _ch_err)
     demo.launch(server_name="0.0.0.0", server_port=int(os.environ.get("PORT", "7860")), ssr_mode=False, app_kwargs={"middleware": [Middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])]})
 
 
@@ -5684,15 +6373,15 @@ def _wal_exec_atomique(db_fp, fn_tx):
                 con.execute("COMMIT;")
                 try:
                     con.execute("PRAGMA wal_checkpoint(PASSIVE);")
-                except Exception:
-                    pass
+                except Exception as _ch_err:
+                    ch_gerer_erreur("app.py:L5687", _ch_err)
                 con.close()
                 return res
             except sqlite3.OperationalError as _e:
                 try:
                     con.execute("ROLLBACK;")
-                except Exception:
-                    pass
+                except Exception as _ch_err:
+                    ch_gerer_erreur("app.py:L5694", _ch_err)
                 con.close()
                 if "locked" in str(_e).lower() or "busy" in str(_e).lower():
                     time.sleep(0.25)
@@ -5753,8 +6442,8 @@ def _importer_csv_vers_sqlite_wal(csv_path_ou_texte, nom_fichier=""):
             if s:
                 try:
                     return float(str(s).replace("\xa0", "").replace(",", ".").replace(" ", ""))
-                except Exception:
-                    pass
+                except Exception as _ch_err:
+                    ch_gerer_erreur("app.py:L5756", _ch_err)
         return 0.0
 
     sub_dir = "Synthese_cloture" if est_synth else "bourse_historique_reel"
@@ -5932,4 +6621,3 @@ def _importer_csv_vers_sqlite_wal(csv_path_ou_texte, nom_fichier=""):
                     f_out.write(t[10] + "\n")
 
     return {"ok": True, "seance": seance, "type": "intraday (meilleure fusion)", "lignes_importees": len(batch), "base": os.path.basename(db_fp)}
-

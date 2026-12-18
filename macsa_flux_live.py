@@ -1,3 +1,8 @@
+try:
+    from config_adresses import ch_gerer_erreur
+except ImportError:
+    def ch_gerer_erreur(ctx, err):
+        print(f"[CH-ERR] {ctx}: {err}", flush=True)
 from datetime import datetime, timezone, timedelta
 JOURS_FERIES_BVMT_2026 = {
     "2026-01-01", "2026-03-20", "2026-04-09", "2026-05-01",
@@ -17,8 +22,8 @@ def _sauver_dump_seance_ram(ticks_list, seance_iso):
         with open(tmp_fp, "w", encoding="utf-8") as _df:
             json.dump({"version": "v2.54-HFT", "seance_iso": seance_iso, "count": len(ticks_list), "ticks": ticks_list}, _df, ensure_ascii=False)
         os.replace(tmp_fp, dump_fp)
-    except Exception:
-        pass
+    except Exception as _ch_err:
+        ch_gerer_erreur("macsa_flux_live.py:L20", _ch_err)
 
 def _purger_operations_seance_achevee(seance_iso, raison="ACK_BASE_FRONTAL"):
     global _COL_ALL_SEANCE_TICKS
@@ -279,8 +284,8 @@ def _envoyer_unitaire_frontal(event_type, payload):
         try:
             _MAC_FRONTAL_Q.get_nowait()
             _MAC_FRONTAL_Q.put_nowait(pkt)
-        except Exception:
-            pass
+        except Exception as _ch_err:
+            ch_gerer_erreur("macsa_flux_live.py:L282", _ch_err)
 
 def wal_upsert_marche(items_maj):
     if items_maj:
@@ -347,11 +352,12 @@ def wal_sync_carnets_et_ticks(carnets_dict, profondeur_dict, ticks_dict, marche_
         if p_isins and p_rows:
             conn.executemany("DELETE FROM profondeur_ordres WHERE isin=?", p_isins)
             cols_po = {r[1] for r in conn.execute("PRAGMA table_info(profondeur_ordres)").fetchall()}
-        for col_n, col_t in (("ticker","TEXT"),("libelle","TEXT"),("isin","TEXT"),("rang","INTEGER"),("sens","TEXT"),("heure","TEXT"),("ordres","INTEGER"),("quantite","REAL"),("prix","REAL")):
-            if col_n not in cols_po:
-                try: conn.execute(f"ALTER TABLE profondeur_ordres ADD COLUMN {col_n} {col_t}")
-                except Exception: pass
-        conn.executemany("INSERT INTO profondeur_ordres (ticker, libelle, isin, rang, sens, heure, ordres, quantite, prix) VALUES (?,?,?,?,?,?,?,?,?)", p_rows)
+            for col_n, col_t in (("ticker","TEXT"),("libelle","TEXT"),("isin","TEXT"),("rang","INTEGER"),("sens","TEXT"),("heure","TEXT"),("ordres","INTEGER"),("quantite","REAL"),("prix","REAL")):
+                if col_n not in cols_po:
+                    try: conn.execute(f"ALTER TABLE profondeur_ordres ADD COLUMN {col_n} {col_t}")
+                    except Exception as _ch_err:
+                        ch_gerer_erreur("macsa_flux_live.py:L353", _ch_err)
+            conn.executemany("INSERT INTO profondeur_ordres (ticker, libelle, isin, rang, sens, heure, ordres, quantite, prix) VALUES (?,?,?,?,?,?,?,?,?)", p_rows)
     if ticks_dict:
         t_rows = []
         _def_iso = datetime.now().strftime("%Y-%m-%d")
@@ -451,8 +457,8 @@ def _signaler_lifecycle_collector(frontal_url: str, nb_val_act: int = 0):
             if res.get("demander_rattrapage_integral") and _COL_ALL_SEANCE_TICKS:
                 print(f"[RATTRAPAGE-INTEGRAL] Frontal redémarré ({f_bid}) et Collecteur INTACT_DEPUIS_OUVERTURE -> Rejeu de {len(_COL_ALL_SEANCE_TICKS)} ticks !", flush=True)
                 return True
-    except Exception:
-        pass
+    except Exception as _ch_err:
+        ch_gerer_erreur("macsa_flux_live.py:L454", _ch_err)
     return False
 
 def main():
@@ -657,8 +663,8 @@ def main():
                             (_siso, h_fmt, isin, nom, _al[0], _al[1], _al[2], cours, dq, _al[3], 0.0, 0.0, _al[4])
                         )
                     _c_al.commit()
-                except Exception:
-                    pass
+                except Exception as _ch_err:
+                    ch_gerer_erreur("macsa_flux_live.py:L660", _ch_err)
             if dq > 0:
                 ico_s = "🟢" if sens == "ACHAT" else ("🔴" if sens == "VENTE" else "⚪")
                 print(f"{ico_s} [TICK {h_fmt}] {nom} • {sens} {int(dq)} @ {cours:.3f} TND ({var_p:+.2f}%)")
@@ -708,6 +714,7 @@ def main():
         if batch_ticks_live:
             try:
                 _c_tl = init_sqlite_wal()
+                _c_tl.execute("CREATE TABLE IF NOT EXISTS ticks_live (seance TEXT, seance_iso TEXT, valeur TEXT, idx INTEGER, heure TEXT, cours REAL, variation REAL, qte_seance REAL, delta_qte REAL, capitaux REAL, statut TEXT, nature_operation TEXT, marq_vague TEXT, cloture_veille REAL, ouverture REAL, isin TEXT, valide INTEGER DEFAULT 1, PRIMARY KEY (seance_iso, valeur, idx))")
                 _now_btl = datetime.now(TZ_TUNIS_HFT)
                 _s_dmy = _now_btl.strftime("%d%m%Y")
                 _s_iso = _now_btl.strftime("%Y-%m-%d")
@@ -721,8 +728,8 @@ def main():
                 )
                 _relayer_tick_direct_frontal("tick_delta", {"seance_iso": _s_iso, "ticks": [{"valeur": r[2], "heure": r[4], "cours": r[5], "delta_qte": r[8], "statut": r[14]} for r in _rows_tl]})
                 _c_tl.commit()
-            except Exception:
-                pass
+            except Exception as _ch_err:
+                ch_gerer_erreur("macsa_flux_live.py:L724", _ch_err)
         if batch_carnet_vars:
             try:
                 _c_cv = init_sqlite_wal()
@@ -734,8 +741,8 @@ def main():
                     _rows_cv
                 )
                 _c_cv.commit()
-            except Exception:
-                pass
+            except Exception as _ch_err:
+                ch_gerer_erreur("macsa_flux_live.py:L737", _ch_err)
         if items_maj_wal:
             wal_upsert_marche(items_maj_wal)
             publier_heartbeat_flux("FULL_SBE", f"WebSocket/REST actif ({len(marche)} valeurs, {paquets_recus} paquets)")
@@ -766,22 +773,22 @@ def main():
                 try:
                     if os.path.exists(tmp_json):
                         os.remove(tmp_json)
-                except Exception:
-                    pass
+                except Exception as _ch_err:
+                    ch_gerer_erreur("macsa_flux_live.py:L769", _ch_err)
                 time.sleep(0.015)
         else:
             try:
                 with open(f_json, "w", encoding="utf-8") as f:
                     f.write(raw_json)
-            except Exception:
-                pass
+            except Exception as _ch_err:
+                ch_gerer_erreur("macsa_flux_live.py:L776", _ch_err)
     def _excel_time_num(h_str):
         try:
             parts = str(h_str).strip().split(":")
             if len(parts) == 3:
                 return (int(parts[0]) * 3600 + int(parts[1]) * 60 + int(parts[2])) / 86400.0
-        except Exception:
-            pass
+        except Exception as _ch_err:
+            ch_gerer_erreur("macsa_flux_live.py:L783", _ch_err)
         return h_str
 
     def exporter_excel():
@@ -851,15 +858,15 @@ def main():
                             c_kc.execute("INSERT OR REPLACE INTO meta_session VALUES ('macsa_user', ?)", (u_cap,))
                             c_kc.execute("INSERT OR REPLACE INTO meta_session VALUES ('macsa_pass', ?)", (p_cap,))
                             c_kc.commit()
-                except Exception:
-                    pass
+                except Exception as _ch_err:
+                    ch_gerer_erreur("macsa_flux_live.py:L854", _ch_err)
             if req.method == "POST" and any(k in u_low for k in ("login", "auth", "token", "signin")):
                 try:
                     c = init_sqlite_wal()
                     c.execute("INSERT OR REPLACE INTO meta_session VALUES ('auth_endpoint_macsa', ?)", (req.url,))
                     c.commit()
-                except Exception:
-                    pass
+                except Exception as _ch_err:
+                    ch_gerer_erreur("macsa_flux_live.py:L861", _ch_err)
             auth = req.headers.get("authorization") or req.headers.get("Authorization")
             if auth and auth.startswith("Bearer ") and len(auth) > 25:
                 bearer_token = auth
@@ -873,12 +880,13 @@ def main():
                 try:
                     page.goto("https://trade.macsa.com.tn/market/station", wait_until="domcontentloaded", timeout=30000)
                     _tenter_auto_login(page)
-                except Exception:
-                    pass
+                except Exception as _ch_err:
+                    ch_gerer_erreur("macsa_flux_live.py:L876", _ch_err)
                 return
             if "/mktApi/sbe/market/" in url and resp.status == 200:
                 try: traiter(resp.json())
-                except Exception: pass
+                except Exception as _ch_err:
+                    ch_gerer_erreur("macsa_flux_live.py:L881", _ch_err)
 
         def on_ws(ws):
             def on_frame(payload):
@@ -894,7 +902,8 @@ def main():
                                 arr = json.loads(payload[idx_arr:])
                                 for el in arr:
                                     if isinstance(el, dict): traiter(el)
-                            except Exception: pass
+                            except Exception as _ch_err:
+                                ch_gerer_erreur("macsa_flux_live.py:L897", _ch_err)
             ws.on("framereceived", on_frame)
 
         def _pare_feu_lecture_seule(route):
@@ -921,8 +930,8 @@ def main():
                     rp = _cl.execute("SELECT valeur FROM meta_session WHERE cle='macsa_pass'").fetchone()
                     if ru and rp:
                         u_env, p_env = ru[0], rp[0]
-                except Exception:
-                    pass
+                except Exception as _ch_err:
+                    ch_gerer_erreur("macsa_flux_live.py:L924", _ch_err)
             if not (u_env and p_env):
                 return
             try:
@@ -930,8 +939,8 @@ def main():
                     pg.fill('input[type="text"], input[type="email"], input[name*="user" i], input[name*="login" i]', u_env)
                     pg.fill('input[type="password"]', p_env)
                     pg.click('#kc-login, button[type="submit"], input[type="submit"]', timeout=3000)
-            except Exception:
-                pass
+            except Exception as _ch_err:
+                ch_gerer_erreur("macsa_flux_live.py:L933", _ch_err)
 
         t_start = time.perf_counter()
         while True:
@@ -956,16 +965,16 @@ def main():
                 _last_reload_try = now_w
                 try:
                     page.goto("https://trade.macsa.com.tn/market/station", wait_until="domcontentloaded", timeout=20000)
-                except Exception:
-                    pass
+                except Exception as _ch_err:
+                    ch_gerer_erreur("macsa_flux_live.py:L959", _ch_err)
 
         try:
             _ctok = init_sqlite_wal()
             _ctok.execute("INSERT OR REPLACE INTO meta_session VALUES ('bearer_token_live', ?)", (bearer_token,))
             _ctok.execute("INSERT OR REPLACE INTO meta_session VALUES ('bearer_token_ts', ?)", (f"{time.time():.1f}",))
             _ctok.commit()
-        except Exception:
-            pass
+        except Exception as _ch_err:
+            ch_gerer_erreur("macsa_flux_live.py:L967", _ch_err)
 
         # Hydratation garantie des 580 valeurs + 14 indices
         res_init = page.evaluate("""async ([eps, tok]) => {
@@ -987,8 +996,8 @@ def main():
                     if val not in (None, '', 'ATP', 'OUV'):
                         try:
                             return float(str(val).replace(',', '.'))
-                        except Exception:
-                            pass
+                        except Exception as _ch_err:
+                            ch_gerer_erreur("macsa_flux_live.py:L990", _ch_err)
                 return 0.0
 
             if isins_cibles is not None:
@@ -1182,22 +1191,32 @@ def main():
             if _lr_events_lot:
                 try:
                     _c_lr = init_sqlite_wal()
+                    try:
+                        _c_lr.execute("ALTER TABLE ticks_reels ADD COLUMN nature TEXT DEFAULT 'Normal'")
+                    except Exception:
+                        pass
                     for _ev in _lr_events_lot:
                         _c_lr.execute(
                             "UPDATE ticks_reels SET sens_lr=?, nature=?, bid_ref=?, ask_ref=? WHERE seance_iso=? AND exec_id=?",
                             (_ev["sens_lr"], _ev["nature"], _ev["bid_ref"], _ev["ask_ref"], _ev["seance_iso"], _ev["exec_id"])
                         )
                     _c_lr.commit()
-                except Exception:
-                    pass
+                except Exception as _ch_err:
+                    ch_gerer_erreur("macsa_flux_live.py:L1191", _ch_err)
 
             try:
                 _tks_non_vides_p = {k: v for k, v in ticks_intraday.items() if v}
-                _mrk_actifs_p = {k: marche[k] for k in _tks_non_vides_p if k in marche}
+                _cibles_c = list(isins_cibles) if isins_cibles is not None else list(carnets.keys())
+                _carnets_p = {k: carnets[k] for k in _cibles_c if k in carnets and carnets[k]}
+                _keys_m_p = set(_tks_non_vides_p.keys()) | set(_carnets_p.keys())
+                _mrk_actifs_p = {k: marche[k] for k in _keys_m_p if k in marche}
+                _cvar_p = list(batch_carnet_vars) if "batch_carnet_vars" in locals() and batch_carnet_vars else []
                 _ack_ok = _relayer_tick_direct_frontal("sync_intraday", {
                     "ticks_intraday": _tks_non_vides_p,
                     "marche": _mrk_actifs_p,
                     "ticks_leeready": _lr_events_lot,
+                    "carnets": _carnets_p,
+                    "carnet_variations": _cvar_p,
                 })
                 _now_p_tn = datetime.now(TZ_TUNIS_HFT)
                 _hm_ack = _now_p_tn.hour * 100 + _now_p_tn.minute
@@ -1216,8 +1235,8 @@ def main():
                     _c_done.execute("INSERT OR REPLACE INTO meta_session VALUES ('carnets_hydratation_seance', ?)", (datetime.now(TZ_TUNIS_HFT).strftime("%Y-%m-%d"),))
                     _c_done.execute("INSERT OR REPLACE INTO meta_session VALUES ('carnets_hydratation_ts', ?)", (f"{time.time():.1f}",))
                     _c_done.commit()
-                except Exception:
-                    pass
+                except Exception as _ch_err:
+                    ch_gerer_erreur("macsa_flux_live.py:L1219", _ch_err)
             t_c1 = time.perf_counter() - t_c0
             if isins_cibles is None:
                 print(f'[OK] Amorçage initial : {len(actifs)} carnets récupérés en {t_c1:.2f} s ({sum(len(v) for v in carnets.values())} limites) !')
@@ -1252,8 +1271,8 @@ def main():
                     sauvegarder_ram_json()
                     publier_heartbeat_flux("FULL_SBE", f"FULL_SBE Delta ({len(lot_delta)} carnets, {len(marche)} valeurs)")
                     last_save = time.time()
-                except Exception:
-                    pass
+                except Exception as _ch_err:
+                    ch_gerer_erreur("macsa_flux_live.py:L1255", _ch_err)
             if time.time() - last_save >= 1.5:
                 sauvegarder_ram_json()
                 publier_heartbeat_flux("FULL_SBE", f"FULL_SBE actif ({len(marche)} valeurs, {sum(len(v) for v in carnets.values())} limites)")

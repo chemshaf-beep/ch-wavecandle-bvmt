@@ -57,3 +57,26 @@
 * **[FAIT & VALIDÉ 26/26] Étape 1 :** Clôture `v3.07-HF`, purge `2026-12-17` sur Dataset `HafDev/ch-wavecandle-data`, sauvegarde Stock de Sécurité.
 * **[FAIT & VALIDÉ 26/26] Étape 2.2b :** Déploiement Collecteur **`v2.54-HFT`** + Frontal **`app.py`** (Lee-Ready `Bid(t-1)/Ask(t-1)` temps réel, Jours Fériés 2026, `TZ_TUNIS`, `/dump_seance_ram`, vérification SQLite `verifier_reception_seance` avant purge).
 * **[PROCHAINE ÉTAPE] Étape 2.2a :** Créer `engine/indicateurs_cqrs.py`, peupler la table `indicateurs_multi_ut` (**23 indicateurs**) sur toutes les paires `(valeur, ut)` de `chandeliers_multi_ut` (`['5m', '10m', '15m', '1h', '1J', '3M', '6M', '1A']`), exposer `indicateurs_snapshot` (`< 150 ms`) + `delta_ticks_since` (`last_ts`) dans `app.py` et brancher les 23 indicateurs dans le frontend.
+
+## JOURNAL VIVANT D'AVANCEMENT (MIS À JOUR AUTOMATIQUEMENT)
+* **État local prêt pour validation (`v3.31-HF`, zéro commit en attente) :** Badge `<meta name="ch-version">` et `#ch-auto-ver-badge` synchronisés sur les 3 HTML.
+* **Politique stricte des Polygones Vague nature (100 % unifiée entre `Standard ECharts` et `Pre-Baked GPU`) :**
+  1. **Plancher direct tick-à-tick :** La base du polygone relie directement chaque tick `(x_k, y_k)` au suivant `(x_{k+1}, y_{k+1})` en suivant l'évolution réelle des prix (sans palier horizontal artificiel `endX`).
+  2. **Hauteur strictement proportionnelle aux quantités :** Chaque tick `k` a pour hauteur `h_k = Math.max(2, (q_k / maxTickQteSeance) * pasGraduationYPx)`, où `maxTickQteSeance` est le volume unitaire maximal d'un tick sur toute la séance (`864` titres sur `AMEN BANK` 16/12/2026) et `pasGraduationYPx` est la distance exacte en pixels entre deux graduations de cours de l'axe Y, sans écrêtage `yTopGrid` grâce à la marge haute de `+1 graduation` sur `yAxis.max`.
+  3. **Précalculs CQRS unifiés :** `Standard ECharts` et `Pre-Baked GPU` consomment tous deux `vagues_polygonales` (`17` Vagues nature) et `stats_camembert_seance` (`64 %` Achat, `4 668` titres).
+
+### RÈGLE OFFICIELLE DE L'ÉCHELLE Y (BVMT — 2 PHASES)
+* **Phase 1 — Au démarrage (0 vague représentée) :** L'axe Y est calé sur les **bornes réglementaires BVMT** (réservation basse -> réservation haute + marge).
+* **Phase 2 — Dès que la 1ʳᵉ vague est finie (`premiereVagueFinie`) :** L'axe Y se cale dynamiquement sur le **Plus Haut et le Plus Bas réels de la séance, majorés de `15 %`** autour de l'amplitude `[prixMin, prixMax]`.
+* **Relais temps réel carnets & variations d'accumulation (`macsa_flux_live.py` -> `app.py`) :** Envoi continu de `carnets` (`limites_carnet`) et `carnet_variations` durant l'accumulation (`08:55`–`09:00`) et la séance (`09:00`–`14:00`), + auto-migration `chandeliers_multi_ut` (`qte_achat`, `qte_vente`, `qte_neutre`, `nb_ticks`).
+* **Préservation bout-en-bout Lee-Ready temps réel (`macsa_flux_live.py` -> `app.py`) :** Indexation et application directe de `ticks_leeready` (`sens_lr`, `nature`, `bid_ref`, `ask_ref`) sur `ticks_live`, `ticks_reels` et `vagues_polygonales` lors de chaque `sync_intraday`.
+
+### RÈGLE REPLAY & SIMULATIONS (CONSERVATION DÉFINITIVE)
+* **Persistance intégrale :** Tout tick (`ticks_live` / `ticks_reels` : `sens_lr`, `nature_operation`, `Bid(t-1)`, `Ask(t-1)`) et toute variation de carnet (`carnet_variations`, `limites_carnet`, accumulation `08:55` + séance) sont conservés définitivement dans `bvmt_live.db` et sauvegardés toutes les 5 min dans `HafDev/ch-wavecandle-data` pour le **Replay Séance** et les **Simulations**.
+
+### POLITIQUE AXE Y & 4 ÉTIQUETTES SEUILS BVMT (MISE À JOUR)
+* **4 étiquettes sur l'axe Y :**
+  1. **Sommet (verte) :** Seuil statique haut (`seuilStatiqueHaut`).
+  2. **Base (rouge) :** Seuil statique bas (`seuilStatiqueBas`).
+  3. **Entre les deux (2 étiquettes) :** Seuil dynamique haut (`seuilDynamiqueHaut`) et seuil dynamique bas (`seuilDynamiqueBas`).
+* **Cadrage minimum strict de l'axe Y :** Dès que la 1ʳᵉ vague est finie, l'axe Y prend le Plus Haut / Plus Bas majorés de `20 %`, **sans jamais être plus étroit que les seuils dynamiques** (`minY <= seuilDynamiqueBas` et `maxY >= seuilDynamiqueHaut`), borné par les seuils statiques (sauf dépassement réglementaire).
