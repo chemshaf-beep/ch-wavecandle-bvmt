@@ -59,7 +59,7 @@
 * **[PROCHAINE ÉTAPE] Étape 2.2a :** Créer `engine/indicateurs_cqrs.py`, peupler la table `indicateurs_multi_ut` (**23 indicateurs**) sur toutes les paires `(valeur, ut)` de `chandeliers_multi_ut` (`['5m', '10m', '15m', '1h', '1J', '3M', '6M', '1A']`), exposer `indicateurs_snapshot` (`< 150 ms`) + `delta_ticks_since` (`last_ts`) dans `app.py` et brancher les 23 indicateurs dans le frontend.
 
 ## JOURNAL VIVANT D'AVANCEMENT (MIS À JOUR AUTOMATIQUEMENT)
-* **État local prêt pour validation (`v3.31-HF`, zéro commit en attente) :** Badge `<meta name="ch-version">` et `#ch-auto-ver-badge` synchronisés sur les 3 HTML.
+* **État local prêt pour validation (`v3.32-HF`, zéro commit en attente) :** Badge `<meta name="ch-version">` et `#ch-auto-ver-badge` synchronisés sur les 3 HTML.
 * **Politique stricte des Polygones Vague nature (100 % unifiée entre `Standard ECharts` et `Pre-Baked GPU`) :**
   1. **Plancher direct tick-à-tick :** La base du polygone relie directement chaque tick `(x_k, y_k)` au suivant `(x_{k+1}, y_{k+1})` en suivant l'évolution réelle des prix (sans palier horizontal artificiel `endX`).
   2. **Hauteur strictement proportionnelle aux quantités :** Chaque tick `k` a pour hauteur `h_k = Math.max(2, (q_k / maxTickQteSeance) * pasGraduationYPx)`, où `maxTickQteSeance` est le volume unitaire maximal d'un tick sur toute la séance (`864` titres sur `AMEN BANK` 16/12/2026) et `pasGraduationYPx` est la distance exacte en pixels entre deux graduations de cours de l'axe Y, sans écrêtage `yTopGrid` grâce à la marge haute de `+1 graduation` sur `yAxis.max`.
@@ -80,3 +80,36 @@
   2. **Base (rouge) :** Seuil statique bas (`seuilStatiqueBas`).
   3. **Entre les deux (2 étiquettes) :** Seuil dynamique haut (`seuilDynamiqueHaut`) et seuil dynamique bas (`seuilDynamiqueBas`).
 * **Cadrage minimum strict de l'axe Y :** Dès que la 1ʳᵉ vague est finie, l'axe Y prend le Plus Haut / Plus Bas majorés de `20 %`, **sans jamais être plus étroit que les seuils dynamiques** (`minY <= seuilDynamiqueBas` et `maxY >= seuilDynamiqueHaut`), borné par les seuils statiques (sauf dépassement réglementaire).
+
+### RÈGLE D'HYGIÈNE DU CODE À CHAQUE INSPECTION
+* **Nettoyage continu :** À chaque inspection de fichier, détecter et éliminer systématiquement **les doublons, les anomalies et le code mort** au fur et à mesure.
+
+### RÈGLE D'INDEXATION CONTINUE DES FICHIERS
+* **Mise à jour d'index après chaque changement :** Actualiser systématiquement la carte des lignes clés dans `DOSSIER_REPRISE_TECHNIQUE.md` après chaque modification afin d'accélérer et cibler directement les recherches futures.
+
+### CARTE DES LIGNES CLÉS (INDEX ACTIF — 25742 lignes)
+* `Dessiner_Stage_PreBaked_GPU` : `CH-WaveCandle.html:L22046`
+* `ECharts_markLine_4_seuils` : `CH-WaveCandle.html:L5034`
+* `Compute_BVMT_Y_Bounds_DynFloor` : `CH-WaveCandle.html:L23593`
+* `Sync_Live_Sqlite_250ms` : `CH-WaveCandle.html:L23680`
+* `Move_Live_Admin_Autres` : `CH-WaveCandle.html:L25686`
+
+### CARTE DES LIGNES CLÉS (INDEX ACTIF — 25836 lignes)
+* `Dessiner_Stage_PreBaked_GPU` : `CH-WaveCandle.html:L22114`
+* `ECharts_Y_Axis_4_Badges` : `CH-WaveCandle.html:L5102`
+* `Compute_BVMT_Y_Bounds_DynFloor` : `CH-WaveCandle.html:L23661`
+* `Sync_Live_Sqlite_250ms` : `CH-WaveCandle.html:L23768`
+* `Move_Live_Admin_Autres` : `CH-WaveCandle.html:L25774`
+
+### ERGONOMIE DÉFINITIVE DES 4 SEUILS BVMT (AXE Y & GRAPHIQUE)
+* **Seuils statiques (limites absolues) :** **Trait continu plein** traversant le graphique + badge incorporé à l'axe Y à sa cote exacte (**`▲` vert vif `#10b981`** en haut, **`▼` rouge vif `#ef4444`** en bas).
+* **Seuils dynamiques :** **Trait tireté** traversant le graphique + badge incorporé à l'axe Y à sa cote exacte (**`D+` vert émeraude `#22c55e`**, **`D-` orange corail `#f97316`**).
+* **Minimum strict d'affichage de l'axe Y :** Dès que la 1ʳᵉ vague est finie, cadrage sur Plus Haut / Plus Bas majorés de `20 %` avec **comme minimum strict obligatoire les seuils dynamiques**.
+
+### CARTE DES LIGNES CLÉS (INDEX ACTIF — 25829 lignes)
+* `Dessiner_Stage_PreBaked_GPU` : `CH-WaveCandle.html:L22110`
+* `ECharts_Y_Axis_4_Badges` : `CH-WaveCandle.html:L5114`
+* `PreBaked_Y_Axis_4_Badges` : `CH-WaveCandle.html:L22218`
+* `Compute_BVMT_Y_Bounds_DynFloor` : `CH-WaveCandle.html:L23654`
+* `Sync_Live_Sqlite_250ms` : `CH-WaveCandle.html:L23761`
+* `Move_Live_Admin_Autres` : `CH-WaveCandle.html:L25767`
