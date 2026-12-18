@@ -59,7 +59,7 @@
 * **[PROCHAINE ÉTAPE] Étape 2.2a :** Créer `engine/indicateurs_cqrs.py`, peupler la table `indicateurs_multi_ut` (**23 indicateurs**) sur toutes les paires `(valeur, ut)` de `chandeliers_multi_ut` (`['5m', '10m', '15m', '1h', '1J', '3M', '6M', '1A']`), exposer `indicateurs_snapshot` (`< 150 ms`) + `delta_ticks_since` (`last_ts`) dans `app.py` et brancher les 23 indicateurs dans le frontend.
 
 ## JOURNAL VIVANT D'AVANCEMENT (MIS À JOUR AUTOMATIQUEMENT)
-* **État local prêt pour validation (`v3.33-HF`, zéro commit en attente) :** Badge `<meta name="ch-version">` et `#ch-auto-ver-badge` synchronisés sur les 3 HTML.
+* **État local prêt pour validation (`v3.34-HF`, zéro commit en attente) :** Badge `<meta name="ch-version">` et `#ch-auto-ver-badge` synchronisés sur les 3 HTML.
 * **Politique stricte des Polygones Vague nature (100 % unifiée entre `Standard ECharts` et `Pre-Baked GPU`) :**
   1. **Plancher direct tick-à-tick :** La base du polygone relie directement chaque tick `(x_k, y_k)` au suivant `(x_{k+1}, y_{k+1})` en suivant l'évolution réelle des prix (sans palier horizontal artificiel `endX`).
   2. **Hauteur strictement proportionnelle aux quantités :** Chaque tick `k` a pour hauteur `h_k = Math.max(2, (q_k / maxTickQteSeance) * pasGraduationYPx)`, où `maxTickQteSeance` est le volume unitaire maximal d'un tick sur toute la séance (`864` titres sur `AMEN BANK` 16/12/2026) et `pasGraduationYPx` est la distance exacte en pixels entre deux graduations de cours de l'axe Y, sans écrêtage `yTopGrid` grâce à la marge haute de `+1 graduation` sur `yAxis.max`.
@@ -104,7 +104,7 @@
 ### ERGONOMIE DÉFINITIVE DES 4 SEUILS BVMT (AXE Y & GRAPHIQUE)
 * **Seuils statiques (limites absolues) :** **Trait continu plein** traversant le graphique + badge incorporé à l'axe Y à sa cote exacte (**`▲` vert vif `#10b981`** en haut, **`▼` rouge vif `#ef4444`** en bas).
 * **Seuils dynamiques :** **Trait tireté** traversant le graphique + badge incorporé à l'axe Y à sa cote exacte (**`D+` vert émeraude `#22c55e`**, **`D-` orange corail `#f97316`**).
-* **Minimum strict d'affichage de l'axe Y :** Dès que la 1ʳᵉ vague est finie, cadrage sur Plus Haut / Plus Bas majorés de `20 %` avec **comme minimum strict obligatoire les seuils dynamiques**.
+* **Minimum strict d'affichage de l'axe Y :** Dès que la 1ʳᵉ vague est finie, cadrage sur Plus Haut / Plus Bas majorés de `20 %` borné par les seuils statiques (sans élargissement forcé aux seuils dynamiques).
 
 ### CARTE DES LIGNES CLÉS (INDEX ACTIF — 25829 lignes)
 * `Dessiner_Stage_PreBaked_GPU` : `CH-WaveCandle.html:L22110`
@@ -125,5 +125,23 @@
 * `Admin_Watermark_Under_Title` : `CH-WaveCandle.html:L25769`
 
 ### JALON DE SAUVEGARDE TOTALE : `passage_prebaked` (20261218_160543)
-* **Archive locale complète :** `C:\Bourse\Station_CH_Wavecandle\Backups_Jalons\passage_prebaked_20261218_160543.zip` (`21.3 Mo` — code intégral `v3.33-HF` + `bvmt_live.db` + `bvmt_offline_db.js` avec les 2 moteurs `Standard ECharts` et `Pre-Baked GPU` encore présents).
+* **Archive locale complète :** `C:\Bourse\Station_CH_Wavecandle\Backups_Jalons\passage_prebaked_20261218_160543.zip` (`21.3 Mo` — code intégral `v3.34-HF` + `bvmt_live.db` + `bvmt_offline_db.js` avec les 2 moteurs `Standard ECharts` et `Pre-Baked GPU` encore présents).
 * **Objectif suivant :** Suppression complète du moteur `Standard (ECharts)` et du sélecteur de moteur pour ne conserver exclusivement que le moteur natif **`Pre-Baked GPU`**.
+
+### RÈGLES D'IMPORT & UPLOAD API (CONSOLIDÉES)
+* **`config_adresses.py` :** Exporte `ADRESSES`, `hf_upload` et `gh_push_files`.
+* **Upload vers Space :** `hf_upload(local_fp, remote_rel, 'HF_SPACE_FRONTAL')` (défaut `repo_type='space'`).
+* **Upload vers Dataset (`HF_DATASET_DATA`) :** `hf_upload(local_rel, remote_rel, 'HF_DATASET_DATA', repo_type='dataset', msg='...')`.
+* **Hauteur max des ticks (règle consolidée) :** Plafonnée strictement à **`25 %` de la longueur totale de l'axe Y** (`0.25 * hPrix`).
+* **Coupure nette en fin de vague :** La ligne de base des prix et le polygone d'une vague coupent net verticalement à l'abscisse exacte de son dernier tick (`rawX`), sans jamais s'étirer horizontalement jusqu'au début de la vague suivante.
+* **Contour supérieur des vagues (liaison directe sommet-à-sommet) :** Le haut du polygone relie directement chaque sommet de tick `(pxX_k, yTk_k - hPx_k)` au sommet suivant par segment direct (sans escalier), avec coupure nette au dernier tick (`xDeb + 6 px` pour une vague à 1 tick).
+* **Superposition naturelle au même instant (`rawX`) :** Plusieurs ticks exécutés à la même seconde proviennent d'une même opération fractionnée (acheteuse ou vendeuse) ; ils restent superposés à leur abscisse horaire exacte `rawX` (sans décalage `+0.5 px`), avec hauteur max à `25 %` de la longueur de l'axe Y indexée au zoom.
+* **Conversion horaire unifiée (`secDepuisHeure`) :** `Pre-Baked GPU` utilise désormais la même fonction `secDepuisHeure` que `Standard ECharts` pour positionner chaque tick de vague, éliminant tout écart de tracé polygonal.
+
+### CARTE DES LIGNES CLÉS (INDEX ACTIF — 25934 lignes)
+* `Rendu_PreBaked_GPU` : `CH-WaveCandle.html:L22131`
+* `ECharts_Badges_AxeY` : `CH-WaveCandle.html:L5124`
+* `PreBaked_Badges_AxeY` : `CH-WaveCandle.html:L22239`
+* `Cadrage_AxeY_PlusHaut_PlusBas_20pct` : `CH-WaveCandle.html:L23675`
+* `Empreinte_Admin_Sous_Titre` : `CH-WaveCandle.html:L25788`
+* `Carte_Marche_Ferme_PreBaked` : `CH-WaveCandle.html:L25875`
