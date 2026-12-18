@@ -145,3 +145,4 @@
 * `Cadrage_AxeY_PlusHaut_PlusBas_20pct` : `CH-WaveCandle.html:L23675`
 * `Empreinte_Admin_Sous_Titre` : `CH-WaveCandle.html:L25788`
 * `Carte_Marche_Ferme_PreBaked` : `CH-WaveCandle.html:L25875`
+* **Verdict Auditeur 100 % Valide (`audit_champion_bvmt.py`) :** Exige strictement **`PageErrs=0`**, **`ConsoleErrs=0`** et **`GuardLogs=0`**.
