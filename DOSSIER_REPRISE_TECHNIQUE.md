@@ -113,3 +113,4 @@
 * `Compute_BVMT_Y_Bounds_DynFloor` : `CH-WaveCandle.html:L23654`
 * `Sync_Live_Sqlite_250ms` : `CH-WaveCandle.html:L23761`
 * `Move_Live_Admin_Autres` : `CH-WaveCandle.html:L25767`
+* **Auto-reconnexion MAC SA sur navigation Playwright (`macsa_flux_live.py:L1326`) :** Rechargement automatique `page.goto('https://macsa.com.tn')` + `_tenter_auto_login(page)` dès qu'une navigation détruit le contexte Playwright.

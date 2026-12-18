@@ -1323,7 +1323,15 @@ def main():
                         if _micro_lot:
                             sync_carnets_actifs(isins_cibles=_micro_lot)
                 except Exception as _e_per_c:
-                    print(f"[CARNET-PERIOD-WARN] {_e_per_c}", flush=True)
+                    _msg_pc = str(_e_per_c)
+                    print(f"[CARNET-PERIOD-WARN] {_msg_pc}", flush=True)
+                    if any(k in _msg_pc for k in ("Execution context was destroyed", "Target closed", "Session closed", "Cannot find context")):
+                        try:
+                            print("[AUTO-HEAL MAC SA] Navigation détectée -> Reconnexion automatique MAC SA...", flush=True)
+                            page.goto("https://macsa.com.tn", wait_until="domcontentloaded", timeout=30000)
+                            _tenter_auto_login(page)
+                        except Exception as _e_heal:
+                            ch_gerer_erreur("macsa_flux_live.py:auto_heal", _e_heal)
             if (not _daemon_mode) and msvcrt and msvcrt.kbhit():
                 ch = msvcrt.getwch()
                 if ch in ("\r", "\n"):
