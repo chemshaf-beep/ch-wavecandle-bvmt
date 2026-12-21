@@ -4201,24 +4201,42 @@ def _wal_live_snapshot_hf(ticker: str = ""):
             ch_gerer_erreur("app.py:L4193", _ch_err)
     return {"ok": True, "actif": True, "seq": len(deltas_out), "source": "SQLITE_WAL", "items": items, "rows": items, "deltas": deltas_out, "carnet": carnet}
 
-def _wal_get_logo_b64(cle_logo: str):
-    import sqlite3, base64
+def _wal_get_logo_bytes(cle_logo: str):
+    import sqlite3, urllib.parse
     db_fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Historique", "bvmt_live.db")
     if not os.path.isfile(db_fp):
-        return {"ok": False}
-    cle_clean = str(cle_logo or "").lstrip("/")
-    if not cle_clean.startswith("logos/"):
-        cle_clean = "logos/" + os.path.basename(cle_clean)
+        return None, None
+    cle_dec = urllib.parse.unquote(str(cle_logo or "")).split("?")[0].lstrip("/")
+    bn = os.path.basename(cle_dec)
+    stem = os.path.splitext(bn)[0].strip()
+    if not stem:
+        return None, None
+    cands = [
+        f"logos/{bn}", bn,
+        f"logos/{stem}.jpg", f"logos/{stem}.webp", f"logos/{stem}.png",
+        f"logos/{stem.upper()}.jpg", f"logos/{stem.upper()}.webp", f"logos/{stem.upper()}.png"
+    ]
     con = sqlite3.connect(f"file:{db_fp.replace(chr(92), '/')}?mode=ro", uri=True, timeout=1.5)
     row = None
-    for tbl_l in ("logos_bvmt",):
-        try:
-            row = con.execute(f"SELECT content_type, blob_data FROM [{tbl_l}] WHERE cle=? OR cle=?", (cle_clean, os.path.basename(cle_clean))).fetchone()
-            if row and row[1]:
-                break
-        except Exception as _ch_err:
-            ch_gerer_erreur("app.py:L4212", _ch_err)
-    con.close()
+    try:
+        q_marks = ",".join("?" for _ in cands)
+        row = con.execute(f"SELECT content_type, blob_data FROM logos_bvmt WHERE cle IN ({q_marks}) LIMIT 1", cands).fetchone()
+        if not (row and row[1]):
+            row = con.execute("SELECT content_type, blob_data FROM logos_bvmt WHERE UPPER(nom_fichier) LIKE ? LIMIT 1", (stem.upper() + ".%",)).fetchone()
+    except Exception as _ch_err:
+        ch_gerer_erreur("app.py:L4212", _ch_err)
+    finally:
+        con.close()
+    if row and row[1]:
+        return (row[0] or "image/jpeg"), bytes(row[1])
+    return None, None
+
+def _wal_get_logo_b64(cle_logo: str):
+    import base64
+    ct, raw_b = _wal_get_logo_bytes(cle_logo)
+    if not raw_b:
+        return {"ok": False}
+    return {"ok": True, "data_uri": f"data:{ct};base64," + base64.b64encode(raw_b).decode("ascii")}
     if row and row[1]:
         ct = row[0] or "image/png"
         b64 = base64.b64encode(row[1]).decode("ascii")
