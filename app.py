@@ -6194,8 +6194,22 @@ if __name__ == "__main__":
             dst_c = _ch_sq3.connect(tmp_snap)
             with dst_c:
                 src_c.backup(dst_c)
+            dst_c.execute("""
+                CREATE TRIGGER IF NOT EXISTS trg_anti_pollution_post_1445
+                BEFORE INSERT ON ticks_live
+                BEGIN
+                    SELECT RAISE(IGNORE)
+                    WHERE (NEW.heure >= '14:45:00' AND COALESCE(NEW.delta_qte, 0) <= 0);
+                END;
+            """)
+            dst_c.commit()
+            _cnt_t_snap = dst_c.execute("SELECT COUNT(*) FROM ticks_live").fetchone()[0]
+            _cnt_v_snap = dst_c.execute("SELECT COUNT(*) FROM vagues_polygonales").fetchone()[0]
             dst_c.close()
             src_c.close()
+            if _cnt_t_snap < 50000 or _cnt_v_snap < 16000:
+                print(f"[DATASET-SYNC-BLOCKED] Snapshot bloqué (anti-régression: ticks={_cnt_t_snap}, vagues={_cnt_v_snap})", flush=True)
+                return False
             from huggingface_hub import HfApi
             api = HfApi(token=hf_tok)
             api.upload_file(
