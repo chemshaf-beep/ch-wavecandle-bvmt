@@ -5492,19 +5492,9 @@ FROM carnet_ordres_audit;
                 where.append("UPPER(valeur) = ?"); params.append(val_u)
             if s_iso:
                 where.append("seance_iso = ?"); params.append(s_iso)
-            cols_db = {c[1] for c in con.execute("PRAGMA table_info(chandeliers_multi_ut)").fetchall()}
-            has_q_split = {"qte_ach", "qte_ven", "qte_neu", "ticks_ach", "ticks_ven", "ticks_neu"}.issubset(cols_db)
-            sel_extra = (
-                ", COALESCE(qte_ach,0), COALESCE(qte_ven,0), COALESCE(qte_neu,0), "
-                "COALESCE(ticks_ach,0), COALESCE(ticks_ven,0), COALESCE(ticks_neu,0)"
-                if has_q_split else ", 0, 0, 0, 0, 0, 0"
-            )
-            rows = con.execute(
-                f"SELECT seance, seance_iso, bucket_heure, ouverture, plus_haut, plus_bas, cloture, volume, capitaux, nb_ticks, statut_verrou{sel_extra} "
-                f"FROM chandeliers_multi_ut WHERE {' AND '.join(where)} ORDER BY seance_iso DESC, bucket_heure DESC LIMIT ?",
-                params + [lim]
-            ).fetchall()
+            rows = con.execute(f"SELECT seance, seance_iso, bucket_heure, ouverture, plus_haut, plus_bas, cloture, volume, capitaux, nb_ticks, statut_verrou FROM chandeliers_multi_ut WHERE {' AND '.join(where)} ORDER BY seance_iso DESC, bucket_heure DESC LIMIT ?", params + [lim]).fetchall()
             rows.reverse()
+            con.close()
             if u_ut == "1J":
                 dedup_1j = {}
                 for r in rows:
@@ -5516,48 +5506,10 @@ FROM carnet_ordres_audit;
                     if iso_k not in dedup_1j or v_cur >= float(dedup_1j[iso_k][7] or 0):
                         dedup_1j[iso_k] = (
                             r[0], iso_k, "14:59", r[3], r[4], r[5], r[6],
-                            v_cur, r[8], max(nt_cur, 1 if v_cur > 0 else 0), r[10],
-                            r[11], r[12], r[13], r[14], r[15], r[16]
+                            v_cur, r[8], max(nt_cur, 1 if v_cur > 0 else 0), r[10]
                         )
                 rows = [dedup_1j[k] for k in sorted(dedup_1j.keys())]
-            bougies = []
-            for r in rows:
-                v_f = float(r[7] or 0)
-                cap_f = float(r[8] or 0)
-                nt_i = int(r[9] or 0)
-                qa_f, qv_f, qn_f = float(r[11] or 0), float(r[12] or 0), float(r[13] or 0)
-                ta_i, tv_i, tn_i = int(r[14] or 0), int(r[15] or 0), int(r[16] or 0)
-                if nt_i <= 1 and v_f > 0 and val_u:
-                    iso_d = str(r[1] or "").strip()
-                    if len(iso_d) == 10:
-                        fb = con.execute(
-                            "SELECT COUNT(*), "
-                            "SUM(CASE WHEN UPPER(sens) LIKE 'ACH%' THEN qte ELSE 0 END), "
-                            "SUM(CASE WHEN UPPER(sens) LIKE 'VEN%' THEN qte ELSE 0 END), "
-                            "SUM(CASE WHEN UPPER(sens) NOT LIKE 'ACH%' AND UPPER(sens) NOT LIKE 'VEN%' THEN qte ELSE 0 END), "
-                            "SUM(CASE WHEN UPPER(sens) LIKE 'ACH%' THEN 1 ELSE 0 END), "
-                            "SUM(CASE WHEN UPPER(sens) LIKE 'VEN%' THEN 1 ELSE 0 END), "
-                            "SUM(CASE WHEN UPPER(sens) NOT LIKE 'ACH%' AND UPPER(sens) NOT LIKE 'VEN%' THEN 1 ELSE 0 END) "
-                            "FROM ticks_live WHERE seance_iso=? AND UPPER(valeur)=?",
-                            (iso_d, val_u),
-                        ).fetchone()
-                        if fb and int(fb[0] or 0) > nt_i:
-                            nt_i = int(fb[0] or 0)
-                            if (qa_f + qv_f + qn_f) <= 0:
-                                qa_f, qv_f, qn_f = float(fb[1] or 0), float(fb[2] or 0), float(fb[3] or 0)
-                            if (ta_i + tv_i + tn_i) <= 0:
-                                ta_i, tv_i, tn_i = int(fb[4] or 0), int(fb[5] or 0), int(fb[6] or 0)
-                cmp_v = round(cap_f / v_f, 3) if (v_f > 0 and cap_f > 0) else float(r[6] or 0)
-                bougies.append({
-                    "seance": r[0], "date_iso": r[1], "heure": r[2],
-                    "open": r[3], "high": r[4], "low": r[5], "close": r[6],
-                    "volume": v_f, "capitaux": cap_f, "cmp": cmp_v,
-                    "nb_ticks": max(nt_i, 1 if v_f > 0 else 0),
-                    "qte_ach": qa_f, "qte_ven": qv_f, "qte_neu": qn_f,
-                    "ticks_ach": ta_i, "ticks_ven": tv_i, "ticks_neu": tn_i,
-                    "verrou": r[10],
-                })
-            con.close()
+            bougies = [{"seance": r[0], "date_iso": r[1], "heure": r[2], "open": r[3], "high": r[4], "low": r[5], "close": r[6], "volume": float(r[7] or 0), "capitaux": r[8], "nb_ticks": max(int(r[9] or 0), 1 if float(r[7] or 0) > 0 else 0), "verrou": r[10]} for r in rows]
             return json.dumps({"ok": True, "valeur": val_u, "ut": u_ut, "query_ms": round((time.perf_counter()-t0)*1000, 2), "bougies": bougies}, ensure_ascii=False)
         if cmd == "live_snapshot":
             return json.dumps(_wal_live_snapshot_hf(str(b.get("ticker") or "")), ensure_ascii=False, default=str)
