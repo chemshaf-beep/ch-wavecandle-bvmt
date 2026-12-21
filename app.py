@@ -5149,7 +5149,47 @@ def _rpc_data(payload_json: str):
                         _h_rt = str(_kv_r.get("heure") or "")
                         _dq_rt = float(_kv_r.get("delta_qte") or 0.0)
                         if not ((_h_rt in ("14:45:00", "15:00:00") or _h_rt >= "14:45:00") and _dq_rt <= 0.0):
-                            _con_rt.execute("CREATE UNIQUE INDEX IF NOT EXISTS ux_ticks_immuable ON ticks_live(seance_iso, valeur, idx)")
+                            _con_rt.executescript("""
+CREATE UNIQUE INDEX IF NOT EXISTS ux_ticks_immuable ON ticks_live(seance_iso, valeur, idx);
+
+CREATE TRIGGER IF NOT EXISTS trg_anti_pollution_post_1445
+BEFORE INSERT ON ticks_live
+BEGIN
+    SELECT RAISE(IGNORE)
+    WHERE (NEW.heure >= '14:45:00' AND COALESCE(NEW.delta_qte, 0) <= 0);
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_enrichir_tick_live_champs
+AFTER INSERT ON ticks_live
+BEGIN
+    UPDATE ticks_live
+    SET
+        cloture_veille = COALESCE(
+            NULLIF(NEW.cloture_veille, 0),
+            (SELECT cloture FROM synthese_cloture WHERE UPPER(valeur)=UPPER(NEW.valeur) AND seance_iso < NEW.seance_iso AND cloture > 0 ORDER BY seance_iso DESC LIMIT 1),
+            (SELECT cours FROM marche_580 WHERE UPPER(valeur)=UPPER(NEW.valeur) AND cours > 0 LIMIT 1),
+            NEW.cours
+        ),
+        ouverture = COALESCE(
+            NULLIF(NEW.ouverture, 0),
+            (SELECT ouverture FROM ticks_live WHERE UPPER(valeur)=UPPER(NEW.valeur) AND seance_iso=NEW.seance_iso AND ouverture > 0 ORDER BY idx ASC LIMIT 1),
+            NEW.cours
+        ),
+        plus_haut = MAX(COALESCE(NEW.plus_haut, 0), NEW.cours, COALESCE((SELECT MAX(cours) FROM ticks_live WHERE UPPER(valeur)=UPPER(NEW.valeur) AND seance_iso=NEW.seance_iso), NEW.cours)),
+        plus_bas = MIN(CASE WHEN COALESCE(NEW.plus_bas, 0) > 0 THEN NEW.plus_bas ELSE NEW.cours END, NEW.cours, COALESCE((SELECT MIN(cours) FROM ticks_live WHERE UPPER(valeur)=UPPER(NEW.valeur) AND seance_iso=NEW.seance_iso AND cours > 0), NEW.cours)),
+        t1_achat = COALESCE(NEW.t1_achat, (SELECT l.prix FROM limites_carnet l JOIN marche_580 m ON l.isin=m.isin WHERE UPPER(m.valeur)=UPPER(NEW.valeur) AND l.sens='A' AND l.rang=1 LIMIT 1)),
+        t1_vente = COALESCE(NEW.t1_vente, (SELECT l.prix FROM limites_carnet l JOIN marche_580 m ON l.isin=m.isin WHERE UPPER(m.valeur)=UPPER(NEW.valeur) AND l.sens='V' AND l.rang=1 LIMIT 1))
+    WHERE rowid = NEW.rowid;
+    UPDATE ticks_live
+    SET variation = CASE WHEN COALESCE(cloture_veille, 0) > 0 THEN ROUND(((cours - cloture_veille) / cloture_veille) * 100.0, 2) ELSE 0.0 END
+    WHERE rowid = NEW.rowid;
+END;
+
+DROP VIEW IF EXISTS carnet_ordres;
+CREATE VIEW carnet_ordres AS
+SELECT ticker, libelle, isin, sens, heure, ordres, quantite, prix, cumul, seance_iso
+FROM carnet_ordres_audit;
+""")
                             _con_rt.execute(f"INSERT OR IGNORE INTO ticks_live VALUES ({_qm_rt})", tuple(_kv_r.get(c, None) for c in _cols_rt))
                         _nb_persisted += 1
                     _con_rt.commit()
