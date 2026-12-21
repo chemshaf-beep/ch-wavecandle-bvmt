@@ -5483,10 +5483,10 @@ FROM carnet_ordres_audit;
             if not os.path.isfile(db_fp):
                 return json.dumps({"ok": False, "error": "Base bvmt_live.db introuvable"})
             con = sqlite3.connect(f"file:{db_fp.replace(chr(92), '/')}?mode=ro", uri=True, timeout=1.5)
-            lim = max(20, min(5000, int(b.get("limit") or 1500)))
-            u_ut = str(b.get("ut") or "1J").strip()
-            val_u = str(b.get("valeur") or "").strip().upper()
-            s_iso = str(b.get("seance_iso") or "").strip()
+            lim = max(20, min(5000, int(d.get("limit") or 1500)))
+            u_ut = str(d.get("ut") or "1J").strip()
+            val_u = str(d.get("valeur") or "").strip().upper()
+            s_iso = str(d.get("seance_iso") or "").strip()
             params, where = [u_ut], ["ut = ?"]
             if val_u:
                 where.append("UPPER(valeur) = ?"); params.append(val_u)
