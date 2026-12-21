@@ -5495,7 +5495,21 @@ FROM carnet_ordres_audit;
             rows = con.execute(f"SELECT seance, seance_iso, bucket_heure, ouverture, plus_haut, plus_bas, cloture, volume, capitaux, nb_ticks, statut_verrou FROM chandeliers_multi_ut WHERE {' AND '.join(where)} ORDER BY seance_iso DESC, bucket_heure DESC LIMIT ?", params + [lim]).fetchall()
             rows.reverse()
             con.close()
-            bougies = [{"seance": r[0], "date_iso": r[1], "heure": r[2], "open": r[3], "high": r[4], "low": r[5], "close": r[6], "volume": float(r[7] or 0), "capitaux": r[8], "nb_ticks": r[9] or 1, "verrou": r[10]} for r in rows]
+            if u_ut == "1J":
+                dedup_1j = {}
+                for r in rows:
+                    iso_k = str(r[1] or "").strip()
+                    if not iso_k:
+                        continue
+                    v_cur = float(r[7] or 0)
+                    nt_cur = int(r[9] or 0)
+                    if iso_k not in dedup_1j or v_cur >= float(dedup_1j[iso_k][7] or 0):
+                        dedup_1j[iso_k] = (
+                            r[0], iso_k, "14:59", r[3], r[4], r[5], r[6],
+                            v_cur, r[8], max(nt_cur, 1 if v_cur > 0 else 0), r[10]
+                        )
+                rows = [dedup_1j[k] for k in sorted(dedup_1j.keys())]
+            bougies = [{"seance": r[0], "date_iso": r[1], "heure": r[2], "open": r[3], "high": r[4], "low": r[5], "close": r[6], "volume": float(r[7] or 0), "capitaux": r[8], "nb_ticks": max(int(r[9] or 0), 1 if float(r[7] or 0) > 0 else 0), "verrou": r[10]} for r in rows]
             return json.dumps({"ok": True, "valeur": val_u, "ut": u_ut, "query_ms": round((time.perf_counter()-t0)*1000, 2), "bougies": bougies}, ensure_ascii=False)
         if cmd == "live_snapshot":
             return json.dumps(_wal_live_snapshot_hf(str(b.get("ticker") or "")), ensure_ascii=False, default=str)
