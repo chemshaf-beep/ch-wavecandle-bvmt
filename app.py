@@ -5121,7 +5121,11 @@ def _rpc_data(payload_json: str):
                             "cloture_veille": float(_tk_r.get("cloture_veille") or 0.0),
                             "ouverture": float(_tk_r.get("ouverture") or 0.0)
                         }
-                        _con_rt.execute(f"INSERT OR REPLACE INTO ticks_live VALUES ({_qm_rt})", tuple(_kv_r.get(c, None) for c in _cols_rt))
+                        _h_rt = str(_kv_r.get("heure") or "")
+                        _dq_rt = float(_kv_r.get("delta_qte") or 0.0)
+                        if not ((_h_rt in ("14:45:00", "15:00:00") or _h_rt >= "14:45:00") and _dq_rt <= 0.0):
+                            _con_rt.execute("CREATE UNIQUE INDEX IF NOT EXISTS ux_ticks_immuable ON ticks_live(seance_iso, valeur, idx)")
+                            _con_rt.execute(f"INSERT OR IGNORE INTO ticks_live VALUES ({_qm_rt})", tuple(_kv_r.get(c, None) for c in _cols_rt))
                         _nb_persisted += 1
                     _con_rt.commit()
                     _con_rt.close()
@@ -5243,8 +5247,8 @@ def _rpc_data(payload_json: str):
                                 _row_full = [_kv.get(c, None) for c in _t_cols]
                                 _mapped_rows.append(tuple(_row_full))
                             _q_marks = ",".join(["?"] * _n_cols)
-                            _con_ing.execute("DELETE FROM ticks_live WHERE seance_iso=?", (_s_iso,))
-                            _con_ing.executemany(f"INSERT INTO ticks_live VALUES ({_q_marks})", _mapped_rows)
+                            _con_ing.execute("CREATE UNIQUE INDEX IF NOT EXISTS ux_ticks_immuable ON ticks_live(seance_iso, valeur, idx)")
+                            _con_ing.executemany(f"INSERT OR IGNORE INTO ticks_live VALUES ({_q_marks})", _mapped_rows)
                             # Mise a jour temps reel de la bougie 1J (chandeliers_multi_ut) et de synthese_cloture
                             _by_val = {}
                             for _r in _rows_sql:
@@ -6607,10 +6611,10 @@ def _importer_csv_vers_sqlite_wal(csv_path_ou_texte, nom_fichier=""):
     c_ins = [(k[0], seance, seance_iso, k[1], k[2], v[0], v[1], v[2], v[3], v[4], v[5], v[6], 1) for k, v in sorted(candles.items())]
 
     def _tx_i(cur):
-        cur.execute("DELETE FROM ticks_live WHERE seance=? OR seance_iso=?", (seance, seance_iso))
-        cur.executemany("INSERT INTO ticks_live VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", batch)
+        cur.execute("CREATE UNIQUE INDEX IF NOT EXISTS ux_ticks_immuable ON ticks_live(seance_iso, valeur, idx)")
+        cur.executemany("INSERT OR IGNORE INTO ticks_live VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", batch)
         cur.execute("DELETE FROM chandeliers_multi_ut WHERE seance=? OR seance_iso=?", (seance, seance_iso))
-        cur.executemany("INSERT INTO chandeliers_multi_ut VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", c_ins)
+        cur.executemany("INSERT INTO chandeliers_multi_ut (valeur, seance, seance_iso, ut, bucket_heure, ouverture, plus_haut, plus_bas, cloture, volume, capitaux, nb_ticks, statut_verrou) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", c_ins)
     _wal_exec_atomique(db_fp, _tx_i)
 
     if dst_csv and any(t[10] for t in merged):
