@@ -5521,25 +5521,15 @@ FROM carnet_ordres_audit;
                 nt_i = int(r[9] or 0)
                 qa_f, qv_f, qn_f = float(r[11] or 0), float(r[12] or 0), float(r[13] or 0)
                 ta_i, tv_i, tn_i = int(r[14] or 0), int(r[15] or 0), int(r[16] or 0)
-                if (nt_i <= 1 or (qa_f + qv_f + qn_f) <= 0) and v_f > 0 and val_u:
+                if nt_i <= 1 and (ta_i + tv_i + tn_i) <= 1 and v_f > 0 and val_u:
                     iso_d = str(r[1] or "").strip()
                     if len(iso_d) == 10:
                         fb = con.execute(
-                            "SELECT COUNT(*), "
-                            "COALESCE(SUM(CASE WHEN UPPER(sens) LIKE 'ACH%' THEN qte ELSE 0 END), 0), "
-                            "COALESCE(SUM(CASE WHEN UPPER(sens) LIKE 'VEN%' THEN qte ELSE 0 END), 0), "
-                            "COALESCE(SUM(CASE WHEN UPPER(sens) NOT LIKE 'ACH%' AND UPPER(sens) NOT LIKE 'VEN%' THEN qte ELSE 0 END), 0), "
-                            "COALESCE(SUM(qte * prix), 0) "
-                            "FROM ticks_live WHERE UPPER(valeur)=? AND seance_iso=?",
+                            "SELECT COUNT(*) FROM ticks_live WHERE UPPER(valeur)=? AND seance_iso=?",
                             (val_u, iso_d)
                         ).fetchone()
-                        if fb and int(fb[0] or 0) > 0:
-                            if int(fb[0]) > nt_i:
-                                nt_i = int(fb[0])
-                            if (qa_f + qv_f + qn_f) <= 0:
-                                qa_f, qv_f, qn_f = float(fb[1] or 0), float(fb[2] or 0), float(fb[3] or 0)
-                            if cap_f <= 0 and float(fb[4] or 0) > 0:
-                                cap_f = float(fb[4])
+                        if fb and int(fb[0] or 0) > nt_i:
+                            nt_i = int(fb[0] or 0)
                 cmp_v = round(cap_f / v_f, 3) if (v_f > 0 and cap_f > 0) else float(r[6] or 0)
                 bougies.append({
                     "seance": r[0], "date_iso": r[1], "heure": r[2],
