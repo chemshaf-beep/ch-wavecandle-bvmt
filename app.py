@@ -4304,11 +4304,18 @@ def _wal_ticks_seance_hf(valeur: str, seance_iso: str = ""):
                 ORDER BY vague_idx ASC
             """, (val_q, iso_q)).fetchall()
             for vr in vp_rows:
+                _raw_sm = json.loads(vr[13] or "[]")
+                _norm_tks = [
+                    ({"heure": s[0], "prix": float(s[1]), "qte": float(s[2]), "sens": vr[1], "nature": vr[12]} if isinstance(s, (list, tuple)) and len(s) >= 3 else s)
+                    for s in _raw_sm
+                ]
                 vagues_precalc.append({
                     "vague_idx": vr[0], "sens": vr[1], "heure_deb": vr[2], "heure_fin": vr[3],
-                    "prix_deb": vr[4], "prix_fin": vr[5], "prix_haut": vr[6], "prix_bas": vr[7],
+                    "prix_deb": vr[4], "prix_fin": vr[5],
+                    "prix_haut": vr[6], "prix_max": vr[6],
+                    "prix_bas": vr[7], "prix_min": vr[7],
                     "cumul": vr[8], "cumul_vol": vr[9], "cmp": vr[10], "nb_ticks": vr[11],
-                    "nature": vr[12], "ticks": json.loads(vr[13] or "[]")
+                    "nature": vr[12], "ticks": _norm_tks
                 })
             cm_r = cur.execute("""
                 SELECT h_deb, h_fin, qte_ach, vol_ach, cmp_ach, ticks_ach,
