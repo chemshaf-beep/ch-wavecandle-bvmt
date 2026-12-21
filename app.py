@@ -6317,7 +6317,7 @@ if __name__ == "__main__":
                                 _sz_mb = round(os.path.getsize(_db_f) / (1024 * 1024), 2) if os.path.exists(_db_f) else 0.0
                                 _con = _ch_sq3.connect(_db_f, timeout=10)
                                 _cur = _con.cursor()
-                                _tbls = [r[0] for r in _cur.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").fetchall()]
+                                _tbls = [r[0] for r in _cur.execute("SELECT name FROM sqlite_master WHERE type IN ('table','view') AND name NOT LIKE 'sqlite_%' ORDER BY name").fetchall()]
                                 if not _sql_d:
                                     _cols_info = _cur.execute(f"PRAGMA table_info({_tbl_d})").fetchall()
                                     _col_names = [c[1] for c in _cols_info]
