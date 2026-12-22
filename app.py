@@ -5492,33 +5492,13 @@ FROM carnet_ordres_audit;
                 where.append("UPPER(valeur) = ?"); params.append(val_u)
             if s_iso:
                 where.append("seance_iso = ?"); params.append(s_iso)
-            cols_info = {c[1] for c in con.execute("PRAGMA table_info(chandeliers_multi_ut)").fetchall()}
-            sel_cols = [
-                "seance", "seance_iso", "bucket_heure", "ouverture", "plus_haut", "plus_bas", "cloture",
-                "volume", "capitaux", "nb_ticks", "statut_verrou",
-                "qte_ach" if "qte_ach" in cols_info else "0",
-                "qte_ven" if "qte_ven" in cols_info else "0",
-                "qte_neu" if "qte_neu" in cols_info else "0",
-                "ticks_ach" if "ticks_ach" in cols_info else "0",
-                "ticks_ven" if "ticks_ven" in cols_info else "0",
-                "ticks_neu" if "ticks_neu" in cols_info else "0",
-            ]
-            rows = con.execute(f"SELECT {', '.join(sel_cols)} FROM chandeliers_multi_ut WHERE {' AND '.join(where)} ORDER BY seance_iso DESC, bucket_heure DESC LIMIT ?", params + [lim]).fetchall()
+            rows = con.execute(
+                f"SELECT seance, seance_iso, bucket_heure, ouverture, plus_haut, plus_bas, cloture, volume, capitaux, nb_ticks, statut_verrou, "
+                f"COALESCE(qte_ach,0), COALESCE(qte_ven,0), COALESCE(qte_neu,0), COALESCE(ticks_ach,0), COALESCE(ticks_ven,0), COALESCE(ticks_neu,0) "
+                f"FROM chandeliers_multi_ut WHERE {' AND '.join(where)} ORDER BY seance_iso DESC, bucket_heure DESC LIMIT ?",
+                params + [lim]
+            ).fetchall()
             rows.reverse()
-            ticks_recalc_map = {}
-            if val_u:
-                isos_need = [str(r[1] or "").strip() for r in rows if float(r[7] or 0) > 0 and max(int(r[9] or 0), int(r[14] or 0) + int(r[15] or 0) + int(r[16] or 0)) <= 1]
-                if isos_need:
-                    ph = ",".join("?" for _ in set(isos_need))
-                    for tbl_src in ("ticks_live", "synthese_cloture"):
-                        try:
-                            col_cnt = "COUNT(*)" if tbl_src == "ticks_live" else "COALESCE(MAX(nb_ticks), 0)"
-                            for s_k, c_v in con.execute(f"SELECT seance_iso, {col_cnt} FROM {tbl_src} WHERE UPPER(valeur)=? AND seance_iso IN ({ph}) GROUP BY seance_iso", [val_u] + list(set(isos_need))).fetchall():
-                                if int(c_v or 0) > ticks_recalc_map.get(str(s_k), 0):
-                                    ticks_recalc_map[str(s_k)] = int(c_v or 0)
-                        except Exception:
-                            pass
-            con.close()
             if u_ut == "1J":
                 dedup_1j = {}
                 for r in rows:
@@ -5526,28 +5506,41 @@ FROM carnet_ordres_audit;
                     if not iso_k:
                         continue
                     v_cur = float(r[7] or 0)
-                    nt_somme = int(r[14] or 0) + int(r[15] or 0) + int(r[16] or 0)
-                    nt_cur = max(int(r[9] or 0), nt_somme, ticks_recalc_map.get(iso_k, 0))
+                    nt_cur = int(r[9] or 0)
                     if iso_k not in dedup_1j or v_cur >= float(dedup_1j[iso_k][7] or 0):
                         dedup_1j[iso_k] = (
                             r[0], iso_k, "14:59", r[3], r[4], r[5], r[6],
                             v_cur, r[8], max(nt_cur, 1 if v_cur > 0 else 0), r[10],
-                            float(r[11] or 0), float(r[12] or 0), float(r[13] or 0),
-                            int(r[14] or 0), int(r[15] or 0), int(r[16] or 0)
+                            r[11], r[12], r[13], r[14], r[15], r[16]
                         )
                 rows = [dedup_1j[k] for k in sorted(dedup_1j.keys())]
             bougies = []
             for r in rows:
-                iso_b = str(r[1] or "").strip()
-                v_b = float(r[7] or 0)
-                nt_b = max(int(r[9] or 0), int(r[14] or 0) + int(r[15] or 0) + int(r[16] or 0), ticks_recalc_map.get(iso_b, 0), 1 if v_b > 0 else 0)
+                v_f = float(r[7] or 0)
+                cap_f = float(r[8] or 0)
+                nt_i = int(r[9] or 0)
+                qa_f, qv_f, qn_f = float(r[11] or 0), float(r[12] or 0), float(r[13] or 0)
+                ta_i, tv_i, tn_i = int(r[14] or 0), int(r[15] or 0), int(r[16] or 0)
+                if nt_i <= 1 and (ta_i + tv_i + tn_i) <= 1 and v_f > 0 and val_u:
+                    iso_d = str(r[1] or "").strip()
+                    if len(iso_d) == 10:
+                        fb = con.execute(
+                            "SELECT COUNT(*) FROM ticks_live WHERE UPPER(valeur)=? AND seance_iso=?",
+                            (val_u, iso_d)
+                        ).fetchone()
+                        if fb and int(fb[0] or 0) > nt_i:
+                            nt_i = int(fb[0] or 0)
+                cmp_v = round(cap_f / v_f, 3) if (v_f > 0 and cap_f > 0) else float(r[6] or 0)
                 bougies.append({
-                    "seance": r[0], "date_iso": iso_b, "heure": r[2],
+                    "seance": r[0], "date_iso": r[1], "heure": r[2],
                     "open": r[3], "high": r[4], "low": r[5], "close": r[6],
-                    "volume": v_b, "capitaux": r[8], "nb_ticks": nt_b, "verrou": r[10],
-                    "qte_ach": float(r[11] or 0), "qte_ven": float(r[12] or 0), "qte_neu": float(r[13] or 0),
-                    "ticks_ach": int(r[14] or 0), "ticks_ven": int(r[15] or 0), "ticks_neu": int(r[16] or 0)
+                    "volume": v_f, "capitaux": cap_f, "cmp": cmp_v,
+                    "nb_ticks": max(nt_i, 1 if v_f > 0 else 0),
+                    "qte_ach": qa_f, "qte_ven": qv_f, "qte_neu": qn_f,
+                    "ticks_ach": ta_i, "ticks_ven": tv_i, "ticks_neu": tn_i,
+                    "verrou": r[10],
                 })
+            con.close()
             return json.dumps({"ok": True, "valeur": val_u, "ut": u_ut, "query_ms": round((time.perf_counter()-t0)*1000, 2), "bougies": bougies}, ensure_ascii=False)
         if cmd == "live_snapshot":
             return json.dumps(_wal_live_snapshot_hf(str(b.get("ticker") or "")), ensure_ascii=False, default=str)
