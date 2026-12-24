@@ -12985,7 +12985,7 @@ function syncTickerLogos(){ const sel = document.getElementById("selTicker"); if
     });
     listBox.replaceChildren(frag);
     return;
-  } const q = (filter || "").trim().toUpperCase(), cur = (sel.value || "").trim().toUpperCase(); const frag = document.createDocumentFragment(); Array.from(sel.options).forEach(opt => { const val = opt.value.trim().toUpperCase(); if(q && !val.includes(q)) return; const row = document.createElement("div"); row.className = "ch-lp-item" + (val === cur ? " active" : ""); const im = document.createElement("img"); im.className = "ch-tk-logo-img"; setImgWithFallback(im, val); const sp = document.createElement("span"); sp.textContent = opt.textContent || val; row.appendChild(im); row.appendChild(sp); row.onclick = () => { sel.value = opt.value; window.__CH_MOB_SHEET_SELECTING = true; sel.dispatchEvent(new Event("change", { bubbles: true })); setTimeout(() => { window.__CH_MOB_SHEET_SELECTING = false; }, 80); drop.style.display = "none"; syncTickerLogos(); }; frag.appendChild(row); }); listBox.replaceChildren(frag); } topLogo.onclick = (e) => { e.stopPropagation(); if (window.CH_WAL_ENGINE) window.CH_WAL_ENGINE.peuplerSelecteursValeurs(); if(drop.style.display === "flex"){ drop.style.display = "none"; return; } const r = topLogo.getBoundingClientRect(); drop.style.left = Math.max(8, r.left) + "px"; drop.style.top = (r.bottom + 6) + "px"; drop.style.display = "flex"; inp.value = ""; renderItems(""); setTimeout(() => inp.focus(), 30); }; inp.oninput = () => renderItems(inp.value); drop.onclick = (e) => e.stopPropagation(); document.addEventListener("click", () => { drop.style.display = "none"; }); }
+  } const q = (filter || "").trim().toUpperCase(), cur = (sel.value || "").trim().toUpperCase(); const _sigDrop = `${q}|${sel.options.length}`; if (listBox.dataset.dropSig === _sigDrop && listBox.children.length > 0) { Array.from(listBox.children).forEach(el => { el.classList.toggle("active", el.dataset.val === cur); }); return; } listBox.dataset.dropSig = _sigDrop; const frag = document.createDocumentFragment(); Array.from(sel.options).forEach(opt => { const val = opt.value.trim().toUpperCase(); if(q && !val.includes(q)) return; const row = document.createElement("div"); row.dataset.val = val; row.className = "ch-lp-item" + (val === cur ? " active" : ""); const im = document.createElement("img"); im.loading = "lazy"; im.className = "ch-tk-logo-img"; setImgWithFallback(im, val); const sp = document.createElement("span"); sp.textContent = opt.textContent || val; row.appendChild(im); row.appendChild(sp); row.onclick = () => { if (window.__CH_DEV_CHRONO) window.__CH_DEV_CHRONO.startAction("Bascule valeur -> " + val); sel.value = opt.value; window.__CH_MOB_SHEET_SELECTING = true; sel.dispatchEvent(new Event("change", { bubbles: true })); setTimeout(() => { window.__CH_MOB_SHEET_SELECTING = false; }, 80); drop.style.display = "none"; }; frag.appendChild(row); }); listBox.replaceChildren(frag); } topLogo.onclick = (e) => { e.stopPropagation(); const _tOpen = performance.now(); if (window.CH_WAL_ENGINE && sel.options.length < 10) window.CH_WAL_ENGINE.peuplerSelecteursValeurs(); if(drop.style.display === "flex"){ drop.style.display = "none"; return; } const r = topLogo.getBoundingClientRect(); drop.style.left = Math.max(8, r.left) + "px"; drop.style.top = (r.bottom + 6) + "px"; drop.style.display = "flex"; inp.value = ""; renderItems(""); if (window.__CH_DEV_CHRONO) window.__CH_DEV_CHRONO.record("Ouverture menu valeurs", performance.now() - _tOpen, 0, "DOM-CACHE"); setTimeout(() => inp.focus(), 30); }; inp.oninput = () => renderItems(inp.value); drop.onclick = (e) => e.stopPropagation(); document.addEventListener("click", () => { drop.style.display = "none"; }); }
   function bootLogos(){ syncTickerLogos(); initVisualLogoDropdown(); const sel = document.getElementById("selTicker"); if(sel && !sel.dataset.logoHooked){ sel.dataset.logoHooked = "1"; sel.addEventListener("change", syncTickerLogos); } }
   bootLogos(); window.addEventListener("load", bootLogos); [400, 1200, 2500, 4500].forEach(ms => setTimeout(syncTickerLogos, ms));
 })();</script>
@@ -27877,6 +27877,20 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
     bAdm.style.cssText = "display:flex;width:100%;justify-content:flex-start;";
     classerDansTiroirStatique(bAdm);
 
+    const bChrono = document.createElement("button");
+    bChrono.id = "ch-btn-dev-chrono-hud";
+    bChrono.type = "button";
+    bChrono.className = "btn-action";
+    bChrono.style.cssText = "width:100%;justify-content:flex-start;";
+    bChrono.textContent = "⏱️ Chronomètre & Latence Dev";
+    bChrono.onclick = (ev) => {
+      ev.stopPropagation();
+      if (window.__CH_DEV_CHRONO && typeof window.__CH_DEV_CHRONO.togglePanel === "function") {
+        window.__CH_DEV_CHRONO.togglePanel();
+      }
+    };
+    classerDansTiroirStatique(bChrono);
+
     const origAppend = menu.appendChild.bind(menu);
     menu.appendChild = function(node) {
       if (node && node.nodeType === 1 && !node.classList.contains("ch-autres-group-card")) {
@@ -28737,6 +28751,97 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
         return null;
       }
     }
+  };
+})();
+</script>
+<script id="ch-dev-chrono-profiler">
+(function() {
+  const MAX_LOGS = 20;
+  const state = { logs: [], activeAction: null, fetchCountInAction: 0, fetchMsInAction: 0, lastSource: "COFFRE AES / RAM" };
+
+  const origFetch = window.fetch ? window.fetch.bind(window) : null;
+  if (origFetch && !window.__CH_CHRONO_FETCH_HOOKED) {
+    window.__CH_CHRONO_FETCH_HOOKED = true;
+    window.fetch = async function(...args) {
+      const urlStr = String(args[0] && args[0].url ? args[0].url : args[0] || "");
+      const isApi = urlStr.includes("/api/") || urlStr.includes("/gradio_api/");
+      const t0 = performance.now();
+      try {
+        return await origFetch(...args);
+      } finally {
+        if (isApi && state.activeAction) {
+          state.fetchCountInAction += 1;
+          state.fetchMsInAction += (performance.now() - t0);
+          state.lastSource = "RÉSEAU HTTP";
+        }
+      }
+    };
+  }
+
+  function ensurePanel() {
+    let box = document.getElementById("ch-dev-chrono-panel");
+    if (box) return box;
+    box = document.createElement("div");
+    box.id = "ch-dev-chrono-panel";
+    box.style.cssText = "position:fixed;bottom:34px;right:14px;width:430px;max-width:94vw;background:rgba(15,23,42,0.96);color:#e2e8f0;border:1px solid #38bdf8;border-radius:10px;padding:10px 12px;z-index:2147483640;font-family:Consolas,monospace;font-size:11px;box-shadow:0 12px 32px rgba(0,0,0,0.55);display:none;";
+    box.innerHTML =
+      '<div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(56,189,248,0.3);padding-bottom:6px;margin-bottom:6px;">' +
+      '<strong style="color:#38bdf8;">⏱️ CHRONOMÈTRE & LATENCE DEV (v3.93-HF)</strong>' +
+      '<div style="display:flex;gap:6px;">' +
+      '<button type="button" id="chChronoCopyBtn" style="background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;border-radius:4px;padding:2px 6px;cursor:pointer;">📋 Copier</button>' +
+      '<button type="button" id="chChronoClearBtn" style="background:#1e293b;color:#f87171;border:1px solid #f87171;border-radius:4px;padding:2px 6px;cursor:pointer;">🗑</button>' +
+      '<button type="button" id="chChronoCloseBtn" style="background:#1e293b;color:#cbd5e1;border:1px solid #64748b;border-radius:4px;padding:2px 6px;cursor:pointer;">✕</button>' +
+      '</div></div>' +
+      '<div id="chChronoSummary" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px;text-align:center;"></div>' +
+      '<div id="chChronoList" style="max-height:190px;overflow-y:auto;line-height:1.45;background:rgba(2,6,23,0.65);padding:6px;border-radius:6px;"></div>';
+    document.body.appendChild(box);
+    box.querySelector("#chChronoCloseBtn").onclick = () => { box.style.display = "none"; };
+    box.querySelector("#chChronoClearBtn").onclick = () => { state.logs = []; renderPanel(); };
+    box.querySelector("#chChronoCopyBtn").onclick = () => {
+      const txt = state.logs.map(l => `${l.ts} | ${l.label} | Total=${l.totalMs}ms | HTTP=${l.fetchCount} (${l.fetchMs}ms) | ${l.src}`).join("\n");
+      if (navigator.clipboard) navigator.clipboard.writeText(txt);
+    };
+    return box;
+  }
+
+  function renderPanel() {
+    const box = document.getElementById("ch-dev-chrono-panel");
+    if (!box || box.style.display === "none") return;
+    const sumEl = box.querySelector("#chChronoSummary");
+    const listEl = box.querySelector("#chChronoList");
+    const last = state.logs[0];
+    const avgMs = state.logs.length ? (state.logs.reduce((a, b) => a + b.totalMs, 0) / state.logs.length) : 0;
+    sumEl.innerHTML =
+      `<div style="background:#1e293b;padding:4px;border-radius:5px;"><div style="color:#94a3b8;font-size:9px;">DERNIER</div><strong style="color:#34d399;font-size:13px;">${last ? last.totalMs + " ms" : "--"}</strong></div>` +
+      `<div style="background:#1e293b;padding:4px;border-radius:5px;"><div style="color:#94a3b8;font-size:9px;">MOYENNE</div><strong style="color:#38bdf8;font-size:13px;">${state.logs.length ? avgMs.toFixed(1) + " ms" : "--"}</strong></div>` +
+      `<div style="background:#1e293b;padding:4px;border-radius:5px;"><div style="color:#94a3b8;font-size:9px;">REQUÊTES HTTP</div><strong style="color:#fbbf24;font-size:13px;">${last ? last.fetchCount : 0}</strong></div>`;
+    listEl.innerHTML = state.logs.length
+      ? state.logs.map(l => `<div><span style="color:#64748b;">[${l.ts}]</span> <strong>${l.label}</strong> → <span style="color:${l.totalMs < 40 ? '#34d399' : (l.totalMs < 250 ? '#fbbf24' : '#f87171')};">${l.totalMs} ms</span> <span style="color:#94a3b8;">(HTTP:${l.fetchCount}/${l.fetchMs}ms • ${l.src})</span></div>`).join("")
+      : "Cliquez sur une valeur ou changez d’horizon pour mesurer...";
+  }
+
+  window.__CH_DEV_CHRONO = {
+    startAction(label) {
+      state.activeAction = { label, t0: performance.now() };
+      state.fetchCountInAction = 0;
+      state.fetchMsInAction = 0;
+      state.lastSource = "COFFRE AES / RAM";
+      setTimeout(() => { if (state.activeAction && state.activeAction.label === label) this.finishAction(); }, 180);
+    },
+    finishAction() {
+      if (!state.activeAction) return;
+      const total = performance.now() - state.activeAction.t0;
+      this.record(state.activeAction.label, total, state.fetchCountInAction, state.lastSource, state.fetchMsInAction);
+      state.activeAction = null;
+    },
+    record(label, totalMs, fetchCount = 0, src = "RAM/IDB", fetchMs = 0) {
+      const ts = new Date().toLocaleTimeString("fr-FR");
+      state.logs.unshift({ ts, label, totalMs: +Number(totalMs || 0).toFixed(1), fetchCount: Number(fetchCount || 0), fetchMs: +Number(fetchMs || 0).toFixed(1), src });
+      if (state.logs.length > MAX_LOGS) state.logs.length = MAX_LOGS;
+      renderPanel();
+    },
+    getLogs() { return state.logs.slice(); },
+    togglePanel() { const box = ensurePanel(); box.style.display = (box.style.display === "none") ? "block" : "none"; renderPanel(); }
   };
 })();
 </script>
