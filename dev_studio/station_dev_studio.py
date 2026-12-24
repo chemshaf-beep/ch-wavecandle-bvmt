@@ -1,0 +1,182 @@
+# -*- coding: utf-8 -*-
+import ast, datetime, json, os, re, shutil, subprocess, sys, time
+from pathlib import Path
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+ROOT = Path(r"C:\Bourse\Station_CH_Wavecandle")
+BACKUP_ROOT = Path(r"C:\Bourse\Sauvegardes_Station")
+STUDIO_DIR = ROOT / "dev_studio"
+sys.path.insert(0, str(STUDIO_DIR))
+sys.path.insert(0, str(ROOT))
+
+import config_adresses as ca
+import station_inspecteur_code as sic
+from station_patch_chirurgical import appliquer_patch_json
+
+def _run_step(cmd_list, label, timeout=120):
+    print(f"\n>>> [{label}] {' '.join(str(x) for x in cmd_list)}")
+    res = subprocess.run(cmd_list, cwd=str(ROOT), timeout=timeout)
+    if res.returncode != 0:
+        raise RuntimeError(f"Echec etape '{label}' (code={res.returncode})")
+
+def cmd_status():
+    print("=================================================================")
+    print("  STATION DEV STUDIO — ÉTAT COMPLET & MÉMOIRE AUTO-APPRENANTE")
+    print("=================================================================")
+    _run_step([sys.executable, str(STUDIO_DIR / "station_memoire_cache.py")], "Memoire Cache", timeout=20)
+    sic.construire_index()
+
+def cmd_search(motif: str):
+    motif = str(motif or "").strip()
+    if not motif:
+        print("[WARN] Mot-cle vide.")
+        return
+    hits = []
+    for fn in sic.FICHIERS_PROJET:
+        fp = ROOT / fn
+        if not fp.is_file():
+            continue
+        lines = fp.read_text(encoding="utf-8", errors="replace").splitlines()
+        for idx, line in enumerate(lines, 1):
+            if motif.lower() in line.lower():
+                fn_ctx = sic.trouver_fonction_englobante(lines, idx - 1)
+                entry = f"{fn}:L{idx} [{fn_ctx}] -> {line.strip()[:95]}"
+                hits.append(entry)
+                if len(hits) <= 30:
+                    print(f"  {entry}")
+    print(f"\n[RECHERCHE] '{motif}' -> {len(hits)} occurrence(s).")
+    sic.memoriser_experience(f"search:{motif}", hits[:25])
+    sic.construire_index()
+
+def cmd_patch(json_file: str):
+    jp = Path(json_file)
+    if not jp.is_file():
+        raise FileNotFoundError(f"Fichier patch introuvable : {jp}")
+    ops = json.loads(jp.read_text(encoding="utf-8"))
+    target_files = sorted({op.get("file", "CH-WaveCandle.html") for op in ops})
+    ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+    bak_dir = BACKUP_ROOT / f"studio_patch_{ts}"
+    bak_dir.mkdir(parents=True, exist_ok=True)
+    for fn in target_files:
+        src = ROOT / fn
+        if src.is_file():
+            shutil.copy2(src, bak_dir / fn)
+    print(f"[BACKUP-OK] Sauvegarde prealable dans {bak_dir}")
+    appliquer_patch_json(str(jp))
+    print("[PATCH-OK] Modifications appliquees.")
+    for fn in target_files:
+        if fn.endswith(".py"):
+            _run_step([sys.executable, "-m", "py_compile", fn], f"Syntaxe {fn}", timeout=20)
+        elif fn.endswith(".html"):
+            biome_exe = ROOT / "tools" / "biome.exe"
+            if biome_exe.is_file():
+                _run_step([str(biome_exe), "lint", "CH-WaveCandle-local.html"], "Biome Lint", timeout=25)
+    sic.memoriser_experience(f"patch:{jp.name}", target_files)
+    sic.construire_index()
+    _run_step([sys.executable, str(STUDIO_DIR / "station_memoire_cache.py")], "Mise a jour Memoire", timeout=20)
+def cmd_check():
+    print("=================================================================")
+    print("  BANC D'ESSAI INTÉGRAL LOCAL (AST + BIOME + CHAMPION + DOM)")
+    print("=================================================================")
+    py_targets = [
+        "app.py", "quant_data_server.py", "frontal_server_pro.py",
+        "quant_engine_pro.py", "storage_engine.py", "live_bus.py",
+        "config_adresses.py", "dev_studio/station_dev_studio.py"
+    ]
+    for fn in py_targets:
+        fp = ROOT / fn
+        if not fp.is_file():
+            continue
+        src = fp.read_text(encoding="utf-8")
+        tree = ast.parse(src, filename=fn)
+        bare = sum(1 for n in ast.walk(tree) if isinstance(n, ast.ExceptHandler) and len(n.body) == 1 and isinstance(n.body[0], ast.Pass))
+        assert bare == 0, f"STOP: {bare} except: pass dans {fn}"
+        print(f"  [AST-OK] {fn} ({len(src.splitlines())} lignes, 0 except: pass)")
+
+    html_txt = (ROOT / "CH-WaveCandle.html").read_text(encoding="utf-8")
+    empty_catches = [i for i, l in enumerate(html_txt.splitlines(), 1) if re.search(r'catch\s*\([^)]*\)\s*\{\s*\}', l)]
+    assert len(empty_catches) == 0, f"STOP: catch JS vides lignes {empty_catches}"
+    print("  [HTML-OK] 0 catch JS vide dans CH-WaveCandle.html")
+
+    shutil.copy2(ROOT / "CH-WaveCandle.html", ROOT / "CH-WaveCandle-local.html")
+    biome_exe = ROOT / "tools" / "biome.exe"
+    if biome_exe.is_file():
+        _run_step([str(biome_exe), "lint", "CH-WaveCandle-local.html"], "Biome Lint", timeout=25)
+
+    _run_step([sys.executable, str(STUDIO_DIR / "station_auto_pipeline.py")], "Pipeline Auto (Memoire + Diag DOM + Champion)", timeout=90)
+    sic.memoriser_experience("check:banc_essai_integral_ok", ["AST_OK", "BIOME_OK", "CHAMPION_OK"])
+    sic.construire_index()
+    print("\n[CHECK 100% VERT] Tous les controles locaux sont valides.")
+
+def cmd_deploy(commit_msg: str):
+    commit_msg = str(commit_msg or "chore(v3.93-HF): mise a jour station").strip()
+    cmd_check()
+    from huggingface_hub import CommitOperationAdd
+    gh_tok, hf_tok = ca.charger_tokens()
+    assert hf_tok and gh_tok, "STOP: Tokens HF/GH manquants"
+    files_hf = [
+        "app.py", "CH-WaveCandle.html", "quant_data_server.py",
+        "frontal_server_pro.py", "quant_engine_pro.py", "storage_engine.py",
+        "live_bus.py", "registre_urls_et_endpoints.py",
+        "dev_studio/__init__.py",
+        "dev_studio/station_dev_studio.py",
+        "dev_studio/station_inspecteur_code.py",
+        "dev_studio/station_memoire_cache.py",
+        "dev_studio/station_patch_chirurgical.py",
+        "dev_studio/station_diag_dom_live.py",
+        "dev_studio/station_auto_pipeline.py",
+        "dev_studio/audit_champion_bvmt.py",
+        "dev_studio/test_integrite_totale.py",
+        "dev_studio/test_playwright_hf_live.py",
+        "dev_studio/.ch_code_index.json",
+        "dev_studio/BRIEFING_MASTER_IA.md",
+    ]
+    api = ca.HfApi(token=hf_tok)
+    ops_hf = [CommitOperationAdd(path_in_repo=f, path_or_fileobj=str(ROOT / f)) for f in files_hf if (ROOT / f).is_file()]
+    info = api.create_commit(repo_id=ca.ADRESSES["HF_SPACE_FRONTAL"], repo_type="space", operations=ops_hf, commit_message=commit_msg)
+    print(f"[HF-DEPLOY-OK] {ca.ADRESSES['HF_SPACE_FRONTAL']} -> {info.commit_url}")
+
+    files_gh = files_hf + ["CH-WaveCandle-local.html", "station_dev_studio.py", "CH_Dev_Studio.bat"]
+    ca.gh_push_files("GH_REPO_CODE_BACKUP", {f: f for f in files_gh if (ROOT / f).is_file()}, commit_msg)
+    print(f"[GH-DEPLOY-OK] {ca.ADRESSES['GH_REPO_CODE_BACKUP']} synchronise.")
+
+    sic.memoriser_experience(f"deploy:{commit_msg[:45]}", [ca.ADRESSES["HF_SPACE_FRONTAL"], ca.ADRESSES["GH_REPO_CODE_BACKUP"]])
+    sic.construire_index()
+    _run_step([sys.executable, str(STUDIO_DIR / "station_memoire_cache.py")], "Memoire Post-Deploy", timeout=20)
+    print("\n>>> Attente 45s redemarrage Space HF Frontal...")
+    time.sleep(45)
+    _run_step([sys.executable, str(STUDIO_DIR / "test_playwright_hf_live.py")], "Verification Playwright HF Live", timeout=90)
+    print("\n[DEPLOY 100% REUSSI] Production validee sans erreur.")
+
+def menu_interactif():
+    while True:
+        print("\n=================================================================")
+        print("  STATION DEV STUDIO — CENTRE DE CONTRÔLE CH-WAVECANDLE")
+        print("=================================================================")
+        print("  [1] Rechercher dans le code (avec auto-apprentissage)")
+        print("  [2] Appliquer un patch JSON (backup + Biome + indexation)")
+        print("  [3] Lancer le Banc d'Essai Local (AST + Biome + Champion)")
+        print("  [4] Déployer en Production (Check -> HF + GH + 45s + PW Live)")
+        print("  [5] Afficher l'État & Mettre à jour la Mémoire / Index")
+        print("  [0] Quitter")
+        choix = input("\nVotre choix [0-5] : ").strip()
+        try:
+            if choix == "1": cmd_search(input("Mot-cle : ").strip())
+            elif choix == "2": cmd_patch(input("Fichier patch .json : ").strip())
+            elif choix == "3": cmd_check()
+            elif choix == "4": cmd_deploy(input("Message de commit : ").strip())
+            elif choix == "5": cmd_status()
+            elif choix == "0": break
+        except Exception as err:
+            print(f"\n[ERREUR BLOQUANTE] {err}")
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    if not args: menu_interactif()
+    elif args[0] == "search" and len(args) >= 2: cmd_search(" ".join(args[1:]))
+    elif args[0] == "patch" and len(args) >= 2: cmd_patch(args[1])
+    elif args[0] == "check": cmd_check()
+    elif args[0] == "deploy": cmd_deploy(" ".join(args[1:]) if len(args) >= 2 else "chore(v3.93-HF): update")
+    elif args[0] == "status": cmd_status()

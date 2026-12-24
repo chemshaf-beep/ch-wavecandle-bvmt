@@ -2639,11 +2639,16 @@ class HandlerStationCloud(BaseHTTPRequestHandler):
                 except Exception:
                     return
                 return
-            if _u_hf.path in ('/bvmt_api/delta', '/bvmt_api/marche_580', '/api/delta', '/api/marche_580', '/api/chandeliers_window', '/api/microstructure', '/api/synthese_wal_all', '/api/sql_explorer'):
+            if _u_hf.path in ('/bvmt_api/delta', '/bvmt_api/marche_580', '/api/delta', '/api/marche_580', '/api/chandeliers_window', '/api/seance_bulk', '/api/microstructure', '/api/synthese_wal_all', '/api/sql_explorer'):
                 _qs = _up_hf.parse_qs(_u_hf.query)
                 _sc = _qs.get('scope', ['actions'])[0]
                 _bus_st = globals().get('_CH_LIVE_BUS', {'seq': 0})
-                if _u_hf.path == '/api/chandeliers_window':
+                if _u_hf.path == '/api/seance_bulk':
+                    _ut_bk = _qs.get('ut', ['5m'])[0].strip()
+                    _iso_bk = _qs.get('seance_iso', [''])[0].strip()
+                    _raw_bk = _executer_commande_interne({"cmd": "seance_bulk", "ut": _ut_bk, "seance_iso": _iso_bk})
+                    _res = json.loads(_raw_bk) if isinstance(_raw_bk, str) else _raw_bk
+                elif _u_hf.path == '/api/chandeliers_window':
                     _val_cw = _qs.get('valeur', [''])[0].strip().upper()
                     _ut_cw = _qs.get('ut', ['1J'])[0].strip()
                     _lim_cw = int(_qs.get('limit', ['3000'])[0] or 3000)
@@ -4349,8 +4354,8 @@ def _lire_neon_live_ticks(valeur: str = "", seance_iso: str = "", since_seq: int
     except Exception as _e_nl:
         try:
             ch_gerer_erreur("app.py:_lire_neon_live_ticks", _e_nl)
-        except Exception:
-            pass
+        except Exception as _e_ast:
+            ch_gerer_erreur("app.py:L4357", _e_ast)
     _NEON_LIVE_RAM_CACHE[ck] = (now_m, res)
     return res
 
@@ -5449,8 +5454,8 @@ FROM carnet_ordres_audit;
                             _con_lr2 = _ch_sq3.connect(_db_ing, timeout=15)
                             try:
                                 _con_lr2.execute("ALTER TABLE ticks_reels ADD COLUMN nature TEXT DEFAULT 'Normal'")
-                            except Exception:
-                                pass
+                            except Exception as _e_ast:
+                                ch_gerer_erreur("app.py:L5457", _e_ast)
                             for _lri in _lr_list_in:
                                 if isinstance(_lri, dict):
                                     _con_lr2.execute(
@@ -5674,7 +5679,7 @@ FROM carnet_ordres_audit;
                 ch_gerer_erreur("app.py:dev_telemetry_guard", _e_tel_up)
             return json.dumps({"status": 200, "ok": True, "saved": len(_logs_tel)})
 
-        if _cmd_pub not in ("index", "chandeliers_window", "ticks_seance", "synthese_wal_all", "get_logo", "live_snapshot") and not _restaurer_token_si_inconnu(tk):
+        if _cmd_pub not in ("index", "chandeliers_window", "seance_bulk", "ticks_seance", "synthese_wal_all", "get_logo", "live_snapshot") and not _restaurer_token_si_inconnu(tk):
             return json.dumps({"status": 401, "err": "Authentification requise"})
         cmd = str(b.get("cmd", ""))
         if cmd == "verifier_reception_seance":
@@ -5765,6 +5770,50 @@ FROM carnet_ordres_audit;
                     _res_sql["rows"] = _res_sql["items"]
                 _res_sql.setdefault("ok", True)
             return json.dumps(_res_sql, ensure_ascii=False, default=str)
+
+        if cmd == "seance_bulk":
+            import sqlite3, time
+            t0 = time.perf_counter()
+            u_ut = str(b.get("ut") or "5m").strip()
+            s_iso = str(b.get("seance_iso") or "").strip()
+            _bulk_cache = globals().setdefault("_CH_SEANCE_BULK_CACHE", {})
+            _bk = (u_ut, s_iso)
+            if _bk in _bulk_cache and (time.time() - _bulk_cache[_bk][0]) < 30.0:
+                return _bulk_cache[_bk][1]
+            db_fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Historique", "bvmt_live.db")
+            if not os.path.isfile(db_fp):
+                return json.dumps({"ok": False, "error": "Base bvmt_live.db introuvable"})
+            con = sqlite3.connect(f"file:{db_fp.replace(chr(92), '/')}?mode=ro", uri=True, timeout=1.5)
+            try:
+                if not s_iso:
+                    r_last = con.execute("SELECT MAX(seance_iso) FROM chandeliers_multi_ut WHERE ut = ?", (u_ut,)).fetchone()
+                    s_iso = str(r_last[0] or "") if r_last else ""
+                rows = con.execute(
+                    "SELECT UPPER(valeur), seance, seance_iso, bucket_heure, ouverture, plus_haut, plus_bas, cloture, volume, capitaux, nb_ticks, "
+                    "COALESCE(qte_ach,0), COALESCE(qte_ven,0), COALESCE(qte_neu,0) "
+                    "FROM chandeliers_multi_ut WHERE ut = ? AND seance_iso = ? ORDER BY valeur ASC, bucket_heure ASC",
+                    (u_ut, s_iso)
+                ).fetchall()
+            finally:
+                con.close()
+            by_val = {}
+            for r in rows:
+                vk = str(r[0] or "").strip().upper()
+                if not vk:
+                    continue
+                by_val.setdefault(vk, []).append({
+                    "seance": r[1], "date_iso": r[2], "heure": r[3],
+                    "open": float(r[4] or 0), "high": float(r[5] or 0),
+                    "low": float(r[6] or 0), "close": float(r[7] or 0),
+                    "volume": float(r[8] or 0), "capitaux": float(r[9] or 0),
+                    "nb_ticks": int(r[10] or 0),
+                    "qte_ach": float(r[11] or 0), "qte_ven": float(r[12] or 0), "qte_neu": float(r[13] or 0)
+                })
+            out_json = json.dumps({"ok": True, "ut": u_ut, "seance_iso": s_iso, "nb_valeurs": len(by_val), "by_valeur": by_val, "ms": round((time.perf_counter() - t0) * 1000, 1)}, ensure_ascii=False)
+            if len(_bulk_cache) > 16:
+                _bulk_cache.pop(next(iter(_bulk_cache)))
+            _bulk_cache[_bk] = (time.time(), out_json)
+            return out_json
 
         if cmd == "chandeliers_window":
             import sqlite3, time
@@ -6622,8 +6671,8 @@ if __name__ == "__main__":
                 if _cn not in _cols_cmu:
                     try:
                         cur.execute(f"ALTER TABLE chandeliers_multi_ut ADD COLUMN {_cn} {_ct}")
-                    except Exception:
-                        pass
+                    except Exception as _e_ast:
+                        ch_gerer_erreur("app.py:L6674", _e_ast)
             rows = cur.execute("""
                 SELECT valeur, heure, cours, delta_qte, capitaux, ouverture, plus_haut, plus_bas, statut
                 FROM ticks_live

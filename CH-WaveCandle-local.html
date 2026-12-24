@@ -1541,7 +1541,7 @@ window.CH_DisqueLocal = (function() {
             }
           }
         }
-        seances.sort((a, b) => b.date_iso.localeCompare(a.date_iso));
+        seances.sort((a, b) => String(b?.date_iso || "").localeCompare(String(a?.date_iso || "")));
 
         if (seances.length > 0 && typeof seancesLocales !== "undefined") {
           seancesLocales.splice(0, seancesLocales.length, ...seances);
@@ -1573,7 +1573,7 @@ window.CH_DisqueLocal = (function() {
         const seancesDb = [];
         window.__hydraterStandardDepuisSqliteOffline();
         seancesDb.push(...seancesLocales);
-        seancesDb.sort((a, b) => b.date_iso.localeCompare(a.date_iso));
+        seancesDb.sort((a, b) => String(b?.date_iso || "").localeCompare(String(a?.date_iso || "")));
         if (seancesDb.length > 0 && typeof seancesLocales !== "undefined") {
           seancesLocales.splice(0, seancesLocales.length, ...seancesDb);
           const selU = document.getElementById("selDateUnique");
@@ -3559,6 +3559,12 @@ try {
       return new Response(null, { status: 204 });
     }
     const isLocalWin = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost');
+    if (!isLocalWin && window.location.protocol !== 'file:' && url.includes('/api/seance_bulk')) {
+      const tkB = sessionStorage.getItem("ch_bvmt_auth_token") || localStorage.getItem("ch_bvmt_auth_token") || "";
+      const uObjB = new URL(url, window.location.origin);
+      const resB = await appelerGradioApi('bvmt_data', { token: tkB, cmd: 'seance_bulk', ut: uObjB.searchParams.get('ut') || '5m', seance_iso: uObjB.searchParams.get('seance_iso') || '' });
+      return new Response(JSON.stringify(resB || { ok: false }), { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+    }
     if (!isLocalWin && window.location.protocol !== 'file:' && (url.includes('/api/chandeliers_window') || url.includes('/api/sql_explorer'))) {
       const tkW = sessionStorage.getItem("ch_bvmt_auth_token") || localStorage.getItem("ch_bvmt_auth_token") || "";
       const uObjW = new URL(url, window.location.origin);
@@ -3782,7 +3788,7 @@ try {
             }
           }
         });
-        listS.sort((a, b) => b.date_iso.localeCompare(a.date_iso));
+        listS.sort((a, b) => String(b?.date_iso || "").localeCompare(String(a?.date_iso || "")));
 
         if (listS.length > 0 && typeof seancesLocales !== 'undefined') {
           seancesLocales.splice(0, seancesLocales.length, ...listS);
@@ -6007,7 +6013,7 @@ document.getElementById('btnDossierRacine').onclick = async () => {
         if (mDate) { const c = mDate[1]; seancesLocales.push({ date_iso: `${c.slice(4,8)}-${c.slice(2,4)}-${c.slice(0,2)}`, date_fr: `${c.slice(0,2)}/${c.slice(2,4)}/${c.slice(4,8)}`, handle: entry }); }
       }
     }
-    seancesLocales.sort((a, b) => b.date_iso.localeCompare(a.date_iso));
+    seancesLocales.sort((a, b) => String(b?.date_iso || "").localeCompare(String(a?.date_iso || "")));
     try { dirHandleLive = await rootHandle.getDirectoryHandle('Cache_Live'); } catch (e) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", e); dirHandleLive = null; }
     ['btnDossierRacine','btnAutoSetup'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
     if (seancesLocales.length > 0) {
@@ -6803,7 +6809,7 @@ async function demarrageAutomatiqueHttp() {
           });
         }
       });
-      arr.sort((a, b) => b.date_iso.localeCompare(a.date_iso));
+      arr.sort((a, b) => String(b?.date_iso || "").localeCompare(String(a?.date_iso || "")));
       return arr;
     };
 
@@ -6841,7 +6847,7 @@ async function demarrageAutomatiqueHttp() {
       if (iExist !== -1) nouvellesSeances[iExist] = ls;
       else nouvellesSeances.unshift(ls);
     });
-    nouvellesSeances.sort((a, b) => b.date_iso.localeCompare(a.date_iso));
+    nouvellesSeances.sort((a, b) => String(b?.date_iso || "").localeCompare(String(a?.date_iso || "")));
     const avantCount = seancesLocales.length;
     seancesLocales = nouvellesSeances;
 
@@ -6867,7 +6873,7 @@ async function demarrageAutomatiqueHttp() {
       getFileHandle: async (nomFichier) => creerHandleHttp('Cache_Live/' + nomFichier, nomFichier)
     };
     if (renduInitialFait && typeof globalData !== "undefined" && globalData && Array.isArray(globalData.vagues) && globalData.vagues.length > 0) return;
-    seancesLocales.sort((a, b) => b.date_iso.localeCompare(a.date_iso));
+    seancesLocales.sort((a, b) => String(b?.date_iso || "").localeCompare(String(a?.date_iso || "")));
 
     dirHandleLive = {
       values: async function* () {
@@ -7077,7 +7083,7 @@ window.addEventListener('load', () => {
         const tkVal = data.ticker || selTk?.value || (window.__AUTO_FIRST_TICKER || "AMEN BANK");
         const tickers = selTk ? Array.from(selTk.options).map(o => o.value).filter(Boolean) : [];
         if (hVal !== "MULTI" && hVal !== "LIVE" && mVal === "VAGUES" && bVal === "TOUS" && tkVal === (window.__AUTO_FIRST_TICKER || "AMEN BANK")) {
-          if (vagues.length === 1 && Array.isArray(vagues[0].ticks) && vagues[0].ticks.length > 15) {
+          if (Array.isArray(data?.vagues) && data.vagues.length === 1 && Array.isArray(data.vagues[0]?.ticks) && data.vagues[0].ticks.length > 15) {
       if (typeof idbBoot === "function") idbBoot("del", "default_seance_view");
     }
           idbBoot("set", "default_seance_view", {
@@ -18758,7 +18764,7 @@ html.ch-is-mobile-device .topbar > * {
             if (iEx !== -1) histList[iEx] = ls;
             else histList.unshift(ls);
           });
-          histList.sort((a, b) => b.date_iso.localeCompare(a.date_iso));
+          histList.sort((a, b) => String(b?.date_iso || "").localeCompare(String(a?.date_iso || "")));
           seancesLocales = histList;
 
           const hz = document.getElementById("selHorizon")?.value || "";
@@ -19163,7 +19169,7 @@ window.addEventListener("DOMContentLoaded", () => {
             });
           }
         });
-        seancesLocales.sort((a, b) => b.date_iso.localeCompare(a.date_iso));
+        seancesLocales.sort((a, b) => String(b?.date_iso || "").localeCompare(String(a?.date_iso || "")));
         if (typeof chargerDonnees === "function") {
           const tk = document.getElementById('selTicker')?.value || window.__chResolveDefaultTicker(tickers);
           await chargerDonnees(seancesLocales[0].date_iso, tk, false);
@@ -24027,13 +24033,49 @@ let _lastBougiesRaw = [];
         viewStart = 0;
       }
       redimensionnerStagePreBaked();
-      requestAnimationFrame(() => redimensionnerStagePreBaked());
+      requestAnimationFrame(() => { redimensionnerStagePreBaked(); if (window.__CH_DEV_CHRONO) window.__CH_DEV_CHRONO.finishAction(); });
       return;
     }
 
     // 3. Requete SQLite WAL directe et 100 % autonome (0 dependance ECharts)
     const reqSeq = (window.__CH_PB_REQ_SEQ = (window.__CH_PB_REQ_SEQ || 0) + 1);
     const _isFileProtoPb = (window.location && window.location.protocol === "file:");
+    if ((isUnique || isLive) && _modeBlocCk === "TOUS" && !_isFileProtoPb) {
+      const _bulkDoneKey = `${sqlUt}|${targetIso || "LAST"}`;
+      window.__CH_BULK_LOADED_KEYS = window.__CH_BULK_LOADED_KEYS || new Set();
+      if (!window.__CH_BULK_LOADED_KEYS.has(_bulkDoneKey)) {
+        window.__CH_BULK_LOADED_KEYS.add(_bulkDoneKey);
+        try {
+          const rBulk = await fetch(`/api/seance_bulk?ut=${encodeURIComponent(sqlUt)}${targetIso ? `&seance_iso=${encodeURIComponent(targetIso)}` : ""}`, { cache: "no-store" });
+          const dBulk = await rBulk.json();
+          if (dBulk && dBulk.ok && dBulk.by_valeur && typeof dBulk.by_valeur === "object") {
+            const isoBulk = String(dBulk.seance_iso || targetIso || "").slice(0, 10);
+            for (const [vk, arrB] of Object.entries(dBulk.by_valeur)) {
+              if (!Array.isArray(arrB) || !arrB.length) continue;
+              const ckItem = `${vk}|${hzNow}|${rawUt}|${isoBulk}|${_modeBlocCk}|${JSON.stringify(_cfgNow)}`;
+              if (!_pbCache.has(ckItem)) {
+                const engItem = new NativePreBakedEngine(arrB, _cfgNow);
+                engItem.ticker = vk;
+                _pbCache.set(ckItem, { raw: arrB, engine: engItem });
+                if (window.__CH_SEANCE_VAULT && window.__CH_EST_SEANCE_TERMINEE && window.__CH_EST_SEANCE_TERMINEE(isoBulk)) {
+                  window.__CH_SEANCE_VAULT.saveSealed(ckItem, { raw: arrB, effIso: isoBulk });
+                }
+              }
+            }
+            if (_pbCache.has(_cacheKey)) {
+              const hitB = _pbCache.get(_cacheKey);
+              _lastBougiesRaw = hitB.raw;
+              pbEngine = hitB.engine;
+              window.__CH_PB_LAST_SERIES_KEY = `${val}|${rawUt}|${isoBulk}`;
+              yManualMin = null; yManualMax = null; viewEnd = Math.max(1, pbEngine.n - 1); viewStart = 0;
+              redimensionnerStagePreBaked();
+              requestAnimationFrame(() => { redimensionnerStagePreBaked(); if (window.__CH_DEV_CHRONO) window.__CH_DEV_CHRONO.finishAction(); });
+              return;
+            }
+          }
+        } catch (_) { window.__CH_GUARD("BULK_SEANCE", _); }
+      }
+    }
     const url = `/api/chandeliers_window?valeur=${encodeURIComponent(val)}&ut=${encodeURIComponent(sqlUt)}&filtre_blocs=${encodeURIComponent(_modeBlocCk)}&limit=3000${targetIso ? `&seance_iso=${encodeURIComponent(targetIso)}` : ""}`;
     try {
       let d = null;
@@ -24180,7 +24222,7 @@ let _lastBougiesRaw = [];
             _m1j.set(_kIso, Object.assign({}, _bItem, { date_iso: _kIso, heure: "14:59", nb_ticks: Math.max(Number(_bItem.nb_ticks || 0), Number(_bItem.volume || 0) > 0 ? 1 : 0) }));
           }
         }
-        liste = Array.from(_m1j.values()).sort((a, b) => a.date_iso.localeCompare(b.date_iso));
+        liste = Array.from(_m1j.values()).sort((a, b) => String(a?.date_iso || "").localeCompare(String(b?.date_iso || "")));
       }
       if (rawUt === "30m" || rawUt === "1S" || rawUt === "1M") {
         liste = agregerBougiesPeriode(liste, rawUt);
@@ -24897,7 +24939,7 @@ let _lastBougiesRaw = [];
       const prevS = existMap.get(iso) || {};
       existMap.set(iso, { ...prevS, date_iso: iso, date_fr: fr, source_sqlite: true, _parsedCache: null, handle: creerHandleSqlite(iso, fr) });
     }
-    const merged = Array.from(existMap.values()).sort((a, b) => b.date_iso.localeCompare(a.date_iso));
+    const merged = Array.from(existMap.values()).sort((a, b) => String(b?.date_iso || "").localeCompare(String(a?.date_iso || "")));
     if (typeof seancesLocales !== "undefined") {
       seancesLocales.length = 0;
       merged.forEach(x => seancesLocales.push(x));
@@ -28826,7 +28868,14 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
       state.fetchCountInAction = 0;
       state.fetchMsInAction = 0;
       state.lastSource = "COFFRE AES / RAM";
-      setTimeout(() => { if (state.activeAction && state.activeAction.label === label) this.finishAction(); }, 180);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (state.activeAction && state.activeAction.label === label && state.fetchCountInAction === 0) {
+            this.finishAction();
+          }
+        });
+      });
+      setTimeout(() => { if (state.activeAction && state.activeAction.label === label) this.finishAction(); }, 15000);
     },
     finishAction() {
       if (!state.activeAction) return;

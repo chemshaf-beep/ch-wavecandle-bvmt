@@ -1,3 +1,4 @@
+import sys
 # -*- coding: utf-8 -*-
 """
 quant_data_server.py — Serveur 1 Spécialisé : Données Boursières, Calculs Quantitatifs & Référentiel Prédictif BVMT
@@ -45,15 +46,15 @@ def construire_referentiel_predictif(db_path=None, force=False):
                 "div_yield": float(r[7] or 0.0), "ost_date": str(r[8] or ""), "ost_type": str(r[9] or ""),
                 "part_maj": float(r[10] or 0.0), "score_fond": float(r[11] or 0.0)
             }
-    except Exception:
-        pass
+    except Exception as _e_ast:
+        sys.stderr.write(f"[ERR:quant_data_server.py:L48] {_e_ast}\n")
 
     mom_map = {}
     try:
         for tk_s, var_s, imb_s in con.execute("SELECT valeur, AVG(variation), AVG(imbalance_carnet) FROM (SELECT valeur, variation, imbalance_carnet FROM synthese_cloture ORDER BY seance_iso DESC LIMIT 3000) GROUP BY UPPER(valeur)").fetchall():
             mom_map[str(tk_s or "").strip().upper()] = (round(float(var_s or 0.0), 3), round(float(imb_s or 0.0), 3))
-    except Exception:
-        pass
+    except Exception as _e_ast:
+        sys.stderr.write(f"[ERR:quant_data_server.py:L55] {_e_ast}\n")
 
     qtes_map, blocs_map, dirs_map, freq_map = {}, {}, {}, {}
     try:
@@ -70,8 +71,8 @@ def construire_referentiel_predictif(db_path=None, force=False):
                     if len(qtes_map.get(ku, [])) < 24: qtes_map.setdefault(ku, []).append(qv)
                 if len(dirs_map.get(ku, [])) < 24:
                     dirs_map.setdefault(ku, []).append(1 if "ACH" in str(st_h or "").upper() else (-1 if "VEN" in str(st_h or "").upper() else 0))
-    except Exception:
-        pass
+    except Exception as _e_ast:
+        sys.stderr.write(f"[ERR:quant_data_server.py:L73] {_e_ast}\n")
     con.close()
 
     items = []
