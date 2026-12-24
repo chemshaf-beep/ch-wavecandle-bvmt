@@ -5368,7 +5368,8 @@ async function chargerDonnees(dateIso = "", ticker = "", strict = false) {
   const _cdKey = `${_cdDateNorm}|${_cdTkNorm}`;
   const _cdTodayCheck = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Tunis" });
   const _cdIsoCheck = _cdDateNorm.includes('/') ? _cdDateNorm.split('/').reverse().join('-') : _cdDateNorm;
-  if ((!_cdIsoCheck || _cdIsoCheck !== _cdTodayCheck) && _cdCache.has(_cdKey)) {
+  const _canReadCdCache = (!_cdIsoCheck || _cdIsoCheck !== _cdTodayCheck || (typeof getTunisMarketState === "function" && getTunisMarketState().isClosed));
+  if (_canReadCdCache && _cdCache.has(_cdKey)) {
     const cachedSeance = _cdCache.get(_cdKey);
     globalData = cachedSeance;
     window.globalData = cachedSeance;
@@ -5376,7 +5377,8 @@ async function chargerDonnees(dateIso = "", ticker = "", strict = false) {
     if (inpDtC && cachedSeance.date_fr) inpDtC.value = cachedSeance.date_fr;
     if (typeof appliquerStatsBandeau === "function" && cachedSeance.stats) { try { appliquerStatsBandeau(cachedSeance.stats); } catch (_) { window.__CH_GUARD("HTML:L5217", _); } }
     if (window.__CH_ACTIVE_ENGINE === "prebaked" && window.CH_MAIN_ENGINE) {
-      await window.CH_MAIN_ENGINE.chargerDonneesStagePreBaked(false);
+      if (typeof window.CH_MAIN_ENGINE.dessinerStagePreBaked === "function") requestAnimationFrame(window.CH_MAIN_ENGINE.dessinerStagePreBaked);
+      else await window.CH_MAIN_ENGINE.chargerDonneesStagePreBaked(false);
     } else if (typeof dessinerGraphique === "function") {
       dessinerGraphique(cachedSeance);
     }
