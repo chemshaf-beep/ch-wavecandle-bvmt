@@ -406,30 +406,8 @@ def synchroniser_calendrier_bvmt(hist_dir=None):
         for mm_dd in ("01-01", "03-20", "04-09", "05-01", "07-25", "08-13", "10-15", "12-17"):
             dates_trouvees.add(f"{y}-{mm_dd}")
 
-    try:
-        req = _urllib_req_core.Request(
-            f"https://nager.at{annee}/TN",
-            headers={"User-Agent": "Mozilla/5.0"}
-        )
-        with _urllib_req_core.urlopen(req, timeout=6) as resp:
-            items = _json_core.loads(resp.read().decode("utf-8", errors="ignore"))
-            for it in items:
-                if it.get("date"):
-                    dates_trouvees.add(str(it["date"])[:10])
-    except Exception as _ch_err:
-        ch_gerer_erreur("app.py:L414", _ch_err)
-
-    try:
-        req_bvmt = _urllib_req_core.Request(
-            "https://bvmt.com.tn",
-            headers={"User-Agent": "Mozilla/5.0"}
-        )
-        with _urllib_req_core.urlopen(req_bvmt, timeout=6) as resp:
-            html_bvmt = resp.read().decode("utf-8", errors="ignore")
-            for m in re.findall(r'(\d{2})/(\d{2})/(\d{4})', html_bvmt):
-                dates_trouvees.add(f"{m[2]}-{m[1]}-{m[0]}")
-    except Exception as _ch_err:
-        ch_gerer_erreur("app.py:L426", _ch_err)
+    for _m_fix, _d_fix in ((1, 1), (1, 14), (3, 20), (4, 9), (5, 1), (7, 25), (8, 13), (10, 15)):
+        dates_trouvees.add(f"{annee}-{_m_fix:02d}-{_d_fix:02d}")
 
     JOURS_FERIES_BVMT_CACHE = dates_trouvees
     try:
@@ -5366,6 +5344,11 @@ FROM carnet_ordres_audit;
                 if (_carnets_in or _cvar_in) and os.path.exists(_db_ing):
                     try:
                         _con_c = _ch_sq3.connect(_db_ing, timeout=15)
+                        _qc_res = _con_c.execute("PRAGMA quick_check").fetchone()
+                        if not _qc_res or str(_qc_res[0]).lower() != "ok":
+                            _con_c.close()
+                            os.remove(_db_ing)
+                            raise RuntimeError("Base SQLite corrompue purgee pour re-hydratation")
                         if _carnets_in:
                             _tz_ca = _ch_dt_mod.timezone(_ch_dt_mod.timedelta(hours=1))
                             _now_ca = _ch_dt_mod.datetime.now(_tz_ca)

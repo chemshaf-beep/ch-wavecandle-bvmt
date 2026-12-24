@@ -3597,6 +3597,7 @@ try {
         if (isIdx && res.status === 200 && res.data && window.CH_DisqueLocal) {
           window.CH_DisqueLocal.enregistrerIndexMeta(res.data);
         }
+        if (!res || typeof res !== 'object') { res = { status: 503, err: 'Serveur temporairement indisponible' }; }
         if (estFichierStatique && res.status === 200 && res.text && window.CH_DisqueLocal) {
           await window.CH_DisqueLocal.sauver(relPath, res.text);
         }
@@ -25169,7 +25170,7 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
                 const _optAcc = Array.from(selTk.options).find(o => o.value.trim().toUpperCase() === _tkAcc);
                 if (_optAcc) { selTk.value = _optAcc.value; window.globalData.ticker = _optAcc.value; selTk.dispatchEvent(new Event("change", { bubbles: true })); }
               }
-            } catch (_eAcc) {}
+            } catch (_eAcc) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:L25173", _eAcc); }
           }
           if (typeof window.__CH_RENDER_PIE_WIDGET === "function") window.__CH_RENDER_PIE_WIDGET();
           if (window.CH_MAIN_ENGINE && typeof window.CH_MAIN_ENGINE.basculerMoteurGraphique === "function") window.CH_MAIN_ENGINE.basculerMoteurGraphique("prebaked");
