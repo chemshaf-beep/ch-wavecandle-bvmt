@@ -3321,7 +3321,7 @@
   },
   "files": {
     "CH-WaveCandle.html": {
-      "lines": 28900,
+      "lines": 28904,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5801,15 +5801,15 @@
         },
         {
           "name": "ch-dev-chrono-profiler",
-          "line": 28799
+          "line": 28803
         },
         {
           "name": "ensurePanel",
-          "line": 28823
+          "line": 28827
         },
         {
           "name": "renderPanel",
-          "line": 28849
+          "line": 28853
         }
       ]
     },
@@ -6700,7 +6700,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-25 00:18:35",
+  "updated_at": "2026-12-25 00:36:48",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9727,11 +9727,27 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 1,
-      "last_seen": "2026-12-25 00:18:35",
+      "count": 2,
+      "last_seen": "2026-12-25 00:36:48",
       "hits": [
-        "premiere_verification_complete"
+        "cible(py=False, html=True)"
+      ]
+    },
+    "deploy:feat(v3.93-HF): storage_partition_manager Col": {
+      "count": 1,
+      "last_seen": "2026-12-25 00:20:07",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "verrou_seance_terminee_post_15h02_et_v1_vault": {
+      "count": 1,
+      "last_seen": "2026-12-25 00:36:20",
+      "hits": [
+        "{'hier': True, 'aujourdhuiMatin': False, 'demain': False}"
       ]
     }
-  }
+  },
+  "last_deploy_ts": 1798154463.2159376
 }

@@ -28726,12 +28726,16 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
     return _keyPromise;
   }
 
+  const VAULT_SCHEMA_PREFIX = "v1|";
   window.__CH_EST_SEANCE_TERMINEE = function(isoDate) {
     const iso = String(isoDate || "").slice(0, 10);
-    const todayTn = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Tunis" });
+    const nowTn = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Tunis" }));
+    const todayTn = `${nowTn.getFullYear()}-${String(nowTn.getMonth() + 1).padStart(2, "0")}-${String(nowTn.getDate()).padStart(2, "0")}`;
     if (iso && iso < todayTn) return true;
-    const isClosed = (typeof getTunisMarketState === "function") ? !!getTunisMarketState().isClosed : false;
-    if (!iso || iso === todayTn) return isClosed;
+    if (iso === todayTn) {
+      const hhmm = nowTn.getHours() * 100 + nowTn.getMinutes();
+      return hhmm >= 1502;
+    }
     return false;
   };
 
@@ -28748,7 +28752,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
         await new Promise((resolve) => {
           const tx = db.transaction(STORE_DATA, "readwrite");
           const st = tx.objectStore(STORE_DATA);
-          st.put(record, cacheKey);
+          st.put(record, VAULT_SCHEMA_PREFIX + cacheKey);
           const cntReq = st.count();
           cntReq.onsuccess = () => {
             if (cntReq.result > MAX_ENTRIES) {
@@ -28778,7 +28782,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
         const key = await getNonExtractableKey();
         const rec = await new Promise((resolve) => {
           const tx = db.transaction(STORE_DATA, "readonly");
-          const r = tx.objectStore(STORE_DATA).get(cacheKey);
+          const r = tx.objectStore(STORE_DATA).get(VAULT_SCHEMA_PREFIX + cacheKey);
           r.onsuccess = () => resolve(r.result || null);
           r.onerror = () => resolve(null);
         });
