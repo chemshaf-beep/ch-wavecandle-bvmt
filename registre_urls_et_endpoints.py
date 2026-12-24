@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """
 registre_urls_et_endpoints.py — Source Unique de Vérité (Single Source of Truth)
 Extrait et vérifie automatiquement 100 % des URLs, endpoints API, Spaces HF,
@@ -66,8 +66,8 @@ def get_secret(nom_cle, defaut=""):
                 val, _ = winreg.QueryValueEx(k, nom_cle)
                 if val:
                     return str(val).strip()
-        except Exception:
-            pass
+        except Exception as _exc_pro:
+            import logging as _lg; _lg.getLogger("CH-PRO").warning("%s: %s", __name__, _exc_pro)
     db_fp = os.path.join(BASE_DIR, "Historique", "bvmt_live.db")
     if os.path.exists(db_fp):
         try:
@@ -76,8 +76,8 @@ def get_secret(nom_cle, defaut=""):
             con.close()
             if row and row[0]:
                 return str(row[0]).strip()
-        except Exception:
-            pass
+        except Exception as _exc_pro:
+            import logging as _lg; _lg.getLogger("CH-PRO").warning("%s: %s", __name__, _exc_pro)
     return defaut
 
 def audit_registre():

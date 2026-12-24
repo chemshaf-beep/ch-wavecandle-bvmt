@@ -2571,6 +2571,22 @@ class HandlerStationCloud(BaseHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(_body_hf)
                 return
+            if _u_hf.path in ('/api/simu/referentiel_predictif', '/bvmt_api/simu/referentiel_predictif'):
+                from quant_data_server import construire_referentiel_predictif
+                _res_rp = construire_referentiel_predictif()
+                _body_rp = json.dumps(_res_rp, ensure_ascii=False).encode('utf-8')
+                self.send_response(200); self.send_header('Content-Type', 'application/json; charset=utf-8'); self.send_header('Cache-Control', 'no-store'); self.send_header('Content-Length', str(len(_body_rp))); self.end_headers(); self.wfile.write(_body_rp); return
+            if _u_hf.path in ('/api/analyses/list', '/bvmt_api/analyses/list'):
+                from frontal_services_server import lister_analyses_utilisateur
+                _qs_ah = _up_hf.parse_qs(_u_hf.query)
+                _res_ah = lister_analyses_utilisateur(_qs_ah.get('email', [''])[0], _qs_ah.get('valeur', [''])[0])
+                _body_ah = json.dumps(_res_ah, ensure_ascii=False).encode('utf-8')
+                self.send_response(200); self.send_header('Content-Type', 'application/json; charset=utf-8'); self.send_header('Cache-Control', 'no-store'); self.send_header('Content-Length', str(len(_body_ah))); self.end_headers(); self.wfile.write(_body_ah); return
+            if _u_hf.path in ('/api/set_simu_scenario', '/bvmt_api/set_simu_scenario'):
+                _qs_sch = _up_hf.parse_qs(_u_hf.query)
+                _sc_vh = str(_qs_sch.get('scenario', ['FONDAMENTAL'])[0] or 'FONDAMENTAL').strip().upper()
+                _b_sch = json.dumps({'ok': True, 'scenario': _sc_vh}).encode('utf-8')
+                self.send_response(200); self.send_header('Content-Type', 'application/json; charset=utf-8'); self.send_header('Content-Length', str(len(_b_sch))); self.end_headers(); self.wfile.write(_b_sch); return
             if _u_hf.path in ('/api/status_flux', '/bvmt_api/status_flux'):
                 try:
                     from orderflow_engine import evaluer_etat_flux
@@ -2646,7 +2662,12 @@ class HandlerStationCloud(BaseHTTPRequestHandler):
                 _sc = _qs.get('scope', ['actions'])[0]
                 _bus_st = globals().get('_CH_LIVE_BUS', {'seq': 0})
                 if _u_hf.path == '/api/chandeliers_window':
-                    _res = {'ok': True, 'source': 'HF_FRONTAL_RAM', 'bougies': []}
+                    _val_cw = _qs.get('valeur', [''])[0].strip().upper()
+                    _ut_cw = _qs.get('ut', ['1J'])[0].strip()
+                    _lim_cw = int(_qs.get('limit', ['3000'])[0] or 3000)
+                    _fb_cw = _qs.get('filtre_blocs', ['TOUS'])[0].strip().upper()
+                    _raw_cw = _executer_commande_interne({"cmd": "chandeliers_window", "valeur": _val_cw, "ut": _ut_cw, "limit": _lim_cw, "filtre_blocs": _fb_cw})
+                    _res = json.loads(_raw_cw) if isinstance(_raw_cw, str) else _raw_cw
                 elif _u_hf.path == '/api/microstructure':
                     _res = {'ok': True, 'source': 'HF_FRONTAL_RAM', 'carnet': [], 'ticks': []}
                 elif _u_hf.path == '/api/synthese_wal_all':
@@ -4305,10 +4326,18 @@ def _wal_ticks_seance_hf(valeur: str, seance_iso: str = ""):
             """, (val_q, iso_q)).fetchall()
             for vr in vp_rows:
                 _raw_sm = json.loads(vr[13] or "[]")
-                _norm_tks = [
-                    ({"heure": s[0], "prix": float(s[1]), "qte": float(s[2]), "sens": vr[1], "nature": vr[12]} if isinstance(s, (list, tuple)) and len(s) >= 3 else s)
-                    for s in _raw_sm
-                ]
+                _norm_tks = []
+                for s in _raw_sm:
+                    if isinstance(s, (list, tuple)) and len(s) >= 3:
+                        _norm_tks.append({"heure": s[0], "prix": float(s[1]), "qte": float(s[2]), "sens": vr[1], "nature": vr[12]})
+                    elif isinstance(s, dict):
+                        _norm_tks.append({
+                            "heure": s.get("heure") or s.get("h") or vr[2],
+                            "prix": float(s.get("prix") if s.get("prix") is not None else (s.get("px") if s.get("px") is not None else (vr[5] or 0))),
+                            "qte": float(s.get("qte") if s.get("qte") is not None else (s.get("q") or 0)),
+                            "sens": s.get("sens") or vr[1],
+                            "nature": s.get("nature") or vr[12]
+                        })
                 vagues_precalc.append({
                     "vague_idx": vr[0], "sens": vr[1], "heure_deb": vr[2], "heure_fin": vr[3],
                     "prix_deb": vr[4], "prix_fin": vr[5],
@@ -4331,7 +4360,7 @@ def _wal_ticks_seance_hf(valeur: str, seance_iso: str = ""):
                     "qte_ach": cm_r[2], "vol_ach": cm_r[3], "cmp_ach": cm_r[4], "ticks_ach": cm_r[5],
                     "qte_ven": cm_r[6], "vol_ven": cm_r[7], "cmp_ven": cm_r[8], "ticks_ven": cm_r[9],
                     "qte_neu": cm_r[10], "vol_neu": cm_r[11], "cmp_neu": cm_r[12], "ticks_neu": cm_r[13],
-                    "volume": cm_r[14], "capitaux": cm_r[15], "nb_ticks": cm_r[16],
+                    "volume": cm_r[14], "capitaux": cm_r[15], "nb_ticks": (cm_r[16] if (cm_r[16] or 0) > 0 else len(rows_out)),
                     "agressivite_ach_pct": cm_r[17], "nb_vagues": cm_r[18]
                 }
         except Exception as _ch_err:
@@ -5148,7 +5177,17 @@ def _rpc_data(payload_json: str):
                         }
                         _h_rt = str(_kv_r.get("heure") or "")
                         _dq_rt = float(_kv_r.get("delta_qte") or 0.0)
-                        if not ((_h_rt in ("14:45:00", "15:00:00") or _h_rt >= "14:45:00") and _dq_rt <= 0.0):
+                        _qs_rt = float(_kv_r.get("qte_seance") or 0.0)
+                        _dup_rt = None
+                        if _dq_rt > 0.0:
+                            _dup_rt = _con_rt.execute(
+                                "SELECT rowid, COALESCE(qte_seance, 0) FROM ticks_live WHERE seance_iso=? AND UPPER(valeur)=? AND heure=? AND ABS(cours-?)<1e-4 AND ABS(delta_qte-?)<1e-2 LIMIT 1",
+                                (_iso_r, _val_u, _h_rt, float(_kv_r["cours"]), _dq_rt)
+                            ).fetchone()
+                            if _dup_rt and _qs_rt > 0.0 and float(_dup_rt[1] or 0.0) <= 0.0:
+                                _con_rt.execute("DELETE FROM ticks_live WHERE rowid=?", (int(_dup_rt[0]),))
+                                _dup_rt = None
+                        if _dq_rt > 0.0 and not _dup_rt and not (_h_rt in ("14:45:00", "15:00:00") or _h_rt >= "14:45:00"):
                             _con_rt.executescript("""
 CREATE UNIQUE INDEX IF NOT EXISTS ux_ticks_immuable ON ticks_live(seance_iso, valeur, idx);
 
@@ -5194,18 +5233,38 @@ FROM carnet_ordres_audit;
                         _nb_persisted += 1
                     _con_rt.commit()
                     _con_rt.close()
+                    if _nb_persisted > 0:
+                        try:
+                            from pathlib import Path as _P_eng
+                            from engine.ch_wavecandle_engine import calculer_vagues_et_camembert_seance as _recalc_vc
+                            _recalc_vc(_P_eng(_db_ing), _s_iso)
+                        except Exception as _ch_err:
+                            ch_gerer_erreur("app.py:ingest_recalc_vc", _ch_err)
                 _carnets_in = _pl.get("carnets") if isinstance(_pl.get("carnets"), dict) else {}
                 _cvar_in = _pl.get("carnet_variations") if isinstance(_pl.get("carnet_variations"), list) else []
                 if (_carnets_in or _cvar_in) and os.path.exists(_db_ing):
                     try:
                         _con_c = _ch_sq3.connect(_db_ing, timeout=15)
                         if _carnets_in:
+                            _tz_ca = _ch_dt_mod.timezone(_ch_dt_mod.timedelta(hours=1))
+                            _now_ca = _ch_dt_mod.datetime.now(_tz_ca)
+                            _s_iso_ca = _now_ca.strftime("%Y-%m-%d")
+                            _h_py_ca = _now_ca.strftime("%H:%M:%S")
                             for _is_c, _lims_c in _carnets_in.items():
                                 _con_c.execute("DELETE FROM limites_carnet WHERE isin=?", (str(_is_c),))
+                                _tk_ca = str((_marche_map.get(str(_is_c)) or {}).get("Libelle") or (_marche_map.get(str(_is_c)) or {}).get("ticker") or _is_c).strip().upper()
+                                _cum_ca = 0.0
                                 for _rk_c, _lm in enumerate(_lims_c or [], 1):
+                                    _q_lm = float(_lm.get("qte", 0))
+                                    _p_lm = float(_lm.get("prix", 0))
+                                    _cum_ca += _q_lm
                                     _con_c.execute(
                                         "INSERT INTO limites_carnet (isin, sens, rang, ordres, qte, prix) VALUES (?,?,?,?,?,?)",
-                                        (str(_is_c), str(_lm.get("sens", "")), int(_lm.get("rang", _rk_c)), int(_lm.get("ordres", 1)), float(_lm.get("qte", 0)), float(_lm.get("prix", 0)))
+                                        (str(_is_c), str(_lm.get("sens", "")), int(_lm.get("rang", _rk_c)), int(_lm.get("ordres", 1)), _q_lm, _p_lm)
+                                    )
+                                    _con_c.execute(
+                                        "INSERT INTO carnet_ordres_audit (ticker, libelle, isin, sens, heure, ordres, quantite, prix, cumul, seance_iso, heure_python) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                                        (_tk_ca, _tk_ca, str(_is_c), str(_lm.get("sens", "")), str(_lm.get("heure") or _h_py_ca), int(_lm.get("ordres", 1)), _q_lm, _p_lm, _cum_ca, _s_iso_ca, _h_py_ca)
                                     )
                         if _cvar_in:
                             _s_dmy_i = datetime.now().strftime("%d%m%Y")
@@ -5313,13 +5372,27 @@ FROM carnet_ordres_audit;
                                 _mapped_rows.append(tuple(_row_full))
                             _q_marks = ",".join(["?"] * _n_cols)
                             _con_ing.execute("CREATE UNIQUE INDEX IF NOT EXISTS ux_ticks_immuable ON ticks_live(seance_iso, valeur, idx)")
+                            for _v_cl in {str(r[0]).strip().upper() for r in _rows_sql if r[0]}:
+                                _con_ing.execute("DELETE FROM ticks_live WHERE seance_iso=? AND UPPER(valeur)=?", (_s_iso, _v_cl))
                             _con_ing.executemany(f"INSERT OR IGNORE INTO ticks_live VALUES ({_q_marks})", _mapped_rows)
-                            # Mise a jour temps reel de la bougie 1J (chandeliers_multi_ut) et de synthese_cloture
+                            # Mise a jour temps reel des bougies intraday (5m..1h, 1J) et de synthese_cloture
                             _by_val = {}
+                            _by_ut_bkt = {}
+                            def _bkt_rt(h_str, ut_c):
+                                if ut_c == "1J": return _s_iso
+                                parts_h = str(h_str or "09:00:00").split(":")
+                                hh_i = int(parts_h[0] or 9)
+                                mm_i = int(parts_h[1] or 0)
+                                step_m = {"5m": 5, "10m": 10, "15m": 15, "30m": 30, "1h": 60}[ut_c]
+                                return f"{hh_i:02d}:00" if step_m == 60 else f"{hh_i:02d}:{(mm_i // step_m) * step_m:02d}"
                             for _r in _rows_sql:
                                 _v = _r[0]
+                                _h_u = str(_r[4] or "09:00:00")
                                 _px = float(_r[5] or 0.0)
                                 _qt = float(_r[6] or 0.0)
+                                _st_r = str(_r[7] or "").upper()
+                                _is_ach = ("ACHAT" in _st_r)
+                                _is_ven = ("VENT" in _st_r)
                                 _cv = float(_r[12] or 0.0)
                                 _ov = float(_r[13] or 0.0)
                                 if _v not in _by_val:
@@ -5327,7 +5400,13 @@ FROM carnet_ordres_audit;
                                         "open": _ov if _ov > 0 else _px,
                                         "high": _px, "low": _px, "close": _px,
                                         "vol": _qt, "cap": round(_px * _qt, 3),
-                                        "n": 1, "veille": _cv
+                                        "n": 1, "veille": _cv,
+                                        "qa": _qt if _is_ach else 0.0,
+                                        "qv": _qt if _is_ven else 0.0,
+                                        "qn": _qt if (not _is_ach and not _is_ven) else 0.0,
+                                        "ta": 1 if _is_ach else 0,
+                                        "tv": 1 if _is_ven else 0,
+                                        "tn": 1 if (not _is_ach and not _is_ven) else 0,
                                     }
                                 else:
                                     _d = _by_val[_v]
@@ -5337,17 +5416,45 @@ FROM carnet_ordres_audit;
                                     _d["vol"] += _qt
                                     _d["cap"] = round(_d["cap"] + _px * _qt, 3)
                                     _d["n"] += 1
+                                    if _is_ach:
+                                        _d["qa"] += _qt; _d["ta"] += 1
+                                    elif _is_ven:
+                                        _d["qv"] += _qt; _d["tv"] += 1
+                                    else:
+                                        _d["qn"] += _qt; _d["tn"] += 1
+                            for _r in _rows_sql:
+                                _v = _r[0]; _h_u = str(_r[4] or "09:00:00"); _px = float(_r[5] or 0.0); _qt = float(_r[6] or 0.0)
+                                _st_r = str(_r[7] or "").upper()
+                                _ia = ("ACHAT" in _st_r); _iv = ("VENT" in _st_r)
+                                for _ut_i in ("5m", "10m", "15m", "30m", "1h"):
+                                    _bk_k = (_v, _ut_i, _bkt_rt(_h_u, _ut_i))
+                                    if _bk_k not in _by_ut_bkt:
+                                        _by_ut_bkt[_bk_k] = {"open": _px, "high": _px, "low": _px, "close": _px, "vol": _qt, "cap": round(_px*_qt, 3), "n": 1, "qa": _qt if _ia else 0.0, "qv": _qt if _iv else 0.0, "qn": _qt if (not _ia and not _iv) else 0.0, "ta": 1 if _ia else 0, "tv": 1 if _iv else 0, "tn": 1 if (not _ia and not _iv) else 0}
+                                    else:
+                                        _bd = _by_ut_bkt[_bk_k]
+                                        if _px > _bd["high"]: _bd["high"] = _px
+                                        if _px < _bd["low"]: _bd["low"] = _px
+                                        _bd["close"] = _px; _bd["vol"] += _qt; _bd["cap"] = round(_bd["cap"] + _px*_qt, 3); _bd["n"] += 1
+                                        if _ia: _bd["qa"] += _qt; _bd["ta"] += 1
+                                        elif _iv: _bd["qv"] += _qt; _bd["tv"] += 1
+                                        else: _bd["qn"] += _qt; _bd["tn"] += 1
                             _c_cols = [r[1] for r in _con_ing.execute("PRAGMA table_info(chandeliers_multi_ut)").fetchall()]
                             if _c_cols:
-                                _con_ing.execute("DELETE FROM chandeliers_multi_ut WHERE seance_iso=? AND ut='1J'", (_s_iso,))
+                                _con_ing.execute("DELETE FROM chandeliers_multi_ut WHERE seance_iso=? AND ut IN ('5m','10m','15m','30m','1h','1J')", (_s_iso,))
                                 _c_q = ",".join(["?"] * len(_c_cols))
                                 _c_rows = []
+                                for (_v, _ut_i, _bh_i), _bd in _by_ut_bkt.items():
+                                    _ckv = {"valeur": _v, "seance": _s_fr, "seance_iso": _s_iso, "ut": _ut_i, "bucket_heure": _bh_i, "ouverture": _bd["open"], "plus_haut": _bd["high"], "plus_bas": _bd["low"], "cloture": _bd["close"], "volume": _bd["vol"], "capitaux": _bd["cap"], "nb_ticks": _bd["n"], "statut_verrou": "OUVERT", "qte_ach": _bd["qa"], "qte_ven": _bd["qv"], "qte_neu": _bd["qn"], "qte_achat": _bd["qa"], "qte_vente": _bd["qv"], "qte_neutre": _bd["qn"], "ticks_ach": _bd["ta"], "ticks_ven": _bd["tv"], "ticks_neu": _bd["tn"]}
+                                    _c_rows.append(tuple(_ckv.get(c, None) for c in _c_cols))
                                 for _v, _d in _by_val.items():
                                     _ckv = {
                                         "valeur": _v, "seance": _s_fr, "seance_iso": _s_iso, "ut": "1J",
                                         "bucket_heure": _s_iso, "ouverture": _d["open"], "plus_haut": _d["high"],
                                         "plus_bas": _d["low"], "cloture": _d["close"], "volume": _d["vol"],
-                                        "capitaux": _d["cap"], "nb_ticks": _d["n"], "statut_verrou": "OUVERT"
+                                        "capitaux": _d["cap"], "nb_ticks": _d["n"], "statut_verrou": "OUVERT",
+                                        "qte_ach": _d["qa"], "qte_ven": _d["qv"], "qte_neu": _d["qn"],
+                                        "qte_achat": _d["qa"], "qte_vente": _d["qv"], "qte_neutre": _d["qn"],
+                                        "ticks_ach": _d["ta"], "ticks_ven": _d["tv"], "ticks_neu": _d["tn"],
                                     }
                                     _c_rows.append(tuple(_ckv.get(c, None) for c in _c_cols))
                                 _con_ing.executemany(f"INSERT INTO chandeliers_multi_ut VALUES ({_c_q})", _c_rows)
@@ -5367,7 +5474,47 @@ FROM carnet_ordres_audit;
                                     }
                                     _s_rows.append(tuple(_skv.get(c, None) for c in _s_cols))
                                 _con_ing.executemany(f"INSERT INTO synthese_cloture VALUES ({_s_q})", _s_rows)
+                            _tks_vp = _con_ing.execute(
+                                "SELECT UPPER(valeur), heure, cours, COALESCE(NULLIF(delta_qte,0),1), UPPER(COALESCE(statut,'NEUTRE')), COALESCE(nature_operation,'') FROM ticks_live WHERE seance_iso=? AND cours > 0 ORDER BY UPPER(valeur) ASC, idx ASC, rowid ASC",
+                                (_s_iso,)
+                            ).fetchall()
+                            if _tks_vp:
+                                _con_ing.execute("DELETE FROM vagues_polygonales WHERE seance_iso=?", (_s_iso,))
+                                _vp_rows = []
+                                _cur_v = None
+                                _v_idx = 0
+                                for _tv in _tks_vp:
+                                    _vn, _hr, _px, _dq, _st_raw, _nat = _tv[0], str(_tv[1] or "09:00:00"), float(_tv[2]), float(_tv[3]), _tv[4], str(_tv[5] or "")
+                                    _sens = "ACHAT" if "ACHAT" in _st_raw else ("VENTE" if "VENT" in _st_raw else "NEUTRE")
+                                    if _cur_v is None or _cur_v["val"] != _vn or _cur_v["sens"] != _sens:
+                                        if _cur_v is not None:
+                                            _cmp_v = round(_cur_v["vol"] / _cur_v["qte"], 4) if _cur_v["qte"] > 0 else _cur_v["p_fin"]
+                                            _vp_rows.append((_s_fr, _s_iso, _cur_v["val"], _cur_v["idx"], _cur_v["sens"], _cur_v["h_deb"], _cur_v["h_fin"], _cur_v["p_deb"], _cur_v["p_fin"], _cur_v["p_hi"], _cur_v["p_lo"], _cur_v["qte"], round(_cur_v["vol"], 3), _cmp_v, _cur_v["nt"], _cur_v["nat"], json.dumps(_cur_v["pts"])))
+                                        _v_idx = 1 if (_cur_v is None or _cur_v["val"] != _vn) else (_v_idx + 1)
+                                        _cur_v = {"val": _vn, "idx": _v_idx, "sens": _sens, "h_deb": _hr, "h_fin": _hr, "p_deb": _px, "p_fin": _px, "p_hi": _px, "p_lo": _px, "qte": _dq, "vol": _dq * _px, "nt": 1, "nat": _nat, "pts": [{"heure": _hr, "prix": _px, "qte": _dq}]}
+                                    else:
+                                        _cur_v["h_fin"] = _hr
+                                        _cur_v["p_fin"] = _px
+                                        if _px > _cur_v["p_hi"]: _cur_v["p_hi"] = _px
+                                        if _px < _cur_v["p_lo"]: _cur_v["p_lo"] = _px
+                                        _cur_v["qte"] += _dq
+                                        _cur_v["vol"] += _dq * _px
+                                        _cur_v["nt"] += 1
+                                        _cur_v["pts"].append({"heure": _hr, "prix": _px, "qte": _dq})
+                                if _cur_v is not None:
+                                    _cmp_v = round(_cur_v["vol"] / _cur_v["qte"], 4) if _cur_v["qte"] > 0 else _cur_v["p_fin"]
+                                    _vp_rows.append((_s_fr, _s_iso, _cur_v["val"], _cur_v["idx"], _cur_v["sens"], _cur_v["h_deb"], _cur_v["h_fin"], _cur_v["p_deb"], _cur_v["p_fin"], _cur_v["p_hi"], _cur_v["p_lo"], _cur_v["qte"], round(_cur_v["vol"], 3), _cmp_v, _cur_v["nt"], _cur_v["nat"], json.dumps(_cur_v["pts"])))
+                                _con_ing.executemany(
+                                    "INSERT INTO vagues_polygonales (seance, seance_iso, valeur, vague_idx, sens, heure_deb, heure_fin, prix_deb, prix_fin, prix_haut, prix_bas, cumul_qte, cumul_vol, cmp_vague, nb_ticks, nature_dominante, sommets_json) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                                    _vp_rows
+                                )
                             _con_ing.commit()
+                            try:
+                                from pathlib import Path as _P_sy
+                                from engine.ch_wavecandle_engine import calculer_vagues_et_camembert_seance as _recalc_sy
+                                _recalc_sy(_P_sy(_db_ing), _s_iso)
+                            except Exception as _ex_sy:
+                                ch_gerer_erreur("app.py:sync_intraday_recalc_vc", _ex_sy)
                         finally:
                             _con_ing.close()
                         _nb_persisted = len(_rows_sql)
@@ -5384,6 +5531,35 @@ FROM carnet_ordres_audit;
             return json.dumps({"status": 200, "ok": True, "seq": _s_id, "ticks_persisted": _nb_persisted})
         _cmd_pub = str(b.get("cmd", "")).strip()
         tk = str(b.get("token", ""))
+        if _cmd_pub == "dev_telemetry_guard":
+            _tk_tel = str(b.get("token") or "").strip()
+            if not _restaurer_token_si_inconnu(_tk_tel):
+                return json.dumps({"status": 401, "ok": False, "err": "Authentification Dev/Admin requise"})
+            _logs_tel = b.get("logs") if isinstance(b.get("logs"), list) else []
+            _payload_tel = {
+                "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                "url": str(b.get("url") or ""),
+                "count": len(_logs_tel),
+                "logs": _logs_tel[-50:],
+            }
+            _tmp_tel = "/tmp/audit_guard_live.json"
+            with open(_tmp_tel, "w", encoding="utf-8") as _ft:
+                json.dump(_payload_tel, _ft, ensure_ascii=False, indent=2)
+            try:
+                _hf_tok_t = os.environ.get("HF_TOKEN") or os.environ.get("HUGGINGFACE_HUB_TOKEN") or ""
+                if _hf_tok_t:
+                    from huggingface_hub import HfApi as _HfApiTel
+                    _HfApiTel(token=_hf_tok_t).upload_file(
+                        path_or_fileobj=_tmp_tel,
+                        path_in_repo="Historique/audit_guard_live.json",
+                        repo_id="HafDev/ch-wavecandle-data",
+                        repo_type="dataset",
+                        commit_message=f"Telemetry Guard ({len(_logs_tel)} logs)",
+                    )
+            except Exception as _e_tel_up:
+                ch_gerer_erreur("app.py:dev_telemetry_guard", _e_tel_up)
+            return json.dumps({"status": 200, "ok": True, "saved": len(_logs_tel)})
+
         if _cmd_pub not in ("index", "chandeliers_window", "ticks_seance", "synthese_wal_all", "get_logo", "live_snapshot") and not _restaurer_token_si_inconnu(tk):
             return json.dumps({"status": 401, "err": "Authentification requise"})
         cmd = str(b.get("cmd", ""))
@@ -5479,6 +5655,11 @@ FROM carnet_ordres_audit;
         if cmd == "chandeliers_window":
             import sqlite3, time
             t0 = time.perf_counter()
+            filtre_blocs = str(b.get("filtre_blocs") or "TOUS").strip().upper()
+            _cw_cache = globals().setdefault("_CH_CW_SERVER_CACHE", {})
+            _cw_key = (str(b.get("valeur") or "").strip().upper(), str(b.get("ut") or "1J").strip(), str(b.get("seance_iso") or "").strip(), filtre_blocs)
+            if _cw_key in _cw_cache and (time.time() - _cw_cache[_cw_key][0]) < 15.0:
+                return _cw_cache[_cw_key][1]
             db_fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Historique", "bvmt_live.db")
             if not os.path.isfile(db_fp):
                 return json.dumps({"ok": False, "error": "Base bvmt_live.db introuvable"})
@@ -5492,12 +5673,22 @@ FROM carnet_ordres_audit;
                 where.append("UPPER(valeur) = ?"); params.append(val_u)
             if s_iso:
                 where.append("seance_iso = ?"); params.append(s_iso)
-            rows = con.execute(
-                f"SELECT seance, seance_iso, bucket_heure, ouverture, plus_haut, plus_bas, cloture, volume, capitaux, nb_ticks, statut_verrou, "
-                f"COALESCE(qte_ach,0), COALESCE(qte_ven,0), COALESCE(qte_neu,0), COALESCE(ticks_ach,0), COALESCE(ticks_ven,0), COALESCE(ticks_neu,0) "
-                f"FROM chandeliers_multi_ut WHERE {' AND '.join(where)} ORDER BY seance_iso DESC, bucket_heure DESC LIMIT ?",
-                params + [lim]
-            ).fetchall()
+            if filtre_blocs in ("SANS_BLOCS", "BLOCS_SEULS"):
+                _w_gb = list(where) + ["filtre_blocs = ?"]
+                _p_gb = list(params) + [filtre_blocs, lim]
+                rows = con.execute(
+                    f"SELECT seance, seance_iso, bucket_heure, ouverture, plus_haut, plus_bas, cloture, volume, capitaux, nb_ticks, statut_verrou, "
+                    f"COALESCE(qte_ach,0), COALESCE(qte_ven,0), COALESCE(qte_neu,0), COALESCE(ticks_ach,0), COALESCE(ticks_ven,0), COALESCE(ticks_neu,0) "
+                    f"FROM chandeliers_gros_blocs_ut WHERE {' AND '.join(_w_gb)} ORDER BY seance_iso DESC, bucket_heure DESC LIMIT ?",
+                    _p_gb
+                ).fetchall()
+            else:
+                rows = con.execute(
+                    f"SELECT seance, seance_iso, bucket_heure, ouverture, plus_haut, plus_bas, cloture, volume, capitaux, nb_ticks, statut_verrou, "
+                    f"COALESCE(qte_ach,0), COALESCE(qte_ven,0), COALESCE(qte_neu,0), COALESCE(ticks_ach,0), COALESCE(ticks_ven,0), COALESCE(ticks_neu,0) "
+                    f"FROM chandeliers_multi_ut WHERE {' AND '.join(where)} ORDER BY seance_iso DESC, bucket_heure DESC LIMIT ?",
+                    params + [lim]
+                ).fetchall()
             rows.reverse()
             if u_ut == "1J":
                 dedup_1j = {}
@@ -5521,6 +5712,30 @@ FROM carnet_ordres_audit;
                 nt_i = int(r[9] or 0)
                 qa_f, qv_f, qn_f = float(r[11] or 0), float(r[12] or 0), float(r[13] or 0)
                 ta_i, tv_i, tn_i = int(r[14] or 0), int(r[15] or 0), int(r[16] or 0)
+                if qa_f == 0 and qv_f == 0 and v_f > 0 and u_ut == "1J" and val_u:
+                    _iso_cm = str(r[1] or "").strip()
+                    if len(_iso_cm) == 10:
+                        _cm_row = con.execute(
+                            "SELECT COALESCE(qte_ach,0), COALESCE(qte_ven,0), COALESCE(qte_neu,0), COALESCE(ticks_ach,0), COALESCE(ticks_ven,0), COALESCE(ticks_neu,0) FROM stats_camembert_seance WHERE seance_iso=? AND UPPER(valeur)=? LIMIT 1",
+                            (_iso_cm, val_u),
+                        ).fetchone()
+                        if _cm_row and (float(_cm_row[0] or 0) + float(_cm_row[1] or 0) + float(_cm_row[2] or 0)) > 0:
+                            qa_f, qv_f, qn_f = float(_cm_row[0] or 0), float(_cm_row[1] or 0), float(_cm_row[2] or 0)
+                            ta_i, tv_i, tn_i = int(_cm_row[3] or ta_i), int(_cm_row[4] or tv_i), int(_cm_row[5] or tn_i)
+                        if qa_f == 0 and qv_f == 0:
+                            _tk_row = con.execute(
+                                "SELECT SUM(CASE WHEN UPPER(statut) LIKE '%ACHAT%' THEN COALESCE(NULLIF(delta_qte,0),1) ELSE 0 END), "
+                                "SUM(CASE WHEN UPPER(statut) LIKE '%VENT%' THEN COALESCE(NULLIF(delta_qte,0),1) ELSE 0 END), "
+                                "SUM(CASE WHEN UPPER(statut) NOT LIKE '%ACHAT%' AND UPPER(statut) NOT LIKE '%VENT%' THEN COALESCE(NULLIF(delta_qte,0),1) ELSE 0 END), "
+                                "SUM(CASE WHEN UPPER(statut) LIKE '%ACHAT%' THEN 1 ELSE 0 END), "
+                                "SUM(CASE WHEN UPPER(statut) LIKE '%VENT%' THEN 1 ELSE 0 END), "
+                                "SUM(CASE WHEN UPPER(statut) NOT LIKE '%ACHAT%' AND UPPER(statut) NOT LIKE '%VENT%' THEN 1 ELSE 0 END) "
+                                "FROM ticks_live WHERE seance_iso=? AND UPPER(valeur)=? AND cours > 0",
+                                (_iso_cm, val_u),
+                            ).fetchone()
+                            if _tk_row and (float(_tk_row[0] or 0) + float(_tk_row[1] or 0) + float(_tk_row[2] or 0)) > 0:
+                                qa_f, qv_f, qn_f = float(_tk_row[0] or 0), float(_tk_row[1] or 0), float(_tk_row[2] or 0)
+                                ta_i, tv_i, tn_i = int(_tk_row[3] or ta_i), int(_tk_row[4] or tv_i), int(_tk_row[5] or tn_i)
                 if nt_i <= 1 and (ta_i + tv_i + tn_i) <= 1 and v_f > 0 and val_u:
                     iso_d = str(r[1] or "").strip()
                     if len(iso_d) == 10:
@@ -5540,8 +5755,57 @@ FROM carnet_ordres_audit;
                     "ticks_ach": ta_i, "ticks_ven": tv_i, "ticks_neu": tn_i,
                     "verrou": r[10],
                 })
+            if filtre_blocs in ("SANS_BLOCS", "BLOCS_SEULS") and bougies:
+                _vols_b = sorted(float(x.get("volume") or 0) for x in bougies if float(x.get("volume") or 0) > 0)
+                if _vols_b:
+                    _med_b = _vols_b[len(_vols_b) // 2]
+                    _seuil_srv = max(5000.0, _med_b * 3.0)
+                    bougies = [x for x in bougies if (float(x.get("volume") or 0) < _seuil_srv if filtre_blocs == "SANS_BLOCS" else float(x.get("volume") or 0) >= _seuil_srv)]
+            ref_info = {"cloture_veille": 0.0, "seuil_s_haut": 0.0, "seuil_d_haut": 0.0, "seuil_d_bas": 0.0, "seuil_s_bas": 0.0}
+            if val_u:
+                _iso_ref = s_iso or (str(bougies[-1]["date_iso"])[:10] if bougies else "")
+                _r_sc = con.execute(
+                    "SELECT COALESCE(cloture_veille,0), COALESCE(seuil_s_haut,0), COALESCE(seuil_d_haut,0), COALESCE(seuil_d_bas,0), COALESCE(seuil_s_bas,0) "
+                    "FROM synthese_cloture WHERE UPPER(valeur)=? " + ("AND seance_iso=? " if _iso_ref else "") + "ORDER BY seance_iso DESC LIMIT 1",
+                    ((val_u, _iso_ref) if _iso_ref else (val_u,))
+                ).fetchone()
+                if _r_sc:
+                    ref_info["cloture_veille"] = float(_r_sc[0] or 0)
+                    ref_info["seuil_s_haut"] = float(_r_sc[1] or 0)
+                    ref_info["seuil_d_haut"] = float(_r_sc[2] or 0)
+                    ref_info["seuil_d_bas"] = float(_r_sc[3] or 0)
+                    ref_info["seuil_s_bas"] = float(_r_sc[4] or 0)
+                if ref_info["cloture_veille"] <= 0:
+                    _r_tk = con.execute(
+                        "SELECT COALESCE(NULLIF(cloture_veille,0), NULLIF(t0_cloture,0), NULLIF(ouverture,0), 0) "
+                        "FROM ticks_live WHERE UPPER(valeur)=? " + ("AND seance_iso=? " if _iso_ref else "") + "ORDER BY seance_iso DESC, idx DESC LIMIT 1",
+                        ((val_u, _iso_ref) if _iso_ref else (val_u,))
+                    ).fetchone()
+                    if _r_tk and float(_r_tk[0] or 0) > 0:
+                        ref_info["cloture_veille"] = float(_r_tk[0])
+                if ref_info["cloture_veille"] <= 0 and len(bougies) >= 2 and float(bougies[-2].get("close") or 0) > 0:
+                    ref_info["cloture_veille"] = float(bougies[-2]["close"])
+                if ref_info["cloture_veille"] <= 0 and bougies and float(bougies[-1].get("open") or 0) > 0:
+                    ref_info["cloture_veille"] = float(bougies[-1]["open"])
+                _cv0 = ref_info["cloture_veille"]
+                if _cv0 > 0:
+                    if ref_info["seuil_s_haut"] <= 0: ref_info["seuil_s_haut"] = round(_cv0 * 1.0609, 2)
+                    if ref_info["seuil_s_bas"] <= 0: ref_info["seuil_s_bas"] = round(_cv0 * (1.0 - 0.0609), 2)
+                    if ref_info["seuil_d_haut"] <= 0: ref_info["seuil_d_haut"] = round(_cv0 * 1.03, 2)
+                    if ref_info["seuil_d_bas"] <= 0: ref_info["seuil_d_bas"] = round(_cv0 * 0.97, 2)
             con.close()
-            return json.dumps({"ok": True, "valeur": val_u, "ut": u_ut, "query_ms": round((time.perf_counter()-t0)*1000, 2), "bougies": bougies}, ensure_ascii=False)
+            _out_cw_json = json.dumps({
+                "ok": True,
+                "valeur": val_u,
+                "ut": u_ut,
+                "query_ms": round((time.perf_counter()-t0)*1000, 2),
+                "cloture_veille": ref_info["cloture_veille"],
+                "seuil_s_haut": ref_info["seuil_s_haut"],
+                "seuil_d_haut": ref_info["seuil_d_haut"],
+                "seuil_d_bas": ref_info["seuil_d_bas"],
+                "seuil_s_bas": ref_info["seuil_s_bas"],
+                "bougies": bougies,
+            }, ensure_ascii=False)
         if cmd == "live_snapshot":
             return json.dumps(_wal_live_snapshot_hf(str(b.get("ticker") or "")), ensure_ascii=False, default=str)
         if cmd == "get_logo":
@@ -5555,7 +5819,13 @@ FROM carnet_ordres_audit;
         if cmd == "synthese_wal_all":
             return json.dumps(_wal_synthese_all_hf(str(b.get("ticker") or "")), ensure_ascii=False)
         if cmd == "sql_explorer":
-            if not _est_dev_ou_admin(tk):
+            _q_raw_sql = str(b.get("sql") or "").strip()
+            _is_public_live_read = (
+                _q_raw_sql.upper().startswith("SELECT ")
+                and ";" not in _q_raw_sql
+                and ("FROM TICKS_LIVE" in _q_raw_sql.upper() or "FROM VAGUES_POLYGONALES" in _q_raw_sql.upper())
+            )
+            if not _is_public_live_read and not _est_dev_ou_admin(tk):
                 return json.dumps({"status": 403, "ok": False, "error": "Accès refusé (403) : Explorateur SQLite WAL réservé aux développeurs et administrateurs habilités."})
             res_exp = _explorer_sqlite_wal(
                 table_name=str(b.get("table") or "marche_580"),
@@ -6143,7 +6413,28 @@ if __name__ == "__main__":
     import sqlite3 as _ch_sq3
     import threading as _ch_thr
     import uuid as _ch_uuid
+    _CH_BOOT_3D_AGGR_DONE = False
+    def _rattraper_agressivite_3d_1j(db_p):
+        global _CH_BOOT_3D_AGGR_DONE
+        if _CH_BOOT_3D_AGGR_DONE or not db_p or not os.path.exists(db_p):
+            return
+        _CH_BOOT_3D_AGGR_DONE = True
+        try:
+            _c_b3d = sqlite3.connect(db_p, timeout=15)
+            _days_3d = [r[0] for r in _c_b3d.execute("SELECT DISTINCT seance_iso FROM chandeliers_multi_ut WHERE ut='1J' AND volume > 0 AND COALESCE(qte_ach,0)=0 AND COALESCE(qte_ven,0)=0").fetchall()]
+            for _d3 in _days_3d:
+                _agg3 = _c_b3d.execute("SELECT UPPER(valeur), SUM(CASE WHEN UPPER(statut) LIKE '%ACHAT%' THEN COALESCE(NULLIF(delta_qte,0),1) ELSE 0 END), SUM(CASE WHEN UPPER(statut) LIKE '%VENT%' THEN COALESCE(NULLIF(delta_qte,0),1) ELSE 0 END), SUM(CASE WHEN UPPER(statut) NOT LIKE '%ACHAT%' AND UPPER(statut) NOT LIKE '%VENT%' THEN COALESCE(NULLIF(delta_qte,0),1) ELSE 0 END), SUM(CASE WHEN UPPER(statut) LIKE '%ACHAT%' THEN 1 ELSE 0 END), SUM(CASE WHEN UPPER(statut) LIKE '%VENT%' THEN 1 ELSE 0 END), SUM(CASE WHEN UPPER(statut) NOT LIKE '%ACHAT%' AND UPPER(statut) NOT LIKE '%VENT%' THEN 1 ELSE 0 END) FROM ticks_live WHERE seance_iso=? AND cours > 0 GROUP BY UPPER(valeur)", (_d3,)).fetchall()
+                for _a3 in _agg3:
+                    _c_b3d.execute("UPDATE chandeliers_multi_ut SET qte_ach=?, qte_ven=?, qte_neu=?, qte_achat=?, qte_vente=?, qte_neutre=?, ticks_ach=?, ticks_ven=?, ticks_neu=? WHERE seance_iso=? AND UPPER(valeur)=? AND ut='1J'", (_a3[1], _a3[2], _a3[3], _a3[1], _a3[2], _a3[3], _a3[4], _a3[5], _a3[6], _d3, _a3[0]))
+            if _days_3d:
+                _c_b3d.commit()
+                print(f"[BOOT-3D-AGGR] {len(_days_3d)} seance(s) 1J recalculees depuis ticks_live : {_days_3d}", flush=True)
+            _c_b3d.close()
+        except Exception as _e_b3d:
+            ch_gerer_erreur("app.py:boot_3d_aggr", _e_b3d)
+
     def _get_wal_master_path():
+        _rattraper_agressivite_3d_1j(os.path.join(os.getcwd(), "bvmt_live.db"))
         return globals().get("_WAL_DB_PATH") or globals().get("WAL_DB_PATH") or "Historique/bvmt_live.db"
 
     def _enregistrer_lifecycle_serveur(serveur_id="FRONTAL", version_moteur="v2.81-HF", boot_id="", heure_dem="", statut_int="", nb_ticks=0, nb_val=0, detail=""):
@@ -6243,10 +6534,14 @@ if __name__ == "__main__":
                         cap_b = round(sum(float(x[2] or 0) * int(x[3] or 0) for x in b_items), 3)
                         q_ach = sum(int(x[3] or 0) for x in b_items if str(x[8] or "").upper() == "ACHAT")
                         q_ven = sum(int(x[3] or 0) for x in b_items if str(x[8] or "").upper() == "VENTE")
+                        q_neu = max(0, int(vol_b) - int(q_ach) - int(q_ven))
+                        t_ach = sum(1 for x in b_items if str(x[8] or "").upper() == "ACHAT")
+                        t_ven = sum(1 for x in b_items if str(x[8] or "").upper() == "VENTE")
+                        t_neu = max(0, len(b_items) - t_ach - t_ven)
                         try:
                             cur.execute("""
-                                INSERT INTO chandeliers_multi_ut (seance_iso, valeur, ut, bucket_heure, ouverture, plus_haut, plus_bas, cloture, volume, capitaux, qte_achat, qte_vente, nb_ticks)
-                                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                INSERT INTO chandeliers_multi_ut (seance_iso, valeur, ut, bucket_heure, ouverture, plus_haut, plus_bas, cloture, volume, capitaux, qte_achat, qte_vente, qte_neutre, qte_ach, qte_ven, qte_neu, ticks_ach, ticks_ven, ticks_neu, nb_ticks)
+                                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                                 ON CONFLICT(seance_iso, valeur, ut, bucket_heure) DO UPDATE SET
                                     plus_haut = excluded.plus_haut,
                                     plus_bas = excluded.plus_bas,
@@ -6255,8 +6550,15 @@ if __name__ == "__main__":
                                     capitaux = excluded.capitaux,
                                     qte_achat = excluded.qte_achat,
                                     qte_vente = excluded.qte_vente,
+                                    qte_neutre = excluded.qte_neutre,
+                                    qte_ach = excluded.qte_ach,
+                                    qte_ven = excluded.qte_ven,
+                                    qte_neu = excluded.qte_neu,
+                                    ticks_ach = excluded.ticks_ach,
+                                    ticks_ven = excluded.ticks_ven,
+                                    ticks_neu = excluded.ticks_neu,
                                     nb_ticks = excluded.nb_ticks
-                            """, (seance_iso, val_nm, ut_c, b_lbl, o_px, h_px, l_px, c_px, vol_b, cap_b, q_ach, q_ven, len(b_items)))
+                            """, (seance_iso, val_nm, ut_c, b_lbl, o_px, h_px, l_px, c_px, vol_b, cap_b, q_ach, q_ven, q_neu, q_ach, q_ven, q_neu, t_ach, t_ven, t_neu, len(b_items)))
                         except Exception as _ch_err:
                             ch_gerer_erreur("app.py:L5457", _ch_err)
             con.commit()
@@ -6272,6 +6574,17 @@ if __name__ == "__main__":
         try:
             tz_tn = _ch_dt_mod.timezone(_ch_dt_mod.timedelta(hours=1))
             iso_tn = _ch_dt_mod.datetime.now(tz_tn).strftime("%Y-%m-%d")
+            try:
+                _c_fix = _ch_sq3.connect(_get_wal_master_path(), timeout=15)
+                _null_days = [r[0] for r in _c_fix.execute("SELECT DISTINCT seance_iso FROM chandeliers_multi_ut WHERE ut='1J' AND volume > 0 AND COALESCE(qte_ach,0)=0 AND COALESCE(qte_ven,0)=0").fetchall()]
+                for _d_iso in _null_days:
+                    _rows_vp = _c_fix.execute("SELECT UPPER(valeur), SUM(CASE WHEN UPPER(statut) LIKE '%ACHAT%' THEN delta_qte ELSE 0 END), SUM(CASE WHEN UPPER(statut) LIKE '%VENT%' THEN delta_qte ELSE 0 END), SUM(CASE WHEN UPPER(statut) NOT LIKE '%ACHAT%' AND UPPER(statut) NOT LIKE '%VENT%' THEN delta_qte ELSE 0 END), SUM(CASE WHEN UPPER(statut) LIKE '%ACHAT%' THEN 1 ELSE 0 END), SUM(CASE WHEN UPPER(statut) LIKE '%VENT%' THEN 1 ELSE 0 END), SUM(CASE WHEN UPPER(statut) NOT LIKE '%ACHAT%' AND UPPER(statut) NOT LIKE '%VENT%' THEN 1 ELSE 0 END) FROM ticks_live WHERE seance_iso=? AND cours > 0 GROUP BY UPPER(valeur)", (_d_iso,)).fetchall()
+                    for _rv in _rows_vp:
+                        _c_fix.execute("UPDATE chandeliers_multi_ut SET qte_ach=?, qte_ven=?, qte_neu=?, qte_achat=?, qte_vente=?, qte_neutre=?, ticks_ach=?, ticks_ven=?, ticks_neu=? WHERE seance_iso=? AND ut='1J' AND UPPER(valeur)=?", (_rv[1], _rv[2], _rv[3], _rv[1], _rv[2], _rv[3], _rv[4], _rv[5], _rv[6], _d_iso, _rv[0]))
+                _c_fix.commit()
+                _c_fix.close()
+            except Exception as _e_fix1j:
+                ch_gerer_erreur("app.py:rattrapage_1j", _e_fix1j)
             _consolider_bougies_et_camembert_seance(iso_tn)
             hf_tok = os.environ.get("HF_TOKEN") or os.environ.get("HUGGINGFACE_HUB_TOKEN") or ""
             _wal_p_real = _get_wal_master_path()
@@ -6343,6 +6656,27 @@ if __name__ == "__main__":
                 _dl_f_b = _dl_b(repo_id="HafDev/ch-wavecandle-data", filename="Historique/bvmt_live.db", repo_type="dataset", token=_hf_tk_b, force_download=True)
                 _sh_b.copy2(_dl_f_b, _db_dst_b)
                 print(f"[DATASET-BOOT-SYNC] Base maître hydratée depuis HafDev/ch-wavecandle-data -> {_db_dst_b} ({round(os.path.getsize(_db_dst_b)/(1024*1024), 2)} Mo)", flush=True)
+                try:
+                    import sqlite3 as _sq_ds
+                    from pathlib import Path as _P_ds
+                    from engine.ch_wavecandle_engine import calculer_vagues_et_camembert_seance as _recalc_ds
+                    _iso_ds = _ch_dt_mod.datetime.now(_ch_dt_mod.timezone(_ch_dt_mod.timedelta(hours=1))).strftime("%Y-%m-%d")
+                    _cds = _sq_ds.connect(_db_dst_b, timeout=15.0)
+                    _cds.execute("DELETE FROM ticks_live WHERE seance_iso=? AND COALESCE(delta_qte,0)<=0", (_iso_ds,))
+                    _cds.execute("""
+                        DELETE FROM ticks_live
+                        WHERE seance_iso=? AND rowid NOT IN (
+                            SELECT COALESCE(MIN(CASE WHEN COALESCE(qte_seance,0)>0 THEN rowid END), MIN(rowid))
+                            FROM ticks_live WHERE seance_iso=?
+                            GROUP BY UPPER(valeur), heure, ROUND(cours, 4), ROUND(delta_qte, 2)
+                        )
+                    """, (_iso_ds, _iso_ds))
+                    _cds.commit()
+                    _cds.close()
+                    _nv_ds, _nc_ds = _recalc_ds(_P_ds(_db_dst_b), _iso_ds)
+                    print(f"[DATASET-BOOT-DEDUP] {_iso_ds} nettoye -> {_nv_ds} vagues / {_nc_ds} valeurs", flush=True)
+                except Exception as _ex_dd:
+                    ch_gerer_erreur("app.py:dataset_boot_dedup", _ex_dd)
         except Exception as _ex_hy_b:
             print(f"[DATASET-BOOT-WARN] {_ex_hy_b}", flush=True)
         global _CH_LAST_DS_CLOTURE_ISO
@@ -6483,6 +6817,33 @@ if __name__ == "__main__":
         _gr_r_mw.App.create_app = _wrapped_create_app
     except Exception as _ch_err:
         ch_gerer_erreur("app.py:L5667", _ch_err)
+    try:
+        import sqlite3 as _sq_b
+        from datetime import datetime as _dt_b, timezone as _tz_b, timedelta as _td_b
+        from pathlib import Path as _P_b
+        from engine.ch_wavecandle_engine import calculer_vagues_et_camembert_seance as _recalc_boot
+        _db_boot = os.path.join(_BASE_DIR, "Historique", "bvmt_live.db")
+        _iso_boot = _dt_b.now(_tz_b(_td_b(hours=1))).strftime("%Y-%m-%d")
+        if os.path.isfile(_db_boot):
+            _cb = _sq_b.connect(_db_boot, timeout=15.0)
+            _cb.execute("DELETE FROM ticks_live WHERE seance_iso=? AND COALESCE(delta_qte,0)<=0", (_iso_boot,))
+            _cb.execute("""
+                DELETE FROM ticks_live
+                WHERE seance_iso=? AND rowid NOT IN (
+                    SELECT COALESCE(
+                        MIN(CASE WHEN COALESCE(qte_seance, 0) > 0 THEN rowid END),
+                        MIN(rowid)
+                    )
+                    FROM ticks_live
+                    WHERE seance_iso=?
+                    GROUP BY UPPER(valeur), heure, ROUND(cours, 4), ROUND(delta_qte, 2)
+                )
+            """, (_iso_boot, _iso_boot))
+            _cb.commit()
+            _cb.close()
+            _recalc_boot(_P_b(_db_boot), _iso_boot)
+    except Exception as _ch_err:
+        ch_gerer_erreur("app.py:boot_dedup_seance", _ch_err)
     demo.launch(server_name="0.0.0.0", server_port=int(os.environ.get("PORT", "7860")), ssr_mode=False, app_kwargs={"middleware": [Middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])]})
 
 
