@@ -2542,13 +2542,17 @@ class HandlerStationCloud(BaseHTTPRequestHandler):
             if _u_hf.path in ('/api/microstructure', '/api/delta', '/bvmt_api/marche_580', '/api/synthese_wal_all'):
                 _qs_hf = _up_hf.parse_qs(_u_hf.query or '')
                 if _u_hf.path == '/api/microstructure':
-                    _tk_m = str((_qs_hf.get('ticker') or [''])[0]).strip().upper()
-                    _out_hf = {'ok': True, 'ticker': _tk_m, 'carnet': {'achat': [], 'vente': []}, 'source': 'HF_FRONTAL_200'}
+                    _tk_m = str((_qs_hf.get('ticker') or _qs_hf.get('valeur') or [''])[0]).strip().upper()
+                    _nl_m = _lire_neon_live_ticks(_tk_m, '', 0, 50)
+                    _out_hf = {'ok': True, 'ticker': _tk_m, 'carnet': _nl_m.get('carnet', {'achat': [], 'vente': []}), 'ticks': _nl_m.get('ticks', [])[-20:], 'source': 'NEON_LIVE_v3.93-HF'}
                 elif _u_hf.path == '/api/delta':
                     _sc_d = str((_qs_hf.get('scope') or ['actions'])[0])
-                    _st_ram = globals().get('LIVE_STATE') or {}
-                    _seq_d = int(_st_ram.get('last_seq_id', 0)) if isinstance(_st_ram, dict) else 0
-                    _out_hf = {'ok': True, 'scope': _sc_d, 'seq': _seq_d, 'last_seq_id': _seq_d, 'deltas': [], 'rows': []}
+                    _since_d = int(str((_qs_hf.get('since') or _qs_hf.get('seq') or ['0'])[0]) or 0)
+                    _tk_d = str((_qs_hf.get('valeur') or _qs_hf.get('ticker') or [''])[0]).strip().upper()
+                    _nl_d = _lire_neon_live_ticks(_tk_d, '', _since_d, 1000)
+                    _seq_d = int(_nl_d.get('max_seq', _since_d))
+                    _tks_d = _nl_d.get('ticks', [])
+                    _out_hf = {'ok': True, 'scope': _sc_d, 'seq': _seq_d, 'last_seq_id': _seq_d, 'deltas': _tks_d, 'rows': _tks_d, 'source': 'NEON_LIVE_v3.93-HF'}
                 elif _u_hf.path == '/bvmt_api/marche_580':
                     _out_hf = {'ok': True, 'items': [], 'rows': [], 'source': 'HF_FRONTAL_200'}
                 else:
@@ -4264,7 +4268,124 @@ def _wal_get_logo_b64(cle_logo: str):
         return {"ok": True, "data_uri": f"data:{ct};base64,{b64}"}
     return {"ok": False}
 
+_NEON_LIVE_RAM_CACHE = {}
+
+def _lire_neon_live_ticks(valeur: str = "", seance_iso: str = "", since_seq: int = 0, limit: int = 3000):
+    import time as _t_nl
+    val_q = str(valeur or "").split("[")[0].strip().upper()
+    iso_q = str(seance_iso or "").strip()
+    seq_q = int(since_seq or 0)
+    ck = (val_q, iso_q, seq_q, int(limit))
+    now_m = _t_nl.monotonic()
+    hit = _NEON_LIVE_RAM_CACHE.get(ck)
+    if hit and (now_m - hit[0]) < 1.2:
+        return hit[1]
+    res = {"ok": False, "ticks": [], "rows42": [], "carnet": {"achat": [], "vente": []}, "max_seq": seq_q, "seance_iso": iso_q}
+    try:
+        import storage_engine as _se_nl
+        conn = _se_nl.get_pg_conn()
+        if not conn:
+            return res
+        with conn.cursor() as cur:
+            if not iso_q:
+                if val_q:
+                    cur.execute("SELECT MAX(seance_iso)::text FROM ticks_intraday_pro WHERE UPPER(valeur)=%s", (val_q,))
+                else:
+                    cur.execute("SELECT MAX(seance_iso)::text FROM ticks_intraday_pro")
+                r_iso = cur.fetchone()
+                iso_q = (r_iso[0] if r_iso and r_iso[0] else "")
+            if iso_q:
+                if val_q:
+                    cur.execute("""
+                        SELECT seq_idx, valeur, heure, cours, qte, capitaux, sens_lr, nature_op, est_gros_bloc, bid_ref, ask_ref, isin
+                        FROM ticks_intraday_pro
+                        WHERE seance_iso = %s::date AND UPPER(valeur) = %s AND seq_idx > %s
+                        ORDER BY seq_idx ASC LIMIT %s
+                    """, (iso_q, val_q, seq_q, int(limit)))
+                else:
+                    cur.execute("""
+                        SELECT seq_idx, valeur, heure, cours, qte, capitaux, sens_lr, nature_op, est_gros_bloc, bid_ref, ask_ref, isin
+                        FROM ticks_intraday_pro
+                        WHERE seance_iso = %s::date AND seq_idx > %s
+                        ORDER BY seq_idx ASC LIMIT %s
+                    """, (iso_q, seq_q, int(limit)))
+                raw_rows = cur.fetchall() or []
+                parts = iso_q.split("-")
+                date_fr = f"{parts[2]}/{parts[1]}/{parts[0]}" if len(parts) == 3 else iso_q
+                prev_sens, cum_qte, cum_cap, first_px = {}, {}, {}, {}
+                max_s = seq_q
+                ticks_out, rows42_out, isin_found = [], [], ""
+                for r in raw_rows:
+                    s_id = int(r[0] or 0)
+                    if s_id > max_s:
+                        max_s = s_id
+                    v_nom = str(r[1] or val_q).strip().upper()
+                    hr = str(r[2] or "09:00:00")
+                    px = float(r[3] or 0.0)
+                    qt = float(r[4] or 0.0)
+                    cp = float(r[5] or (px * qt))
+                    sens = str(r[6] or "ACHAT").strip().upper()
+                    if sens not in ("ACHAT", "VENTE", "NEUTRE"):
+                        sens = "ACHAT"
+                    nat = str(r[7] or ("GROS_BLOC" if r[8] else "ORDRE_NORMAL"))
+                    bid_p = float(r[9] or px)
+                    ask_p = float(r[10] or px)
+                    if r[11] and not isin_found:
+                        isin_found = str(r[11]).strip()
+                    flag_v = "DEBUT" if prev_sens.get(v_nom) != sens else "CONTINUATION"
+                    prev_sens[v_nom] = sens
+                    cum_qte[v_nom] = cum_qte.get(v_nom, 0.0) + qt
+                    cum_cap[v_nom] = cum_cap.get(v_nom, 0.0) + cp
+                    if v_nom not in first_px and px > 0:
+                        first_px[v_nom] = px
+                    ouv_p = first_px.get(v_nom, px)
+                    cmp_p = round(cum_cap[v_nom] / cum_qte[v_nom], 3) if cum_qte[v_nom] > 0 else px
+                    ticks_out.append({
+                        "seq_idx": s_id, "valeur": v_nom, "heure": hr, "cours": px, "qte": qt,
+                        "capitaux": cp, "sens_lr": sens, "statut": sens, "nature_op": nat,
+                        "alerte_volatilis": flag_v, "bid_ref": bid_p, "ask_ref": ask_p, "seance_iso": iso_q
+                    })
+                    rows42_out.append([
+                        v_nom, hr, hr, sens, qt, px, "Seance ordinaire", flag_v, "Normal",
+                        "AAAAAH", cmp_p, "OUVERT", 10, bid_p, ask_p, 10,
+                        ouv_p, 0, 0, ouv_p, px, 0.0, cmp_p, cum_qte[v_nom], cum_cap[v_nom],
+                        hr, "5", 10, bid_p, ask_p, 10, ouv_p, 0, 0, ouv_p, px, 0.0,
+                        cmp_p, cum_qte[v_nom], cum_cap[v_nom], date_fr, iso_q
+                    ])
+                if val_q:
+                    if not isin_found:
+                        cur.execute("SELECT isin FROM valeurs_referentiel WHERE UPPER(libelle_court)=%s OR UPPER(mnemonique)=%s LIMIT 1", (val_q, val_q))
+                        ri = cur.fetchone()
+                        if ri and ri[0]:
+                            isin_found = str(ri[0]).strip()
+                    if isin_found:
+                        cur.execute("SELECT sens, rang, ordres, qte, prix FROM limites_carnet_live WHERE isin=%s ORDER BY rang ASC", (isin_found,))
+                        for cr in (cur.fetchall() or []):
+                            side = "achat" if str(cr[0] or "").upper().startswith("A") else "vente"
+                            res["carnet"][side].append({
+                                "rang": int(cr[1] or 0), "ordres": int(cr[2] or 0),
+                                "qte": int(cr[3] or 0), "prix": float(cr[4] or 0.0)
+                            })
+                res.update({"ok": True, "ticks": ticks_out, "rows42": rows42_out, "max_seq": max_s, "seance_iso": iso_q})
+        conn.close()
+    except Exception as _e_nl:
+        try:
+            ch_gerer_erreur("app.py:_lire_neon_live_ticks", _e_nl)
+        except Exception:
+            pass
+    _NEON_LIVE_RAM_CACHE[ck] = (now_m, res)
+    return res
+
 def _wal_ticks_seance_hf(valeur: str, seance_iso: str = ""):
+    val_q = str(valeur or "AMEN BANK").split("[")[0].strip().upper()
+    iso_q = str(seance_iso or "").strip()
+    neon_d = _lire_neon_live_ticks(val_q, iso_q, 0, 5000)
+    if neon_d.get("ok") and neon_d.get("rows42"):
+        return {
+            "ok": True, "valeur": val_q, "seance_iso": neon_d.get("seance_iso", iso_q),
+            "ticks": neon_d["rows42"], "count": len(neon_d["rows42"]),
+            "carnet": neon_d.get("carnet"), "source": "NEON_LIVE_v3.93-HF"
+        }
     import sqlite3
     db_fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Historique", "bvmt_live.db")
     if not os.path.isfile(db_fp):
@@ -6388,6 +6509,22 @@ if __name__ == "__main__":
                 return _FaJson(json.loads(_res_s), status_code=200)
             except Exception:
                 return _FaJson({"ok": False, "err": "Invalid JSON", "raw": _res_s}, status_code=200)
+        @demo.app.get("/api/delta")
+        async def _hf_fastapi_api_delta(request: _FaReq):
+            _qp = request.query_params
+            _sc_d = str(_qp.get("scope") or "actions")
+            _since_d = int(str(_qp.get("since") or _qp.get("seq") or "0") or 0)
+            _tk_d = str(_qp.get("valeur") or _qp.get("ticker") or "").strip().upper()
+            _nl_d = _lire_neon_live_ticks(_tk_d, "", _since_d, 1000)
+            _seq_d = int(_nl_d.get("max_seq", _since_d))
+            _tks_d = _nl_d.get("ticks", [])
+            return _FaJson({"ok": True, "scope": _sc_d, "seq": _seq_d, "last_seq_id": _seq_d, "deltas": _tks_d, "rows": _tks_d, "source": "NEON_LIVE_v3.93-HF"}, status_code=200)
+        @demo.app.get("/api/microstructure")
+        async def _hf_fastapi_api_microstructure(request: _FaReq):
+            _qp = request.query_params
+            _tk_m = str(_qp.get("ticker") or _qp.get("valeur") or "").strip().upper()
+            _nl_m = _lire_neon_live_ticks(_tk_m, "", 0, 50)
+            return _FaJson({"ok": True, "ticker": _tk_m, "carnet": _nl_m.get("carnet", {"achat": [], "vente": []}), "ticks": _nl_m.get("ticks", [])[-20:], "source": "NEON_LIVE_v3.93-HF"}, status_code=200)
         @demo.app.post("/internal/ingest_delta")
         async def _hf_fastapi_ingest_delta(request: _FaReq):
             _tok_exp = (os.environ.get("CH_INGEST_TOKEN") or "").strip()
@@ -6586,6 +6723,7 @@ if __name__ == "__main__":
             except Exception as _e_fix1j:
                 ch_gerer_erreur("app.py:rattrapage_1j", _e_fix1j)
             _consolider_bougies_et_camembert_seance(iso_tn)
+            return False  # v3.93-HF: upload Dataset reserve au collecteur isole
             hf_tok = os.environ.get("HF_TOKEN") or os.environ.get("HUGGINGFACE_HUB_TOKEN") or ""
             _wal_p_real = _get_wal_master_path()
             if not hf_tok or not os.path.exists(_wal_p_real):
@@ -6702,7 +6840,7 @@ if __name__ == "__main__":
     _ch_thr.Thread(target=_worker_sauvegarde_periodique_wal, daemon=True).start()
     pass
 
-    print("[CH-SERVER-FRONTAL] Démarrage app.py v2.81-HF (ASGI Direct + WAL Backup 5min/15h01 + Lifecycle + RBAC)", flush=True)
+    print("[CH-SERVER-FRONTAL] Démarrage app.py v3.93-HF (ASGI Direct + WAL Backup 5min/15h01 + Lifecycle + RBAC)", flush=True)
     class _ChAsgiDirectRpcMiddleware:
         def __init__(self, inner_app):
             self.inner_app = inner_app
