@@ -24002,7 +24002,16 @@ let _lastBougiesRaw = [];
     const _cfgNow = lireConfigIndicateurs();
     const _modeBlocCk = String(document.getElementById("selFiltreBlocs")?.value || "TOUS").toUpperCase();
     const _cacheKey = `${val.toUpperCase()}|${hzNow}|${rawUt}|${targetIso}|${_modeBlocCk}|${JSON.stringify(_cfgNow)}`;
-    if (!isLive && _pbCache.has(_cacheKey)) {
+    const _estTermineePb = !isLive || (typeof window.__CH_EST_SEANCE_TERMINEE === "function" && window.__CH_EST_SEANCE_TERMINEE(targetIso));
+    if (_estTermineePb && !_pbCache.has(_cacheKey) && window.__CH_SEANCE_VAULT) {
+      const _sealedHit = await window.__CH_SEANCE_VAULT.loadSealed(_cacheKey);
+      if (_sealedHit && Array.isArray(_sealedHit.raw) && _sealedHit.raw.length > 0) {
+        const _engRestored = new NativePreBakedEngine(_sealedHit.raw, _cfgNow);
+        _engRestored.ticker = val.toUpperCase();
+        _pbCache.set(_cacheKey, { raw: _sealedHit.raw, engine: _engRestored });
+      }
+    }
+    if (_estTermineePb && _pbCache.has(_cacheKey)) {
       const hit = _pbCache.get(_cacheKey);
       _lastBougiesRaw = hit.raw;
       pbEngine = hit.engine;
@@ -24211,7 +24220,12 @@ let _lastBougiesRaw = [];
       window.__CH_PB_LAST_SERIES_KEY = sKeyNow;
       pbEngine = new NativePreBakedEngine(_lastBougiesRaw, _cfgNow);
       pbEngine.ticker = val.toUpperCase();
-      if (!isLive && pbEngine.n > 0) {
+      const _effIsoSave = String(_lastBougiesRaw.at(-1)?.date_iso || targetIso || "").slice(0, 10);
+      const _canSealPb = !isLive || (typeof window.__CH_EST_SEANCE_TERMINEE === "function" && window.__CH_EST_SEANCE_TERMINEE(_effIsoSave));
+      if (_canSealPb && pbEngine.n > 0) {
+        if (window.__CH_SEANCE_VAULT) {
+          window.__CH_SEANCE_VAULT.saveSealed(_cacheKey, { raw: _lastBougiesRaw, effIso: _effIsoSave });
+        }
         if (_pbCache.size >= 80) {
           const oldestKey = _pbCache.keys().next().value;
           _pbCache.delete(oldestKey);
@@ -28599,6 +28613,131 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
     }
     window.__CH_SYNC_MULTI_PROJECTION();
   });
+})();
+</script>
+<script id="ch-seances-terminees-aes-vault">
+(function() {
+  const DB_NAME = "ch_seances_terminees_vault_v1";
+  const STORE_KEYS = "crypto_keys";
+  const STORE_DATA = "sealed_sessions";
+  const MAX_ENTRIES = 240;
+  let _dbPromise = null;
+  let _keyPromise = null;
+
+  function openVaultDb() {
+    if (_dbPromise) return _dbPromise;
+    _dbPromise = new Promise((resolve, reject) => {
+      if (!window.indexedDB || !window.crypto || !window.crypto.subtle) {
+        reject(new Error("WebCrypto/IDB indisponible"));
+        return;
+      }
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = (ev) => {
+        const db = ev.target.result;
+        if (!db.objectStoreNames.contains(STORE_KEYS)) db.createObjectStore(STORE_KEYS);
+        if (!db.objectStoreNames.contains(STORE_DATA)) db.createObjectStore(STORE_DATA);
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error("IDB open error"));
+    });
+    return _dbPromise;
+  }
+
+  async function getNonExtractableKey() {
+    if (_keyPromise) return _keyPromise;
+    _keyPromise = (async () => {
+      const db = await openVaultDb();
+      const existing = await new Promise((resolve) => {
+        const tx = db.transaction(STORE_KEYS, "readonly");
+        const r = tx.objectStore(STORE_KEYS).get("master_aes_gcm_256");
+        r.onsuccess = () => resolve(r.result || null);
+        r.onerror = () => resolve(null);
+      });
+      if (existing) return existing;
+      const key = await crypto.subtle.generateKey(
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+      await new Promise((resolve) => {
+        const tx = db.transaction(STORE_KEYS, "readwrite");
+        tx.objectStore(STORE_KEYS).put(key, "master_aes_gcm_256");
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+      return key;
+    })();
+    return _keyPromise;
+  }
+
+  window.__CH_EST_SEANCE_TERMINEE = function(isoDate) {
+    const iso = String(isoDate || "").slice(0, 10);
+    const todayTn = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Tunis" });
+    if (iso && iso < todayTn) return true;
+    const isClosed = (typeof getTunisMarketState === "function") ? !!getTunisMarketState().isClosed : false;
+    if (!iso || iso === todayTn) return isClosed;
+    return false;
+  };
+
+  window.__CH_SEANCE_VAULT = {
+    async saveSealed(cacheKey, payloadObj) {
+      try {
+        if (!cacheKey || !payloadObj) return false;
+        const db = await openVaultDb();
+        const key = await getNonExtractableKey();
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const rawBytes = new TextEncoder().encode(JSON.stringify(payloadObj));
+        const cipherBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, rawBytes);
+        const record = { iv: Array.from(iv), data: new Uint8Array(cipherBuf), ts: Date.now() };
+        await new Promise((resolve) => {
+          const tx = db.transaction(STORE_DATA, "readwrite");
+          const st = tx.objectStore(STORE_DATA);
+          st.put(record, cacheKey);
+          const cntReq = st.count();
+          cntReq.onsuccess = () => {
+            if (cntReq.result > MAX_ENTRIES) {
+              const cur = st.openCursor();
+              cur.onsuccess = (e) => {
+                const c = e.target.result;
+                if (c) st.delete(c.key);
+              };
+            }
+          };
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+        return true;
+      } catch (e) {
+        if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") {
+          window.__CH_GUARD("VAULT_SAVE", e);
+        }
+        return false;
+      }
+    },
+
+    async loadSealed(cacheKey) {
+      try {
+        if (!cacheKey) return null;
+        const db = await openVaultDb();
+        const key = await getNonExtractableKey();
+        const rec = await new Promise((resolve) => {
+          const tx = db.transaction(STORE_DATA, "readonly");
+          const r = tx.objectStore(STORE_DATA).get(cacheKey);
+          r.onsuccess = () => resolve(r.result || null);
+          r.onerror = () => resolve(null);
+        });
+        if (!rec || !rec.iv || !rec.data) return null;
+        const iv = new Uint8Array(rec.iv);
+        const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, rec.data);
+        return JSON.parse(new TextDecoder().decode(plainBuf));
+      } catch (e) {
+        if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") {
+          window.__CH_GUARD("VAULT_LOAD", e);
+        }
+        return null;
+      }
+    }
+  };
 })();
 </script>
 </body>
