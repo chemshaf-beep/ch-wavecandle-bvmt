@@ -17,7 +17,9 @@ from station_patch_chirurgical import appliquer_patch_json
 
 def _run_step(cmd_list, label, timeout=120):
     print(f"\n>>> [{label}] {' '.join(str(x) for x in cmd_list)}")
-    res = subprocess.run(cmd_list, cwd=str(ROOT), timeout=timeout)
+    env_sub = os.environ.copy()
+    env_sub["PYTHONPATH"] = f"{ROOT}{os.pathsep}{STUDIO_DIR}{os.pathsep}" + env_sub.get("PYTHONPATH", "")
+    res = subprocess.run(cmd_list, cwd=str(ROOT), env=env_sub, timeout=timeout)
     if res.returncode != 0:
         raise RuntimeError(f"Echec etape '{label}' (code={res.returncode})")
 
@@ -76,39 +78,60 @@ def cmd_patch(json_file: str):
     sic.memoriser_experience(f"patch:{jp.name}", target_files)
     sic.construire_index()
     _run_step([sys.executable, str(STUDIO_DIR / "station_memoire_cache.py")], "Mise a jour Memoire", timeout=20)
-def cmd_check():
+def _detecter_scopes_modifies():
+    idx = sic.charger_index()
+    last_dep_ts = float(idx.get("last_deploy_ts", 0))
+    if last_dep_ts <= 0:
+        return {"py": True, "html": True, "reason": "premiere_verification_complete"}
+    py_list = ("app.py", "quant_data_server.py", "frontal_server_pro.py", "quant_engine_pro.py", "storage_engine.py", "live_bus.py", "config_adresses.py")
+    py_changed = any((ROOT / f).is_file() and (ROOT / f).stat().st_mtime > last_dep_ts for f in py_list)
+    html_changed = (ROOT / "CH-WaveCandle.html").is_file() and (ROOT / "CH-WaveCandle.html").stat().st_mtime > last_dep_ts
+    if not py_changed and not html_changed:
+        return {"py": True, "html": True, "reason": "verification_complete"}
+    return {"py": py_changed, "html": html_changed, "reason": f"cible(py={py_changed}, html={html_changed})"}
+
+def cmd_check(force_all=False):
     print("=================================================================")
-    print("  BANC D'ESSAI INTÉGRAL LOCAL (AST + BIOME + CHAMPION + DOM)")
+    print("  BANC D'ESSAI INTELLIGENT LOCAL (CIBLÉ SUR MODIFICATIONS)")
     print("=================================================================")
-    py_targets = [
-        "app.py", "quant_data_server.py", "frontal_server_pro.py",
-        "quant_engine_pro.py", "storage_engine.py", "live_bus.py",
-        "config_adresses.py", "dev_studio/station_dev_studio.py"
-    ]
-    for fn in py_targets:
-        fp = ROOT / fn
-        if not fp.is_file():
-            continue
-        src = fp.read_text(encoding="utf-8")
-        tree = ast.parse(src, filename=fn)
-        bare = sum(1 for n in ast.walk(tree) if isinstance(n, ast.ExceptHandler) and len(n.body) == 1 and isinstance(n.body[0], ast.Pass))
-        assert bare == 0, f"STOP: {bare} except: pass dans {fn}"
-        print(f"  [AST-OK] {fn} ({len(src.splitlines())} lignes, 0 except: pass)")
+    scopes = {"py": True, "html": True, "reason": "force_all"} if force_all else _detecter_scopes_modifies()
+    print(f"  [SCOPE INTELLIGENT] {scopes['reason']}")
+    if scopes["py"]:
+        py_targets = [
+            "app.py", "quant_data_server.py", "frontal_server_pro.py",
+            "quant_engine_pro.py", "storage_engine.py", "live_bus.py",
+            "config_adresses.py", "dev_studio/station_dev_studio.py"
+        ]
+        for fn in py_targets:
+            fp = ROOT / fn
+            if not fp.is_file():
+                continue
+            src = fp.read_text(encoding="utf-8")
+            tree = ast.parse(src, filename=fn)
+            bare = sum(1 for n in ast.walk(tree) if isinstance(n, ast.ExceptHandler) and len(n.body) == 1 and isinstance(n.body[0], ast.Pass))
+            assert bare == 0, f"STOP: {bare} except: pass dans {fn}"
+            print(f"  [AST-OK] {fn} ({len(src.splitlines())} lignes, 0 except: pass)")
+    else:
+        print("  [SKIP-PY] Fichiers Python inchanges depuis le dernier deploy -> AST ignore.")
 
-    html_txt = (ROOT / "CH-WaveCandle.html").read_text(encoding="utf-8")
-    empty_catches = [i for i, l in enumerate(html_txt.splitlines(), 1) if re.search(r'catch\s*\([^)]*\)\s*\{\s*\}', l)]
-    assert len(empty_catches) == 0, f"STOP: catch JS vides lignes {empty_catches}"
-    print("  [HTML-OK] 0 catch JS vide dans CH-WaveCandle.html")
+    if scopes["html"]:
+        html_txt = (ROOT / "CH-WaveCandle.html").read_text(encoding="utf-8")
+        empty_catches = [i for i, l in enumerate(html_txt.splitlines(), 1) if re.search(r'catch\s*\([^)]*\)\s*\{\s*\}', l)]
+        assert len(empty_catches) == 0, f"STOP: catch JS vides lignes {empty_catches}"
+        print("  [HTML-OK] 0 catch JS vide dans CH-WaveCandle.html")
 
-    shutil.copy2(ROOT / "CH-WaveCandle.html", ROOT / "CH-WaveCandle-local.html")
-    biome_exe = ROOT / "tools" / "biome.exe"
-    if biome_exe.is_file():
-        _run_step([str(biome_exe), "lint", "CH-WaveCandle-local.html"], "Biome Lint", timeout=25)
+        shutil.copy2(ROOT / "CH-WaveCandle.html", ROOT / "CH-WaveCandle-local.html")
+        biome_exe = ROOT / "tools" / "biome.exe"
+        if biome_exe.is_file():
+            _run_step([str(biome_exe), "lint", "CH-WaveCandle-local.html"], "Biome Lint", timeout=25)
 
-    _run_step([sys.executable, str(STUDIO_DIR / "station_auto_pipeline.py")], "Pipeline Auto (Memoire + Diag DOM + Champion)", timeout=90)
-    sic.memoriser_experience("check:banc_essai_integral_ok", ["AST_OK", "BIOME_OK", "CHAMPION_OK"])
+        _run_step([sys.executable, str(STUDIO_DIR / "station_auto_pipeline.py")], "Pipeline Auto (Memoire + Diag DOM + Champion)", timeout=90)
+    else:
+        print("  [SKIP-HTML] CH-WaveCandle.html inchange -> Biome & DOM/Champion ignores.")
+
+    sic.memoriser_experience("check:banc_essai_intelligent_ok", [scopes["reason"]])
     sic.construire_index()
-    print("\n[CHECK 100% VERT] Tous les controles locaux sont valides.")
+    print("\n[CHECK 100% VERT] Tous les controles concernes sont valides.")
 
 def cmd_deploy(commit_msg: str):
     commit_msg = str(commit_msg or "chore(v3.93-HF): mise a jour station").strip()
@@ -148,6 +171,9 @@ def cmd_deploy(commit_msg: str):
     print("\n>>> Attente 45s redemarrage Space HF Frontal...")
     time.sleep(45)
     _run_step([sys.executable, str(STUDIO_DIR / "test_playwright_hf_live.py")], "Verification Playwright HF Live", timeout=90)
+    idx_d = sic.charger_index()
+    idx_d["last_deploy_ts"] = time.time()
+    sic.sauver_index(idx_d)
     print("\n[DEPLOY 100% REUSSI] Production validee sans erreur.")
 
 def menu_interactif():

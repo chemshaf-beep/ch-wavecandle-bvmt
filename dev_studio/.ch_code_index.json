@@ -6700,7 +6700,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-24 19:42:52",
+  "updated_at": "2026-12-25 00:18:35",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9687,6 +9687,50 @@
         "AST_OK",
         "BIOME_OK",
         "CHAMPION_OK"
+      ]
+    },
+    "deploy:perf(v3.93-HF): seance_bulk groupe + coffre A": {
+      "count": 1,
+      "last_seen": "2026-12-24 19:43:41",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "smart_checks_cibles_et_pythonpath_dev_studio": {
+      "count": 1,
+      "last_seen": "2026-12-24 19:46:57",
+      "hits": [
+        "dev_studio/station_dev_studio.py:_detecter_scopes_modifies"
+      ]
+    },
+    "audit_partitionnement_cold_warm_hot_2021_2026": {
+      "count": 1,
+      "last_seen": "2026-12-24 23:59:59",
+      "hits": [
+        "bvmt_live.db=133.07Mo"
+      ]
+    },
+    "storage_partition_manager_hot_450ko_et_warm_8mo": {
+      "count": 1,
+      "last_seen": "2026-12-25 00:04:07",
+      "hits": [
+        "storage_partition_manager.py:exporter_jalon_hot",
+        "storage_partition_manager.py:exporter_partition_warm"
+      ]
+    },
+    "mesure_poids_exact_carnet_ordres_audit": {
+      "count": 1,
+      "last_seen": "2026-12-25 00:14:14",
+      "hits": [
+        "db_total=133.07Mo"
+      ]
+    },
+    "check:banc_essai_intelligent_ok": {
+      "count": 1,
+      "last_seen": "2026-12-25 00:18:35",
+      "hits": [
+        "premiere_verification_complete"
       ]
     }
   }
