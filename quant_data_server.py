@@ -113,6 +113,127 @@ def construire_referentiel_predictif(db_path=None, force=False):
     _CACHE_REF_PRED.update({"ts": now_t, "db": db_fp, "payload": res})
     return res
 
+
+_CH_CW_SERVER_CACHE = {}
+_CH_SEANCE_BULK_CACHE = {}
+
+def _open_ro_sqlite(db_fp: str):
+    con = sqlite3.connect(f"file:{db_fp.replace(chr(92), '/')}?mode=ro", uri=True, timeout=3.0)
+    con.execute("PRAGMA busy_timeout = 3000;")
+    return con
+
+def servir_seance_bulk(b: dict, db_path: str = None) -> str:
+    t0 = time.perf_counter()
+    u_ut = str(b.get("ut") or "5m").strip()
+    s_iso = str(b.get("seance_iso") or "").strip()
+    bk = (u_ut, s_iso)
+    if bk in _CH_SEANCE_BULK_CACHE and (time.time() - _CH_SEANCE_BULK_CACHE[bk][0]) < 30.0:
+        return _CH_SEANCE_BULK_CACHE[bk][1]
+    db_fp = db_path or os.path.join(BASE_DIR, "Historique", "bvmt_live.db")
+    if not os.path.isfile(db_fp):
+        return json.dumps({"ok": False, "error": "Base bvmt_live.db introuvable"})
+    con = _open_ro_sqlite(db_fp)
+    try:
+        if not s_iso:
+            r_last = con.execute("SELECT MAX(seance_iso) FROM chandeliers_multi_ut WHERE ut = ?", (u_ut,)).fetchone()
+            s_iso = str(r_last[0] or "") if r_last else ""
+        rows = con.execute(
+            "SELECT UPPER(valeur), seance, seance_iso, bucket_heure, ouverture, plus_haut, plus_bas, cloture, volume, capitaux, nb_ticks, "
+            "COALESCE(qte_ach,0), COALESCE(qte_ven,0), COALESCE(qte_neu,0) "
+            "FROM chandeliers_multi_ut WHERE ut = ? AND seance_iso = ? ORDER BY valeur ASC, bucket_heure ASC",
+            (u_ut, s_iso)
+        ).fetchall()
+    finally:
+        con.close()
+    by_val = {}
+    for r in rows:
+        vk = str(r[0] or "").strip().upper()
+        if not vk:
+            continue
+        by_val.setdefault(vk, []).append({
+            "seance": r[1], "date_iso": r[2], "heure": r[3],
+            "open": float(r[4] or 0), "high": float(r[5] or 0),
+            "low": float(r[6] or 0), "close": float(r[7] or 0),
+            "volume": float(r[8] or 0), "capitaux": float(r[9] or 0),
+            "nb_ticks": int(r[10] or 0),
+            "qte_ach": float(r[11] or 0), "qte_ven": float(r[12] or 0), "qte_neu": float(r[13] or 0)
+        })
+    out_json = json.dumps({"ok": True, "ut": u_ut, "seance_iso": s_iso, "nb_valeurs": len(by_val), "by_valeur": by_val, "ms": round((time.perf_counter() - t0) * 1000, 1)}, ensure_ascii=False)
+    if len(_CH_SEANCE_BULK_CACHE) > 16:
+        _CH_SEANCE_BULK_CACHE.pop(next(iter(_CH_SEANCE_BULK_CACHE)))
+    _CH_SEANCE_BULK_CACHE[bk] = (time.time(), out_json)
+    return out_json
+
+
+def servir_chandeliers_window(b: dict, db_path: str = None) -> str:
+    t0 = time.perf_counter()
+    filtre_blocs = str(b.get("filtre_blocs") or "TOUS").strip().upper()
+    cw_key = (str(b.get("valeur") or "").strip().upper(), str(b.get("ut") or "1J").strip(), str(b.get("seance_iso") or "").strip(), filtre_blocs)
+    if cw_key in _CH_CW_SERVER_CACHE and (time.time() - _CH_CW_SERVER_CACHE[cw_key][0]) < 15.0:
+        return _CH_CW_SERVER_CACHE[cw_key][1]
+    db_fp = db_path or os.path.join(BASE_DIR, "Historique", "bvmt_live.db")
+    if not os.path.isfile(db_fp):
+        return json.dumps({"ok": False, "error": "Base bvmt_live.db introuvable"})
+    con = _open_ro_sqlite(db_fp)
+    try:
+        lim = max(20, min(5000, int(b.get("limit") or 1500)))
+        u_ut = str(b.get("ut") or "1J").strip()
+        val_u = str(b.get("valeur") or "").strip().upper()
+        s_iso = str(b.get("seance_iso") or "").strip()
+        params, where = [u_ut], ["ut = ?"]
+        if val_u:
+            where.append("UPPER(valeur) = ?"); params.append(val_u)
+        if s_iso:
+            where.append("seance_iso = ?"); params.append(s_iso)
+        tbl = "chandeliers_gros_blocs_ut" if filtre_blocs in ("SANS_BLOCS", "BLOCS_SEULS") else "chandeliers_multi_ut"
+        if filtre_blocs in ("SANS_BLOCS", "BLOCS_SEULS"):
+            where.append("filtre_blocs = ?"); params.append(filtre_blocs)
+        rows = con.execute(
+            f"SELECT seance, seance_iso, bucket_heure, ouverture, plus_haut, plus_bas, cloture, volume, capitaux, nb_ticks, statut_verrou, "
+            f"COALESCE(qte_ach,0), COALESCE(qte_ven,0), COALESCE(qte_neu,0), COALESCE(ticks_ach,0), COALESCE(ticks_ven,0), COALESCE(ticks_neu,0) "
+            f"FROM {tbl} WHERE {' AND '.join(where)} ORDER BY seance_iso DESC, bucket_heure DESC LIMIT ?",
+            params + [lim]
+        ).fetchall()
+        rows.reverse()
+        if u_ut == "1J":
+            dedup_1j = {}
+            for r in rows:
+                iso_k = str(r[1] or "").strip()
+                if not iso_k: continue
+                v_cur = float(r[7] or 0)
+                if iso_k not in dedup_1j or v_cur >= float(dedup_1j[iso_k][7] or 0):
+                    dedup_1j[iso_k] = (r[0], iso_k, "14:59", r[3], r[4], r[5], r[6], v_cur, r[8], max(int(r[9] or 0), 1 if v_cur > 0 else 0), r[10], r[11], r[12], r[13], r[14], r[15], r[16])
+            rows = [dedup_1j[k] for k in sorted(dedup_1j.keys())]
+        bougies = []
+        for r in rows:
+            v_f, cap_f = float(r[7] or 0), float(r[8] or 0)
+            cmp_v = round(cap_f / v_f, 3) if (v_f > 0 and cap_f > 0) else float(r[6] or 0)
+            bougies.append({
+                "seance": r[0], "date_iso": r[1], "heure": r[2], "open": r[3], "high": r[4], "low": r[5], "close": r[6],
+                "volume": v_f, "capitaux": cap_f, "cmp": cmp_v, "nb_ticks": max(int(r[9] or 0), 1 if v_f > 0 else 0),
+                "qte_ach": float(r[11] or 0), "qte_ven": float(r[12] or 0), "qte_neu": float(r[13] or 0),
+                "ticks_ach": int(r[14] or 0), "ticks_ven": int(r[15] or 0), "ticks_neu": int(r[16] or 0), "verrou": r[10]
+            })
+        ref_info = {"cloture_veille": 0.0, "seuil_s_haut": 0.0, "seuil_d_haut": 0.0, "seuil_d_bas": 0.0, "seuil_s_bas": 0.0}
+        if val_u:
+            _iso_ref = s_iso or (str(bougies[-1]["date_iso"])[:10] if bougies else "")
+            _r_sc = con.execute("SELECT COALESCE(cloture_veille,0), COALESCE(seuil_s_haut,0), COALESCE(seuil_d_haut,0), COALESCE(seuil_d_bas,0), COALESCE(seuil_s_bas,0) FROM synthese_cloture WHERE UPPER(valeur)=? " + ("AND seance_iso=? " if _iso_ref else "") + "ORDER BY seance_iso DESC LIMIT 1", ((val_u, _iso_ref) if _iso_ref else (val_u,))).fetchone()
+            if _r_sc:
+                ref_info.update({"cloture_veille": float(_r_sc[0] or 0), "seuil_s_haut": float(_r_sc[1] or 0), "seuil_d_haut": float(_r_sc[2] or 0), "seuil_d_bas": float(_r_sc[3] or 0), "seuil_s_bas": float(_r_sc[4] or 0)})
+            _cv0 = ref_info["cloture_veille"]
+            if _cv0 > 0:
+                if ref_info["seuil_s_haut"] <= 0: ref_info["seuil_s_haut"] = round(_cv0 * 1.0609, 2)
+                if ref_info["seuil_s_bas"] <= 0: ref_info["seuil_s_bas"] = round(_cv0 * 0.9391, 2)
+                if ref_info["seuil_d_haut"] <= 0: ref_info["seuil_d_haut"] = round(_cv0 * 1.03, 2)
+                if ref_info["seuil_d_bas"] <= 0: ref_info["seuil_d_bas"] = round(_cv0 * 0.97, 2)
+    finally:
+        con.close()
+    out_cw = json.dumps({"ok": True, "valeur": val_u, "ut": u_ut, "query_ms": round((time.perf_counter() - t0) * 1000, 2), **ref_info, "bougies": bougies}, ensure_ascii=False)
+    if len(_CH_CW_SERVER_CACHE) > 64:
+        _CH_CW_SERVER_CACHE.pop(next(iter(_CH_CW_SERVER_CACHE)))
+    _CH_CW_SERVER_CACHE[cw_key] = (time.time(), out_cw)
+    return out_cw
+
 if __name__ == "__main__":
     d = construire_referentiel_predictif(force=True)
     ab = next((x for x in d["items"] if x["valeur"] == "AMEN BANK"), None)
