@@ -5480,25 +5480,6 @@ async function chargerDonnees(dateIso = "", ticker = "", strict = false) {
       }
     }
   }
-  if (!strict && !sChoisie.source_sqlite && (!data.vagues || data.vagues.length === 0) && seancesLocales.length > 1) {
-    const tkRef = (ticker || data.ticker || "").split("[")[0].trim().toUpperCase();
-    for (let kS = 0; kS < Math.min(seancesLocales.length, 10); kS++) {
-      const sAlt = seancesLocales[kS];
-      if (sAlt.date_iso === sChoisie.date_iso) continue;
-      let pAlt = sAlt._parsedCache;
-      if (!pAlt && sAlt.handle) {
-        const tAlt = await (await sAlt.handle.getFile()).text();
-        pAlt = parserLignesCsv(tAlt);
-        if (pAlt && pAlt.ops && pAlt.ops.length > 0) sAlt._parsedCache = pAlt;
-      }
-      if (pAlt && pAlt.ops && pAlt.ops.some(op => String(op.ticker || "").split("[")[0].trim().toUpperCase() === tkRef)) {
-        sChoisie = sAlt;
-        const dAlt = construireObjetSeance(sAlt, pAlt.ops, pAlt.tickers, ticker || data.ticker);
-        Object.assign(data, dAlt);
-        break;
-      }
-    }
-  }
   const _tkCheckOff = (ticker || data.ticker || document.getElementById('selTicker')?.value || '').split('[')[0].trim().toUpperCase();
   const _isoCheckOff = sChoisie?.date_iso || data.date_iso || '';
   const _isStaticOnly = (window.location.protocol === "file:" || (window.location.hostname || "").toLowerCase().endsWith("github.io")); const _hasTicksOff = !!(_isStaticOnly && window.__BVMT_OFFLINE_DB && window.__BVMT_OFFLINE_DB.ticks_live && window.__BVMT_OFFLINE_DB.ticks_live[_tkCheckOff] && Array.isArray(window.__BVMT_OFFLINE_DB.ticks_live[_tkCheckOff][_isoCheckOff]) && window.__BVMT_OFFLINE_DB.ticks_live[_tkCheckOff][_isoCheckOff].length > 0);
@@ -5671,8 +5652,9 @@ async function chargerDonnees(dateIso = "", ticker = "", strict = false) {
   const _mouchardMsg = `[MOUCHARD-STD] date=${data?.date_iso} tk=${data?.ticker} seances=${seancesLocales.length} srcSql=${!!sChoisie?.source_sqlite} vagues=${data?.vagues?.length || 0} ticks=${data?.stats?.nb_ticks || 0} mode=${document.getElementById('selModeRendu')?.value}`;
   console.warn(_mouchardMsg);
   const _jLog = document.getElementById('bootLogContent') || document.querySelector('#bootLog pre, .boot-log-body');
-  if (_jLog) _jLog.textContent += "\n" + _mouchardMsg;
-  if (!_cdIsLive && data && Array.isArray(data.vagues) && data.vagues.length > 0) {
+  if (_jLog) { const _nxtL = (_jLog.textContent || "") + "\n" + _mouchardMsg; _jLog.textContent = _nxtL.length > 14000 ? _nxtL.slice(-12000) : _nxtL; }
+  const _canCacheSeance = !_cdIsLive || (typeof getTunisMarketState === "function" && getTunisMarketState().isClosed);
+  if (_canCacheSeance && data && Array.isArray(data.vagues) && data.vagues.length > 0) {
     const _tkStore = String(data.ticker || _cdTkNorm).split('[')[0].trim().toUpperCase();
     if (_cdCache.size >= 80) _cdCache.delete(_cdCache.keys().next().value);
     if (data.date_iso) _cdCache.set(`${data.date_iso}|${_tkStore}`, data);

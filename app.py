@@ -4354,16 +4354,26 @@ def _lire_neon_live_ticks(valeur: str = "", seance_iso: str = "", since_seq: int
     _NEON_LIVE_RAM_CACHE[ck] = (now_m, res)
     return res
 
+_WAL_TICKS_SEANCE_CACHE = {}
 def _wal_ticks_seance_hf(valeur: str, seance_iso: str = ""):
+    import time as _t_cache_w
     val_q = str(valeur or "AMEN BANK").split("[")[0].strip().upper()
     iso_q = str(seance_iso or "").strip()
+    _ck_w = f"{val_q}|{iso_q}"
+    _ent_w = _WAL_TICKS_SEANCE_CACHE.get(_ck_w)
+    if _ent_w and (_t_cache_w.time() - _ent_w[0]) < 15.0:
+        return _ent_w[1]
     neon_d = _lire_neon_live_ticks(val_q, iso_q, 0, 5000)
     if neon_d.get("ok") and neon_d.get("rows42"):
-        return {
+        _res_neon_w = {
             "ok": True, "valeur": val_q, "seance_iso": neon_d.get("seance_iso", iso_q),
             "ticks": neon_d["rows42"], "count": len(neon_d["rows42"]),
             "carnet": neon_d.get("carnet"), "source": "NEON_LIVE_v3.93-HF"
         }
+        if len(_WAL_TICKS_SEANCE_CACHE) > 256:
+            _WAL_TICKS_SEANCE_CACHE.pop(next(iter(_WAL_TICKS_SEANCE_CACHE)))
+        _WAL_TICKS_SEANCE_CACHE[_ck_w] = (_t_cache_w.time(), _res_neon_w)
+        return _res_neon_w
     import sqlite3
     db_fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Historique", "bvmt_live.db")
     if not os.path.isfile(db_fp):
