@@ -11913,9 +11913,11 @@ window.addEventListener("load", () => {
   }
 
     function initAutoHideInfoBourse(){
+    if (window.__CH_AUTOHIDE_KPI_INIT_DONE || document.getElementById("chkAutoHideKpi")) return;
     const popAutres = Array.from(document.querySelectorAll(".ch-pop-wrap")).find(w => w.id !== "chSeanceMenuWrap" && /autres/i.test(w.textContent || ""));
     const panelAutres = popAutres ? popAutres.querySelector(".ch-pop-panel") : null;
-    if(!panelAutres || document.getElementById("chkAutoHideKpi")) return;
+    if(!panelAutres) return;
+    window.__CH_AUTOHIDE_KPI_INIT_DONE = true;
 
     const row = document.createElement("label");
     row.style.cssText = "display:flex; align-items:center; gap:8px; padding:6px 8px; margin-top:4px; border-radius:6px; cursor:pointer; font-size:12px; font-weight:700; color:#F8FAFC; background:#1E293B; border:1px solid #334155; user-select:none;";

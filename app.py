@@ -4369,25 +4369,36 @@ def _wal_radar_last_tick_hf(seance_iso: str = ""):
     if _WAL_RADAR_LAST_CACHE["res"] and (_tr_c.time() - _WAL_RADAR_LAST_CACHE["ts"]) < 1.0:
         return _WAL_RADAR_LAST_CACHE["res"]
     iso_q = str(seance_iso or "").strip()
-    # 1) Priorite Neon Live (flux direct collecteur MACSA/BVMT)
+    # 1) Priorite Neon Live (requete directe ORDER BY heure DESC, id DESC LIMIT 1 sur ticks_intraday_pro)
     try:
-        neon_all = _lire_neon_live_ticks("", iso_q, 0, 5)
-        r42 = neon_all.get("rows42") or []
-        if neon_all.get("ok") and r42:
-            # Chercher la derniere ligne par heure decroissante
-            best_r = max(r42, key=lambda x: (str(x[1] or ""), float(x[4] or 0)))
-            out_n = {
-                "ok": True, "source": "NEON_LIVE",
-                "idx": int(_tr_c.time() * 1000),
-                "valeur": str(best_r[0] or "").strip().upper(),
-                "heure": str(best_r[1] or "").strip(),
-                "cours": float(best_r[5] or 0),
-                "delta_qte": float(best_r[4] or 0),
-            }
-            if out_n["valeur"] and out_n["cours"] > 0 and out_n["delta_qte"] > 0:
-                _WAL_RADAR_LAST_CACHE["ts"] = _tr_c.time()
-                _WAL_RADAR_LAST_CACHE["res"] = out_n
-                return out_n
+        import storage_engine as _se_rad
+        _conn_r = _se_rad.get_pg_conn()
+        if _conn_r:
+            with _conn_r.cursor() as _cur_r:
+                _iso_r = iso_q
+                if not _iso_r:
+                    _cur_r.execute("SELECT MAX(seance_iso)::text FROM ticks_intraday_pro")
+                    _ri = _cur_r.fetchone()
+                    _iso_r = (_ri[0] if _ri and _ri[0] else "")
+                if _iso_r:
+                    _cur_r.execute(
+                        "SELECT id, valeur, heure, cours, delta_qte FROM ticks_intraday_pro WHERE seance_iso=%s AND cours > 0 AND delta_qte > 0 ORDER BY heure DESC, id DESC LIMIT 1",
+                        (_iso_r,)
+                    )
+                    _rw_n = _cur_r.fetchone()
+                    if _rw_n:
+                        out_n = {
+                            "ok": True, "source": "NEON_LIVE",
+                            "idx": int(_rw_n[0] or 0),
+                            "valeur": str(_rw_n[1] or "").strip().upper(),
+                            "heure": str(_rw_n[2] or "").strip(),
+                            "cours": float(_rw_n[3] or 0),
+                            "delta_qte": float(_rw_n[4] or 0),
+                        }
+                        if out_n["valeur"] and out_n["cours"] > 0 and out_n["delta_qte"] > 0:
+                            _WAL_RADAR_LAST_CACHE["ts"] = _tr_c.time()
+                            _WAL_RADAR_LAST_CACHE["res"] = out_n
+                            return out_n
     except Exception as _e_nr:
         ch_gerer_erreur("app.py:_wal_radar_last_tick_hf_neon", _e_nr)
     # 2) Fallback SQLite WAL local
