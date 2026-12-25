@@ -5868,7 +5868,7 @@ FROM carnet_ordres_audit;
             return json.dumps(_wal_ticks_seance_hf(str(b.get("valeur") or ""), str(b.get("seance_iso") or "")), ensure_ascii=False)
         if cmd == "synthese_wal_all":
             return json.dumps(_wal_synthese_all_hf(str(b.get("ticker") or "")), ensure_ascii=False)
-        if cmd in ("serveurs_status", "dev_audit", "dev_repair", "mobile_capture", "whoami_role", "admin_list_users", "admin_create_special_user", "admin_set_role", "admin_infra_status", "admin_build_partitions", "admin_verify_user", "admin_toggle_ban", "admin_reset_password", "admin_revoke_sessions", "admin_delete_user", "save_user_preset", "list_user_presets", "delete_user_preset", "multi_agg", "chat_upload_media", "chat_get_media", "chat_edit", "chat_delete", "chat_list", "chat_set_pseudo", "chat_post"):
+        if cmd in ("simu_save_analyse", "simu_list_analyses", "simu_delete_analyse", "serveurs_status", "dev_audit", "dev_repair", "mobile_capture", "whoami_role", "admin_list_users", "admin_create_special_user", "admin_set_role", "admin_infra_status", "admin_build_partitions", "admin_verify_user", "admin_toggle_ban", "admin_reset_password", "admin_revoke_sessions", "admin_delete_user", "save_user_preset", "list_user_presets", "delete_user_preset", "multi_agg", "chat_upload_media", "chat_get_media", "chat_edit", "chat_delete", "chat_list", "chat_set_pseudo", "chat_post"):
             import frontal_services_server as fss
             _res_fss = fss.executer_service_frontal(cmd, b, tk, self, globals())
             if _res_fss is not None:
