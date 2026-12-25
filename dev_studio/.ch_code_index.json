@@ -6736,7 +6736,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-25 16:34:07",
+  "updated_at": "2026-12-25 16:46:57",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9763,10 +9763,10 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 30,
-      "last_seen": "2026-12-25 16:34:07",
+      "count": 31,
+      "last_seen": "2026-12-25 16:46:57",
       "hits": [
-        "cible(py=True, html=False)"
+        "verification_complete"
       ]
     },
     "deploy:feat(v3.93-HF): storage_partition_manager Col": {
@@ -10066,12 +10066,12 @@
       ]
     },
     "audit_integral_sre_v2": {
-      "count": 17,
-      "last_seen": "2026-12-25 16:27:13",
+      "count": 18,
+      "last_seen": "2026-12-25 16:36:02",
       "hits": [
         "anomalies=0",
-        "boot_ms=345.9",
-        "hf_ms=1791.2"
+        "boot_ms=557.3",
+        "hf_ms=2425.4"
       ]
     },
     "rpc_simu_referentiel_predictif_post_bvmt_api": {
@@ -10590,7 +10590,23 @@
         "quant_data_server.py:servir_seance_bulk",
         "quant_data_server.py:servir_chandeliers_window"
       ]
+    },
+    "deploy:fix(v3.93-HF): hydration automatique seance c": {
+      "count": 1,
+      "last_seen": "2026-12-25 16:34:51",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "horaires_bvmt_continu_vs_fixing_et_qds_neon_seance_jour": {
+      "count": 1,
+      "last_seen": "2026-12-25 16:46:30",
+      "hits": [
+        "dev_studio/station_memoire_cache.py",
+        "quant_data_server.py"
+      ]
     }
   },
-  "last_deploy_ts": 1798212419.6142027
+  "last_deploy_ts": 1798212945.1373188
 }
