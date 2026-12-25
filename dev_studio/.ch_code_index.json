@@ -6736,7 +6736,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-25 16:25:31",
+  "updated_at": "2026-12-25 16:34:07",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9763,8 +9763,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 29,
-      "last_seen": "2026-12-25 16:25:31",
+      "count": 30,
+      "last_seen": "2026-12-25 16:34:07",
       "hits": [
         "cible(py=True, html=False)"
       ]
@@ -10066,12 +10066,12 @@
       ]
     },
     "audit_integral_sre_v2": {
-      "count": 16,
-      "last_seen": "2026-12-25 16:12:23",
+      "count": 17,
+      "last_seen": "2026-12-25 16:27:13",
       "hits": [
         "anomalies=0",
-        "boot_ms=548.3",
-        "hf_ms=1695.7"
+        "boot_ms=345.9",
+        "hf_ms=1791.2"
       ]
     },
     "rpc_simu_referentiel_predictif_post_bvmt_api": {
@@ -10555,7 +10555,42 @@
       "hits": [
         "storage_engine.py:get_pg_conn"
       ]
+    },
+    "deploy:fix(v3.93-HF): suppression startup option sta": {
+      "count": 1,
+      "last_seen": "2026-12-25 16:26:03",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "search:DATE_HIST_DRIFT": {
+      "count": 1,
+      "last_seen": "2026-12-25 16:30:46",
+      "hits": [
+        "CH-WaveCandle.html:L28502 [script#ch-detector-date-hist-drift] -> window.__CH_GUARD(\"DATE_HIST_DRIFT\", new Error(`Dérive détectée: input=${expectedIso} vs global"
+      ]
+    },
+    "search:_wal_ticks_seance_hf": {
+      "count": 1,
+      "last_seen": "2026-12-25 16:30:47",
+      "hits": [
+        "app.py:L4205 [_wal_live_snapshot_hf] -> _t_res = _wal_ticks_seance_hf(tk_q, _iso_today)",
+        "app.py:L4428 [_wal_ticks_seance_hf] -> def _wal_ticks_seance_hf(valeur: str, seance_iso: str = \"\"):",
+        "app.py:L5878 [global] -> _ts_lr = _wal_ticks_seance_hf(_val_lr, _iso_lr)",
+        "app.py:L5883 [global] -> return json.dumps(_wal_ticks_seance_hf(str(b.get(\"valeur\") or \"\"), str(b.get(\"seance_iso\") or \"",
+        "app.py:L6513 [_compute_rt] -> _ts_lr = _wal_ticks_seance_hf(_val_lr, _iso_lr)"
+      ]
+    },
+    "qds_fallback_neon_ticks_intraday_pro_seance_jour": {
+      "count": 1,
+      "last_seen": "2026-12-25 16:34:06",
+      "hits": [
+        "quant_data_server.py:_agreger_chandeliers_neon",
+        "quant_data_server.py:servir_seance_bulk",
+        "quant_data_server.py:servir_chandeliers_window"
+      ]
     }
   },
-  "last_deploy_ts": 1798203151.7793427
+  "last_deploy_ts": 1798212419.6142027
 }

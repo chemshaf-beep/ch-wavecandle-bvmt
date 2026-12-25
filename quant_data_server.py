@@ -118,6 +118,84 @@ def construire_referentiel_predictif(db_path=None, force=False):
 _CH_CW_SERVER_CACHE = {}
 _CH_SEANCE_BULK_CACHE = {}
 
+def _agreger_chandeliers_neon(s_iso: str, u_ut: str, val_filter: str = "") -> dict:
+    if not s_iso:
+        return {}
+    try:
+        import storage_engine as _se_qds
+        con_pg = _se_qds.get_pg_conn()
+        with con_pg.cursor() as cur:
+            if val_filter:
+                cur.execute(
+                    "SELECT UPPER(valeur), heure, cours, qte, COALESCE(capitaux, cours * qte), COALESCE(sens_lr, 0) "
+                    "FROM ticks_intraday_pro WHERE seance_iso = %s::date AND UPPER(valeur) = %s AND cours > 0 AND qte > 0 ORDER BY seq_idx ASC",
+                    (s_iso, val_filter.upper())
+                )
+            else:
+                cur.execute(
+                    "SELECT UPPER(valeur), heure, cours, qte, COALESCE(capitaux, cours * qte), COALESCE(sens_lr, 0) "
+                    "FROM ticks_intraday_pro WHERE seance_iso = %s::date AND cours > 0 AND qte > 0 ORDER BY seq_idx ASC",
+                    (s_iso,)
+                )
+            t_rows = cur.fetchall() or []
+    except Exception as _e_ng:
+        sys.stderr.write(f"[ERR:quant_data_server.py:neon_agg] {_e_ng}\n")
+        return {}
+    if not t_rows:
+        return {}
+    parts = s_iso.split("-")
+    date_fr = f"{parts[2]}/{parts[1]}/{parts[0]}" if len(parts) == 3 else s_iso
+    m_map = {"5m": 5, "10m": 10, "15m": 15, "30m": 30, "1h": 60}
+    step_m = m_map.get(u_ut, 5)
+    buckets = {}
+    for vk_r, hr_r, px_r, qt_r, cap_r, sens_r in t_rows:
+        vk = str(vk_r or "").strip().upper()
+        hr = str(hr_r or "").strip()
+        px = float(px_r or 0)
+        qt = float(qt_r or 0)
+        cap = float(cap_r or (px * qt))
+        sens = int(sens_r or 0)
+        if not vk or px <= 0 or qt <= 0:
+            continue
+        if u_ut == "1J":
+            bkt = "14:59"
+        elif len(hr) >= 5 and ":" in hr:
+            hh, mm = int(hr[:2]), int(hr[3:5])
+            bkt = f"{hh:02d}:00" if step_m == 60 else f"{hh:02d}:{(mm // step_m) * step_m:02d}"
+        else:
+            bkt = "09:00"
+        key = (vk, bkt)
+        qa = qt if sens > 0 else 0.0
+        qv = qt if sens < 0 else 0.0
+        qn = qt if sens == 0 else 0.0
+        ta = 1 if sens > 0 else 0
+        tv = 1 if sens < 0 else 0
+        tn = 1 if sens == 0 else 0
+        if key not in buckets:
+            buckets[key] = {
+                "seance": date_fr, "date_iso": s_iso, "heure": bkt,
+                "open": px, "high": px, "low": px, "close": px,
+                "volume": qt, "capitaux": cap, "nb_ticks": 1,
+                "qte_ach": qa, "qte_ven": qv, "qte_neu": qn,
+                "ticks_ach": ta, "ticks_ven": tv, "ticks_neu": tn, "verrou": 0
+            }
+        else:
+            b = buckets[key]
+            if px > b["high"]: b["high"] = px
+            if px < b["low"]: b["low"] = px
+            b["close"] = px
+            b["volume"] += qt
+            b["capitaux"] += cap
+            b["nb_ticks"] += 1
+            b["qte_ach"] += qa; b["qte_ven"] += qv; b["qte_neu"] += qn
+            b["ticks_ach"] += ta; b["ticks_ven"] += tv; b["ticks_neu"] += tn
+    out = {}
+    for (vk, _bkt), item in sorted(buckets.items()):
+        v_f = item["volume"]
+        item["cmp"] = round(item["capitaux"] / v_f, 3) if v_f > 0 else item["close"]
+        out.setdefault(vk, []).append(item)
+    return out
+
 def _open_ro_sqlite(db_fp: str):
     con = sqlite3.connect(f"file:{db_fp.replace(chr(92), '/')}?mode=ro", uri=True, timeout=3.0)
     con.execute("PRAGMA busy_timeout = 3000;")
@@ -159,6 +237,8 @@ def servir_seance_bulk(b: dict, db_path: str = None) -> str:
             "nb_ticks": int(r[10] or 0),
             "qte_ach": float(r[11] or 0), "qte_ven": float(r[12] or 0), "qte_neu": float(r[13] or 0)
         })
+    if not by_val and s_iso:
+        by_val = _agreger_chandeliers_neon(s_iso, u_ut)
     out_json = json.dumps({"ok": True, "ut": u_ut, "seance_iso": s_iso, "nb_valeurs": len(by_val), "by_valeur": by_val, "ms": round((time.perf_counter() - t0) * 1000, 1)}, ensure_ascii=False)
     if len(_CH_SEANCE_BULK_CACHE) > 16:
         _CH_SEANCE_BULK_CACHE.pop(next(iter(_CH_SEANCE_BULK_CACHE)))
@@ -215,6 +295,14 @@ def servir_chandeliers_window(b: dict, db_path: str = None) -> str:
                 "qte_ach": float(r[11] or 0), "qte_ven": float(r[12] or 0), "qte_neu": float(r[13] or 0),
                 "ticks_ach": int(r[14] or 0), "ticks_ven": int(r[15] or 0), "ticks_neu": int(r[16] or 0), "verrou": r[10]
             })
+        if val_u:
+            _iso_chk = s_iso or datetime.now().strftime("%Y-%m-%d")
+            if not any(str(bg.get("date_iso") or "")[:10] == _iso_chk for bg in bougies):
+                _ng_map = _agreger_chandeliers_neon(_iso_chk, u_ut, val_u)
+                _ng_list = _ng_map.get(val_u, [])
+                if _ng_list:
+                    bougies.extend(_ng_list)
+                    bougies.sort(key=lambda x: (str(x.get("date_iso") or ""), str(x.get("heure") or "")))
         ref_info = {"cloture_veille": 0.0, "seuil_s_haut": 0.0, "seuil_d_haut": 0.0, "seuil_d_bas": 0.0, "seuil_s_bas": 0.0}
         if val_u:
             _iso_ref = s_iso or (str(bougies[-1]["date_iso"])[:10] if bougies else "")
