@@ -206,6 +206,9 @@ if __name__ == "__main__":
     elif args[0] == "search" and len(args) >= 2: cmd_search(" ".join(args[1:]))
     elif args[0] == "patch" and len(args) >= 2: cmd_patch(args[1])
     elif args[0] == "check": cmd_check()
-    elif args[0] == "audit": _run_step([sys.executable, str(STUDIO_DIR / "banc_essai_integral.py")], "Banc d Essai & Metrologie Integral", timeout=120)
+    elif args[0] == "anomalies": _run_step([sys.executable, str(STUDIO_DIR / "detecteur_anomalies_sre.py")], "Detecteur Specialise Anomalies SRE", timeout=120)
+    elif args[0] == "audit":
+        _run_step([sys.executable, str(STUDIO_DIR / "detecteur_anomalies_sre.py")], "Detecteur Specialise Anomalies SRE", timeout=120)
+        _run_step([sys.executable, str(STUDIO_DIR / "banc_essai_integral.py")], "Banc d Essai & Metrologie Integral", timeout=120)
     elif args[0] == "deploy": cmd_deploy(" ".join(args[1:]) if len(args) >= 2 else "chore(v3.93-HF): update")
     elif args[0] == "status": cmd_status()

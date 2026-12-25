@@ -39,7 +39,8 @@ def construire_referentiel_predictif(db_path=None, force=False):
 
     fond_map = {}
     try:
-        for r in con.execute("SELECT isin, val_group, flottant, div_previsionnel, per, roe, pbk, div_yield, ost_date, ost_type, part_maj_pct, score_predictif FROM fondamentaux_predictifs_bvmt").fetchall():
+        _has_f = con.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='fondamentaux_predictifs_bvmt'").fetchone()
+        for r in (con.execute("SELECT isin, val_group, flottant, div_previsionnel, per, roe, pbk, div_yield, ost_date, ost_type, part_maj_pct, score_predictif FROM fondamentaux_predictifs_bvmt").fetchall() if _has_f else []):
             fond_map[str(r[0] or "").strip()] = {
                 "val_group": int(r[1] or 0), "flottant": float(r[2] or 0.0), "div_prev": float(r[3] or 0.0),
                 "per": float(r[4] or 0.0), "roe": float(r[5] or 0.0), "pbk": float(r[6] or 0.0),

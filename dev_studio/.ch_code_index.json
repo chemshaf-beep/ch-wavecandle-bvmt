@@ -6736,7 +6736,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-25 13:35:13",
+  "updated_at": "2026-12-25 13:44:09",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9763,10 +9763,10 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 24,
-      "last_seen": "2026-12-25 13:35:13",
+      "count": 25,
+      "last_seen": "2026-12-25 13:44:08",
       "hits": [
-        "cible(py=False, html=True)"
+        "cible(py=True, html=True)"
       ]
     },
     "deploy:feat(v3.93-HF): storage_partition_manager Col": {
@@ -10066,12 +10066,12 @@
       ]
     },
     "audit_integral_sre_v2": {
-      "count": 13,
-      "last_seen": "2026-12-25 13:27:16",
+      "count": 14,
+      "last_seen": "2026-12-25 13:37:52",
       "hits": [
         "anomalies=0",
-        "boot_ms=347.4",
-        "hf_ms=14142.1"
+        "boot_ms=510.6",
+        "hf_ms=15637.0"
       ]
     },
     "rpc_simu_referentiel_predictif_post_bvmt_api": {
@@ -10451,7 +10451,31 @@
         "CH-WaveCandle.html:seance_bulk",
         "CH-WaveCandle.html:DOMContentLoaded"
       ]
+    },
+    "deploy:perf(v3.93-HF): optimisation radicale boot (1": {
+      "count": 1,
+      "last_seen": "2026-12-25 13:36:00",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "finition_qds_sqlite_master_et_boot_amen_bank": {
+      "count": 1,
+      "last_seen": "2026-12-25 13:43:35",
+      "hits": [
+        "quant_data_server.py",
+        "CH-WaveCandle.html"
+      ]
+    },
+    "creation_detecteur_anomalies_sre": {
+      "count": 1,
+      "last_seen": "2026-12-25 13:43:38",
+      "hits": [
+        "dev_studio/detecteur_anomalies_sre.py",
+        "dev_studio/station_dev_studio.py"
+      ]
     }
   },
-  "last_deploy_ts": 1798201616.579638
+  "last_deploy_ts": 1798202249.0758014
 }
