@@ -1,3 +1,4 @@
+import config_adresses as ca
 from config_adresses import ch_gerer_erreur
 import sys
 from playwright.sync_api import sync_playwright
@@ -9,7 +10,7 @@ if sys.platform == "win32":
         ch_gerer_erreur("test_playwright_hf_live.py:L7", _ch_err)
 
 def run_hf_live_audit():
-    hf_url = "https://" + "hafdev-ch-wavecandle" + ".hf.space/"
+    hf_url = ca.ADRESSES.get("URL_HF_SPACE_FRONTAL_PRO", "https://hf.space").rstrip("/") + "/"
     page_errors = []
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
@@ -35,8 +36,8 @@ def run_hf_live_audit():
             page.wait_for_timeout(3000)
 
         if not target_frame:
-            browser.close()
             body_txt = (page.inner_text("body") or "")[:200].replace("\n", " ")
+            browser.close()
             print(f"[PW-HF-LIVE] Interface introuvable (HTTP={http_st}) body={body_txt!r} errors={page_errors}")
             sys.exit(1)
 

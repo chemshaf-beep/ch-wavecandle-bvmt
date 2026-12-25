@@ -5846,7 +5846,7 @@
       ]
     },
     "app.py": {
-      "lines": 6953,
+      "lines": 6957,
       "symbols": [
         {
           "name": "_filtered_stdout_write",
@@ -6394,47 +6394,47 @@
         },
         {
           "name": "send",
-          "line": 6477
+          "line": 6481
         },
         {
           "name": "_compute_rt",
-          "line": 6522
+          "line": 6526
         },
         {
           "name": "_wrapped_create_app",
-          "line": 6655
+          "line": 6659
         },
         {
           "name": "_wal_exec_atomique",
-          "line": 6693
+          "line": 6697
         },
         {
           "name": "_importer_csv_vers_sqlite_wal",
-          "line": 6722
+          "line": 6726
         },
         {
           "name": "_flt",
-          "line": 6769
+          "line": 6773
         },
         {
           "name": "_score_synth",
-          "line": 6820
+          "line": 6824
         },
         {
           "name": "_tx_s",
-          "line": 6844
+          "line": 6848
         },
         {
           "name": "_quality",
-          "line": 6877
+          "line": 6881
         },
         {
           "name": "_bkt",
-          "line": 6913
+          "line": 6917
         },
         {
           "name": "_tx_i",
-          "line": 6939
+          "line": 6943
         }
       ]
     },
@@ -6721,7 +6721,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-25 18:10:26",
+  "updated_at": "2026-12-25 18:22:03",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9748,8 +9748,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 36,
-      "last_seen": "2026-12-25 18:10:26",
+      "count": 37,
+      "last_seen": "2026-12-25 18:22:03",
       "hits": [
         "cible(py=True, html=True)"
       ]
@@ -10734,6 +10734,49 @@
         "biome.json",
         "dev_studio/station_dev_studio.py",
         "dev_studio/station_auto_pipeline.py"
+      ]
+    },
+    "deploy:perf(v4.0-PRO): unification totale sur index.": {
+      "count": 1,
+      "last_seen": "2026-12-25 18:11:15",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "test_playwright_hf_live_cible_frontal_static_cdn": {
+      "count": 1,
+      "last_seen": "2026-12-25 18:13:48",
+      "hits": [
+        "dev_studio/test_playwright_hf_live.py"
+      ]
+    },
+    "test_playwright_hf_live_cible_url_hf_space_frontal_pro": {
+      "count": 1,
+      "last_seen": "2026-12-25 18:15:22",
+      "hits": [
+        "dev_studio/test_playwright_hf_live.py"
+      ]
+    },
+    "fix_pw_hf_live_url_frontal_static_et_ordre_browser_close": {
+      "count": 1,
+      "last_seen": "2026-12-25 18:17:32",
+      "hits": [
+        "dev_studio/test_playwright_hf_live.py"
+      ]
+    },
+    "fix_detecteur_anomalies_sre_attente_boot_local_25s": {
+      "count": 1,
+      "last_seen": "2026-12-25 18:19:51",
+      "hits": [
+        "dev_studio/detecteur_anomalies_sre.py"
+      ]
+    },
+    "fix_allowed_paths_index_html_et_redirection_302_frontal_cdn": {
+      "count": 1,
+      "last_seen": "2026-12-25 18:22:02",
+      "hits": [
+        "app.py"
       ]
     }
   },

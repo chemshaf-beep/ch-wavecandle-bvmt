@@ -6462,6 +6462,10 @@ if __name__ == "__main__":
             return getattr(self.inner_app, name)
         async def __call__(self, scope, receive, send):
             if scope.get("type") == "http":
+                if str(scope.get("method") or "").upper() == "GET" and str(scope.get("path") or "") == "/" and os.environ.get("SPACE_ID"):
+                    await send({"type": "http.response.start", "status": 302, "headers": [(b"location", b"https://hafdev-ch-wavecandle-frontal.static.hf.space/"), (b"cache-control", b"no-store")]})
+                    await send({"type": "http.response.body", "body": b""})
+                    return
                 if str(scope.get("method") or "").upper() == "OPTIONS":
                     await send({"type": "http.response.start", "status": 204, "headers": [(b"access-control-allow-origin", b"*"), (b"access-control-allow-methods", b"GET, POST, OPTIONS"), (b"access-control-allow-headers", b"*"), (b"access-control-max-age", b"86400")]})
                     await send({"type": "http.response.body", "body": b""})
@@ -6685,7 +6689,7 @@ if __name__ == "__main__":
             _recalc_boot(_P_b(_db_boot), _iso_boot)
     except Exception as _ch_err:
         ch_gerer_erreur("app.py:boot_dedup_seance", _ch_err)
-    demo.launch(server_name="0.0.0.0", server_port=int(os.environ.get("PORT", "7860")), ssr_mode=False, app_kwargs={"middleware": [Middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])]})
+    demo.launch(allowed_paths=[_BASE_DIR], server_name="0.0.0.0", server_port=int(os.environ.get("PORT", "7860")), ssr_mode=False, app_kwargs={"middleware": [Middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])]})
 
 
 _WAL_IMPORT_LOCK = threading.Lock()
