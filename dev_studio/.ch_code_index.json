@@ -5842,7 +5842,7 @@
       ]
     },
     "app.py": {
-      "lines": 6986,
+      "lines": 6988,
       "symbols": [
         {
           "name": "_filtered_stdout_write",
@@ -6402,39 +6402,39 @@
         },
         {
           "name": "_wrapped_create_app",
-          "line": 6688
+          "line": 6690
         },
         {
           "name": "_wal_exec_atomique",
-          "line": 6726
+          "line": 6728
         },
         {
           "name": "_importer_csv_vers_sqlite_wal",
-          "line": 6755
+          "line": 6757
         },
         {
           "name": "_flt",
-          "line": 6802
+          "line": 6804
         },
         {
           "name": "_score_synth",
-          "line": 6853
+          "line": 6855
         },
         {
           "name": "_tx_s",
-          "line": 6877
+          "line": 6879
         },
         {
           "name": "_quality",
-          "line": 6910
+          "line": 6912
         },
         {
           "name": "_bkt",
-          "line": 6946
+          "line": 6948
         },
         {
           "name": "_tx_i",
-          "line": 6972
+          "line": 6974
         }
       ]
     },
@@ -6721,7 +6721,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-25 19:44:17",
+  "updated_at": "2026-12-25 19:55:49",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9748,8 +9748,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 38,
-      "last_seen": "2026-12-25 19:44:17",
+      "count": 39,
+      "last_seen": "2026-12-25 19:55:49",
       "hits": [
         "cible(py=True, html=True)"
       ]
@@ -10051,12 +10051,12 @@
       ]
     },
     "audit_integral_sre_v2": {
-      "count": 25,
-      "last_seen": "2026-12-25 19:19:49",
+      "count": 26,
+      "last_seen": "2026-12-25 19:46:07",
       "hits": [
         "anomalies=0",
-        "boot_ms=283.0",
-        "hf_ms=1729.9"
+        "boot_ms=284.4",
+        "hf_ms=1901.5"
       ]
     },
     "rpc_simu_referentiel_predictif_post_bvmt_api": {
@@ -10913,7 +10913,44 @@
         "app.py",
         "index.html"
       ]
+    },
+    "deploy:fix(v4.0-PRO): routes ASGI /api/seance_bulk &": {
+      "count": 1,
+      "last_seen": "2026-12-25 19:44:55",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "search:synthese_wal_all": {
+      "count": 1,
+      "last_seen": "2026-12-25 19:53:57",
+      "hits": [
+        "index.html:L239 [script#ch-ticks-seance-offline-shim] -> if (_uRaw.includes('/api/synthese_wal_all')) {",
+        "index.html:L241 [script#ch-ticks-seance-offline-shim] -> const _resS = await appelerGradioApi('bvmt_data', { token: _tAuth, cmd: 'synthese_wal_all' });",
+        "index.html:L308 [script#ch-ticks-seance-offline-shim] -> if (p === \"/api/synthese_wal_all\") {",
+        "index.html:L309 [script#ch-ticks-seance-offline-shim] -> const rS = await window.__CH_RPC_CALL({ cmd: \"synthese_wal_all\", ticker: u.searchParams.get(\"ti",
+        "index.html:L346 [script#ch-ticks-seance-offline-shim] -> if ((isGh || isHf) && (p === \"/api/status_flux\" || p === \"/api/microstructure\" || p === \"/api/d",
+        "index.html:L351 [script#ch-ticks-seance-offline-shim] -> if (p === \"/api/synthese_wal_all\") return _okJson({ ok: true, rows: [], seances: _db.seances_de",
+        "index.html:L1657 [hydraterDepuisBaseSQLiteWAL] -> const r = await fetch(\"/api/synthese_wal_all\", { cache: \"no-store\" });",
+        "index.html:L1697 [hydraterDepuisBaseSQLiteWAL] -> if (_isCloudMon && (url.includes(\"/api/delta\") || url.includes(\"/bvmt_api/\") || url.includes(\"/",
+        "index.html:L3509 [global] -> if (url.includes('synthese_wal_all')) {",
+        "index.html:L26605 [script#ch-native-live-dev-probe] -> const _optPoll = /\\/(status_flux|microstructure|delta|marche_580|synthese_wal_all|ticks_seance|",
+        "app.py:L2520 [do_GET] -> if _u_hf.path in ('/api/microstructure', '/api/delta', '/bvmt_api/marche_580', '/api/synthese_w",
+        "app.py:L2642 [do_GET] -> if _u_hf.path in ('/bvmt_api/delta', '/bvmt_api/marche_580', '/api/delta', '/api/marche_580', '",
+        "app.py:L2660 [do_GET] -> elif _u_hf.path == '/api/synthese_wal_all':",
+        "app.py:L5759 [global] -> if _cmd_pub not in (\"index\", \"chandeliers_window\", \"seance_bulk\", \"ticks_seance\", \"synthese_wal",
+        "app.py:L5869 [global] -> if cmd == \"synthese_wal_all\":"
+      ]
+    },
+    "fast_boot_hydratation_synthese_wal_all_asgi_gzip": {
+      "count": 1,
+      "last_seen": "2026-12-25 19:55:44",
+      "hits": [
+        "app.py",
+        "index.html"
+      ]
     }
   },
-  "last_deploy_ts": 1798219419.9469986
+  "last_deploy_ts": 1798224353.291584
 }

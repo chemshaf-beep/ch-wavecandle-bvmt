@@ -6557,7 +6557,7 @@ if __name__ == "__main__":
                     })
                     await send({"type": "http.response.body", "body": _body_rt})
                     return
-                if p_http in ("/api/seance_bulk", "/api/chandeliers_window", "/api/simu/referentiel_predictif") and m_http == "GET":
+                if p_http in ("/api/seance_bulk", "/api/chandeliers_window", "/api/simu/referentiel_predictif", "/api/synthese_wal_all") and m_http == "GET":
                     import asyncio as _aio_q, urllib.parse as _up_q
                     _qs_q = dict(_up_q.parse_qsl((scope.get("query_string") or b"").decode("utf-8", errors="ignore")))
                     def _compute_qds_asgi():
@@ -6572,6 +6572,8 @@ if __name__ == "__main__":
                                 "filtre_blocs": _qs_q.get("filtre_blocs", "TOUS"),
                                 "limit": int(_qs_q.get("limit", "1500") or 1500)
                             }).encode("utf-8")
+                        if p_http == "/api/synthese_wal_all":
+                            return json.dumps(_wal_synthese_all_hf(str(_qs_q.get("ticker") or "")), ensure_ascii=False).encode("utf-8")
                         return _qds.servir_referentiel_predictif_rpc({}).encode("utf-8")
                     _body_q = await _aio_q.to_thread(_compute_qds_asgi)
                     await send({
