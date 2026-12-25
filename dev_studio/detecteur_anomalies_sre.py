@@ -8,17 +8,9 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 import config_adresses as _ca
 from config_adresses import ch_gerer_erreur
-HF_FRONTAL_URL = ""
-for _k_ca in dir(_ca):
-    _v_ca = getattr(_ca, _k_ca, None)
-    if isinstance(_v_ca, str) and "hf.space" in _v_ca and "collector" not in _v_ca:
-        HF_FRONTAL_URL = _v_ca
-        break
-    elif isinstance(_v_ca, dict):
-        for _vv in _v_ca.values():
-            if isinstance(_vv, str) and "hf.space" in _vv and "collector" not in _vv:
-                HF_FRONTAL_URL = _vv
-                break
+_slug_data = _ca.ADRESSES.get("HF_SPACE_FRONTAL", "HafDev/ch-wavecandle").replace("/", "-").lower()
+HF_FRONTAL_URL = f"https://{_slug_data}.hf.space"
+HF_UI_STATIC_URL = _ca.ADRESSES.get("URL_HF_SPACE_FRONTAL_PRO", "https://hf.space").rstrip("/") + "/"
 
 def _find_free_port() -> int:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
@@ -53,6 +45,7 @@ def executer_detection_anomalies(include_hf: bool = True) -> dict:
 
     port = _find_free_port()
     env = os.environ.copy()
+    env["CH_SKIP_BOOT_SYNC"] = "1"
     env["PORT"] = str(port)
     env["CH_NO_BROWSER"] = "1"
     srv = subprocess.Popen([sys.executable, str(ROOT / "app_windows.py")], cwd=str(ROOT), env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
