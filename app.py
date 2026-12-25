@@ -6557,6 +6557,35 @@ if __name__ == "__main__":
                     })
                     await send({"type": "http.response.body", "body": _body_rt})
                     return
+                if p_http in ("/api/seance_bulk", "/api/chandeliers_window", "/api/simu/referentiel_predictif") and m_http == "GET":
+                    import asyncio as _aio_q, urllib.parse as _up_q
+                    _qs_q = dict(_up_q.parse_qsl((scope.get("query_string") or b"").decode("utf-8", errors="ignore")))
+                    def _compute_qds_asgi():
+                        import quant_data_server as _qds
+                        if p_http == "/api/seance_bulk":
+                            return _qds.servir_seance_bulk({"ut": _qs_q.get("ut", "5m"), "seance_iso": _qs_q.get("seance_iso", "")}).encode("utf-8")
+                        if p_http == "/api/chandeliers_window":
+                            return _qds.servir_chandeliers_window({
+                                "valeur": _qs_q.get("valeur", ""),
+                                "ut": _qs_q.get("ut", "1J"),
+                                "seance_iso": _qs_q.get("seance_iso", ""),
+                                "filtre_blocs": _qs_q.get("filtre_blocs", "TOUS"),
+                                "limit": int(_qs_q.get("limit", "1500") or 1500)
+                            }).encode("utf-8")
+                        return _qds.servir_referentiel_predictif_rpc({}).encode("utf-8")
+                    _body_q = await _aio_q.to_thread(_compute_qds_asgi)
+                    await send({
+                        "type": "http.response.start",
+                        "status": 200,
+                        "headers": [
+                            (b"content-type", b"application/json; charset=utf-8"),
+                            (b"cache-control", b"no-store"),
+                            (b"access-control-allow-origin", b"*"),
+                            (b"content-length", str(len(_body_q)).encode("ascii")),
+                        ],
+                    })
+                    await send({"type": "http.response.body", "body": _body_q})
+                    return
                 if p_http == "/gradio_api/call/bvmt_data" and m_http == "POST":
                     body_chunks = []
                     while True:

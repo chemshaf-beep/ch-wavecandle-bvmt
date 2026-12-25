@@ -55,6 +55,19 @@ def executer_detection_anomalies(include_hf: bool = True) -> dict:
             super().__init__(*a, directory=str(ROOT), **kw)
         def log_message(self, *a):
             return
+        def _send_ok_json(self):
+            body = b'{"ok":true,"status":200,"items":[]}'
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+        def do_GET(self):
+            if self.path.startswith(("/api/", "/bvmt_", "/gradio_api/")):
+                return self._send_ok_json()
+            return super().do_GET()
+        def do_POST(self):
+            return self._send_ok_json()
     _httpd = ThreadingHTTPServer(("127.0.0.1", port), _QuietHandler)
     threading.Thread(target=_httpd.serve_forever, daemon=True).start()
     try:
