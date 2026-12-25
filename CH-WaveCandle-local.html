@@ -7297,8 +7297,9 @@ window.addEventListener('load', () => {
     <button type="button" id="btnChatItalic" class="ch-tool-btn" title="Italique"><i>I</i></button>
     <button type="button" id="btnChatCiteTicker" class="ch-tool-btn" style="color:#FFD700; border-color:rgba(255,215,0,0.45);">📌 Citer valeur</button>
     <button type="button" id="btnChatSnapChart" class="ch-tool-btn" style="color:#34D399; border-color:rgba(16,185,129,0.5);" title="Capturer et joindre le graphique actuel">📸 Graphique</button>
-    <button type="button" id="btnChatPickImg" class="ch-tool-btn" style="color:#38BDF8; border-color:rgba(56,189,248,0.5);" title="Joindre une image depuis votre appareil">📎 Fichier / Image</button>
-    <input type="file" id="inpChatFile" accept="image/*,.pdf,.csv,.xlsx" style="display:none;">
+    <button type="button" id="btnChatPickImg" class="ch-tool-btn" style="color:#38BDF8; border-color:rgba(56,189,248,0.5);" title="Joindre une image, un document ou une courte capsule vidéo (<= 3 Mo)">📎 Fichier / Vidéo</button>
+    <button type="button" id="btnChatVoiceRec" class="ch-tool-btn" style="color:#F472B6; border-color:rgba(244,114,182,0.55);" title="Enregistrer une note vocale compressée Opus (max 60s)">🎙️ Note vocale</button>
+    <input type="file" id="inpChatFile" accept="image/*,audio/*,video/mp4,video/webm,.pdf,.csv,.xlsx" style="display:none;">
     <select id="selChatSentiment" style="padding:2px 5px; font-size:11px; min-height:24px;">
       <option value="NEUTRE">🟡 Neutre</option>
       <option value="HAUSSIER">🟢 Haussier</option>
@@ -8433,8 +8434,9 @@ document.addEventListener("change", (e) => {
       const f = e.target.files && e.target.files.item(0);
       if (!f) return;
       const isImgFile = f.type && f.type.startsWith("image/");
-      if ((isImgFile && f.size > 15000000) || (!isImgFile && f.size > 2000000)) {
-        alert(isImgFile ? "Image trop volumineuse (maximum 15 Mo)." : "Document trop volumineux (maximum 2 Mo).");
+      const isAvFile = f.type && (f.type.startsWith("audio/") || f.type.startsWith("video/"));
+      if ((isImgFile && f.size > 15000000) || (isAvFile && f.size > 3145728) || (!isImgFile && !isAvFile && f.size > 2000000)) {
+        alert(isImgFile ? "Image trop volumineuse (max 15 Mo)." : (isAvFile ? "Audio/Vidéo trop volumineux (max 3 Mo)." : "Document trop volumineux (max 2 Mo)."));
         e.target.value = "";
         return;
       }
@@ -29203,6 +29205,109 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
   } else {
     setTimeout(hydraterJalonHotSilencieux, 3500);
   }
+})();
+</script>
+<script id="ch-salon-audio-video-module-v1">
+(function() {
+  if (window.__CH_SALON_AV_INIT) return;
+  window.__CH_SALON_AV_INIT = true;
+
+  let mediaRec = null;
+  let audioChunks = [];
+  let recTimer = null;
+  let recSeconds = 0;
+
+  function stopVoiceRecording() {
+    if (recTimer) { clearInterval(recTimer); recTimer = null; }
+    if (mediaRec && mediaRec.state !== "inactive") {
+      try { mediaRec.stop(); } catch (_) {
+        if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("VOICE_STOP", _);
+      }
+    }
+  }
+
+  document.addEventListener("click", async function(ev) {
+    const btn = ev.target && ev.target.closest ? ev.target.closest("#btnChatVoiceRec") : null;
+    if (!btn) return;
+    ev.preventDefault();
+    if (mediaRec && mediaRec.state === "recording") {
+      stopVoiceRecording();
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+      alert("L'enregistrement vocal n'est pas supporté par ce navigateur.");
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      audioChunks = [];
+      recSeconds = 0;
+      const mimeOpt = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? { mimeType: "audio/webm;codecs=opus", audioBitsPerSecond: 24000 } : { audioBitsPerSecond: 24000 };
+      mediaRec = new MediaRecorder(stream, mimeOpt);
+      mediaRec.ondataavailable = function(e) { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
+      mediaRec.onstop = function() {
+        stream.getTracks().forEach(t => t.stop());
+        btn.textContent = "🎙️ Note vocale";
+        btn.style.background = "";
+        const blob = new Blob(audioChunks, { type: "audio/webm" });
+        if (blob.size > 520000) {
+          alert("Note vocale trop longue (> 500 Ko).");
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function(rEv) {
+          const fname = "note_vocale_" + recSeconds + "s.audio.webm";
+          window.__CH_PENDING_MEDIA_URL = rEv.target.result;
+          window.__CH_PENDING_MEDIA_NAME = fname;
+          const prev = document.getElementById("chChatReplyPreview");
+          const rtxt = document.getElementById("chChatReplyText");
+          if (prev && rtxt) {
+            rtxt.textContent = "🎙️ Note vocale prête (" + recSeconds + "s • " + Math.round(blob.size / 1024) + " Ko)";
+            prev.style.display = "flex";
+          }
+          const inp = document.getElementById("chChatInput");
+          if (inp && !inp.value.trim()) inp.value = "🎙️ Commentaire audio de séance (" + recSeconds + "s)";
+          inp?.focus();
+        };
+        reader.readAsDataURL(blob);
+      };
+      mediaRec.start();
+      btn.style.background = "rgba(225,29,72,0.28)";
+      btn.textContent = "⏹️ Stop (00s/60s)";
+      recTimer = setInterval(function() {
+        recSeconds++;
+        btn.textContent = "⏹️ Stop (" + String(recSeconds).padStart(2, "0") + "s/60s)";
+        if (recSeconds >= 60) stopVoiceRecording();
+      }, 1000);
+    } catch (_err) {
+      if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("VOICE_REC", _err);
+      alert("Accès au microphone refusé ou indisponible.");
+    }
+  });
+
+  // Hydratation automatique des lecteurs <audio> et <video> dans le fil du salon
+  setInterval(async function() {
+    const feed = document.getElementById("chChatFeed");
+    const core = window.__CH_CHAT_CORE;
+    if (!feed || !core || typeof window.__CH_GET_CHAT_MEDIA_PERSIST !== "function") return;
+    const links = feed.querySelectorAll("[data-media-id]");
+    for (const el of links) {
+      const mid = String(el.getAttribute("data-media-id") || "");
+      if (!mid || el.dataset.avHydrated === "1") continue;
+      if (/\.(audio\.webm|video\.webm|webm|ogg|mp3|mp4)$/i.test(mid)) {
+        el.dataset.avHydrated = "1";
+        const res = await window.__CH_GET_CHAT_MEDIA_PERSIST(core, mid, false);
+        if (res && res.data_url) {
+          const isVid = /\.(video\.webm|mp4)$/i.test(mid);
+          const player = document.createElement(isVid ? "video" : "audio");
+          player.controls = true;
+          player.src = res.data_url;
+          player.style.cssText = isVid ? "width:100%;max-height:240px;border-radius:8px;margin-top:6px;background:#000;" : "width:100%;height:34px;margin-top:6px;";
+          el.appendChild(player);
+        }
+      }
+    }
+  }, 1500);
 })();
 </script>
 </body>
