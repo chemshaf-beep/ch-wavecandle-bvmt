@@ -5455,10 +5455,9 @@ FROM carnet_ordres_audit;
                     if _lr_list_in:
                         try:
                             _con_lr2 = _ch_sq3.connect(_db_ing, timeout=15)
-                            try:
+                            _cols_tr = {r_c[1] for r_c in _con_lr2.execute("PRAGMA table_info(ticks_reels)").fetchall()}
+                            if "nature" not in _cols_tr:
                                 _con_lr2.execute("ALTER TABLE ticks_reels ADD COLUMN nature TEXT DEFAULT 'Normal'")
-                            except Exception as _e_ast:
-                                ch_gerer_erreur("app.py:L5457", _e_ast)
                             for _lri in _lr_list_in:
                                 if isinstance(_lri, dict):
                                     _con_lr2.execute(
@@ -6346,7 +6345,9 @@ if __name__ == "__main__":
                 _db_dst_b = _get_wal_master_path()
                 os.makedirs(os.path.dirname(_db_dst_b) or "Historique", exist_ok=True)
                 _dl_f_b = _dl_b(repo_id="HafDev/ch-wavecandle-data", filename="Historique/bvmt_live.db", repo_type="dataset", token=_hf_tk_b, force_download=True)
-                _sh_b.copy2(_dl_f_b, _db_dst_b)
+                _tmp_b = _db_dst_b + ".boot.tmp"
+                _sh_b.copy2(_dl_f_b, _tmp_b)
+                os.replace(_tmp_b, _db_dst_b)
                 print(f"[DATASET-BOOT-SYNC] Base maître hydratée depuis HafDev/ch-wavecandle-data -> {_db_dst_b} ({round(os.path.getsize(_db_dst_b)/(1024*1024), 2)} Mo)", flush=True)
                 try:
                     import sqlite3 as _sq_ds

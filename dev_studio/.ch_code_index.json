@@ -5834,7 +5834,7 @@
       ]
     },
     "app.py": {
-      "lines": 6804,
+      "lines": 6805,
       "symbols": [
         {
           "name": "_filtered_stdout_write",
@@ -6302,115 +6302,115 @@
         },
         {
           "name": "_bkt_rt",
-          "line": 5503
+          "line": 5502
         },
         {
           "name": "_hf_reconstruire_memoire_depuis_csv",
-          "line": 5923
+          "line": 5922
         },
         {
           "name": "_hf_verifier_avant_push_github",
-          "line": 5951
+          "line": 5950
         },
         {
           "name": "_hf_executer_reprise_froid_github",
-          "line": 5967
+          "line": 5966
         },
         {
           "name": "_hf_collecteur_leger_cycle",
-          "line": 5986
+          "line": 5985
         },
         {
           "name": "_hf_fastapi_internal_rpc",
-          "line": 6059
+          "line": 6058
         },
         {
           "name": "_hf_fastapi_api_delta",
-          "line": 6067
+          "line": 6066
         },
         {
           "name": "_hf_fastapi_api_microstructure",
-          "line": 6077
+          "line": 6076
         },
         {
           "name": "_hf_fastapi_ingest_delta",
-          "line": 6083
+          "line": 6082
         },
         {
           "name": "_rattraper_agressivite_3d_1j",
-          "line": 6108
+          "line": 6107
         },
         {
           "name": "_get_wal_master_path",
-          "line": 6127
+          "line": 6126
         },
         {
           "name": "_enregistrer_lifecycle_serveur",
-          "line": 6131
+          "line": 6130
         },
         {
           "name": "_consolider_bougies_et_camembert_seance",
-          "line": 6174
+          "line": 6173
         },
         {
           "name": "_bucket_ut",
-          "line": 6202
+          "line": 6201
         },
         {
           "name": "_sauvegarder_wal_vers_dataset_atomique",
-          "line": 6260
+          "line": 6259
         },
         {
           "name": "_worker_sauvegarde_periodique_wal",
-          "line": 6338
+          "line": 6337
         },
         {
           "name": "__init__",
-          "line": 6399
+          "line": 6400
         },
         {
           "name": "__getattr__",
-          "line": 6401
+          "line": 6402
         },
         {
           "name": "__call__",
-          "line": 6403
+          "line": 6404
         },
         {
           "name": "_wrapped_create_app",
-          "line": 6506
+          "line": 6507
         },
         {
           "name": "_wal_exec_atomique",
-          "line": 6544
+          "line": 6545
         },
         {
           "name": "_importer_csv_vers_sqlite_wal",
-          "line": 6573
+          "line": 6574
         },
         {
           "name": "_flt",
-          "line": 6620
+          "line": 6621
         },
         {
           "name": "_score_synth",
-          "line": 6671
+          "line": 6672
         },
         {
           "name": "_tx_s",
-          "line": 6695
+          "line": 6696
         },
         {
           "name": "_quality",
-          "line": 6728
+          "line": 6729
         },
         {
           "name": "_bkt",
-          "line": 6764
+          "line": 6765
         },
         {
           "name": "_tx_i",
-          "line": 6790
+          "line": 6791
         }
       ]
     },
@@ -6720,7 +6720,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-25 11:06:31",
+  "updated_at": "2026-12-25 11:12:00",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9747,10 +9747,10 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 8,
-      "last_seen": "2026-12-25 11:06:31",
+      "count": 9,
+      "last_seen": "2026-12-25 11:12:00",
       "hits": [
-        "cible(py=False, html=True)"
+        "cible(py=True, html=False)"
       ]
     },
     "deploy:feat(v3.93-HF): storage_partition_manager Col": {
@@ -9967,7 +9967,23 @@
       "hits": [
         "CH-WaveCandle.html:ch-opfs-hybrid-partitions-v1"
       ]
+    },
+    "deploy:feat(v3.93-HF): Chantier A Hydratation stream": {
+      "count": 1,
+      "last_seen": "2026-12-25 11:07:32",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "fix_boot_atomic_os_replace_et_pragma_nature": {
+      "count": 1,
+      "last_seen": "2026-12-25 11:11:59",
+      "hits": [
+        "app.py:DATASET-BOOT-SYNC",
+        "app.py:ticks_reels_nature"
+      ]
     }
   },
-  "last_deploy_ts": 1798192340.9100597
+  "last_deploy_ts": 1798193329.823853
 }
