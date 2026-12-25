@@ -12952,6 +12952,7 @@ function syncTickerLogos(){ const sel = document.getElementById("selTicker"); if
       sel.value = dbVals.includes("AMEN BANK") ? "AMEN BANK" : dbVals[0];
     }
   } if(sel.options.length === 0 && Array.isArray(window.BVMT_ALL_TICKERS) && window.BVMT_ALL_TICKERS.length > 0){ sel.innerHTML = window.BVMT_ALL_TICKERS.map(t => `<option value="${t}">${t}</option>`).join(""); sel.value = window.BVMT_ALL_TICKERS.includes((window.__AUTO_FIRST_TICKER || "AMEN BANK")) ? (window.__AUTO_FIRST_TICKER || "AMEN BANK") : window.BVMT_ALL_TICKERS[0]; } const tk = (sel.value || (window.__AUTO_FIRST_TICKER || "AMEN BANK")).trim().toUpperCase(); sel.style.setProperty("display", "none", "important"); let uBtn = document.getElementById("chUnifiedTickerBtn"); if(!uBtn){ uBtn = document.createElement("button"); uBtn.type = "button"; uBtn.id = "chUnifiedTickerBtn"; uBtn.style.cssText = "display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 10px 0 6px;border-radius:6px;border:1px solid rgba(148,163,184,0.38);font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap;"; uBtn.innerHTML = '<img id="chTopTickerLogo" class="ch-tk-logo-img" style="margin:0;" /><span id="chUnifiedTickerLbl"></span><span style="opacity:0.65;font-size:10px;margin-left:4px;">&#9662;</span>'; sel.parentElement.insertBefore(uBtn, sel); } const isDark = !document.body.classList.contains("theme-clair"); uBtn.style.background = isDark ? "rgba(15,23,42,0.88)" : "#FFFFFF"; uBtn.style.color = isDark ? "#F8FAFC" : "#0F172A"; const lblSpan = document.getElementById("chUnifiedTickerLbl"); if(lblSpan && lblSpan.textContent !== tk) lblSpan.textContent = tk; const topLogo = document.getElementById("chTopTickerLogo"); if(topLogo && (topLogo.dataset.tk !== tk || !topLogo.complete || topLogo.naturalWidth === 0)){ topLogo.dataset.tk = tk; setImgWithFallback(topLogo, tk); } const banner = document.getElementById("chChartTickerBanner"); if(banner){ if(!banner.dataset.logoObs){ banner.dataset.logoObs = "1"; new MutationObserver(() => syncTickerLogos()).observe(banner, { childList: true }); } let bLogo = banner.querySelector(".ch-tk-logo-img"); if(!bLogo){ bLogo = document.createElement("img"); bLogo.className = "ch-tk-logo-img"; banner.insertBefore(bLogo, banner.firstChild); } if(bLogo.dataset.tk !== tk){ bLogo.dataset.tk = tk; setImgWithFallback(bLogo, tk); } } }
+  window.syncTickerLogos = syncTickerLogos;
   function initVisualLogoDropdown(){ const sel = document.getElementById("selTicker"), topLogo = document.getElementById("chUnifiedTickerBtn") || document.getElementById("chTopTickerLogo"); if(!sel || !topLogo || document.getElementById("chLogoPickerDrop")) return; const drop = document.createElement("div"); drop.id = "chLogoPickerDrop"; drop.innerHTML = '<input id="chLogoPickerSearch" type="text" placeholder="Rechercher parmi les 77 valeurs BVMT..." /><div id="chLogoPickerList"></div>'; document.body.appendChild(drop); const inp = drop.querySelector("#chLogoPickerSearch"), listBox = drop.querySelector("#chLogoPickerList");
   window.__CH_REBUILD_LOGO_PICKER = () => { try { renderItems(inp ? inp.value : ""); } catch (_) { window.__CH_GUARD("HTML:L12591", _); } };
   function renderItems(filter){
@@ -25354,7 +25355,9 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
           window.__CH_PB_VISIBLE_PIE = null;
           window.__CH_PB_RESET_Y = true;
           window.__CH_PB_VAGUES_ZOOM = null;
-          if (typeof syncTickerLogos === "function") syncTickerLogos();
+          const _lblU = document.getElementById("chUnifiedTickerLbl");
+          if (_lblU) _lblU.textContent = optM.value;
+          if (typeof window.syncTickerLogos === "function") window.syncTickerLogos();
           if (typeof majTopLogoDepuisSel === "function") majTopLogoDepuisSel();
         }
         force = true;
@@ -29203,11 +29206,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
     }
   };
 
-  if (typeof requestIdleCallback === "function") {
-    requestIdleCallback(() => { hydraterJalonHotSilencieux(); }, { timeout: 4500 });
-  } else {
-    setTimeout(hydraterJalonHotSilencieux, 3500);
-  }
+  setTimeout(hydraterJalonHotSilencieux, 12000);
 })();
 </script>
 <script id="ch-salon-audio-video-module-v1">
