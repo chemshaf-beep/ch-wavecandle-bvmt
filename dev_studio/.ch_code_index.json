@@ -3321,7 +3321,7 @@
   },
   "files": {
     "CH-WaveCandle.html": {
-      "lines": 29314,
+      "lines": 29319,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5513,336 +5513,336 @@
         },
         {
           "name": "ch-multiseances-sqlite-fast",
-          "line": 25537
+          "line": 25542
         },
         {
           "name": "mapGranToUt",
-          "line": 25545
+          "line": 25550
         },
         {
           "name": "chargerMultiSeancesRapideWal",
-          "line": 25560
+          "line": 25565
         },
         {
           "name": "ch-outils-drag-and-guard-clean",
-          "line": 25907
+          "line": 25912
         },
         {
           "name": "stabilizeBootTraceBox",
-          "line": 25927
+          "line": 25932
         },
         {
           "name": "ch-orderflow-ribbon-js",
-          "line": 26041
+          "line": 26046
         },
         {
           "name": "setRibbonOpen",
-          "line": 26052
+          "line": 26057
         },
         {
           "name": "fmtN",
-          "line": 26066
-        },
-        {
-          "name": "escHtml",
           "line": 26071
         },
         {
+          "name": "escHtml",
+          "line": 26076
+        },
+        {
           "name": "renderFluxStatus",
-          "line": 26075
+          "line": 26080
         },
         {
           "name": "renderMicrostructure",
-          "line": 26102
+          "line": 26107
         },
         {
           "name": "pollOrderFlow",
-          "line": 26198
+          "line": 26203
         },
         {
           "name": "ch-dev-reconcile-tool",
-          "line": 26219
-        },
-        {
-          "name": "fileToB64Obj",
           "line": 26224
         },
         {
+          "name": "fileToB64Obj",
+          "line": 26229
+        },
+        {
           "name": "injectRowIntoControllerModal",
-          "line": 26354
+          "line": 26359
         },
         {
           "name": "ch-radar-box-clair-transparent",
-          "line": 26386
+          "line": 26391
         },
         {
           "name": "ch-scrub-btn-texture-restore",
-          "line": 26430
+          "line": 26435
         },
         {
           "name": "ch-sse-realtime-client",
-          "line": 26539
+          "line": 26544
         },
         {
           "name": "connectSse",
-          "line": 26549
+          "line": 26554
         },
         {
           "name": "ch-indexeddb-persistent-calc-cache",
-          "line": 26627
+          "line": 26632
         },
         {
           "name": "openCalcDb",
-          "line": 26635
+          "line": 26640
         },
         {
           "name": "ch-conditional-offline-loader",
-          "line": 26676
+          "line": 26681
         },
         {
           "name": "ch-direct-offline-db-loader",
-          "line": 26687
+          "line": 26692
         },
         {
           "name": "ch-native-live-dev-probe",
-          "line": 26689
+          "line": 26694
         },
         {
           "name": "ch-spy-local-controller",
-          "line": 26792
+          "line": 26797
         },
         {
           "name": "rendreSpyDeplacable",
-          "line": 26794
+          "line": 26799
         },
         {
           "name": "ch-rbac-admin-ui",
-          "line": 26916
+          "line": 26921
         },
         {
           "name": "_getToken",
-          "line": 26922
+          "line": 26927
         },
         {
           "name": "_rpcCall",
-          "line": 26932
+          "line": 26937
         },
         {
           "name": "_appliquerVisibiliteRBAC",
-          "line": 26978
+          "line": 26983
         },
         {
           "name": "_rafraichirRoleServeur",
-          "line": 27012
+          "line": 27017
         },
         {
           "name": "ch-rbac-admin-modal",
-          "line": 27039
-        },
-        {
-          "name": "_filtrerEtAfficherUsers",
           "line": 27044
         },
         {
+          "name": "_filtrerEtAfficherUsers",
+          "line": 27049
+        },
+        {
           "name": "_chargerListeUsersAdmin",
-          "line": 27120
+          "line": 27125
         },
         {
           "name": "ch-hf-rbac-and-logos",
-          "line": 27242
+          "line": 27247
         },
         {
           "name": "_verifierRoleDepuisSession",
-          "line": 27352
+          "line": 27357
         },
         {
           "name": "_syncVisRBAC",
-          "line": 27368
+          "line": 27373
         },
         {
           "name": "ch-move-live-to-autres-v332",
-          "line": 27569
+          "line": 27574
         },
         {
           "name": "monterEmpreinteAdminEtLiveSousTitre",
-          "line": 27571
+          "line": 27576
         },
         {
           "name": "ch-pb-market-banner-css",
-          "line": 27626
+          "line": 27631
         },
         {
           "name": "ch-pb-market-status-js",
-          "line": 27656
+          "line": 27661
         },
         {
           "name": "majCarteEtatMarchePreBaked",
-          "line": 27658
+          "line": 27663
         },
         {
           "name": "ch-compteurs-zoom-stretch-v334",
-          "line": 27697
+          "line": 27702
         },
         {
           "name": "appliquerEchellesCompteursCockpit",
-          "line": 27730
+          "line": 27735
         },
         {
           "name": "obtenirElementSelectionne",
-          "line": 27747
+          "line": 27752
         },
         {
           "name": "obtenirEchelleSelection",
-          "line": 27762
+          "line": 27767
         },
         {
           "name": "definirEchelleSelection",
-          "line": 27770
+          "line": 27775
         },
         {
           "name": "nettoyerCadresSelection",
-          "line": 27794
+          "line": 27799
         },
         {
           "name": "positionnerPoigneeEtirement",
-          "line": 27808
+          "line": 27813
         },
         {
           "name": "afficherSelectionObjet",
-          "line": 27850
+          "line": 27855
         },
         {
           "name": "ch-autres-subgroups-organizer-v334",
-          "line": 27974
+          "line": 27979
         },
         {
           "name": "setDrawerOpen",
-          "line": 27978
+          "line": 27983
         },
         {
           "name": "majCompteurTiroir",
-          "line": 27985
+          "line": 27990
         },
         {
           "name": "classerDansTiroirStatique",
-          "line": 27994
+          "line": 27999
         },
         {
           "name": "ch-station-tiroirs-natifs-exact",
-          "line": 28296
-        },
-        {
-          "name": "mkBtn",
           "line": 28301
         },
         {
+          "name": "mkBtn",
+          "line": 28306
+        },
+        {
           "name": "corrigerPastilleEtFenetreBoom",
-          "line": 28317
+          "line": 28322
         },
         {
           "name": "synchroniserTiroirsNatifs",
-          "line": 28333
+          "line": 28338
         },
         {
           "name": "ch-detector-date-hist-drift",
-          "line": 28462
+          "line": 28467
         },
         {
           "name": "ch-rbac-stable-css",
-          "line": 28508
+          "line": 28513
         },
         {
           "name": "ch-light-theme-contrast-v353",
-          "line": 28511
-        },
-        {
-          "name": "ch-simu-worker-predictif-unifie",
           "line": 28516
         },
         {
-          "name": "estRamadanOuEte",
-          "line": 28519
-        },
-        {
-          "name": "ensureWorker",
+          "name": "ch-simu-worker-predictif-unifie",
           "line": 28521
         },
         {
+          "name": "estRamadanOuEte",
+          "line": 28524
+        },
+        {
+          "name": "ensureWorker",
+          "line": 28526
+        },
+        {
           "name": "ch-multiseances-prediction-engine",
-          "line": 28620
+          "line": 28625
         },
         {
           "name": "lireCacheLocal",
-          "line": 28626
+          "line": 28631
         },
         {
           "name": "ecrireCacheLocal",
-          "line": 28638
+          "line": 28643
         },
         {
           "name": "chargerReferentielFondamental",
-          "line": 28668
+          "line": 28673
         },
         {
           "name": "prochainesDatesOuvreesBvmt",
-          "line": 28689
+          "line": 28694
         },
         {
           "name": "monterBoitePredictionMulti",
-          "line": 28819
+          "line": 28824
         },
         {
           "name": "ch-seances-terminees-aes-vault",
-          "line": 28878
+          "line": 28883
         },
         {
           "name": "openVaultDb",
-          "line": 28887
+          "line": 28892
         },
         {
           "name": "getNonExtractableKey",
-          "line": 28906
+          "line": 28911
         },
         {
           "name": "ch-dev-chrono-profiler",
-          "line": 29007
+          "line": 29012
         },
         {
           "name": "ensurePanel",
-          "line": 29031
+          "line": 29036
         },
         {
           "name": "renderPanel",
-          "line": 29057
+          "line": 29062
         },
         {
           "name": "ch-opfs-hybrid-partitions-v1",
-          "line": 29105
+          "line": 29110
         },
         {
           "name": "sha256Hex",
-          "line": 29109
+          "line": 29114
         },
         {
           "name": "hydraterTrancheStreaming",
-          "line": 29115
+          "line": 29120
         },
         {
           "name": "hydraterJalonHotSilencieux",
-          "line": 29162
+          "line": 29167
         },
         {
           "name": "ch-salon-audio-video-module-v1",
-          "line": 29208
+          "line": 29213
         },
         {
           "name": "stopVoiceRecording",
-          "line": 29218
+          "line": 29223
         }
       ]
     },
     "app.py": {
-      "lines": 6917,
+      "lines": 6926,
       "symbols": [
         {
           "name": "_filtered_stdout_write",
@@ -6389,44 +6389,44 @@
           "line": 6497
         },
         {
-          "name": "_wrapped_create_app",
-          "line": 6600
+          "name": "_compute_rt",
+          "line": 6504
         },
         {
-          "name": "_api_live_radar_tick_fast",
-          "line": 6636
+          "name": "_wrapped_create_app",
+          "line": 6628
         },
         {
           "name": "_wal_exec_atomique",
-          "line": 6657
+          "line": 6666
         },
         {
           "name": "_importer_csv_vers_sqlite_wal",
-          "line": 6686
+          "line": 6695
         },
         {
           "name": "_flt",
-          "line": 6733
+          "line": 6742
         },
         {
           "name": "_score_synth",
-          "line": 6784
+          "line": 6793
         },
         {
           "name": "_tx_s",
-          "line": 6808
+          "line": 6817
         },
         {
           "name": "_quality",
-          "line": 6841
+          "line": 6850
         },
         {
           "name": "_bkt",
-          "line": 6877
+          "line": 6886
         },
         {
           "name": "_tx_i",
-          "line": 6903
+          "line": 6912
         }
       ]
     },
@@ -6736,7 +6736,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-25 13:06:22",
+  "updated_at": "2026-12-25 13:15:36",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9763,10 +9763,10 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 21,
-      "last_seen": "2026-12-25 13:06:22",
+      "count": 22,
+      "last_seen": "2026-12-25 13:15:36",
       "hits": [
-        "verification_complete"
+        "cible(py=True, html=True)"
       ]
     },
     "deploy:feat(v3.93-HF): storage_partition_manager Col": {
@@ -10066,12 +10066,12 @@
       ]
     },
     "audit_integral_sre_v2": {
-      "count": 10,
-      "last_seen": "2026-12-25 13:02:31",
+      "count": 11,
+      "last_seen": "2026-12-25 13:09:04",
       "hits": [
         "anomalies=0",
-        "boot_ms=525.2",
-        "hf_ms=13626.9"
+        "boot_ms=356.4",
+        "hf_ms=18162.0"
       ]
     },
     "rpc_simu_referentiel_predictif_post_bvmt_api": {
@@ -10218,8 +10218,8 @@
       ]
     },
     "deploy:fix(v3.93-HF): Radar LIVE temps reel sur tick": {
-      "count": 1,
-      "last_seen": "2026-12-25 12:33:01",
+      "count": 2,
+      "last_seen": "2026-12-25 13:06:56",
       "hits": [
         "HafDev/ch-wavecandle",
         "chemshaf-beep/ch-wavecandle-bvmt"
@@ -10323,7 +10323,52 @@
         "app.py:_wal_radar_last_tick_hf",
         "quant_data_server.py"
       ]
+    },
+    "search:bvmt_data": {
+      "count": 1,
+      "last_seen": "2026-12-25 13:13:50",
+      "hits": [
+        "CH-WaveCandle.html:L127 [_estHorsSeanceTunis] -> const isBvmtCall = urlStr.includes(\"/gradio_api/call/bvmt_data\") || urlStr.includes(\"/api/index",
+        "CH-WaveCandle.html:L211 [script#ch-ticks-seance-offline-shim] -> const _resM = await appelerGradioApi('bvmt_data', { token: _tAuth, cmd: 'live_snapshot', valeur",
+        "CH-WaveCandle.html:L216 [script#ch-ticks-seance-offline-shim] -> const _resS = await appelerGradioApi('bvmt_data', { token: _tAuth, cmd: 'synthese_wal_all' });",
+        "CH-WaveCandle.html:L221 [script#ch-ticks-seance-offline-shim] -> const _res580 = await appelerGradioApi('bvmt_data', { token: _tAuth, cmd: 'sql_explorer', sql: ",
+        "CH-WaveCandle.html:L228 [script#ch-ticks-seance-offline-shim] -> const _resR = await appelerGradioApi('bvmt_data', _pRpc);",
+        "CH-WaveCandle.html:L1244 [makeSilentSseResponse] -> const isLivePoll = url.includes(\"bvmt_data\") || url.includes(\"live=1\");",
+        "CH-WaveCandle.html:L1251 [makeSilentSseResponse] -> // 2. Cadencer les appels bvmt_data a maximum 1 appel toutes les 1.2s sans jamais empiler",
+        "CH-WaveCandle.html:L3565 [global] -> const resB = await appelerGradioApi('bvmt_data', { token: tkB, cmd: 'seance_bulk', ut: uObjB.se",
+        "CH-WaveCandle.html:L3575 [global] -> const resW = await appelerGradioApi('bvmt_data', pW);",
+        "CH-WaveCandle.html:L3601 [global] -> const res = await appelerGradioApi('bvmt_data', payload);",
+        "CH-WaveCandle.html:L7329 [script#None] -> try { return await window.appelerGradioApi(\"bvmt_data\", bodyObj); } catch (_) { if (window.__CH",
+        "CH-WaveCandle.html:L7331 [script#None] -> const r1 = await fetch(\"/gradio_api/call/bvmt_data\", {",
+        "CH-WaveCandle.html:L7339 [script#None] -> const r2 = await fetch(\"/gradio_api/call/bvmt_data/\" + j1.event_id);",
+        "CH-WaveCandle.html:L10258 [fetchFreshCsvViaRpc] -> const parsed = await window.appelerGradioApi(\"bvmt_data\", { token: tk, path: relPath });",
+        "CH-WaveCandle.html:L10262 [fetchFreshCsvViaRpc] -> const r1 = await fetch(\"/gradio_api/call/bvmt_data\", {",
+        "CH-WaveCandle.html:L10269 [fetchFreshCsvViaRpc] -> const r2 = await fetch(\"/gradio_api/call/bvmt_data/\" + j1.event_id);",
+        "CH-WaveCandle.html:L11668 [lireFichierViaGradio] -> return await appelerGradioApi(\"bvmt_data\", { token: tk, path: relPath });",
+        "CH-WaveCandle.html:L11671 [lireFichierViaGradio] -> const rPost = await fetch(base + \"/gradio_api/call/bvmt_data\", {",
+        "CH-WaveCandle.html:L11680 [lireFichierViaGradio] -> const rSse = await fetch(base + \"/gradio_api/call/bvmt_data/\" + eid);",
+        "CH-WaveCandle.html:L25236 [chRpcSqliteWal] -> const rGa = await appelerGradioApi(\"bvmt_data\", Object.assign({ token: tkR }, cmdObj));",
+        "CH-WaveCandle.html:L26936 [_rpcCall] -> try { return await window.appelerGradioApi(\"bvmt_data\", payload); } catch (_) { if (window.__CH",
+        "CH-WaveCandle.html:L26938 [_rpcCall] -> const r1 = await fetch(\"/gradio_api/call/bvmt_data\", {",
+        "CH-WaveCandle.html:L26945 [_rpcCall] -> const r2 = await fetch(\"/gradio_api/call/bvmt_data/\" + j1.event_id);",
+        "CH-WaveCandle.html:L27279 [script#ch-hf-rbac-and-logos] -> r1 = await fetch(\"/gradio_api/call/bvmt_data\", {",
+        "CH-WaveCandle.html:L27290 [script#ch-hf-rbac-and-logos] -> var r2 = await fetch(\"/gradio_api/call/bvmt_data/\" + j1.event_id);"
+      ]
+    },
+    "asgi_direct_live_radar_tick_15ms": {
+      "count": 1,
+      "last_seen": "2026-12-25 13:14:55",
+      "hits": [
+        "app.py:__call__"
+      ]
+    },
+    "ui_asgi_direct_live_radar_tick_25ms": {
+      "count": 1,
+      "last_seen": "2026-12-25 13:15:09",
+      "hits": [
+        "CH-WaveCandle.html:syncLiveFromSqliteWal"
+      ]
     }
   },
-  "last_deploy_ts": 1798200125.9808877
+  "last_deploy_ts": 1798200508.8456287
 }

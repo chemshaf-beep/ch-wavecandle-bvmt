@@ -6498,6 +6498,34 @@ if __name__ == "__main__":
             if scope.get("type") == "http":
                 p_http = scope.get("path") or ""
                 m_http = scope.get("method") or ""
+                if p_http == "/api/live_radar_tick" and m_http == "GET":
+                    import asyncio as _aio_rt, urllib.parse as _up_rt
+                    _qs_rt = dict(_up_rt.parse_qsl((scope.get("query_string") or b"").decode("utf-8", errors="ignore")))
+                    def _compute_rt():
+                        _iso_lr = str(_qs_rt.get("seance_iso") or "")
+                        _rad_lr = _wal_radar_last_tick_hf(_iso_lr)
+                        _val_lr = str(_qs_rt.get("valeur") or "AMEN BANK").split("[")[0].strip().upper()
+                        _sw_lr = False
+                        if str(_qs_rt.get("radar_on", "1")) == "1" and _rad_lr.get("ok") and _rad_lr.get("valeur"):
+                            _rsig_lr = f"{_rad_lr.get('idx')}|{_rad_lr.get('valeur')}|{_rad_lr.get('heure')}|{_rad_lr.get('delta_qte')}"
+                            if _rsig_lr != str(_qs_rt.get("last_sig") or "") and _rad_lr["valeur"] != _val_lr:
+                                _val_lr = _rad_lr["valeur"]
+                                _sw_lr = True
+                        _ts_lr = _wal_ticks_seance_hf(_val_lr, _iso_lr)
+                        return json.dumps({"ok": True, "radar": _rad_lr, "valeur_active": _val_lr, "switched": _sw_lr, "ticks_seance": _ts_lr}, ensure_ascii=False).encode("utf-8")
+                    _body_rt = await _aio_rt.to_thread(_compute_rt)
+                    await send({
+                        "type": "http.response.start",
+                        "status": 200,
+                        "headers": [
+                            (b"content-type", b"application/json; charset=utf-8"),
+                            (b"cache-control", b"no-store, no-cache, must-revalidate"),
+                            (b"access-control-allow-origin", b"*"),
+                            (b"content-length", str(len(_body_rt)).encode("ascii")),
+                        ],
+                    })
+                    await send({"type": "http.response.body", "body": _body_rt})
+                    return
                 if p_http == "/gradio_api/call/bvmt_data" and m_http == "POST":
                     body_chunks = []
                     while True:
@@ -6630,25 +6658,6 @@ if __name__ == "__main__":
             _recalc_boot(_P_b(_db_boot), _iso_boot)
     except Exception as _ch_err:
         ch_gerer_erreur("app.py:boot_dedup_seance", _ch_err)
-    try:
-        from fastapi.responses import JSONResponse as _FastJsonResp
-        @demo.app.get("/api/live_radar_tick")
-        async def _api_live_radar_tick_fast(valeur: str = "", seance_iso: str = "", radar_on: str = "1", last_sig: str = ""):
-            rad = _wal_radar_last_tick_hf(seance_iso)
-            val_target = str(valeur or "AMEN BANK").split("[")[0].strip().upper()
-            switched = False
-            if str(radar_on) == "1" and rad.get("ok") and rad.get("valeur"):
-                rad_sig = f"{rad.get('idx')}|{rad.get('valeur')}|{rad.get('heure')}|{rad.get('delta_qte')}"
-                if rad_sig != str(last_sig or "") and rad["valeur"] != val_target:
-                    val_target = rad["valeur"]
-                    switched = True
-            ts_data = _wal_ticks_seance_hf(val_target, seance_iso)
-            return _FastJsonResp(
-                content={"ok": True, "radar": rad, "valeur_active": val_target, "switched": switched, "ticks_seance": ts_data},
-                headers={"Cache-Control": "no-store, no-cache, must-revalidate"}
-            )
-    except Exception as _e_rt:
-        ch_gerer_erreur("app.py:mount_live_radar_tick", _e_rt)
     demo.launch(server_name="0.0.0.0", server_port=int(os.environ.get("PORT", "7860")), ssr_mode=False, app_kwargs={"middleware": [Middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])]})
 
 
