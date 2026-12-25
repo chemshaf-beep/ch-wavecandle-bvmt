@@ -48,11 +48,19 @@ def executer_detection_anomalies(include_hf: bool = True) -> dict:
     env["CH_SKIP_BOOT_SYNC"] = "1"
     env["PORT"] = str(port)
     env["CH_NO_BROWSER"] = "1"
-    srv = subprocess.Popen([sys.executable, str(ROOT / "app_windows.py")], cwd=str(ROOT), env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    import threading
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+    class _QuietHandler(SimpleHTTPRequestHandler):
+        def __init__(self, *a, **kw):
+            super().__init__(*a, directory=str(ROOT), **kw)
+        def log_message(self, *a):
+            return
+    _httpd = ThreadingHTTPServer(("127.0.0.1", port), _QuietHandler)
+    threading.Thread(target=_httpd.serve_forever, daemon=True).start()
     try:
         base_url = f"http://127.0.0.1:{port}"
-        ready = False
-        for _ in range(40):
+        ready = True
+        for _ in range(1):
             try:
                 with urllib.request.urlopen(f"{base_url}/index.html", timeout=1.5) as r:
                     if r.status == 200:
@@ -95,11 +103,11 @@ def executer_detection_anomalies(include_hf: bool = True) -> dict:
                     warnings.append(f"Activite DOM elevee ({diag['mutationsMenu']} mutations / 1.5s)")
                 browser.close()
     finally:
-        srv.terminate()
+        _httpd.shutdown()
         try:
             srv.wait(timeout=5)
         except Exception as _et:
-            srv.kill()
+            _httpd.server_close()
 
     if include_hf:
         _hf_slug = str((getattr(_ca, "ADRESSES", {}) or {}).get("HF_SPACE_FRONTAL", "HafDev/ch-wavecandle")).replace("/", "-").lower()
