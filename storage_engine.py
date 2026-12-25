@@ -25,18 +25,36 @@ def get_neon_url():
             import logging as _lg; _lg.getLogger("CH-PRO").warning("%s: %s", __name__, _exc_pro)
     return u.strip()
 
+import threading as _th_pg
+_PG_CONN_LOCK = _th_pg.Lock()
+_PG_PERSISTENT_CONN = None
+
 def get_pg_conn():
+    global _PG_PERSISTENT_CONN
     url = get_neon_url()
     if not url:
         raise RuntimeError("NEON_DATABASE_URL non configurée.")
-    try:
-        import psycopg
-        return psycopg.connect(url, autocommit=True, prepare_threshold=None)
-    except ImportError:
-        import psycopg2
-        conn = psycopg2.connect(url)
-        conn.autocommit = True
-        return conn
+    with _PG_CONN_LOCK:
+        if _PG_PERSISTENT_CONN is not None:
+            try:
+                is_closed = bool(getattr(_PG_PERSISTENT_CONN, "closed", False))
+                if not is_closed:
+                    with _PG_PERSISTENT_CONN.cursor() as _c_ping:
+                        _c_ping.execute("SELECT 1")
+                    return _PG_PERSISTENT_CONN
+            except Exception as _e_ping:
+                import logging as _lg_p; _lg_p.getLogger("CH-PRO").warning("Reconnexion Neon: %s", _e_ping)
+                _PG_PERSISTENT_CONN = None
+        try:
+            import psycopg
+            _PG_PERSISTENT_CONN = psycopg.connect(url, autocommit=True, prepare_threshold=None, connect_timeout=8)
+            return _PG_PERSISTENT_CONN
+        except ImportError:
+            import psycopg2
+            conn = psycopg2.connect(url, connect_timeout=8)
+            conn.autocommit = True
+            _PG_PERSISTENT_CONN = conn
+            return _PG_PERSISTENT_CONN
 
 # ==============================================================================
 # 1. SCHÉMA COMPLET NEON POSTGRESQL (OPTIMISÉ & INDEXÉ)
