@@ -58,42 +58,66 @@ def _archiver_boite_noire_10_seances_hf(ticks_list, seance_iso, final_cloture=Fa
         ch_gerer_erreur("macsa_flux_live.py:boite_noire_10s", _e_bn)
         return False
 
-def _sauver_dump_seance_ram(ticks_list, seance_iso):
+_CH_BN_QUEUE = None
+_CH_BN_WORKER_STARTED = False
+
+def _bn_worker_loop():
     global _CH_BN_LAST_NEON_COUNT, _CH_BN_LAST_HF_TS
+    while True:
+        try:
+            seance_iso, snap_ticks = _CH_BN_QUEUE.get()
+            if not snap_ticks:
+                _CH_BN_LAST_NEON_COUNT = 0
+                continue
+            if len(snap_ticks) > _CH_BN_LAST_NEON_COUNT:
+                nouveaux = snap_ticks[_CH_BN_LAST_NEON_COUNT:]
+                try:
+                    import storage_engine as _se_bn
+                    _pg = _se_bn.get_pg_conn()
+                    with _pg.cursor() as _cur_pg:
+                        for _tk_i, _tk in enumerate(nouveaux, start=_CH_BN_LAST_NEON_COUNT + 1):
+                            _val_u = str(_tk.get("ticker") or _tk.get("valeur") or "").strip().upper()
+                            _hr_u = str(_tk.get("heure") or "09:00:00").strip()
+                            _px_u = float(_tk.get("prix") or _tk.get("cours") or 0.0)
+                            _qt_u = float(_tk.get("qte") or _tk.get("delta_qte") or 0.0)
+                            _sn_u = str(_tk.get("sens") or _tk.get("statut") or "NEUTRE").strip().upper()
+                            if _val_u and _px_u > 0 and _qt_u > 0:
+                                _cur_pg.execute(
+                                    "INSERT INTO ticks_intraday_pro (seance_iso, valeur, idx, heure, cours, delta_qte, sens_lr) VALUES (%s, %s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING",
+                                    (seance_iso, _val_u, _tk_i, _hr_u, _px_u, _qt_u, _sn_u)
+                                )
+                    _pg.commit()
+                    _CH_BN_LAST_NEON_COUNT = len(snap_ticks)
+                except Exception as _e_pg_bn:
+                    ch_gerer_erreur("macsa_flux_live.py:neon_worker_async", _e_pg_bn)
+            now_m = time.monotonic()
+            if (now_m - _CH_BN_LAST_HF_TS) >= 900.0:
+                if _archiver_boite_noire_10_seances_hf(snap_ticks, seance_iso, final_cloture=False):
+                    _CH_BN_LAST_HF_TS = now_m
+        except Exception as _e_wk:
+            ch_gerer_erreur("macsa_flux_live.py:bn_worker_loop", _e_wk)
+            time.sleep(2.0)
+
+def _sauver_dump_seance_ram(ticks_list, seance_iso):
+    global _CH_BN_QUEUE, _CH_BN_WORKER_STARTED
     try:
         dump_fp = "/tmp/chw_seance_ram.json" if os.name != "nt" else os.path.join(os.environ.get("TEMP", "."), "chw_seance_ram.json")
         tmp_fp = dump_fp + ".tmp"
         with open(tmp_fp, "w", encoding="utf-8") as _df:
             json.dump({"version": "v4.0-HFT", "seance_iso": seance_iso, "count": len(ticks_list), "ticks": ticks_list}, _df, ensure_ascii=False)
         os.replace(tmp_fp, dump_fp)
-        if not ticks_list:
-            _CH_BN_LAST_NEON_COUNT = 0
-            return
-        if len(ticks_list) > _CH_BN_LAST_NEON_COUNT:
-            nouveaux = ticks_list[_CH_BN_LAST_NEON_COUNT:]
+        import queue, threading
+        if _CH_BN_QUEUE is None:
+            _CH_BN_QUEUE = queue.Queue(maxsize=1)
+        if not _CH_BN_WORKER_STARTED:
+            _CH_BN_WORKER_STARTED = True
+            threading.Thread(target=_bn_worker_loop, daemon=True, name="ch-boite-noire-worker").start()
+        if _CH_BN_QUEUE.full():
             try:
-                import storage_engine as _se_bn
-                _pg = _se_bn.get_pg_conn()
-                with _pg.cursor() as _cur_pg:
-                    for _tk_i, _tk in enumerate(nouveaux, start=_CH_BN_LAST_NEON_COUNT + 1):
-                        _val_u = str(_tk.get("ticker") or _tk.get("valeur") or "").strip().upper()
-                        _hr_u = str(_tk.get("heure") or "09:00:00").strip()
-                        _px_u = float(_tk.get("prix") or _tk.get("cours") or 0.0)
-                        _qt_u = float(_tk.get("qte") or _tk.get("delta_qte") or 0.0)
-                        _sn_u = str(_tk.get("sens") or _tk.get("statut") or "NEUTRE").strip().upper()
-                        if _val_u and _px_u > 0 and _qt_u > 0:
-                            _cur_pg.execute(
-                                "INSERT INTO ticks_intraday_pro (seance_iso, valeur, idx, heure, cours, delta_qte, sens_lr) VALUES (%s, %s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING",
-                                (seance_iso, _val_u, _tk_i, _hr_u, _px_u, _qt_u, _sn_u)
-                            )
-                _pg.commit()
-                _CH_BN_LAST_NEON_COUNT = len(ticks_list)
-            except Exception as _e_pg_bn:
-                ch_gerer_erreur("macsa_flux_live.py:neon_stream_2s", _e_pg_bn)
-        now_m = time.monotonic()
-        if (now_m - _CH_BN_LAST_HF_TS) >= 900.0:
-            if _archiver_boite_noire_10_seances_hf(ticks_list, seance_iso, final_cloture=False):
-                _CH_BN_LAST_HF_TS = now_m
+                _CH_BN_QUEUE.get_nowait()
+            except Exception as _eq_drop:
+                ch_gerer_erreur("macsa_flux_live.py:queue_drop_stale", _eq_drop)
+        _CH_BN_QUEUE.put_nowait((seance_iso, list(ticks_list)))
     except Exception as _ch_err:
         ch_gerer_erreur("macsa_flux_live.py:L20", _ch_err)
 
