@@ -28431,7 +28431,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
         if (m.type === "TICK_UPDATE") {
           lastWorkerHeure = m.heure || lastWorkerHeure;
           const hz = document.getElementById("selHorizon")?.value || "";
-          if (window.__CH_EST_MODE_SIMULATION() && document.getElementById("selHorizon")?.value === "LIVE" && window.__CH_SIMU_USE_WORKER) {
+          if (window.__CH_EST_MODE_SIMULATION() && (hz === "SIMULATION" || hz === "LIVE") && window.__CH_SIMU_USE_WORKER) {
             const tk = (document.getElementById("selTicker")?.value || "AMEN BANK").split("[")[0].trim().toUpperCase();
             worker.postMessage({ type: "QUERY_TICKER", ticker: tk, heure: lastWorkerHeure });
           }
@@ -28456,6 +28456,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
       refLoaded = true;
       return true;
     } catch (_e) {
+      if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SIMU_WORKER_INIT", _e);
       return false;
     }
   }
@@ -28501,6 +28502,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
         const res = await r.json();
         btn.textContent = (res && res.ok) ? "✅ Sauvegardée" : "⚠️ Réessayer";
       } catch (_e) {
+        if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SIMU_SAVE_ANALYSE", _e);
         btn.textContent = "⚠️ Hors-ligne";
       }
       setTimeout(() => { btn.textContent = "💾 Sauvegarder"; }, 2500);

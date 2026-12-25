@@ -3321,7 +3321,7 @@
   },
   "files": {
     "CH-WaveCandle.html": {
-      "lines": 29004,
+      "lines": 29006,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5765,51 +5765,51 @@
         },
         {
           "name": "ch-multiseances-prediction-engine",
-          "line": 28517
+          "line": 28519
         },
         {
           "name": "lireCacheLocal",
-          "line": 28523
+          "line": 28525
         },
         {
           "name": "ecrireCacheLocal",
-          "line": 28535
+          "line": 28537
         },
         {
           "name": "chargerReferentielFondamental",
-          "line": 28565
+          "line": 28567
         },
         {
           "name": "prochainesDatesOuvreesBvmt",
-          "line": 28585
+          "line": 28587
         },
         {
           "name": "monterBoitePredictionMulti",
-          "line": 28715
+          "line": 28717
         },
         {
           "name": "ch-seances-terminees-aes-vault",
-          "line": 28774
+          "line": 28776
         },
         {
           "name": "openVaultDb",
-          "line": 28783
+          "line": 28785
         },
         {
           "name": "getNonExtractableKey",
-          "line": 28802
+          "line": 28804
         },
         {
           "name": "ch-dev-chrono-profiler",
-          "line": 28903
+          "line": 28905
         },
         {
           "name": "ensurePanel",
-          "line": 28927
+          "line": 28929
         },
         {
           "name": "renderPanel",
-          "line": 28953
+          "line": 28955
         }
       ]
     },
@@ -6700,7 +6700,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-25 01:03:40",
+  "updated_at": "2026-12-25 01:13:02",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9727,10 +9727,10 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 5,
-      "last_seen": "2026-12-25 01:03:40",
+      "count": 6,
+      "last_seen": "2026-12-25 01:13:01",
       "hits": [
-        "cible(py=True, html=False)"
+        "cible(py=False, html=True)"
       ]
     },
     "deploy:feat(v3.93-HF): storage_partition_manager Col": {
@@ -9855,7 +9855,34 @@
         "frontal_services_server.py",
         "app.py:allegé_de_304_lignes"
       ]
+    },
+    "deploy:refactor(v3.93-HF): Phase 3.2 extraction fron": {
+      "count": 1,
+      "last_seen": "2026-12-25 01:05:06",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "search:referentiel_predictif": {
+      "count": 1,
+      "last_seen": "2026-12-25 01:07:10",
+      "hits": [
+        "CH-WaveCandle.html:L28423 [ensureWorker] -> const resp = await fetch(\"/api/simu/referentiel_predictif\", { cache: \"no-store\" });",
+        "CH-WaveCandle.html:L28569 [chargerReferentielFondamental] -> const r = await fetch(\"/api/simu/referentiel_predictif\", { cache: \"no-store\" });",
+        "app.py:L2556 [do_GET] -> if _u_hf.path in ('/api/simu/referentiel_predictif', '/bvmt_api/simu/referentiel_predictif'):",
+        "app.py:L2557 [do_GET] -> from quant_data_server import construire_referentiel_predictif",
+        "app.py:L2558 [do_GET] -> _res_rp = construire_referentiel_predictif()"
+      ]
+    },
+    "phase4a_simu_worker_horizon_simulation_et_guard": {
+      "count": 1,
+      "last_seen": "2026-12-25 01:12:30",
+      "hits": [
+        "CH-WaveCandle.html:L28434",
+        "CH-WaveCandle.html:btnSaveSimuAnalyse"
+      ]
     }
   },
-  "last_deploy_ts": 1798156841.2421215
+  "last_deploy_ts": 1798157160.287105
 }
