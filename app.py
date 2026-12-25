@@ -4363,13 +4363,65 @@ def _lire_neon_live_ticks(valeur: str = "", seance_iso: str = "", since_seq: int
     return res
 
 _WAL_TICKS_SEANCE_CACHE = {}
+_WAL_RADAR_LAST_CACHE = {"ts": 0.0, "res": None}
+def _wal_radar_last_tick_hf(seance_iso: str = ""):
+    import time as _tr_c
+    if _WAL_RADAR_LAST_CACHE["res"] and (_tr_c.time() - _WAL_RADAR_LAST_CACHE["ts"]) < 1.0:
+        return _WAL_RADAR_LAST_CACHE["res"]
+    iso_q = str(seance_iso or "").strip()
+    # 1) Priorite Neon Live (flux direct collecteur MACSA/BVMT)
+    try:
+        neon_all = _lire_neon_live_ticks("", iso_q, 0, 5)
+        r42 = neon_all.get("rows42") or []
+        if neon_all.get("ok") and r42:
+            # Chercher la derniere ligne par heure decroissante
+            best_r = max(r42, key=lambda x: (str(x[1] or ""), float(x[4] or 0)))
+            out_n = {
+                "ok": True, "source": "NEON_LIVE",
+                "idx": int(_tr_c.time() * 1000),
+                "valeur": str(best_r[0] or "").strip().upper(),
+                "heure": str(best_r[1] or "").strip(),
+                "cours": float(best_r[5] or 0),
+                "delta_qte": float(best_r[4] or 0),
+            }
+            if out_n["valeur"] and out_n["cours"] > 0 and out_n["delta_qte"] > 0:
+                _WAL_RADAR_LAST_CACHE["ts"] = _tr_c.time()
+                _WAL_RADAR_LAST_CACHE["res"] = out_n
+                return out_n
+    except Exception as _e_nr:
+        ch_gerer_erreur("app.py:_wal_radar_last_tick_hf_neon", _e_nr)
+    # 2) Fallback SQLite WAL local
+    import sqlite3
+    db_fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Historique", "bvmt_live.db")
+    if not os.path.isfile(db_fp) or os.path.getsize(db_fp) < 5_000_000:
+        return {"ok": False}
+    con = sqlite3.connect(f"file:{db_fp.replace(chr(92), '/')}?mode=ro", uri=True, timeout=1.5)
+    try:
+        if not iso_q:
+            rm = con.execute("SELECT MAX(seance_iso) FROM ticks_live").fetchone()
+            iso_q = (rm[0] if rm and rm[0] else "")
+        row = con.execute(
+            "SELECT rowid, valeur, heure, cours, delta_qte FROM ticks_live WHERE seance_iso=? AND cours > 0 AND delta_qte > 0 ORDER BY heure DESC, rowid DESC LIMIT 1",
+            (iso_q,)
+        ).fetchone()
+        if row:
+            out_s = {"ok": True, "source": "SQLITE_WAL", "idx": int(row[0]), "valeur": str(row[1]).strip().upper(), "heure": str(row[2]).strip(), "cours": float(row[3]), "delta_qte": float(row[4])}
+            _WAL_RADAR_LAST_CACHE["ts"] = _tr_c.time()
+            _WAL_RADAR_LAST_CACHE["res"] = out_s
+            return out_s
+    except Exception as _e_sr:
+        ch_gerer_erreur("app.py:_wal_radar_last_tick_hf_sql", _e_sr)
+    finally:
+        con.close()
+    return {"ok": False}
+
 def _wal_ticks_seance_hf(valeur: str, seance_iso: str = ""):
     import time as _t_cache_w
     val_q = str(valeur or "AMEN BANK").split("[")[0].strip().upper()
     iso_q = str(seance_iso or "").strip()
     _ck_w = f"{val_q}|{iso_q}"
     _ent_w = _WAL_TICKS_SEANCE_CACHE.get(_ck_w)
-    if _ent_w and (_t_cache_w.time() - _ent_w[0]) < 15.0:
+    if _ent_w and (_t_cache_w.time() - _ent_w[0]) < 1.5:
         return _ent_w[1]
     neon_d = _lire_neon_live_ticks(val_q, iso_q, 0, 5000)
     if neon_d.get("ok") and neon_d.get("rows42"):
@@ -5803,6 +5855,8 @@ FROM carnet_ordres_audit;
             return json.dumps(_executer_audit_station_dev(), ensure_ascii=False)
         if cmd == "dev_repair":
             return json.dumps(_reparer_rubrique_station_dev(json.dumps(payload)), ensure_ascii=False)
+        if cmd == "radar_last_tick":
+            return json.dumps(_wal_radar_last_tick_hf(str(b.get("seance_iso") or "")), ensure_ascii=False)
         if cmd == "ticks_seance":
             return json.dumps(_wal_ticks_seance_hf(str(b.get("valeur") or ""), str(b.get("seance_iso") or "")), ensure_ascii=False)
         if cmd == "synthese_wal_all":

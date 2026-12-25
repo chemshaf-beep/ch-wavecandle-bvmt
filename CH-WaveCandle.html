@@ -25323,24 +25323,15 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
       const frJour = `${isoJour.slice(8,10)}/${isoJour.slice(5,7)}/${isoJour.slice(0,4)}`;
 
       // 1. Interroger le dernier tick reel de toute la place BVMT dans ticks_live SQLite WAL
-      const _perimR = String(document.getElementById("selPerimetre")?.value || "ACTIONS").toUpperCase();
-      const _perimFilter = _perimR === "ACTIONS" ? " AND UPPER(valeur) IN (SELECT UPPER(valeur) FROM marche_580 WHERE compartiment IN ('Négociation continue', 'Négociation au fixing'))"
-        : (_perimR === "DROITS" ? " AND UPPER(valeur) IN (SELECT UPPER(valeur) FROM marche_580 WHERE UPPER(compartiment) LIKE '%DROITS%')"
-        : (_perimR === "OBLIGATIONS" ? " AND UPPER(valeur) IN (SELECT UPPER(valeur) FROM marche_580 WHERE UPPER(compartiment) LIKE '%OBLIGATION%')"
-        : (_perimR === "INDICES" ? " AND UPPER(valeur) IN (SELECT UPPER(valeur) FROM marche_580 WHERE UPPER(compartiment) LIKE '%INDICE%')" : "")));
-      const _minTksCond = window.__CH_EST_MODE_SIMULATION() ? " AND UPPER(valeur) IN (SELECT UPPER(valeur) FROM ticks_live WHERE seance_iso='" + isoJour + "' GROUP BY UPPER(valeur) HAVING COUNT(*) >= 3)" : "";
-      const _perimProf = _perimFilter.split("UPPER(valeur)").join("UPPER(ticker)");
-      const sqlLast = `SELECT * FROM (SELECT rowid AS rid, valeur, heure, cours, delta_qte FROM ticks_live WHERE seance_iso='${isoJour}' AND cours > 0 AND delta_qte > 0${_perimFilter}${_minTksCond} ORDER BY heure DESC, rowid DESC LIMIT 1) UNION ALL SELECT * FROM (SELECT rowid AS rid, ticker AS valeur, heure, prix AS cours, 0 AS delta_qte FROM profondeur_ordres WHERE prix > 0 AND heure <> '15:00:00'${_perimProf} ORDER BY heure DESC, rowid DESC LIMIT 1) LIMIT 1`;
-      const dLast = await chRpcSqliteWal({ cmd: "sql_explorer", sql: sqlLast, limit: 1 });
-      const rowLast = dLast?.rows?.[0];
+      const dLast = await chRpcSqliteWal({ cmd: "radar_last_tick", seance_iso: isoJour });
       let latestIdx = 0, latestTk = "", latestHr = "", latestPx = 0, latestDq = 0;
-      if (rowLast) {
-        latestIdx = Number(Array.isArray(rowLast) ? rowLast[0] : (rowLast.idx || 0));
-        latestTk = String(Array.isArray(rowLast) ? rowLast[1] : (rowLast.valeur || "")).trim().toUpperCase();
-        latestHr = String(Array.isArray(rowLast) ? rowLast[2] : (rowLast.heure || "")).trim();
+      if (dLast && dLast.ok && dLast.valeur) {
+        latestIdx = Number(dLast.idx || 0);
+        latestTk = String(dLast.valeur || "").trim().toUpperCase();
+        latestHr = String(dLast.heure || "").trim();
         if (!/^\d{2}:\d{2}:\d{2}$/.test(latestHr)) { const _dn = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Tunis" })); latestHr = `${String(_dn.getHours()).padStart(2,"0")}:${String(_dn.getMinutes()).padStart(2,"0")}:${String(_dn.getSeconds()).padStart(2,"0")}`; }
-        latestPx = Number(Array.isArray(rowLast) ? rowLast[3] : (rowLast.cours || 0));
-        latestDq = Number(Array.isArray(rowLast) ? rowLast[4] : (rowLast.delta_qte || 0));
+        latestPx = Number(dLast.cours || 0);
+        latestDq = Number(dLast.delta_qte || 0);
       }
 
       const _radSig = `${latestIdx}|${latestTk}|${latestHr}|${latestDq}`;
@@ -25505,6 +25496,10 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
     if (e.target && (e.target.id === "selTicker" || e.target.id === "chkAutoDernier")) {
       if (e.target.id === "selTicker") {
         window.__CH_PB_RESET_Y = true;
+        window.__CH_PB_VISIBLE_PIE = null;
+        window.__CH_LAST_PRECALC = null;
+        window.__CH_PB_LAST_SERIES_KEY = "";
+        if (window.CH_MAIN_ENGINE && typeof window.CH_MAIN_ENGINE.viderStagePreBaked === "function") window.CH_MAIN_ENGINE.viderStagePreBaked();
         if (window.__CH_CURRENT_RADAR_SIG) lastIdxRadar = window.__CH_CURRENT_RADAR_SIG;
       }
       if (document.getElementById("selHorizon")?.value === "MULTI") return;
