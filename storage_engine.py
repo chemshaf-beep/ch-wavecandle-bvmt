@@ -26,35 +26,31 @@ def get_neon_url():
     return u.strip()
 
 import threading as _th_pg
-_PG_CONN_LOCK = _th_pg.Lock()
-_PG_PERSISTENT_CONN = None
+_PG_TLS = _th_pg.local()
 
 def get_pg_conn():
-    global _PG_PERSISTENT_CONN
     url = get_neon_url()
     if not url:
         raise RuntimeError("NEON_DATABASE_URL non configurée.")
-    with _PG_CONN_LOCK:
-        if _PG_PERSISTENT_CONN is not None:
-            try:
-                is_closed = bool(getattr(_PG_PERSISTENT_CONN, "closed", False))
-                if not is_closed:
-                    with _PG_PERSISTENT_CONN.cursor() as _c_ping:
-                        _c_ping.execute("SELECT 1")
-                    return _PG_PERSISTENT_CONN
-            except Exception as _e_ping:
-                import logging as _lg_p; _lg_p.getLogger("CH-PRO").warning("Reconnexion Neon: %s", _e_ping)
-                _PG_PERSISTENT_CONN = None
+    conn_cached = getattr(_PG_TLS, "conn", None)
+    if conn_cached is not None:
         try:
-            import psycopg
-            _PG_PERSISTENT_CONN = psycopg.connect(url, autocommit=True, prepare_threshold=None, connect_timeout=8)
-            return _PG_PERSISTENT_CONN
-        except ImportError:
-            import psycopg2
-            conn = psycopg2.connect(url, connect_timeout=8)
-            conn.autocommit = True
-            _PG_PERSISTENT_CONN = conn
-            return _PG_PERSISTENT_CONN
+            if not bool(getattr(conn_cached, "closed", False)):
+                return conn_cached
+        except Exception as _e_chk:
+            import logging as _lg_c; _lg_c.getLogger("CH-PRO").warning("Etat conn Neon: %s", _e_chk)
+        _PG_TLS.conn = None
+    try:
+        import psycopg
+        c_new = psycopg.connect(url, autocommit=True, prepare_threshold=None, connect_timeout=4, options="-c statement_timeout=3500")
+        _PG_TLS.conn = c_new
+        return c_new
+    except ImportError:
+        import psycopg2
+        c_new = psycopg2.connect(url, connect_timeout=4, options="-c statement_timeout=3500")
+        c_new.autocommit = True
+        _PG_TLS.conn = c_new
+        return c_new
 
 # ==============================================================================
 # 1. SCHÉMA COMPLET NEON POSTGRESQL (OPTIMISÉ & INDEXÉ)

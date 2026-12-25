@@ -6512,7 +6512,16 @@ if __name__ == "__main__":
                                 _sw_lr = True
                         _ts_lr = _wal_ticks_seance_hf(_val_lr, _iso_lr)
                         return json.dumps({"ok": True, "radar": _rad_lr, "valeur_active": _val_lr, "switched": _sw_lr, "ticks_seance": _ts_lr}, ensure_ascii=False).encode("utf-8")
-                    _body_rt = await _aio_rt.to_thread(_compute_rt)
+                    _ck_rt = (_qs_rt.get("valeur", ""), _qs_rt.get("seance_iso", ""), _qs_rt.get("radar_on", "1"), _qs_rt.get("last_sig", ""))
+                    _rt_cache = globals().setdefault("_ASGI_LIVE_RADAR_CACHE", {})
+                    _hit_rt = _rt_cache.get(_ck_rt)
+                    if _hit_rt and (time.monotonic() - _hit_rt[0]) < 1.5:
+                        _body_rt = _hit_rt[1]
+                    else:
+                        _body_rt = await _aio_rt.to_thread(_compute_rt)
+                        if len(_rt_cache) > 128:
+                            _rt_cache.clear()
+                        _rt_cache[_ck_rt] = (time.monotonic(), _body_rt)
                     await send({
                         "type": "http.response.start",
                         "status": 200,

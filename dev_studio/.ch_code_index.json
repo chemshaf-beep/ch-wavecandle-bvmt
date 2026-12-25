@@ -5842,7 +5842,7 @@
       ]
     },
     "app.py": {
-      "lines": 6925,
+      "lines": 6934,
       "symbols": [
         {
           "name": "_filtered_stdout_write",
@@ -6394,39 +6394,39 @@
         },
         {
           "name": "_wrapped_create_app",
-          "line": 6627
+          "line": 6636
         },
         {
           "name": "_wal_exec_atomique",
-          "line": 6665
+          "line": 6674
         },
         {
           "name": "_importer_csv_vers_sqlite_wal",
-          "line": 6694
+          "line": 6703
         },
         {
           "name": "_flt",
-          "line": 6741
+          "line": 6750
         },
         {
           "name": "_score_synth",
-          "line": 6792
+          "line": 6801
         },
         {
           "name": "_tx_s",
-          "line": 6816
+          "line": 6825
         },
         {
           "name": "_quality",
-          "line": 6849
+          "line": 6858
         },
         {
           "name": "_bkt",
-          "line": 6885
+          "line": 6894
         },
         {
           "name": "_tx_i",
-          "line": 6911
+          "line": 6920
         }
       ]
     },
@@ -6631,7 +6631,7 @@
       ]
     },
     "storage_engine.py": {
-      "lines": 464,
+      "lines": 460,
       "symbols": [
         {
           "name": "get_neon_url",
@@ -6639,31 +6639,31 @@
         },
         {
           "name": "get_pg_conn",
-          "line": 32
+          "line": 31
         },
         {
           "name": "classifier_ticks_lee_ready",
-          "line": 284
+          "line": 280
         },
         {
           "name": "unifier_secteur_bvmt",
-          "line": 343
+          "line": 339
         },
         {
           "name": "init_neon_schema",
-          "line": 361
+          "line": 357
         },
         {
           "name": "verifier_budget_neon",
-          "line": 384
+          "line": 380
         },
         {
           "name": "purger_neon_fenetre_glissante",
-          "line": 399
+          "line": 395
         },
         {
           "name": "exporter_datalake_parquet_local",
-          "line": 427
+          "line": 423
         }
       ]
     },
@@ -6736,7 +6736,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-25 14:05:36",
+  "updated_at": "2026-12-25 16:09:04",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9763,8 +9763,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 27,
-      "last_seen": "2026-12-25 14:05:36",
+      "count": 28,
+      "last_seen": "2026-12-25 16:09:03",
       "hits": [
         "cible(py=True, html=False)"
       ]
@@ -10523,6 +10523,22 @@
         "storage_engine.py:get_pg_conn",
         "app.py:_wal_radar_last_tick_hf",
         "dev_studio/detecteur_anomalies_sre.py"
+      ]
+    },
+    "deploy:perf(v3.93-HF): connexion persistante Neon Po": {
+      "count": 1,
+      "last_seen": "2026-12-25 14:06:19",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "neon_thread_local_timeout_3500ms_et_cache_ram_asgi_radar": {
+      "count": 1,
+      "last_seen": "2026-12-25 16:08:58",
+      "hits": [
+        "storage_engine.py:get_pg_conn",
+        "app.py:__call__"
       ]
     }
   },
