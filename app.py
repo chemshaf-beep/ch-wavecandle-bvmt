@@ -4702,17 +4702,12 @@ def _persister_wal_cloture_si_15h01():
         con_c.close()
         hf_tok = (os.environ.get("HF_TOKEN") or "").strip()
         repo_id = (os.environ.get("SPACE_ID") or "HafDev/ch-wavecandle").strip()
-        if hf_tok and repo_id:
-            from huggingface_hub import HfApi
-            HfApi(token=hf_tok).upload_file(
-                path_or_fileobj=db_fp,
-                path_in_repo="Historique/bvmt_live.db",
-                repo_id=repo_id,
-                repo_type="space",
-                commit_message=f"Cloture BVMT (>=15h01) : archivage bvmt_live.db ({today_k}, {nb_day} ticks)"
-            )
+        if hf_tok:
+            from pathlib import Path as _P_cl
+            from circuit_securite_dataset import sceller_jalon_dataset_hf as _sceller_cl
+            _res_jal = _sceller_cl(_P_cl(db_fp), label=f"cloture_{today_k}", inclure_db_maitre=True)
             _LAST_CLOTURE_PERSIST_DATE = today_k
-            print(f"[CLOTURE-15H01] bvmt_live.db archivé avec succès ({today_k}, {nb_day} ticks)", flush=True)
+            print(f"[CLOTURE-15H01-JALON-OK] {_res_jal.get('jalon')} | SHA256={str(_res_jal.get('sha256'))[:12]} ({today_k}, {nb_day} ticks)", flush=True)
     except Exception as _ex_cl:
         print(f"[CLOTURE-15H01-WARN] {_ex_cl}", flush=True)
 
@@ -6407,7 +6402,13 @@ if __name__ == "__main__":
                 _tmp_b = _db_dst_b + ".boot.tmp"
                 _sh_b.copy2(_dl_f_b, _tmp_b)
                 os.replace(_tmp_b, _db_dst_b)
-                print(f"[DATASET-BOOT-SYNC] Base maître hydratée depuis HafDev/ch-wavecandle-data -> {_db_dst_b} ({round(os.path.getsize(_db_dst_b)/(1024*1024), 2)} Mo)", flush=True)
+                try:
+                    from pathlib import Path as _P_bt
+                    from circuit_securite_dataset import auto_reparer_depuis_boite_noire_et_jalons as _rep_bt
+                    _rep_res = _rep_bt(_P_bt(_db_dst_b))
+                    print(f"[DATASET-BOOT-SYNC] Base maître hydratée + audit sécurité OK -> {_rep_res}", flush=True)
+                except Exception as _ex_bt_sec:
+                    ch_gerer_erreur("app.py:boot_circuit_securite", _ex_bt_sec)
                 try:
                     import sqlite3 as _sq_ds
                     from pathlib import Path as _P_ds
