@@ -24155,19 +24155,25 @@ let _lastBougiesRaw = [];
           const dBulk = await rBulk.json();
           if (dBulk && dBulk.ok && dBulk.by_valeur && typeof dBulk.by_valeur === "object") {
             const isoBulk = String(dBulk.seance_iso || targetIso || "").slice(0, 10);
+            window.__CH_BULK_RAW_MAP = window.__CH_BULK_RAW_MAP || new Map();
+            const _cfgStrBulk = JSON.stringify(_cfgNow);
             for (const [vk, arrB] of Object.entries(dBulk.by_valeur)) {
               if (!Array.isArray(arrB) || !arrB.length) continue;
-              const ckItem = `${vk}|${hzNow}|${rawUt}|${isoBulk}|${_modeBlocCk}|${JSON.stringify(_cfgNow)}`;
-              if (!_pbCache.has(ckItem)) {
+              const ckItem = `${vk}|${hzNow}|${rawUt}|${isoBulk}|${_modeBlocCk}|${_cfgStrBulk}`;
+              window.__CH_BULK_RAW_MAP.set(ckItem, { raw: arrB, effIso: isoBulk });
+              if (vk === val && !_pbCache.has(ckItem)) {
                 const engItem = new NativePreBakedEngine(arrB, _cfgNow);
                 engItem.ticker = vk;
                 _pbCache.set(ckItem, { raw: arrB, engine: engItem });
-                if (window.__CH_SEANCE_VAULT && window.__CH_EST_SEANCE_TERMINEE && window.__CH_EST_SEANCE_TERMINEE(isoBulk)) {
-                  window.__CH_SEANCE_VAULT.saveSealed(ckItem, { raw: arrB, effIso: isoBulk });
-                }
               }
             }
-            if (_pbCache.has(_cacheKey)) {
+            if (!_pbCache.has(_cacheKey) && window.__CH_BULK_RAW_MAP && window.__CH_BULK_RAW_MAP.has(_cacheKey)) {
+      const _rawHit = window.__CH_BULK_RAW_MAP.get(_cacheKey);
+      const _engLazy = new NativePreBakedEngine(_rawHit.raw, _cfgNow);
+      _engLazy.ticker = val;
+      _pbCache.set(_cacheKey, { raw: _rawHit.raw, engine: _engLazy });
+    }
+    if (_pbCache.has(_cacheKey)) {
               const hitB = _pbCache.get(_cacheKey);
               _lastBougiesRaw = hitB.raw;
               pbEngine = hitB.engine;
@@ -25528,7 +25534,7 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
       if (_hzSimF && _hzSimF.value !== "SIMULATION") { _hzSimF.value = "SIMULATION"; }
     }
     if (document.getElementById("selHorizon")?.value !== "MULTI") syncLiveFromSqliteWal(true);
-  }, 300));
+  }, 50));
   let _lastTickWalMs = 0;
   setInterval(() => {
     if (document.getElementById("selHorizon")?.value === "MULTI") return;
