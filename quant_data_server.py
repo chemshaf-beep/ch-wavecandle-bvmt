@@ -127,13 +127,13 @@ def _agreger_chandeliers_neon(s_iso: str, u_ut: str, val_filter: str = "") -> di
         with con_pg.cursor() as cur:
             if val_filter:
                 cur.execute(
-                    "SELECT UPPER(valeur), heure, cours, qte, COALESCE(capitaux, cours * qte), COALESCE(sens_lr, 0) "
+                    "SELECT UPPER(valeur), heure, cours, qte, COALESCE(capitaux, cours * qte), COALESCE(sens_lr::text, '0') "
                     "FROM ticks_intraday_pro WHERE seance_iso = %s::date AND UPPER(valeur) = %s AND cours > 0 AND qte > 0 ORDER BY seq_idx ASC",
                     (s_iso, val_filter.upper())
                 )
             else:
                 cur.execute(
-                    "SELECT UPPER(valeur), heure, cours, qte, COALESCE(capitaux, cours * qte), COALESCE(sens_lr, 0) "
+                    "SELECT UPPER(valeur), heure, cours, qte, COALESCE(capitaux, cours * qte), COALESCE(sens_lr::text, '0') "
                     "FROM ticks_intraday_pro WHERE seance_iso = %s::date AND cours > 0 AND qte > 0 ORDER BY seq_idx ASC",
                     (s_iso,)
                 )
@@ -154,7 +154,8 @@ def _agreger_chandeliers_neon(s_iso: str, u_ut: str, val_filter: str = "") -> di
         px = float(px_r or 0)
         qt = float(qt_r or 0)
         cap = float(cap_r or (px * qt))
-        sens = int(sens_r or 0)
+        _sr_s = str(sens_r or "0").strip().upper()
+        sens = 1 if _sr_s in ("1", "+1", "ACHAT", "BUY") else (-1 if _sr_s in ("-1", "VENTE", "SELL") else 0)
         if not vk or px <= 0 or qt <= 0:
             continue
         if u_ut == "1J":
