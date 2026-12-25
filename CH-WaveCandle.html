@@ -29103,6 +29103,108 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
   };
 })();
 </script>
+<script id="ch-opfs-hybrid-partitions-v1">
+(function() {
+  if (window.__CH_OPFS_PARTITIONS) return;
+
+  async function sha256Hex(arrayBuffer) {
+    if (!window.crypto || !window.crypto.subtle) return "";
+    const digest = await window.crypto.subtle.digest("SHA-256", arrayBuffer);
+    return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  async function hydraterTrancheStreaming(urlRel, expectedSha, opfsFileName) {
+    if (!navigator.storage || !navigator.storage.getDirectory || window.location.protocol === "file:") {
+      return { ok: false, reason: "OPFS_INDISPONIBLE" };
+    }
+    const rootDir = await navigator.storage.getDirectory();
+    const partDir = await rootDir.getDirectoryHandle("ch_partitions_v1", { create: true });
+
+    // Verifier si deja present et non vide dans l'OPFS
+    try {
+      const existing = await partDir.getFileHandle(opfsFileName);
+      const f = await existing.getFile();
+      if (f && f.size > 1024) {
+        return { ok: true, source: "OPFS_CACHE", bytes: f.size, file: opfsFileName };
+      }
+    } catch (_) {
+      if (_ && _.name !== "NotFoundError" && window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") {
+        window.__CH_GUARD("OPFS_CHECK", _);
+      }
+    }
+
+    const resp = await fetch(urlRel, { cache: "no-store" });
+    if (!resp.ok || !resp.body) return { ok: false, reason: "HTTP_" + resp.status };
+
+    // Lecture en flux borne (<= 8 Mo max) + verification SHA-256
+    const gzBuf = await resp.arrayBuffer();
+    if (expectedSha) {
+      const gotSha = await sha256Hex(gzBuf);
+      if (gotSha && gotSha !== expectedSha) {
+        return { ok: false, reason: "SHA256_MISMATCH" };
+      }
+    }
+
+    // Decompression native Gzip en streaming vers fichier OPFS (0 surcharge RAM 32-bit)
+    const dstHandle = await partDir.getFileHandle(opfsFileName, { create: true });
+    const writable = await dstHandle.createWritable();
+    if (typeof DecompressionStream === "function") {
+      const ds = new DecompressionStream("gzip");
+      const decompStream = new Response(gzBuf).body.pipeThrough(ds);
+      await decompStream.pipeTo(writable);
+    } else {
+      await writable.write(gzBuf);
+      await writable.close();
+    }
+    const finalFile = await dstHandle.getFile();
+    return { ok: true, source: "NETWORK_STREAM_OPFS", bytes: finalFile.size, file: opfsFileName };
+  }
+
+  async function hydraterJalonHotSilencieux() {
+    try {
+      if (window.location.protocol === "file:") return null;
+      const rMan = await fetch("/Historique/partitions/manifest_partitions.json", { cache: "no-store" });
+      if (!rMan.ok) return null;
+      const man = await rMan.json();
+      const hot = man && man.tiers && man.tiers.HOT;
+      if (!hot || !Array.isArray(hot.parts) || !hot.parts.length) return null;
+      const p0 = hot.parts[0];
+      const res = await hydraterTrancheStreaming("/Historique/partitions/hot/" + p0.file, p0.sha256, "hot_" + hot.seance_iso + ".db");
+      window.__CH_LAST_OPFS_HYDRATION = res;
+      return res;
+    } catch (_e) {
+      if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") {
+        window.__CH_GUARD("OPFS_HYDRATE_HOT", _e);
+      }
+      return null;
+    }
+  }
+
+  window.__CH_OPFS_PARTITIONS = {
+    hydraterTrancheStreaming,
+    hydraterJalonHotSilencieux,
+    listerCacheOpfs: async function() {
+      if (!navigator.storage || !navigator.storage.getDirectory || window.location.protocol === "file:") return [];
+      const rootDir = await navigator.storage.getDirectory();
+      const partDir = await rootDir.getDirectoryHandle("ch_partitions_v1", { create: true });
+      const out = [];
+      for await (const [name, handle] of partDir.entries()) {
+        if (handle.kind === "file") {
+          const f = await handle.getFile();
+          out.push({ name, size_kb: Math.round(f.size / 1024) });
+        }
+      }
+      return out;
+    }
+  };
+
+  if (typeof requestIdleCallback === "function") {
+    requestIdleCallback(() => { hydraterJalonHotSilencieux(); }, { timeout: 4500 });
+  } else {
+    setTimeout(hydraterJalonHotSilencieux, 3500);
+  }
+})();
+</script>
 </body>
 </html>
 

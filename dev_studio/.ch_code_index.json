@@ -3321,7 +3321,7 @@
   },
   "files": {
     "CH-WaveCandle.html": {
-      "lines": 29109,
+      "lines": 29211,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5814,6 +5814,22 @@
         {
           "name": "renderPanel",
           "line": 29058
+        },
+        {
+          "name": "ch-opfs-hybrid-partitions-v1",
+          "line": 29106
+        },
+        {
+          "name": "sha256Hex",
+          "line": 29110
+        },
+        {
+          "name": "hydraterTrancheStreaming",
+          "line": 29116
+        },
+        {
+          "name": "hydraterJalonHotSilencieux",
+          "line": 29163
         }
       ]
     },
@@ -6704,7 +6720,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-25 10:50:08",
+  "updated_at": "2026-12-25 11:06:31",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9731,10 +9747,10 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 7,
-      "last_seen": "2026-12-25 10:50:08",
+      "count": 8,
+      "last_seen": "2026-12-25 11:06:31",
       "hits": [
-        "cible(py=True, html=True)"
+        "cible(py=False, html=True)"
       ]
     },
     "deploy:feat(v3.93-HF): storage_partition_manager Col": {
@@ -9936,7 +9952,22 @@
         "CH-WaveCandle.html:ch-rbac-admin-modal",
         "frontal_services_server.py:admin_full_suite"
       ]
+    },
+    "deploy:feat(v3.93-HF): Gestion complete des utilisat": {
+      "count": 1,
+      "last_seen": "2026-12-25 10:51:05",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "chantier_a_hydratation_opfs_streaming_sha256": {
+      "count": 1,
+      "last_seen": "2026-12-25 11:05:00",
+      "hits": [
+        "CH-WaveCandle.html:ch-opfs-hybrid-partitions-v1"
+      ]
     }
   },
-  "last_deploy_ts": 1798157730.893066
+  "last_deploy_ts": 1798192340.9100597
 }
