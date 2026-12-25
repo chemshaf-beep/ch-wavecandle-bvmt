@@ -6618,6 +6618,25 @@ if __name__ == "__main__":
             _recalc_boot(_P_b(_db_boot), _iso_boot)
     except Exception as _ch_err:
         ch_gerer_erreur("app.py:boot_dedup_seance", _ch_err)
+    try:
+        from fastapi.responses import JSONResponse as _FastJsonResp
+        @demo.app.get("/api/live_radar_tick")
+        async def _api_live_radar_tick_fast(valeur: str = "", seance_iso: str = "", radar_on: str = "1", last_sig: str = ""):
+            rad = _wal_radar_last_tick_hf(seance_iso)
+            val_target = str(valeur or "AMEN BANK").split("[")[0].strip().upper()
+            switched = False
+            if str(radar_on) == "1" and rad.get("ok") and rad.get("valeur"):
+                rad_sig = f"{rad.get('idx')}|{rad.get('valeur')}|{rad.get('heure')}|{rad.get('delta_qte')}"
+                if rad_sig != str(last_sig or "") and rad["valeur"] != val_target:
+                    val_target = rad["valeur"]
+                    switched = True
+            ts_data = _wal_ticks_seance_hf(val_target, seance_iso)
+            return _FastJsonResp(
+                content={"ok": True, "radar": rad, "valeur_active": val_target, "switched": switched, "ticks_seance": ts_data},
+                headers={"Cache-Control": "no-store, no-cache, must-revalidate"}
+            )
+    except Exception as _e_rt:
+        ch_gerer_erreur("app.py:mount_live_radar_tick", _e_rt)
     demo.launch(server_name="0.0.0.0", server_port=int(os.environ.get("PORT", "7860")), ssr_mode=False, app_kwargs={"middleware": [Middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])]})
 
 

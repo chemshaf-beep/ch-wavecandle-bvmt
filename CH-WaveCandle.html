@@ -25309,7 +25309,17 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
       const frJour = `${isoJour.slice(8,10)}/${isoJour.slice(5,7)}/${isoJour.slice(0,4)}`;
 
       // 1. Interroger le dernier tick reel de toute la place BVMT dans ticks_live SQLite WAL
-      const dLast = await chRpcSqliteWal({ cmd: "radar_last_tick", seance_iso: isoJour });
+      const valInit = (selTk ? String(selTk.value || "") : "AMEN BANK").split("[")[0].trim().toUpperCase() || "AMEN BANK";
+      let dFast = null;
+      if (window.location.protocol !== "file:") {
+        try {
+          const rFast = await fetch(`/api/live_radar_tick?valeur=${encodeURIComponent(valInit)}&seance_iso=${encodeURIComponent(isoJour)}&radar_on=${radarOn ? "1" : "0"}&last_sig=${encodeURIComponent(String(lastIdxRadar || ""))}`, { cache: "no-store" });
+          if (rFast.ok) dFast = await rFast.json();
+        } catch (_eFast) {
+          if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("live_radar_tick", _eFast);
+        }
+      }
+      const dLast = (dFast && dFast.radar) ? dFast.radar : await chRpcSqliteWal({ cmd: "radar_last_tick", seance_iso: isoJour });
       let latestIdx = 0, latestTk = "", latestHr = "", latestPx = 0, latestDq = 0;
       if (dLast && dLast.ok && dLast.valeur) {
         latestIdx = Number(dLast.idx || 0);
@@ -25323,7 +25333,7 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
       const _radSig = `${latestIdx}|${latestTk}|${latestHr}|${latestDq}`;
       window.__CH_CURRENT_RADAR_SIG = _radSig;
       const _nowRadMs = Date.now();
-      const _canSwitchRad = !window.__CH_LAST_RADAR_SWITCH_TS || (_nowRadMs - window.__CH_LAST_RADAR_SWITCH_TS >= 2500);
+      const _canSwitchRad = !window.__CH_LAST_RADAR_SWITCH_TS || (_nowRadMs - window.__CH_LAST_RADAR_SWITCH_TS >= 1200);
       if (radarOn && latestTk && latestPx > 0 && latestIdx > 0 && latestDq > 0 && selTk && (_radSig !== lastIdxRadar) && _canSwitchRad) {
         window.__CH_LAST_RADAR_SWITCH_TS = _nowRadMs;
         let optM = Array.from(selTk.options).find(o => o.value.split("[")[0].trim().toUpperCase() === latestTk);
@@ -25338,6 +25348,7 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
           selTk.value = optM.value;
           window.__CH_PB_LAST_SERIES_KEY = "";
           window.__CH_LAST_PRECALC = null;
+          window.__CH_PB_VISIBLE_PIE = null;
           window.__CH_PB_RESET_Y = true;
           window.__CH_PB_VAGUES_ZOOM = null;
           if (typeof syncTickerLogos === "function") syncTickerLogos();
@@ -25347,7 +25358,11 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
       }
 
       const valCherchee = (selTk ? String(selTk.value || "") : "AMEN BANK").split("[")[0].trim().toUpperCase() || "AMEN BANK";
-      const dTs = await chRpcSqliteWal({ cmd: "ticks_seance", valeur: valCherchee, seance_iso: isoJour });
+      const dTs = (dFast && dFast.ticks_seance && String(dFast.valeur_active || "").toUpperCase() === valCherchee)
+        ? dFast.ticks_seance
+        : await chRpcSqliteWal({ cmd: "ticks_seance", valeur: valCherchee, seance_iso: isoJour });
+      const _curSelNow = (document.getElementById("selTicker")?.value || "").split("[")[0].trim().toUpperCase();
+      if (_curSelNow && _curSelNow !== valCherchee) { busy = false; return; }
       const rows = (dTs && dTs.ok && Array.isArray(dTs.ticks)) ? dTs.ticks.filter(rw => Number(Array.isArray(rw) ? rw[2] : (rw.delta_qte || 0)) > 0) : [];
       const lastR = rows.length ? rows[rows.length - 1] : null;
       const dernPx = lastR ? Number(Array.isArray(lastR) ? lastR[1] : lastR.cours) : 0;
