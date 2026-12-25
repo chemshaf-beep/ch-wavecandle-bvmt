@@ -83,7 +83,7 @@ def _detecter_scopes_modifies():
     last_dep_ts = float(idx.get("last_deploy_ts", 0))
     if last_dep_ts <= 0:
         return {"py": True, "html": True, "reason": "premiere_verification_complete"}
-    py_list = ("app.py", "quant_data_server.py", "frontal_server_pro.py", "quant_engine_pro.py", "storage_engine.py", "live_bus.py", "config_adresses.py")
+    py_list = ("app.py", "quant_data_server.py", "frontal_server_pro.py", "frontal_services_server.py", "quant_engine_pro.py", "storage_engine.py", "live_bus.py", "config_adresses.py")
     py_changed = any((ROOT / f).is_file() and (ROOT / f).stat().st_mtime > last_dep_ts for f in py_list)
     html_changed = (ROOT / "CH-WaveCandle.html").is_file() and (ROOT / "CH-WaveCandle.html").stat().st_mtime > last_dep_ts
     if not py_changed and not html_changed:
