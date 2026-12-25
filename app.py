@@ -4215,7 +4215,7 @@ def _wal_live_snapshot_hf(ticker: str = ""):
 def _wal_get_logo_bytes(cle_logo: str):
     import sqlite3, urllib.parse
     db_fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Historique", "bvmt_live.db")
-    if not os.path.isfile(db_fp):
+    if not os.path.isfile(db_fp) or os.path.getsize(db_fp) < 5_000_000:
         return None, None
     cle_dec = urllib.parse.unquote(str(cle_logo or "")).split("?")[0].lstrip("/")
     bn = os.path.basename(cle_dec)
@@ -5372,7 +5372,7 @@ FROM carnet_ordres_audit;
                             ch_gerer_erreur("app.py:ingest_recalc_vc", _ch_err)
                 _carnets_in = _pl.get("carnets") if isinstance(_pl.get("carnets"), dict) else {}
                 _cvar_in = _pl.get("carnet_variations") if isinstance(_pl.get("carnet_variations"), list) else []
-                if (_carnets_in or _cvar_in) and os.path.exists(_db_ing):
+                if (_carnets_in or _cvar_in) and os.path.exists(_db_ing) and os.path.getsize(_db_ing) >= 5_000_000:
                     try:
                         _con_c = _ch_sq3.connect(_db_ing, timeout=15)
                         _qc_res = _con_c.execute("PRAGMA quick_check").fetchone()

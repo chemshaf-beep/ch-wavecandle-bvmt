@@ -6728,7 +6728,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-25 11:50:12",
+  "updated_at": "2026-12-25 11:57:15",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9755,10 +9755,10 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 12,
-      "last_seen": "2026-12-25 11:50:12",
+      "count": 13,
+      "last_seen": "2026-12-25 11:57:15",
       "hits": [
-        "cible(py=True, html=True)"
+        "cible(py=True, html=False)"
       ]
     },
     "deploy:feat(v3.93-HF): storage_partition_manager Col": {
@@ -10058,12 +10058,12 @@
       ]
     },
     "audit_integral_sre_v2": {
-      "count": 2,
-      "last_seen": "2026-12-25 11:47:31",
+      "count": 3,
+      "last_seen": "2026-12-25 11:52:34",
       "hits": [
-        "anomalies=1",
-        "boot_ms=526.4",
-        "hf_ms=3512.8"
+        "anomalies=0",
+        "boot_ms=346.1",
+        "hf_ms=10553.4"
       ]
     },
     "rpc_simu_referentiel_predictif_post_bvmt_api": {
@@ -10105,7 +10105,23 @@
         "CH-WaveCandle.html:hydraterJalonHotSilencieux",
         "dev_studio/banc_essai_integral.py"
       ]
+    },
+    "deploy:fix(v3.93-HF): elimination HTTP_404 manifest_": {
+      "count": 1,
+      "last_seen": "2026-12-25 11:50:55",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "garde_boot_sqlite_5mo_0_erreur_demarrage_hf": {
+      "count": 1,
+      "last_seen": "2026-12-25 11:57:14",
+      "hits": [
+        "app.py:_wal_get_logo_bytes",
+        "app.py:sync_intraday_carnets"
+      ]
     }
   },
-  "last_deploy_ts": 1798195638.6836524
+  "last_deploy_ts": 1798195935.8226533
 }
