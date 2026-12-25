@@ -42,12 +42,12 @@ def get_pg_conn():
         _PG_TLS.conn = None
     try:
         import psycopg
-        c_new = psycopg.connect(url, autocommit=True, prepare_threshold=None, connect_timeout=4, options="-c statement_timeout=3500")
+        c_new = psycopg.connect(url, autocommit=True, prepare_threshold=None, connect_timeout=4)
         _PG_TLS.conn = c_new
         return c_new
     except ImportError:
         import psycopg2
-        c_new = psycopg2.connect(url, connect_timeout=4, options="-c statement_timeout=3500")
+        c_new = psycopg2.connect(url, connect_timeout=4)
         c_new.autocommit = True
         _PG_TLS.conn = c_new
         return c_new
