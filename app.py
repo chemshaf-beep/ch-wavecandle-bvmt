@@ -5240,7 +5240,20 @@ def _reparer_rubrique_station_dev(payload_str):
 def _rpc_data(payload_json: str):
     try:
         b = json.loads(payload_json)
-        if str(b.get("cmd", "")) == "mobile_capture":
+        _cmd_d = str(b.get("cmd", ""))
+        if _cmd_d == "simu_referentiel_predictif":
+            import quant_data_server as qds
+            return qds.servir_referentiel_predictif_rpc(b)
+        if _cmd_d == "partitions_manifest":
+            _man_fp = os.path.join(_BASE_DIR, "Historique", "partitions", "manifest_partitions.json")
+            if not os.path.isfile(_man_fp):
+                import storage_partition_manager as spm
+                spm.generer_manifeste_global(DATE_JOUR_STR)
+            if os.path.isfile(_man_fp):
+                with open(_man_fp, "r", encoding="utf-8") as _fm:
+                    return json.dumps({"status": 200, "ok": True, "manifest": json.load(_fm)}, ensure_ascii=False)
+            return json.dumps({"status": 200, "ok": False, "manifest": None})
+        if _cmd_d == "mobile_capture":
             return _enregistrer_capture_mobile_et_push(b)
         if str(b.get("cmd", "")) == "ingest_delta":
             _tok_expected = (os.environ.get("CH_INGEST_TOKEN") or "").strip()

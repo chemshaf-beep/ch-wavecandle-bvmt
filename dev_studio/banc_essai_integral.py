@@ -179,20 +179,29 @@ def executer_audit_complet():
     api_ms, nb_val_hf, api_ok = 0.0, 0, False
     try:
         t_a0 = time.perf_counter()
-        req_rpc = urllib.request.Request(
-            hf_url + "/bvmt_api",
-            data=json.dumps({"cmd": "simu_referentiel_predictif"}).encode("utf-8"),
+        req_call = urllib.request.Request(
+            hf_url + "/gradio_api/call/bvmt_data",
+            data=json.dumps({"data": [json.dumps({"cmd": "simu_referentiel_predictif"})]}).encode("utf-8"),
             headers={"Content-Type": "application/json"},
             method="POST"
         )
-        r_a = urllib.request.urlopen(req_rpc, timeout=20)
-        js_a = json.loads(r_a.read().decode("utf-8"))
-        if r_a.status == 200 and js_a.get("ok"):
-            api_ms = round((time.perf_counter() - t_a0) * 1000, 1)
-            nb_val_hf = int(js_a.get("count") or 0)
-            api_ok = True
+        r_c = urllib.request.urlopen(req_call, timeout=20)
+        ev_id = json.loads(r_c.read().decode("utf-8")).get("event_id")
+        if ev_id:
+            r_sse = urllib.request.urlopen(f"{hf_url}/gradio_api/call/bvmt_data/{ev_id}", timeout=25)
+            sse_txt = r_sse.read().decode("utf-8", errors="replace")
+            for ln in sse_txt.splitlines():
+                if ln.startswith("data: "):
+                    arr_d = json.loads(ln[6:])
+                    if isinstance(arr_d, list) and arr_d:
+                        js_a = json.loads(arr_d[0]) if isinstance(arr_d[0], str) else arr_d[0]
+                        if isinstance(js_a, dict) and js_a.get("ok"):
+                            api_ms = round((time.perf_counter() - t_a0) * 1000, 1)
+                            nb_val_hf = int(js_a.get("count") or 0)
+                            api_ok = True
+                            break
     except Exception as _e_ep:
-        rapport["anomalies"].append(f"Erreur RPC referentiel_predictif HF: {_e_ep}")
+        rapport["anomalies"].append(f"Erreur RPC Gradio bvmt_data HF: {_e_ep}")
     hf_ms = api_ms or root_ms
     rapport["hf_prod"] = {"url": hf_url, "http": req_root.status, "root_ms": root_ms, "api_ref_ms": api_ms, "valeurs": nb_val_hf}
     print(f"  [HF-PROD] URL={hf_url} | HTTP={req_root.status} | Root={root_ms} ms | API_Ref={api_ms} ms ({nb_val_hf} valeurs)")

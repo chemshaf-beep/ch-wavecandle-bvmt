@@ -3321,7 +3321,7 @@
   },
   "files": {
     "CH-WaveCandle.html": {
-      "lines": 29316,
+      "lines": 29318,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5785,64 +5785,64 @@
         },
         {
           "name": "prochainesDatesOuvreesBvmt",
-          "line": 28692
+          "line": 28693
         },
         {
           "name": "monterBoitePredictionMulti",
-          "line": 28822
+          "line": 28823
         },
         {
           "name": "ch-seances-terminees-aes-vault",
-          "line": 28881
+          "line": 28882
         },
         {
           "name": "openVaultDb",
-          "line": 28890
+          "line": 28891
         },
         {
           "name": "getNonExtractableKey",
-          "line": 28909
+          "line": 28910
         },
         {
           "name": "ch-dev-chrono-profiler",
-          "line": 29010
+          "line": 29011
         },
         {
           "name": "ensurePanel",
-          "line": 29034
+          "line": 29035
         },
         {
           "name": "renderPanel",
-          "line": 29060
+          "line": 29061
         },
         {
           "name": "ch-opfs-hybrid-partitions-v1",
-          "line": 29108
+          "line": 29109
         },
         {
           "name": "sha256Hex",
-          "line": 29112
+          "line": 29113
         },
         {
           "name": "hydraterTrancheStreaming",
-          "line": 29118
+          "line": 29119
         },
         {
           "name": "hydraterJalonHotSilencieux",
-          "line": 29165
+          "line": 29166
         },
         {
           "name": "ch-salon-audio-video-module-v1",
-          "line": 29210
+          "line": 29212
         },
         {
           "name": "stopVoiceRecording",
-          "line": 29220
+          "line": 29222
         }
       ]
     },
     "app.py": {
-      "lines": 6808,
+      "lines": 6821,
       "symbols": [
         {
           "name": "_filtered_stdout_write",
@@ -6310,115 +6310,115 @@
         },
         {
           "name": "_bkt_rt",
-          "line": 5502
+          "line": 5515
         },
         {
           "name": "_hf_reconstruire_memoire_depuis_csv",
-          "line": 5925
+          "line": 5938
         },
         {
           "name": "_hf_verifier_avant_push_github",
-          "line": 5953
+          "line": 5966
         },
         {
           "name": "_hf_executer_reprise_froid_github",
-          "line": 5969
+          "line": 5982
         },
         {
           "name": "_hf_collecteur_leger_cycle",
-          "line": 5988
+          "line": 6001
         },
         {
           "name": "_hf_fastapi_internal_rpc",
-          "line": 6061
+          "line": 6074
         },
         {
           "name": "_hf_fastapi_api_delta",
-          "line": 6069
+          "line": 6082
         },
         {
           "name": "_hf_fastapi_api_microstructure",
-          "line": 6079
+          "line": 6092
         },
         {
           "name": "_hf_fastapi_ingest_delta",
-          "line": 6085
+          "line": 6098
         },
         {
           "name": "_rattraper_agressivite_3d_1j",
-          "line": 6110
+          "line": 6123
         },
         {
           "name": "_get_wal_master_path",
-          "line": 6129
+          "line": 6142
         },
         {
           "name": "_enregistrer_lifecycle_serveur",
-          "line": 6133
+          "line": 6146
         },
         {
           "name": "_consolider_bougies_et_camembert_seance",
-          "line": 6176
+          "line": 6189
         },
         {
           "name": "_bucket_ut",
-          "line": 6204
+          "line": 6217
         },
         {
           "name": "_sauvegarder_wal_vers_dataset_atomique",
-          "line": 6262
+          "line": 6275
         },
         {
           "name": "_worker_sauvegarde_periodique_wal",
-          "line": 6340
+          "line": 6353
         },
         {
           "name": "__init__",
-          "line": 6403
+          "line": 6416
         },
         {
           "name": "__getattr__",
-          "line": 6405
+          "line": 6418
         },
         {
           "name": "__call__",
-          "line": 6407
+          "line": 6420
         },
         {
           "name": "_wrapped_create_app",
-          "line": 6510
+          "line": 6523
         },
         {
           "name": "_wal_exec_atomique",
-          "line": 6548
+          "line": 6561
         },
         {
           "name": "_importer_csv_vers_sqlite_wal",
-          "line": 6577
+          "line": 6590
         },
         {
           "name": "_flt",
-          "line": 6624
+          "line": 6637
         },
         {
           "name": "_score_synth",
-          "line": 6675
+          "line": 6688
         },
         {
           "name": "_tx_s",
-          "line": 6699
+          "line": 6712
         },
         {
           "name": "_quality",
-          "line": 6732
+          "line": 6745
         },
         {
           "name": "_bkt",
-          "line": 6768
+          "line": 6781
         },
         {
           "name": "_tx_i",
-          "line": 6794
+          "line": 6807
         }
       ]
     },
@@ -6728,7 +6728,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-25 11:44:55",
+  "updated_at": "2026-12-25 11:50:12",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9755,8 +9755,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 11,
-      "last_seen": "2026-12-25 11:44:55",
+      "count": 12,
+      "last_seen": "2026-12-25 11:50:12",
       "hits": [
         "cible(py=True, html=True)"
       ]
@@ -10058,12 +10058,12 @@
       ]
     },
     "audit_integral_sre_v2": {
-      "count": 1,
-      "last_seen": "2026-12-25 11:42:06",
+      "count": 2,
+      "last_seen": "2026-12-25 11:47:31",
       "hits": [
-        "anomalies=0",
-        "boot_ms=340.9",
-        "hf_ms=1071.5"
+        "anomalies=1",
+        "boot_ms=526.4",
+        "hf_ms=3512.8"
       ]
     },
     "rpc_simu_referentiel_predictif_post_bvmt_api": {
@@ -10081,7 +10081,31 @@
         "CH-WaveCandle.html:ensureWorker",
         "dev_studio/banc_essai_integral.py"
       ]
+    },
+    "deploy:feat(v3.93-HF): raccordement POST /bvmt_api (": {
+      "count": 1,
+      "last_seen": "2026-12-25 11:45:47",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "rpc_data_gradio_simu_ref_et_partitions": {
+      "count": 1,
+      "last_seen": "2026-12-25 11:49:27",
+      "hits": [
+        "app.py:_rpc_data"
+      ]
+    },
+    "elimination_http_404_via_ch_rpc_call_et_gradio_bvmt_data": {
+      "count": 1,
+      "last_seen": "2026-12-25 11:49:46",
+      "hits": [
+        "CH-WaveCandle.html:ensureWorker",
+        "CH-WaveCandle.html:hydraterJalonHotSilencieux",
+        "dev_studio/banc_essai_integral.py"
+      ]
     }
   },
-  "last_deploy_ts": 1798194352.9913943
+  "last_deploy_ts": 1798195638.6836524
 }

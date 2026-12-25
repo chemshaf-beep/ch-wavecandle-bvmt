@@ -28525,9 +28525,9 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
   async function ensureWorker() {
     if (worker && refLoaded) return true;
     try {
-      const resp = await fetch("/bvmt_api", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cmd: "simu_referentiel_predictif" }) });
-      if (!resp.ok) return false;
-      const js = await resp.json();
+      const js = (typeof window.__CH_RPC_CALL === "function")
+        ? await window.__CH_RPC_CALL({ cmd: "simu_referentiel_predictif" })
+        : await (await fetch("/bvmt_api", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cmd: "simu_referentiel_predictif" }) })).json();
       if (!js || !Array.isArray(js.items) || js.items.length === 0) return false;
       const blob = new Blob(new Array(workerCode), { type: "application/javascript" });
       worker = new Worker(URL.createObjectURL(blob));
@@ -28673,9 +28673,10 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
     if (_refFondMap) return _refFondMap;
     _refFondMap = new Map();
     try {
-      const r = await fetch("/bvmt_api", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cmd: "simu_referentiel_predictif" }) });
-      if (r.ok) {
-        const js = await r.json();
+      const js = (typeof window.__CH_RPC_CALL === "function")
+        ? await window.__CH_RPC_CALL({ cmd: "simu_referentiel_predictif" })
+        : await (await fetch("/bvmt_api", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cmd: "simu_referentiel_predictif" }) })).json();
+      if (js && js.ok) {
         if (js && Array.isArray(js.items)) {
           js.items.forEach(it => {
             const k = String(it.valeur || "").trim().toUpperCase();
@@ -29165,9 +29166,10 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
   async function hydraterJalonHotSilencieux() {
     try {
       if (window.location.protocol === "file:") return null;
-      const rMan = await fetch("/Historique/partitions/manifest_partitions.json", { cache: "no-store" });
-      if (!rMan.ok) return null;
-      const man = await rMan.json();
+      if (typeof window.__CH_RPC_CALL !== "function") return null;
+      const rMan = await window.__CH_RPC_CALL({ cmd: "partitions_manifest" });
+      if (!rMan || !rMan.ok || !rMan.manifest) return null;
+      const man = rMan.manifest;
       const hot = man && man.tiers && man.tiers.HOT;
       if (!hot || !Array.isArray(hot.parts) || !hot.parts.length) return null;
       const p0 = hot.parts[0];
