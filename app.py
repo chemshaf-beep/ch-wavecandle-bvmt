@@ -4382,7 +4382,7 @@ def _wal_radar_last_tick_hf(seance_iso: str = ""):
                     _iso_r = (_ri[0] if _ri and _ri[0] else "")
                 if _iso_r:
                     _cur_r.execute(
-                        "SELECT COALESCE(seq, 0), valeur, heure, cours, delta_qte FROM ticks_intraday_pro WHERE seance_iso=%s AND cours > 0 AND delta_qte > 0 ORDER BY heure DESC, seq DESC LIMIT 1",
+                        "SELECT COALESCE(seq_idx, 0), valeur, heure, cours, qte FROM ticks_intraday_pro WHERE seance_iso=%s::date AND cours > 0 AND qte > 0 ORDER BY heure DESC, seq_idx DESC LIMIT 1",
                         (_iso_r,)
                     )
                     _rw_n = _cur_r.fetchone()

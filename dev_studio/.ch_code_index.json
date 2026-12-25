@@ -6736,7 +6736,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-25 12:55:38",
+  "updated_at": "2026-12-25 12:59:39",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9763,8 +9763,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 19,
-      "last_seen": "2026-12-25 12:55:38",
+      "count": 20,
+      "last_seen": "2026-12-25 12:59:39",
       "hits": [
         "cible(py=True, html=True)"
       ]
@@ -10291,6 +10291,21 @@
       "last_seen": "2026-12-25 12:55:12",
       "hits": [
         "CH-WaveCandle.html:syncLiveFromSqliteWal"
+      ]
+    },
+    "deploy:fix(v3.93-HF): colonne seq sur ticks_intraday": {
+      "count": 1,
+      "last_seen": "2026-12-25 12:56:19",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "schema_exact_ticks_intraday_pro_seq_idx_qte": {
+      "count": 1,
+      "last_seen": "2026-12-25 12:59:13",
+      "hits": [
+        "app.py:_wal_radar_last_tick_hf"
       ]
     }
   },
