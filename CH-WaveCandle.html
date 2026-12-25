@@ -25231,30 +25231,14 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
 
   async function chRpcSqliteWal(cmdObj) {
     try {
-      const rPost = await fetch("/gradio_api/call/bvmt_data", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ data: [JSON.stringify(cmdObj)] }),
-        cache: "no-store"
-      });
-      if (rPost.ok) {
-        const jPost = await rPost.json();
-        const evId = jPost && jPost.event_id ? String(jPost.event_id) : "";
-        if (evId) {
-          const rEv = await fetch(`/gradio_api/call/bvmt_data/${encodeURIComponent(evId)}`, { cache: "no-store" });
-          if (rEv.ok) {
-            const txtEv = await rEv.text();
-            const linesEv = txtEv.split(/\r?\n/);
-            for (let i = linesEv.length - 1; i >= 0; i--) {
-              if (linesEv[i].startsWith("data: ")) {
-                const arrEv = JSON.parse(linesEv[i].slice(6));
-                if (Array.isArray(arrEv) && arrEv.length > 0) {
-                  return typeof arrEv[0] === "string" ? JSON.parse(arrEv[0]) : arrEv[0];
-                }
-              }
-            }
-          }
-        }
+      const tkR = sessionStorage.getItem("ch_bvmt_auth_token") || localStorage.getItem("ch_bvmt_auth_token") || "";
+      if (typeof appelerGradioApi === "function" && window.location.protocol !== "file:") {
+        const rGa = await appelerGradioApi("bvmt_data", Object.assign({ token: tkR }, cmdObj));
+        if (rGa && typeof rGa === "object") return rGa;
+      }
+      if (typeof window.__CH_RPC_CALL === "function") {
+        const rRc = await window.__CH_RPC_CALL(Object.assign({ token: tkR }, cmdObj));
+        if (rRc && typeof rRc === "object") return rRc;
       }
     } catch (_errRpcGradio) {
       if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("chRpcSqliteWal", _errRpcGradio);

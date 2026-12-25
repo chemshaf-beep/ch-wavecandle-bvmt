@@ -3321,7 +3321,7 @@
   },
   "files": {
     "CH-WaveCandle.html": {
-      "lines": 29317,
+      "lines": 29301,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5509,335 +5509,335 @@
         },
         {
           "name": "syncLiveFromSqliteWal",
-          "line": 25274
+          "line": 25258
         },
         {
           "name": "ch-multiseances-sqlite-fast",
-          "line": 25540
+          "line": 25524
         },
         {
           "name": "mapGranToUt",
-          "line": 25548
+          "line": 25532
         },
         {
           "name": "chargerMultiSeancesRapideWal",
-          "line": 25563
+          "line": 25547
         },
         {
           "name": "ch-outils-drag-and-guard-clean",
-          "line": 25910
+          "line": 25894
         },
         {
           "name": "stabilizeBootTraceBox",
-          "line": 25930
+          "line": 25914
         },
         {
           "name": "ch-orderflow-ribbon-js",
-          "line": 26044
+          "line": 26028
         },
         {
           "name": "setRibbonOpen",
-          "line": 26055
+          "line": 26039
         },
         {
           "name": "fmtN",
-          "line": 26069
+          "line": 26053
         },
         {
           "name": "escHtml",
-          "line": 26074
+          "line": 26058
         },
         {
           "name": "renderFluxStatus",
-          "line": 26078
+          "line": 26062
         },
         {
           "name": "renderMicrostructure",
-          "line": 26105
+          "line": 26089
         },
         {
           "name": "pollOrderFlow",
-          "line": 26201
+          "line": 26185
         },
         {
           "name": "ch-dev-reconcile-tool",
-          "line": 26222
+          "line": 26206
         },
         {
           "name": "fileToB64Obj",
-          "line": 26227
+          "line": 26211
         },
         {
           "name": "injectRowIntoControllerModal",
-          "line": 26357
+          "line": 26341
         },
         {
           "name": "ch-radar-box-clair-transparent",
-          "line": 26389
+          "line": 26373
         },
         {
           "name": "ch-scrub-btn-texture-restore",
-          "line": 26433
+          "line": 26417
         },
         {
           "name": "ch-sse-realtime-client",
-          "line": 26542
+          "line": 26526
         },
         {
           "name": "connectSse",
-          "line": 26552
+          "line": 26536
         },
         {
           "name": "ch-indexeddb-persistent-calc-cache",
-          "line": 26630
+          "line": 26614
         },
         {
           "name": "openCalcDb",
-          "line": 26638
+          "line": 26622
         },
         {
           "name": "ch-conditional-offline-loader",
-          "line": 26679
+          "line": 26663
         },
         {
           "name": "ch-direct-offline-db-loader",
-          "line": 26690
+          "line": 26674
         },
         {
           "name": "ch-native-live-dev-probe",
-          "line": 26692
+          "line": 26676
         },
         {
           "name": "ch-spy-local-controller",
-          "line": 26795
+          "line": 26779
         },
         {
           "name": "rendreSpyDeplacable",
-          "line": 26797
+          "line": 26781
         },
         {
           "name": "ch-rbac-admin-ui",
-          "line": 26919
+          "line": 26903
         },
         {
           "name": "_getToken",
-          "line": 26925
+          "line": 26909
         },
         {
           "name": "_rpcCall",
-          "line": 26935
+          "line": 26919
         },
         {
           "name": "_appliquerVisibiliteRBAC",
-          "line": 26981
+          "line": 26965
         },
         {
           "name": "_rafraichirRoleServeur",
-          "line": 27015
+          "line": 26999
         },
         {
           "name": "ch-rbac-admin-modal",
-          "line": 27042
+          "line": 27026
         },
         {
           "name": "_filtrerEtAfficherUsers",
-          "line": 27047
+          "line": 27031
         },
         {
           "name": "_chargerListeUsersAdmin",
-          "line": 27123
+          "line": 27107
         },
         {
           "name": "ch-hf-rbac-and-logos",
-          "line": 27245
+          "line": 27229
         },
         {
           "name": "_verifierRoleDepuisSession",
-          "line": 27355
+          "line": 27339
         },
         {
           "name": "_syncVisRBAC",
-          "line": 27371
+          "line": 27355
         },
         {
           "name": "ch-move-live-to-autres-v332",
-          "line": 27572
+          "line": 27556
         },
         {
           "name": "monterEmpreinteAdminEtLiveSousTitre",
-          "line": 27574
+          "line": 27558
         },
         {
           "name": "ch-pb-market-banner-css",
-          "line": 27629
+          "line": 27613
         },
         {
           "name": "ch-pb-market-status-js",
-          "line": 27659
+          "line": 27643
         },
         {
           "name": "majCarteEtatMarchePreBaked",
-          "line": 27661
+          "line": 27645
         },
         {
           "name": "ch-compteurs-zoom-stretch-v334",
-          "line": 27700
+          "line": 27684
         },
         {
           "name": "appliquerEchellesCompteursCockpit",
-          "line": 27733
+          "line": 27717
         },
         {
           "name": "obtenirElementSelectionne",
-          "line": 27750
+          "line": 27734
         },
         {
           "name": "obtenirEchelleSelection",
-          "line": 27765
+          "line": 27749
         },
         {
           "name": "definirEchelleSelection",
-          "line": 27773
+          "line": 27757
         },
         {
           "name": "nettoyerCadresSelection",
-          "line": 27797
+          "line": 27781
         },
         {
           "name": "positionnerPoigneeEtirement",
-          "line": 27811
+          "line": 27795
         },
         {
           "name": "afficherSelectionObjet",
-          "line": 27853
+          "line": 27837
         },
         {
           "name": "ch-autres-subgroups-organizer-v334",
-          "line": 27977
+          "line": 27961
         },
         {
           "name": "setDrawerOpen",
-          "line": 27981
+          "line": 27965
         },
         {
           "name": "majCompteurTiroir",
-          "line": 27988
+          "line": 27972
         },
         {
           "name": "classerDansTiroirStatique",
-          "line": 27997
+          "line": 27981
         },
         {
           "name": "ch-station-tiroirs-natifs-exact",
-          "line": 28299
+          "line": 28283
         },
         {
           "name": "mkBtn",
-          "line": 28304
+          "line": 28288
         },
         {
           "name": "corrigerPastilleEtFenetreBoom",
-          "line": 28320
+          "line": 28304
         },
         {
           "name": "synchroniserTiroirsNatifs",
-          "line": 28336
+          "line": 28320
         },
         {
           "name": "ch-detector-date-hist-drift",
-          "line": 28465
+          "line": 28449
         },
         {
           "name": "ch-rbac-stable-css",
-          "line": 28511
+          "line": 28495
         },
         {
           "name": "ch-light-theme-contrast-v353",
-          "line": 28514
+          "line": 28498
         },
         {
           "name": "ch-simu-worker-predictif-unifie",
-          "line": 28519
+          "line": 28503
         },
         {
           "name": "estRamadanOuEte",
-          "line": 28522
+          "line": 28506
         },
         {
           "name": "ensureWorker",
-          "line": 28524
+          "line": 28508
         },
         {
           "name": "ch-multiseances-prediction-engine",
-          "line": 28623
+          "line": 28607
         },
         {
           "name": "lireCacheLocal",
-          "line": 28629
+          "line": 28613
         },
         {
           "name": "ecrireCacheLocal",
-          "line": 28641
+          "line": 28625
         },
         {
           "name": "chargerReferentielFondamental",
-          "line": 28671
+          "line": 28655
         },
         {
           "name": "prochainesDatesOuvreesBvmt",
-          "line": 28692
+          "line": 28676
         },
         {
           "name": "monterBoitePredictionMulti",
-          "line": 28822
+          "line": 28806
         },
         {
           "name": "ch-seances-terminees-aes-vault",
-          "line": 28881
+          "line": 28865
         },
         {
           "name": "openVaultDb",
-          "line": 28890
+          "line": 28874
         },
         {
           "name": "getNonExtractableKey",
-          "line": 28909
+          "line": 28893
         },
         {
           "name": "ch-dev-chrono-profiler",
-          "line": 29010
+          "line": 28994
         },
         {
           "name": "ensurePanel",
-          "line": 29034
+          "line": 29018
         },
         {
           "name": "renderPanel",
-          "line": 29060
+          "line": 29044
         },
         {
           "name": "ch-opfs-hybrid-partitions-v1",
-          "line": 29108
+          "line": 29092
         },
         {
           "name": "sha256Hex",
-          "line": 29112
+          "line": 29096
         },
         {
           "name": "hydraterTrancheStreaming",
-          "line": 29118
+          "line": 29102
         },
         {
           "name": "hydraterJalonHotSilencieux",
-          "line": 29165
+          "line": 29149
         },
         {
           "name": "ch-salon-audio-video-module-v1",
-          "line": 29211
+          "line": 29195
         },
         {
           "name": "stopVoiceRecording",
-          "line": 29221
+          "line": 29205
         }
       ]
     },
@@ -6732,7 +6732,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-25 12:32:20",
+  "updated_at": "2026-12-25 12:41:27",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9759,8 +9759,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 16,
-      "last_seen": "2026-12-25 12:32:20",
+      "count": 17,
+      "last_seen": "2026-12-25 12:41:27",
       "hits": [
         "cible(py=True, html=True)"
       ]
@@ -10062,12 +10062,12 @@
       ]
     },
     "audit_integral_sre_v2": {
-      "count": 6,
-      "last_seen": "2026-12-25 12:24:28",
+      "count": 7,
+      "last_seen": "2026-12-25 12:36:46",
       "hits": [
         "anomalies=0",
-        "boot_ms=350.5",
-        "hf_ms=11394.2"
+        "boot_ms=518.5",
+        "hf_ms=14700.2"
       ]
     },
     "rpc_simu_referentiel_predictif_post_bvmt_api": {
@@ -10211,6 +10211,21 @@
       "hits": [
         "app.py:_wal_radar_last_tick_hf",
         "CH-WaveCandle.html:initAutoHideInfoBourse"
+      ]
+    },
+    "deploy:fix(v3.93-HF): Radar LIVE temps reel sur tick": {
+      "count": 1,
+      "last_seen": "2026-12-25 12:33:01",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "fix_chRpcSqliteWal_via_appelerGradioApi_radar_live": {
+      "count": 1,
+      "last_seen": "2026-12-25 12:41:00",
+      "hits": [
+        "CH-WaveCandle.html:chRpcSqliteWal"
       ]
     }
   },
