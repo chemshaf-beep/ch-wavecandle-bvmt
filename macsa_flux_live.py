@@ -212,14 +212,15 @@ def _mac_frontal_loop():
                     headers={"Content-Type": "application/json; charset=utf-8"},
                     method="POST"
                 )
-                with _ur_mac_rt.urlopen(req, timeout=8.0) as r:
+                with _ur_mac_rt.urlopen(req, timeout=25.0) as r:
                     _ev_res = json.loads(r.read().decode("utf-8") or "{}")
                 _ev_id = _ev_res.get("event_id")
                 if _ev_id:
-                    with _ur_mac_rt.urlopen(f"{f_url}/gradio_api/call/bvmt_data/{_ev_id}", timeout=8.0) as r2:
+                    with _ur_mac_rt.urlopen(f"{f_url}/gradio_api/call/bvmt_data/{_ev_id}", timeout=25.0) as r2:
                         r2.read(256)
         except Exception as _efp:
-            print(f"[FRONTAL-PUSH-ERR] ({f_url}/gradio_api/call/bvmt_data) {_efp}")
+            print(f"[FRONTAL-PUSH-ERR] ({f_url}/gradio_api/call/bvmt_data) {_efp} -> backoff 15s")
+            time.sleep(15.0)
         finally:
             _MAC_FRONTAL_Q.task_done()
 
@@ -236,13 +237,13 @@ def _vider_file_reessai_frontal():
         _batch = list(_CH_PENDING_BATCH_TICKS)
         _iso_b = _CH_PENDING_BATCH_ISO
         _CH_PENDING_BATCH_TICKS.clear()
-        _CH_NEXT_PUSH_ALLOWED_TS = time.time() + 1.5
+        _CH_NEXT_PUSH_ALLOWED_TS = time.time() + 0.35
         if not _envoyer_unitaire_frontal("tick_delta", {"seance_iso": _iso_b, "ticks": _batch}):
             _CH_PENDING_BATCH_TICKS[:0] = _batch[-200:]
         return
     if _CH_RETRY_QUEUE:
         ev_t, pl_t = _CH_RETRY_QUEUE[0]
-        _CH_NEXT_PUSH_ALLOWED_TS = time.time() + 1.5
+        _CH_NEXT_PUSH_ALLOWED_TS = time.time() + 0.35
         if _envoyer_unitaire_frontal(ev_t, pl_t):
             _CH_RETRY_QUEUE.pop(0)
 
@@ -262,7 +263,7 @@ def _relayer_tick_direct_frontal(event_type, payload):
         _CH_RETRY_QUEUE[:] = [(e, p) for (e, p) in _CH_RETRY_QUEUE if e != event_type]
         _CH_RETRY_QUEUE.append((event_type, payload))
         return
-    _CH_NEXT_PUSH_ALLOWED_TS = time.time() + 2.0
+    _CH_NEXT_PUSH_ALLOWED_TS = time.time() + 0.35
     if not _envoyer_unitaire_frontal(event_type, payload):
         _CH_RETRY_QUEUE[:] = [(e, p) for (e, p) in _CH_RETRY_QUEUE if e != event_type]
         _CH_RETRY_QUEUE.append((event_type, payload))
@@ -720,13 +721,20 @@ def main():
                 _s_iso = _now_btl.strftime("%Y-%m-%d")
                 _mx_i = int(_c_tl.execute("SELECT COALESCE(MAX(idx), 0) FROM ticks_live WHERE seance_iso=?", (_s_iso,)).fetchone()[0] or 0)
                 _rows_tl = []
+                _c_tl.execute("CREATE UNIQUE INDEX IF NOT EXISTS ux_ticks_immuable ON ticks_live(seance_iso, valeur, idx)")
                 for _k_tl, _bt in enumerate(batch_ticks_live, 1):
-                    _rows_tl.append((_s_dmy, _s_iso, _bt[0], _mx_i + _k_tl, _bt[1], _bt[2], _bt[3], _bt[4], _bt[5], _bt[6], _bt[7], _bt[8], _bt[9], _bt[10], _bt[11], _bt[12]))
-                _c_tl.executemany(
-                    "INSERT OR REPLACE INTO ticks_live (seance, seance_iso, valeur, idx, heure, cours, variation, qte_seance, delta_qte, capitaux, ouverture, plus_haut, plus_bas, cloture_veille, statut, raw_line) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                    _rows_tl
-                )
-                _relayer_tick_direct_frontal("tick_delta", {"seance_iso": _s_iso, "ticks": [{"valeur": r[2], "heure": r[4], "cours": r[5], "delta_qte": r[8], "statut": r[14]} for r in _rows_tl]})
+                    _h_bt = str(_bt[1] or "")
+                    _dq_bt = float(_bt[5] or 0.0)
+                    if (_h_bt in ("14:45:00", "15:00:00") or _h_bt >= "14:45:00") and _dq_bt <= 0.0:
+                        continue
+                    _nat_bt = "Gros Bloc" if (_dq_bt >= 1000 or "BLOC" in str(_bt[12] or "").upper()) else "Normal"
+                    _rows_tl.append((_s_dmy, _s_iso, _bt[0], _mx_i + _k_tl, _bt[1], _bt[2], _bt[3], _bt[4], _bt[5], _bt[6], _bt[11], _nat_bt, "", _bt[10], _bt[7], "", 1))
+                if _rows_tl:
+                    _c_tl.executemany(
+                        "INSERT OR IGNORE INTO ticks_live (seance, seance_iso, valeur, idx, heure, cours, variation, qte_seance, delta_qte, capitaux, statut, nature_operation, marq_vague, cloture_veille, ouverture, isin, valide) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                        _rows_tl
+                    )
+                _relayer_tick_direct_frontal("tick_delta", {"seance_iso": _s_iso, "ticks": [{"valeur": r[2], "heure": r[4], "cours": r[5], "delta_qte": r[8], "statut": r[10], "nature_operation": r[11]} for r in _rows_tl]})
                 _c_tl.commit()
             except Exception as _ch_err:
                 ch_gerer_erreur("macsa_flux_live.py:L724", _ch_err)
@@ -1194,7 +1202,7 @@ def main():
                     try:
                         _c_lr.execute("ALTER TABLE ticks_reels ADD COLUMN nature TEXT DEFAULT 'Normal'")
                     except Exception:
-                        pass
+                        sys.stderr.write("[ERR:macsa_flux_live.py:L1203] exception interceptee" + chr(10))
                     for _ev in _lr_events_lot:
                         _c_lr.execute(
                             "UPDATE ticks_reels SET sens_lr=?, nature=?, bid_ref=?, ask_ref=? WHERE seance_iso=? AND exec_id=?",
