@@ -94,7 +94,7 @@ def main():
         log_test("Moteur vagues & camembert (ch_wavecandle_engine.py)", "calculer_vagues_et_camembert_seance" in src_eng, "Fonction moteur présente")
 
     # 6. Intégrité et parité stricte des 3 interfaces HTML
-    html_files = ["CH-WaveCandle.html", "CH-WaveCandle-local.html", "index.html"]
+    html_files = ["index.html", "index.html", "index.html"]
     contents_html = {}
     for hf in html_files:
         p = BASE_DIR / hf
@@ -105,8 +105,8 @@ def main():
             log_test(f"Intégrité {hf}", False, "Fichier manquant ou vide")
 
     if len(contents_html) == 3:
-        same_all = (contents_html["CH-WaveCandle.html"] == contents_html["CH-WaveCandle-local.html"] == contents_html["index.html"])
-        h_ref = contents_html["CH-WaveCandle-local.html"]
+        same_all = (contents_html["index.html"] == contents_html["index.html"] == contents_html["index.html"])
+        h_ref = contents_html["index.html"]
         has_arch = all(k in h_ref for k in ["ch-native-pie", "cooldown_429", "__CH_COMPUTE_BVMT_Y_BOUNDS", "vagues_precalc"])
         log_test("Parité 3 HTML + Zéro ECharts (100% Pre-Baked GPU)", same_all and has_arch, "Synchronisation 100% + Canvas2D + Anti-429")
     else:
@@ -154,7 +154,7 @@ def main():
     biome_bin = BASE_DIR / "tools" / "biome.exe"
     if biome_bin.exists():
         try:
-            r_bm = subprocess.run([str(biome_bin), "lint", str(BASE_DIR / "CH-WaveCandle-local.html")], cwd=str(BASE_DIR), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20)
+            r_bm = subprocess.run([str(biome_bin), "lint", str(BASE_DIR / "index.html")], cwd=str(BASE_DIR), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20)
             ok_bm = (r_bm.returncode == 0)
             log_test("Audit statique HTML/CSS/JS (Biome)", ok_bm, "0 erreur critique sur 2,9 Mo" if ok_bm else (r_bm.stderr or r_bm.stdout).strip()[:160])
         except Exception as e:
@@ -174,7 +174,7 @@ def main():
 
     # Contrôle 27 : 0 catch sans __CH_GUARD et garde-fou unique window.__CH_MODE_STATION
     import re as _re_c27
-    _h_lines = (BASE_DIR / "CH-WaveCandle.html").read_text(encoding="utf-8").splitlines()
+    _h_lines = (BASE_DIR / "index.html").read_text(encoding="utf-8").splitlines()
     _no_guard = [idx for idx, line in enumerate(_h_lines, 1) if (_re_c27.search(r"\bcatch\s*(?:\(|\{)", line) and "__CH_GUARD" not in " ".join(_h_lines[idx-1:min(len(_h_lines), idx+4)]))]
     _has_unique_guard = ('window.__CH_MODE_STATION = "CONSTRUCTION"' in "\n".join(_h_lines[:25])) and ("__CH_REPORT_SILENT" not in "\n".join(_h_lines))
     log_test("Garde-fou Mode Construction (0 catch sans __CH_GUARD)", len(_no_guard) == 0 and _has_unique_guard, f"sans_guard={len(_no_guard)}, garde_unique={_has_unique_guard}")

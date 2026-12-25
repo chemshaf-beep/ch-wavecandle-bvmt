@@ -1,3 +1,4 @@
+import sys
 import traceback
 from datetime import datetime
 # -*- coding: utf-8 -*-
@@ -18,12 +19,14 @@ ROOT = r"C:\Bourse\Station_CH_Wavecandle"
 ADRESSES = {
     # 1. URLs Publiques Web
     "URL_HF_SPACE_FRONTAL": "https://hf.space",
+    "URL_HF_SPACE_FRONTAL_PRO": "https://hafdev-ch-wavecandle-frontal.static.hf.space",
     "URL_HF_SPACE_COLLECTOR": "https://hf.space",
     "URL_GITHUB_PAGES": "https://github.io",
-    "URL_LOCAL_WINDOWS": "http://127.0.0.1:8080",
+    "URL_LOCAL_WINDOWS": "http://127.0.0.1:7860",
 
     # 2. Dépôts Hugging Face (Spaces & Dataset)
     "HF_SPACE_FRONTAL": "HafDev/ch-wavecandle",
+    "HF_SPACE_FRONTAL_PRO": "HafDev/ch-wavecandle-frontal",
     "HF_SPACE_COLLECTOR": "HafDev/ch-wavecandle-collector",
     "HF_DATASET_DATA": "HafDev/ch-wavecandle-data",
 
@@ -34,9 +37,9 @@ ADRESSES = {
     "GH_API_HOST": ".".join(("api", "github", "com")),
 
     # 4. Topologie stricte des 3 fichiers HTML
-    "HTML_MAITRE_HF": "CH-WaveCandle.html",
+    "HTML_MAITRE_HF": "index.html",
     "HTML_GITHUB_PAGES": "index.html",
-    "HTML_LOCAL_WINDOWS": "CH-WaveCandle-local.html",
+    "HTML_LOCAL_WINDOWS": "index.html",
 
     # 5. Base de données & Miroir offline
     "DB_SQLITE_REL": "Historique/bvmt_live.db",
@@ -171,8 +174,8 @@ def ch_gerer_erreur(contexte: str, err: Exception, rethrow: bool = False):
             os.makedirs(os.path.dirname(LOG_CONSTRUCTION_PATH), exist_ok=True)
             with open(LOG_CONSTRUCTION_PATH, "a", encoding="utf-8") as _lf:
                 _lf.write(msg + "\n")
-        except Exception:
-            pass
+        except Exception as _e_ast:
+            sys.stderr.write(f"[ERR:config_adresses.py:L174] {_e_ast}\n")
         if rethrow:
             raise err
     return None

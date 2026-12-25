@@ -18,6 +18,22 @@ import registre_urls_et_endpoints as reg
 import storage_engine as se
 import live_bus as lb
 
+def _boot_hydrater_dataset_frontal_pro():
+    db_dest = os.path.join(BASE_DIR, "Historique", "bvmt_live.db")
+    if os.path.isfile(db_dest) and os.path.getsize(db_dest) > 1024 * 1024:
+        return
+    try:
+        from huggingface_hub import hf_hub_download
+        os.makedirs(os.path.dirname(db_dest), exist_ok=True)
+        tok = os.environ.get("HF_TOKEN") or None
+        dl = hf_hub_download(repo_id=reg.ADRESSES.get("HF_DATASET_DATA", "HafDev/ch-wavecandle-data"), filename="Historique/bvmt_live.db", repo_type="dataset", token=tok, local_dir=BASE_DIR)
+        print(f"[FRONTAL-PRO-BOOT] Base WAL hydratee depuis Dataset HF -> {dl}", flush=True)
+    except Exception as _e_bt:
+        sys.stderr.write(f"[ERR:frontal_server_pro.py:boot_dataset] {_e_bt}\n")
+
+import threading as _th_fsp_boot
+_th_fsp_boot.Thread(target=_boot_hydrater_dataset_frontal_pro, daemon=True).start()
+
 app = FastAPI(title="CH-WaveCandle Pro — Serveur Frontal & SSE", version="4.0-PRO")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
@@ -67,7 +83,6 @@ def api_bootstrap():
         cur.execute("SELECT valeur FROM meta_session WHERE cle='bvmt_session_officielle';")
         s_row = cur.fetchone()
         session_info = json.loads(s_row[0]) if s_row else {"session": "", "status": "unknown"}
-    conn.close()
     return {"indices": indices, "valeurs": valeurs, "session": session_info}
 
 # ==============================================================================
@@ -84,8 +99,7 @@ def api_instrument_detail(code: str, ut: str = "1J"):
         """, (code_up, code_up, code_up))
         vrow = cur.fetchone()
         if not vrow:
-            conn.close()
-            raise HTTPException(status_code=404, detail="Instrument introuvable")
+                    raise HTTPException(status_code=404, detail="Instrument introuvable")
         isin, mnemo, nom_c, nom_l, comp, sec, nom_val, nb_tit, flot, div_p = vrow
 
         # Historique 5 ans ajusté + ratios PER/PBK/Rendement/Perf
@@ -151,7 +165,6 @@ def api_instrument_detail(code: str, ut: str = "1J"):
         cur.execute("SELECT date_ost, type_ost, resume, montant, parite FROM operations_titres_ost WHERE isin=%s ORDER BY date_ost DESC LIMIT 20;", (isin,))
         ost = [{"date": str(r[0]), "type": r[1], "resume": r[2], "montant": r[3], "parite": r[4]} for r in cur.fetchall()]
 
-    conn.close()
     return {
         "fiche": {"isin": isin, "ticker": mnemo, "nom": nom_c, "nom_long": nom_l, "compartiment": comp, "secteur": sec, "nominal": nom_val, "titres": nb_tit, "flottant": flot, "div_prev": div_p},
         "historique_5ans": hist5,
@@ -172,7 +185,6 @@ def api_get_chat(salon: str = "general"):
     with conn.cursor() as cur:
         cur.execute("SELECT id, pseudo, valeur_citee, sentiment, message, created_at FROM chat_messages WHERE salon=%s ORDER BY id DESC LIMIT 50;", (salon,))
         msgs = [{"id": r[0], "pseudo": r[1], "valeur": r[2], "sentiment": r[3], "message": r[4], "ts": str(r[5])} for r in cur.fetchall()]
-    conn.close()
     return {"messages": list(reversed(msgs))}
 
 @app.post("/api/chat")
@@ -185,7 +197,6 @@ async def api_post_chat(request: Request):
             (d.get("salon", "general"), d.get("pseudo", "Trader"), d.get("valeur", ""), d.get("sentiment", "NEUTRE"), d.get("message", ""))
         )
         new_id = cur.fetchone()[0]
-    conn.close()
     return {"ok": True, "id": new_id}
 
 @app.post("/api/auth/send_otp")
@@ -207,11 +218,43 @@ async def api_send_otp(request: Request):
     with urllib.request.urlopen(req, timeout=15) as resp:
         return {"ok": resp.status in (200, 201, 202, 302)}
 
+@app.get("/api/seance_bulk")
+def api_seance_bulk_pro(ut: str = "5m", seance_iso: str = ""):
+    import quant_data_server as qds
+    return HTMLResponse(content=qds.servir_seance_bulk({"ut": ut, "seance_iso": seance_iso}), media_type="application/json")
+
+@app.get("/api/chandeliers_window")
+def api_chandeliers_window_pro(valeur: str = "", ut: str = "1J", seance_iso: str = "", filtre_blocs: str = "TOUS", limit: int = 1500):
+    import quant_data_server as qds
+    return HTMLResponse(content=qds.servir_chandeliers_window({"valeur": valeur, "ut": ut, "seance_iso": seance_iso, "filtre_blocs": filtre_blocs, "limit": limit}), media_type="application/json")
+
+@app.post("/bvmt_api")
+async def api_bvmt_rpc_pro(request: Request):
+    b = await request.json()
+    cmd = str(b.get("cmd") or "").strip()
+    tk = str(b.get("token") or request.headers.get("Authorization", "").replace("Bearer ", "")).strip()
+    import quant_data_server as qds
+    import frontal_services_server as fss
+    if cmd == "simu_referentiel_predictif":
+        return HTMLResponse(content=qds.servir_referentiel_predictif_rpc(b), media_type="application/json")
+    if cmd == "seance_bulk":
+        return HTMLResponse(content=qds.servir_seance_bulk(b), media_type="application/json")
+    if cmd == "chandeliers_window":
+        return HTMLResponse(content=qds.servir_chandeliers_window(b), media_type="application/json")
+    res_fss = fss.executer_service_frontal(cmd, b, tk, None, globals())
+    if res_fss is not None:
+        return HTMLResponse(content=res_fss, media_type="application/json")
+    return JSONResponse({"ok": False, "err": f"Commande non routee sur frontal_pro: {cmd}"})
+
 @app.get("/", response_class=HTMLResponse)
-def serve_station_ui():
-    v13_fp = os.path.join(BASE_DIR, "maquette_CH_WaveCandle_Pro_V13.html")
-    if os.path.exists(v13_fp):
-        return FileResponse(v13_fp)
+def serve_station_ui(mode: str = ""):
+    if mode == "v13":
+        v13_fp = os.path.join(BASE_DIR, "maquette_CH_WaveCandle_Pro_V13.html")
+        if os.path.exists(v13_fp):
+            return FileResponse(v13_fp)
+    main_html = os.path.join(BASE_DIR, "index.html")
+    if os.path.exists(main_html):
+        return FileResponse(main_html)
     return HTMLResponse("<h1>CH-WaveCandle Pro Frontal Actif</h1>")
 
 if __name__ == "__main__":

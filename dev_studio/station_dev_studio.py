@@ -57,7 +57,7 @@ def cmd_patch(json_file: str):
     if not jp.is_file():
         raise FileNotFoundError(f"Fichier patch introuvable : {jp}")
     ops = json.loads(jp.read_text(encoding="utf-8"))
-    target_files = sorted({op.get("file", "CH-WaveCandle.html") for op in ops})
+    target_files = sorted({op.get("file", "index.html") for op in ops})
     ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
     bak_dir = BACKUP_ROOT / f"studio_patch_{ts}"
     bak_dir.mkdir(parents=True, exist_ok=True)
@@ -74,7 +74,7 @@ def cmd_patch(json_file: str):
         elif fn.endswith(".html"):
             biome_exe = ROOT / "tools" / "biome.exe"
             if biome_exe.is_file():
-                _run_step([str(biome_exe), "lint", "CH-WaveCandle-local.html"], "Biome Lint", timeout=25)
+                _run_step([str(biome_exe), "lint", "index.html"], "Biome Lint", timeout=25)
     sic.memoriser_experience(f"patch:{jp.name}", target_files)
     sic.construire_index()
     _run_step([sys.executable, str(STUDIO_DIR / "station_memoire_cache.py")], "Mise a jour Memoire", timeout=20)
@@ -85,7 +85,7 @@ def _detecter_scopes_modifies():
         return {"py": True, "html": True, "reason": "premiere_verification_complete"}
     py_list = ("app.py", "quant_data_server.py", "frontal_server_pro.py", "frontal_services_server.py", "quant_engine_pro.py", "storage_engine.py", "live_bus.py", "config_adresses.py")
     py_changed = any((ROOT / f).is_file() and (ROOT / f).stat().st_mtime > last_dep_ts for f in py_list)
-    html_changed = (ROOT / "CH-WaveCandle.html").is_file() and (ROOT / "CH-WaveCandle.html").stat().st_mtime > last_dep_ts
+    html_changed = (ROOT / "index.html").is_file() and (ROOT / "index.html").stat().st_mtime > last_dep_ts
     if not py_changed and not html_changed:
         return {"py": True, "html": True, "reason": "verification_complete"}
     return {"py": py_changed, "html": html_changed, "reason": f"cible(py={py_changed}, html={html_changed})"}
@@ -115,19 +115,19 @@ def cmd_check(force_all=False):
         print("  [SKIP-PY] Fichiers Python inchanges depuis le dernier deploy -> AST ignore.")
 
     if scopes["html"]:
-        html_txt = (ROOT / "CH-WaveCandle.html").read_text(encoding="utf-8")
+        html_txt = (ROOT / "index.html").read_text(encoding="utf-8")
         empty_catches = [i for i, l in enumerate(html_txt.splitlines(), 1) if re.search(r'catch\s*\([^)]*\)\s*\{\s*\}', l)]
         assert len(empty_catches) == 0, f"STOP: catch JS vides lignes {empty_catches}"
-        print("  [HTML-OK] 0 catch JS vide dans CH-WaveCandle.html")
+        print("  [HTML-OK] 0 catch JS vide dans index.html")
 
-        shutil.copy2(ROOT / "CH-WaveCandle.html", ROOT / "CH-WaveCandle-local.html")
+        pass
         biome_exe = ROOT / "tools" / "biome.exe"
         if biome_exe.is_file():
-            _run_step([str(biome_exe), "lint", "CH-WaveCandle-local.html"], "Biome Lint", timeout=25)
+            _run_step([str(biome_exe), "lint", "index.html"], "Biome Lint", timeout=25)
 
         _run_step([sys.executable, str(STUDIO_DIR / "station_auto_pipeline.py")], "Pipeline Auto (Memoire + Diag DOM + Champion)", timeout=90)
     else:
-        print("  [SKIP-HTML] CH-WaveCandle.html inchange -> Biome & DOM/Champion ignores.")
+        print("  [SKIP-HTML] index.html inchange -> Biome & DOM/Champion ignores.")
 
     sic.memoriser_experience("check:banc_essai_intelligent_ok", [scopes["reason"]])
     sic.construire_index()
@@ -136,13 +136,13 @@ def cmd_check(force_all=False):
 def cmd_deploy(commit_msg: str):
     commit_msg = str(commit_msg or "chore(v3.93-HF): mise a jour station").strip()
     cmd_check()
-    from huggingface_hub import CommitOperationAdd
+    from huggingface_hub import CommitOperationAdd, CommitOperationDelete
     gh_tok, hf_tok = ca.charger_tokens()
     assert hf_tok and gh_tok, "STOP: Tokens HF/GH manquants"
-    files_hf = [
-        "app.py", "CH-WaveCandle.html", "quant_data_server.py",
+    files_hf_data = [
+        "app.py", "quant_data_server.py", "frontal_services_server.py",
         "frontal_server_pro.py", "quant_engine_pro.py", "storage_engine.py",
-        "live_bus.py", "registre_urls_et_endpoints.py",
+        "live_bus.py", "registre_urls_et_endpoints.py", "config_adresses.py",
         "dev_studio/__init__.py",
         "dev_studio/station_dev_studio.py",
         "dev_studio/station_inspecteur_code.py",
@@ -150,6 +150,7 @@ def cmd_deploy(commit_msg: str):
         "dev_studio/station_patch_chirurgical.py",
         "dev_studio/patch_guard.py",
         "dev_studio/banc_essai_integral.py",
+        "dev_studio/detecteur_anomalies_sre.py",
         "dev_studio/station_diag_dom_live.py",
         "dev_studio/station_auto_pipeline.py",
         "dev_studio/audit_champion_bvmt.py",
@@ -157,15 +158,28 @@ def cmd_deploy(commit_msg: str):
         "dev_studio/test_playwright_hf_live.py",
         "dev_studio/.ch_code_index.json",
         "dev_studio/BRIEFING_MASTER_IA.md",
+        "dev_studio/MEMOIRE_PASSATION_COMPLETE.md",
     ]
     api = ca.HfApi(token=hf_tok)
-    ops_hf = [CommitOperationAdd(path_in_repo=f, path_or_fileobj=str(ROOT / f)) for f in files_hf if (ROOT / f).is_file()]
+    ops_hf = [CommitOperationAdd(path_in_repo=f, path_or_fileobj=str(ROOT / f)) for f in files_hf_data if (ROOT / f).is_file()]
+    try:
+        existing_files = {s.rfilename for s in (api.space_info(ca.ADRESSES["HF_SPACE_FRONTAL"]).siblings or [])}
+        if "CH-WaveCandle.html" in existing_files:
+            ops_hf.append(CommitOperationDelete(path_in_repo="CH-WaveCandle.html"))
+    except Exception as _e_del:
+        sys.stderr.write("[ERR:sds:del_old_html] " + str(_e_del) + chr(10))
     info = api.create_commit(repo_id=ca.ADRESSES["HF_SPACE_FRONTAL"], repo_type="space", operations=ops_hf, commit_message=commit_msg)
-    print(f"[HF-DEPLOY-OK] {ca.ADRESSES['HF_SPACE_FRONTAL']} -> {info.commit_url}")
+    print(f"[HF-DATA-DEPLOY-OK] {ca.ADRESSES['HF_SPACE_FRONTAL']} -> {info.commit_url}")
 
-    files_gh = files_hf + ["CH-WaveCandle-local.html", "station_dev_studio.py", "CH_Dev_Studio.bat"]
+    if (ROOT / "index.html").is_file() and "HF_SPACE_FRONTAL_PRO" in ca.ADRESSES:
+        ops_static = [CommitOperationAdd(path_in_repo="index.html", path_or_fileobj=str(ROOT / "index.html"))]
+        info_st = api.create_commit(repo_id=ca.ADRESSES["HF_SPACE_FRONTAL_PRO"], repo_type="space", operations=ops_static, commit_message=commit_msg)
+        print(f"[HF-FRONTAL-CDN-OK] {ca.ADRESSES['HF_SPACE_FRONTAL_PRO']} -> {info_st.commit_url}")
+
+    files_gh = files_hf_data + ["index.html", "station_dev_studio.py", "CH_Dev_Studio.bat"]
     ca.gh_push_files("GH_REPO_CODE_BACKUP", {f: f for f in files_gh if (ROOT / f).is_file()}, commit_msg)
-    print(f"[GH-DEPLOY-OK] {ca.ADRESSES['GH_REPO_CODE_BACKUP']} synchronise.")
+    ca.gh_push_files("GH_REPO_PAGES", {"index.html": "index.html"}, commit_msg)
+    print(f"[GH-DEPLOY-OK] {ca.ADRESSES['GH_REPO_CODE_BACKUP']} + {ca.ADRESSES['GH_REPO_PAGES']} synchronises.")
 
     sic.memoriser_experience(f"deploy:{commit_msg[:45]}", [ca.ADRESSES["HF_SPACE_FRONTAL"], ca.ADRESSES["GH_REPO_CODE_BACKUP"]])
     sic.construire_index()

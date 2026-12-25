@@ -8,7 +8,7 @@ def appliquer_patch_json(json_path):
     ops = json.loads(open(json_path, "r", encoding="utf-8").read())
     by_file = {}
     for i, op in enumerate(ops, 1):
-        fn = op.get("file", "CH-WaveCandle.html")
+        fn = op.get("file", "index.html")
         by_file.setdefault(fn, []).append((i, op))
 
     for fn, file_ops in by_file.items():
@@ -29,8 +29,8 @@ def appliquer_patch_json(json_path):
             open(target, "w", encoding="utf-8").write(txt)
             if fn.endswith(".py"):
                 py_compile.compile(target, doraise=True)
-            if fn == "CH-WaveCandle.html":
-                for clone in ("index.html", "CH-WaveCandle-local.html"):
+            if fn == "index.html":
+                for clone in ("index.html", "index.html"):
                     shutil.copyfile(target, os.path.join(ROOT, clone))
             os.remove(bak)
         except Exception as e:

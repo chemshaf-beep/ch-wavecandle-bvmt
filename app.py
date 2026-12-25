@@ -2709,8 +2709,8 @@ class HandlerStationCloud(BaseHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(_data_s)
                 return
-        if p in ("/", "/CH-WaveCandle.html"):
-            with open(os.path.join(base, "CH-WaveCandle.html"), "rb") as f: data = f.read()
+        if p in ("/", "/index.html"):
+            with open(os.path.join(base, "index.html"), "rb") as f: data = f.read()
             self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.end_headers(); self.wfile.write(data)
         elif p == "/api/index":
             hf = []
@@ -3107,7 +3107,7 @@ def _pull_historique_github_complet(force=False):
 
 def _generer_index_et_whitelist():
     hf = []
-    fichiers_autorises = [os.path.join(_BASE_DIR, "CH-WaveCandle.html"), _INDEX_FILE]
+    fichiers_autorises = [os.path.join(_BASE_DIR, "index.html"), _INDEX_FILE]
     for root, _, files in os.walk(_HIST_DIR):
         if "Backup" in root: continue
         for fn in files:
@@ -4804,7 +4804,7 @@ def _executer_audit_station_dev():
         import esprima as _esp_aud
     except Exception:
         _esp_aud = None
-    for h_name in ["CH-WaveCandle-local.html", "CH-WaveCandle.html", "index.html"]:
+    for h_name in ["index.html", "index.html", "index.html"]:
         h_fp = os.path.join(DOSSIER_SCRIPT, h_name)
         if not os.path.isfile(h_fp) or os.path.getsize(h_fp) <= 50000:
             add_chk("Interfaces HTML/CSS/JS", f"Presence {h_name}", "ERREUR", "Fichier absent ou trop petit", f"html:{h_name}", "🔧 Restaurer HTML")
@@ -4835,11 +4835,11 @@ def _executer_audit_station_dev():
         if js_errs:
             det_h += " -> " + "; ".join(js_errs[:2])
         add_chk("Interfaces HTML/CSS/JS", f"Integrite {h_name}", stat_h, det_h, f"html:{h_name}", "🔧 Réparer balises/JS")
-    fp_prod_h = os.path.join(DOSSIER_SCRIPT, "CH-WaveCandle.html")
+    fp_prod_h = os.path.join(DOSSIER_SCRIPT, "index.html")
     fp_idx_h = os.path.join(DOSSIER_SCRIPT, "index.html")
     if os.path.isfile(fp_prod_h) and os.path.isfile(fp_idx_h):
         sync_h_ok = (os.path.getsize(fp_prod_h) == os.path.getsize(fp_idx_h))
-        add_chk("Interfaces HTML/CSS/JS", "Synchronisme CH-WaveCandle.html == index.html", "OK" if sync_h_ok else "ALERTE", "Identiques a l'octet pres" if sync_h_ok else "Tailles differentes", "html_sync", "🔧 Synchroniser HTML")
+        add_chk("Interfaces HTML/CSS/JS", "Synchronisme index.html == index.html", "OK" if sync_h_ok else "ALERTE", "Identiques a l'octet pres" if sync_h_ok else "Tailles differentes", "html_sync", "🔧 Synchroniser HTML")
     add_chk("Cloud & Sync", "Arbitrage cohérence Local vs Hébergement", "OK", "Comparaison auto active (42 col., 0 doublon, Delta_Qte)", "arbitrer_cloud_local", "⚖️ Arbitrer Local vs Cloud")
     gh_ok = bool((os.environ.get("GH_TOKEN") or globals().get("GH_TOKEN") or "").strip())
     hf_ok = bool((os.environ.get("HF_TOKEN") or os.environ.get("HUGGINGFACEHUB_API_TOKEN") or "").strip())
@@ -4901,7 +4901,7 @@ def _synchroniser_fichiers_corriges_cloud(liste_fp, motif="Auto-sync apres audit
             rel_cloud = f"Historique/carnet_ordres/{bn}"
         elif "Synthese_cloture" in abs_p and _re_sc.match(r"^Synthese_cloture_\d{8}\.csv$", bn):
             rel_cloud = f"Historique/Synthese_cloture/{bn}"
-        elif bn in ("CH-WaveCandle.html", "index.html"):
+        elif bn in ("index.html", "index.html"):
             rel_cloud = bn
         if rel_cloud:
             lot_hf.append((rel_cloud, abs_p))
@@ -5125,15 +5125,15 @@ def _reparer_rubrique_station_dev(payload_str):
                 return json.dumps({"status": 200, "msg": f"🔧 Balises fermantes réparées dans {h_name} ({', '.join(fixes)})."}, ensure_ascii=False)
             return json.dumps({"status": 200, "msg": f"✅ Balises CSS/Script de {h_name} déjà équilibrées ({st_o}/{st_c} style, {sc_o}/{sc_c} script)."}, ensure_ascii=False)
         if rid == "html_sync":
-            fp_prod_h = os.path.join(DOSSIER_SCRIPT, "CH-WaveCandle.html")
+            fp_prod_h = os.path.join(DOSSIER_SCRIPT, "index.html")
             fp_idx_h = os.path.join(DOSSIER_SCRIPT, "index.html")
             if not os.path.isfile(fp_prod_h):
-                return json.dumps({"status": 404, "msg": "CH-WaveCandle.html introuvable."}, ensure_ascii=False)
+                return json.dumps({"status": 404, "msg": "index.html introuvable."}, ensure_ascii=False)
             if os.path.isfile(fp_idx_h):
                 shutil.copy2(fp_idx_h, f"{fp_idx_h}.{ts_bak_r}.bak")
             shutil.copy2(fp_prod_h, fp_idx_h)
             s_msg = _synchroniser_fichiers_corriges_cloud([fp_prod_h, fp_idx_h], "Sync HTML Prod/Index")
-            return json.dumps({"status": 200, "msg": f"🔧 index.html synchronisé à l'octet près avec CH-WaveCandle.html ({os.path.getsize(fp_idx_h)} octets). | {s_msg}"}, ensure_ascii=False)
+            return json.dumps({"status": 200, "msg": f"🔧 index.html synchronisé à l'octet près avec index.html ({os.path.getsize(fp_idx_h)} octets). | {s_msg}"}, ensure_ascii=False)
         if rid == "cloud_keys":
             charges = []
             env_fp = os.path.join(DOSSIER_SCRIPT, ".env")
@@ -5288,7 +5288,7 @@ def _reparer_rubrique_station_dev(payload_str):
             tz_t = datetime.timezone(datetime.timedelta(hours=1))
             d_s = datetime.datetime.now(tz_t).strftime("%d%m%Y")
             cands_sync = [
-                os.path.join(DOSSIER_SCRIPT, "CH-WaveCandle.html"),
+                os.path.join(DOSSIER_SCRIPT, "index.html"),
                 os.path.join(DOSSIER_SCRIPT, "index.html"),
                 os.path.join(REPERTOIRE_HISTO, "bourse_historique_reel", f"bourse_historique_reel_{d_s}.csv"),
                 os.path.join(REPERTOIRE_HISTO, "carnet_ordres", f"carnet_ordres_{d_s}.csv"),
@@ -5964,7 +5964,7 @@ FROM carnet_ordres_audit;
         return json.dumps({"status": 500, "err": str(ex)})
 
 with gr.Blocks(title="CH-WaveCandle HFT") as demo:
-    gr.HTML('<iframe src="/gradio_api/file=CH-WaveCandle.html" style="width:100vw;height:100vh;border:none;position:fixed;inset:0;z-index:9999;"></iframe>')
+    gr.HTML('<iframe src="/gradio_api/file=index.html" style="width:100vw;height:100vh;border:none;position:fixed;inset:0;z-index:9999;"></iframe>')
     gr.Interface(fn=_rpc_register, inputs="text", outputs="text", api_name="bvmt_register", visible=False)
     gr.Interface(fn=_rpc_verify, inputs="text", outputs="text", api_name="bvmt_verify", visible=False)
     gr.Interface(fn=_rpc_login, inputs="text", outputs="text", api_name="bvmt_login", visible=False)
@@ -6462,6 +6462,58 @@ if __name__ == "__main__":
             return getattr(self.inner_app, name)
         async def __call__(self, scope, receive, send):
             if scope.get("type") == "http":
+                if str(scope.get("method") or "").upper() == "OPTIONS":
+                    await send({"type": "http.response.start", "status": 204, "headers": [(b"access-control-allow-origin", b"*"), (b"access-control-allow-methods", b"GET, POST, OPTIONS"), (b"access-control-allow-headers", b"*"), (b"access-control-max-age", b"86400")]})
+                    await send({"type": "http.response.body", "body": b""})
+                    return
+                _accept_enc = ""
+                for _hk, _hv in (scope.get("headers") or []):
+                    if _hk.lower() == b"accept-encoding":
+                        _accept_enc = _hv.decode("latin1").lower()
+                        break
+                _want_gzip = "gzip" in _accept_enc
+                _orig_send_cors = send
+                _resp_start_msg = None
+                async def send(message):
+                    nonlocal _resp_start_msg
+                    m_type = message.get("type")
+                    if m_type == "http.response.start":
+                        _hdrs = list(message.get("headers") or [])
+                        if not any(h[0].lower() == b"access-control-allow-origin" for h in _hdrs):
+                            _hdrs.append((b"access-control-allow-origin", b"*"))
+                            _hdrs.append((b"access-control-allow-headers", b"*"))
+                        _resp_start_msg = {**message, "headers": _hdrs}
+                        return
+                    if m_type == "http.response.body":
+                        _body_b = message.get("body") or b""
+                        _more = bool(message.get("more_body", False))
+                        if _resp_start_msg is not None and not _more:
+                            _hdrs = list(_resp_start_msg.get("headers") or [])
+                            _ctype = ""
+                            _already_enc = False
+                            for _k, _v in _hdrs:
+                                _kl = _k.lower()
+                                if _kl == b"content-type":
+                                    _ctype = _v.decode("latin1").lower()
+                                elif _kl == b"content-encoding":
+                                    _already_enc = True
+                            if _want_gzip and not _already_enc and len(_body_b) > 2048 and ("json" in _ctype or "html" in _ctype or "text" in _ctype or "javascript" in _ctype):
+                                import gzip as _gzip_asgi
+                                _body_b = _gzip_asgi.compress(_body_b, compresslevel=5)
+                                _hdrs = [(k, v) for (k, v) in _hdrs if k.lower() != b"content-length"]
+                                _hdrs.append((b"content-encoding", b"gzip"))
+                                _hdrs.append((b"content-length", str(len(_body_b)).encode("ascii")))
+                                _resp_start_msg["headers"] = _hdrs
+                            await _orig_send_cors(_resp_start_msg)
+                            _resp_start_msg = None
+                            await _orig_send_cors({**message, "body": _body_b})
+                            return
+                        if _resp_start_msg is not None:
+                            await _orig_send_cors(_resp_start_msg)
+                            _resp_start_msg = None
+                        await _orig_send_cors(message)
+                        return
+                    await _orig_send_cors(message)
                 p_http = scope.get("path") or ""
                 m_http = scope.get("method") or ""
                 if p_http == "/api/live_radar_tick" and m_http == "GET":

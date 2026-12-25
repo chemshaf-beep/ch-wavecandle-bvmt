@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-URL_LOCAL = "file:///C:/Bourse/Station_CH_Wavecandle/CH-WaveCandle-local.html"
+URL_LOCAL = "file:///C:/Bourse/Station_CH_Wavecandle/index.html"
 
 def run_audit():
     page_errs = []
@@ -169,7 +169,7 @@ def run_audit():
             pe_s, ce_s = [], []
             pg_s.on("pageerror", lambda e: pe_s.append(str(e)))
             pg_s.on("console", lambda m: ce_s.append(m.text) if m.type == "error" else None)
-            pg_s.goto("http://" + "127.0.0.1:7860/CH-WaveCandle-local.html?horizon=SIMULATION", wait_until="domcontentloaded", timeout=20000)
+            pg_s.goto("http://" + "127.0.0.1:7860/index.html?horizon=SIMULATION", wait_until="domcontentloaded", timeout=20000)
             pg_s.wait_for_timeout(4500)
             rs_s1 = pg_s.evaluate("() => { const st = (window.CH_MAIN_ENGINE && window.CH_MAIN_ENGINE.getState) ? window.CH_MAIN_ENGINE.getState() : {n:0,ticker:''}; return { horizon: document.getElementById('selHorizon')?.value, pbN: st.n, pbTk: st.ticker, vagues: window.globalData && Array.isArray(window.globalData.vagues) ? window.globalData.vagues.length : 0, carnetBadge: document.getElementById('ch-of-carnet-ticker-badge')?.textContent || '', guards: Array.isArray(window.__CH_CONSTRUCTION_LOGS) ? window.__CH_CONSTRUCTION_LOGS.length : 0 }; }")
             pg_s.wait_for_timeout(5000)

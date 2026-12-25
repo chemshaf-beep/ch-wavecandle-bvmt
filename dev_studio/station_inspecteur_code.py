@@ -6,7 +6,7 @@ if hasattr(sys.stdout, "reconfigure"):
 
 ROOT = r"C:\Bourse\Station_CH_Wavecandle"
 FICHIERS_PROJET = [
-    "CH-WaveCandle.html", "app.py", "macsa_flux_live.py", "collector_app.py",
+    "index.html", "app.py", "macsa_flux_live.py", "collector_app.py",
     "quant_engine_pro.py", "frontal_server_pro.py", "storage_engine.py",
     "live_bus.py", "audit_champion_bvmt.py", "test_integrite_totale.py",
     "audit_sondes_dates_historiques.py", "station_memoire_cache.py"
@@ -17,8 +17,7 @@ def charger_index():
     if os.path.exists(INDEX_FILE):
         try:
             return json.loads(open(INDEX_FILE, "r", encoding="utf-8").read())
-        except Exception:
-            pass
+        except Exception as _e_sic: sys.stderr.write('[ERR:sic] ' + str(_e_sic) + chr(10))
     return {"files": {}, "learned_queries": {}}
 
 def sauver_index(idx_data):
@@ -62,7 +61,7 @@ def memoriser_experience(cle, hits_summary):
     }
     sauver_index(idx_data)
 
-def chercher_ecrivains(var_name, fichier="CH-WaveCandle.html"):
+def chercher_ecrivains(var_name, fichier="index.html"):
     fp = os.path.join(ROOT, fichier)
     if not os.path.exists(fp):
         return
@@ -77,7 +76,7 @@ def chercher_ecrivains(var_name, fichier="CH-WaveCandle.html"):
         summary.append({"file": fichier, "line": idx + 1, "fn": fn, "code": hl[idx].strip()[:100]})
     memoriser_experience(f"writers:{fichier}:{var_name}", summary)
 
-def inspecter(arg, fichier="CH-WaveCandle.html", rayon=6):
+def inspecter(arg, fichier="index.html", rayon=6):
     if arg == "--index":
         construire_index()
         return
@@ -88,7 +87,7 @@ def inspecter(arg, fichier="CH-WaveCandle.html", rayon=6):
             print(f"  * {k} (x{v.get('count',1)}, {v.get('last_seen','')}) -> {len(v.get('hits',[]))} repere(s)")
         return
     if arg == "--writers" and len(sys.argv) > 2:
-        chercher_ecrivains(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "CH-WaveCandle.html")
+        chercher_ecrivains(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "index.html")
         return
 
     idx_data = charger_index()
@@ -125,5 +124,5 @@ def inspecter(arg, fichier="CH-WaveCandle.html", rayon=6):
 
 if __name__ == "__main__":
     if len(sys.argv) > 1:
-        f_arg = sys.argv[2] if len(sys.argv) > 2 else "CH-WaveCandle.html"
+        f_arg = sys.argv[2] if len(sys.argv) > 2 else "index.html"
         inspecter(sys.argv[1], f_arg)

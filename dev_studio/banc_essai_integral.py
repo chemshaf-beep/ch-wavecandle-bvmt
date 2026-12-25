@@ -106,7 +106,7 @@ def executer_audit_complet():
     print("  3. METROLOGIE CORE WEB VITALS & GPU LOCAL (PORT EPHEMERE 0)")
     print("=================================================================")
     httpd, port = _demarrer_serveur_ephemere(ROOT)
-    url_loc = f"http://127.0.0.1:{port}/CH-WaveCandle-local.html"
+    url_loc = f"http://127.0.0.1:{port}/index.html"
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True)

@@ -7,7 +7,7 @@ def diag_live():
     with sync_playwright() as p:
         b = p.chromium.launch(headless=True)
         pg = b.new_page(viewport={"width": 1366, "height": 768})
-        pg.goto("file:///C:/Bourse/Station_CH_Wavecandle/CH-WaveCandle-local.html", wait_until="domcontentloaded")
+        pg.goto("file:///C:/Bourse/Station_CH_Wavecandle/index.html", wait_until="domcontentloaded")
         pg.wait_for_timeout(2000)
         res = pg.evaluate("""async () => {
             const btnAut = Array.from(document.querySelectorAll("button")).find(b => /Autres/i.test(b.textContent || ""));

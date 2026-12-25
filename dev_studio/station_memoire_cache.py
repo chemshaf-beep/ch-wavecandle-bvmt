@@ -5,7 +5,7 @@ if hasattr(sys.stdout, "reconfigure"):
 
 ROOT = r"C:\Bourse\Station_CH_Wavecandle"
 FICHIERS = [
-    "CH-WaveCandle.html", "app.py", "macsa_flux_live.py",
+    "index.html", "app.py", "macsa_flux_live.py",
     "audit_champion_bvmt.py", "test_integrite_totale.py",
     "station_memoire_cache.py", "station_patch_chirurgical.py",
     "station_diag_dom_live.py", "station_inspecteur_code.py",
@@ -13,7 +13,7 @@ FICHIERS = [
 ]
 
 def generer_instantane():
-    html_p = os.path.join(ROOT, "CH-WaveCandle.html")
+    html_p = os.path.join(ROOT, "index.html")
     hl = open(html_p, "r", encoding="utf-8").read().splitlines()
     _vers = re.findall(r'v3\.\d+-HF', "\n".join(hl))
     ver = _vers[-1] if _vers else "v3.54-HF"
@@ -21,7 +21,7 @@ def generer_instantane():
     out = [
         f"=== MÉMOIRE CACHE STATION ({ver} | {datetime.now().strftime('%d/%m/%Y %H:%M:%S')}) ===",
         "=== ARCHITECTURE & FEUILLE DE ROUTE GRAVÉES (NE JAMAIS OUBLIER) ===",
-        "  * 1. HF Moteur Site (Space)     : HafDev/ch-wavecandle (app.py + UNIQUEMENT CH-WaveCandle.html ; JAMAIS index.html)",
+        "  * 1. HF Moteur Site (Space)     : HafDev/ch-wavecandle (app.py + UNIQUEMENT index.html ; JAMAIS index.html)",
         "  * 2. HF Collecteur (Space)      : HafDev/ch-wavecandle-collector (collecte live MACSA/BVMT)",
         "  * 3. HF Base & Jalons (Dataset) : HafDev/ch-wavecandle-data (Historique/, chat_media/, chat_messages.json, jalons/ + futur circuit sécurité)",
         "  * 4. Base Cloud Neon (Postgres) : Médias, chat, images, graphiques (identifiants intouchables ; futur : vidéos + connexion directe audio/visuel)",
@@ -30,7 +30,7 @@ def generer_instantane():
         "  * 7. Poste Local & Sauvegardes  : C:\\Bourse\\Station_CH_Wavecandle | C:\\Bourse\\Sauvegardes_Station\\avant_decoupage_serveurs_et_simu_predictive_20261224 (0 push avant validation visuelle)",
         "  * DEV_STUDIO LOCAL -> HÉBERGÉ  : Tous les outils dev, index (.ch_code_index.json), mémoire (BRIEFING_MASTER_IA.md) et auto-réparation (app.py L4649/L4874) sont centralisés dans dev_studio/ et synchronisés depuis le local vers HF Space & GitHub.",
         "  * COLLECTEUR ISOLÉ (INTOUCHABLE): HafDev/ch-wavecandle-collector (collector_app.py ; aucun lien direct navigateur ; écrit live Neon + batch 10-15m Dataset HF ; réveil auto .github/workflows/wake_hf_spaces.yml via config_adresses.py, 0 URL en dur).",
-        "  * DÉCOUPE APP.PY EN 2 MODULES  : 1) quant_data_server.py (données boursières, Lee-Ready 6N, Vagues, Carnet 5L, Chandeliers 3D, /api/simu/referentiel_predictif) + 2) frontal_services_server.py (UI CH-WaveCandle.html GPU, RBAC, OTP Google Apps Script, Chat, Médias, mes_analyses Neon) — point d'entrée unique navigateur (0 CORS).",
+        "  * DÉCOUPE APP.PY EN 2 MODULES  : 1) quant_data_server.py (données boursières, Lee-Ready 6N, Vagues, Carnet 5L, Chandeliers 3D, /api/simu/referentiel_predictif) + 2) frontal_services_server.py (UI index.html GPU, RBAC, OTP Google Apps Script, Chat, Médias, mes_analyses Neon) — point d'entrée unique navigateur (0 CORS).",
         "  * SIMULATEUR PRÉDICTIF UNIFIÉ  : Web Worker navigateur (100% réglementation BVMT : TABLE_RAMADAN_BVMT, ±3%, gels 15m/10m/5m, 6,09%) + Snapshot JSON fondamentaux (PER/ROE/PBK/DivYield/OST/Flottant) & historique + 3 scénarios + sauvegarde mes_analyses Neon.",
         "  * RÈGLE UNIQUE MODE CONSTRUCTION : Toute erreur, catch ou retour anticipé silencieux doit être gouverné EXCLUSIVEMENT par if (window.__CH_MODE_STATION === 'CONSTRUCTION' && typeof window.__CH_GUARD === 'function') window.__CH_GUARD(...) (L3-L22) — jamais de flag secondaire ni de catch vide.",
     "  * RÈGLE MODE CONSTRUCTION STRICT : 0 erreur ET 0 warning (Biome + Console), 0 except: pass / 0 catch vide, 0 URL en dur (registre_urls_et_endpoints.py), validation visuelle locale obligatoire avant push.",
@@ -83,13 +83,13 @@ def generer_instantane():
         ("__CH_SELECTED_OBJECT (Sélection)", "window.__CH_SELECTED_OBJECT ="),
         ("ch-autres-flyout-root (Tiroirs)", "ch-autres-flyout-root"),
     ]
-    out.append("=== INDEX EXACT DES REPÈRES CLÉS (CH-WaveCandle.html) ===")
+    out.append("=== INDEX EXACT DES REPÈRES CLÉS (index.html) ===")
     index_md = []
     for nom, motif in cibles:
         for idx, l in enumerate(hl, 1):
             if motif in l:
                 out.append(f"  - {nom:<34} -> L{idx}")
-                index_md.append(f"* {nom} : `CH-WaveCandle.html:L{idx}`")
+                index_md.append(f"* {nom} : `index.html:L{idx}`")
                 break
 
     app_p = os.path.join(ROOT, "app.py")
@@ -109,7 +109,7 @@ def generer_instantane():
         mtxt = re.sub(r'\n### CARTOGRAPHIE COMPLÈTE.*', '', mtxt, flags=re.S)
         bloc_carto = """
 ### CARTOGRAPHIE COMPLÈTE, QUOTAS & FEUILLE DE ROUTE STRATÉGIQUE
-* **1. Hugging Face — Moteur du site (Space actif) :** `HafDev/ch-wavecandle` (`app.py` + **uniquement `CH-WaveCandle.html`** ; ne jamais y pousser `index.html`).
+* **1. Hugging Face — Moteur du site (Space actif) :** `HafDev/ch-wavecandle` (`app.py` + **uniquement `index.html`** ; ne jamais y pousser `index.html`).
 * **2. Hugging Face — Collecteur live (Space actif) :** `HafDev/ch-wavecandle-collector` (collecte temps réel MACSA / BVMT).
 * **3. Hugging Face — Base & Jalons (Dataset actif) :** `HafDev/ch-wavecandle-data` (`Historique/`, `chat_media/`, `chat_messages.json`, `jalons/` + futur circuit de sécurité automatisé).
 * **4. Base Cloud Neon (PostgreSQL) :** Gère médias, chat, images et graphiques (identifiants intouchables ; évolution prévue : vidéos + connexion directe audio/visuelle ; pool léger pour préserver les heures compute).
