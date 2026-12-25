@@ -28525,7 +28525,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
   async function ensureWorker() {
     if (worker && refLoaded) return true;
     try {
-      const resp = await fetch("/api/simu/referentiel_predictif", { cache: "no-store" });
+      const resp = await fetch("/bvmt_api", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cmd: "simu_referentiel_predictif" }) });
       if (!resp.ok) return false;
       const js = await resp.json();
       if (!js || !Array.isArray(js.items) || js.items.length === 0) return false;
@@ -28673,7 +28673,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
     if (_refFondMap) return _refFondMap;
     _refFondMap = new Map();
     try {
-      const r = await fetch("/api/simu/referentiel_predictif", { cache: "no-store" });
+      const r = await fetch("/bvmt_api", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cmd: "simu_referentiel_predictif" }) });
       if (r.ok) {
         const js = await r.json();
         if (js && Array.isArray(js.items)) {

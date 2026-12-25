@@ -5842,7 +5842,7 @@
       ]
     },
     "app.py": {
-      "lines": 6805,
+      "lines": 6808,
       "symbols": [
         {
           "name": "_filtered_stdout_write",
@@ -6314,111 +6314,111 @@
         },
         {
           "name": "_hf_reconstruire_memoire_depuis_csv",
-          "line": 5922
+          "line": 5925
         },
         {
           "name": "_hf_verifier_avant_push_github",
-          "line": 5950
+          "line": 5953
         },
         {
           "name": "_hf_executer_reprise_froid_github",
-          "line": 5966
+          "line": 5969
         },
         {
           "name": "_hf_collecteur_leger_cycle",
-          "line": 5985
+          "line": 5988
         },
         {
           "name": "_hf_fastapi_internal_rpc",
-          "line": 6058
+          "line": 6061
         },
         {
           "name": "_hf_fastapi_api_delta",
-          "line": 6066
+          "line": 6069
         },
         {
           "name": "_hf_fastapi_api_microstructure",
-          "line": 6076
+          "line": 6079
         },
         {
           "name": "_hf_fastapi_ingest_delta",
-          "line": 6082
+          "line": 6085
         },
         {
           "name": "_rattraper_agressivite_3d_1j",
-          "line": 6107
+          "line": 6110
         },
         {
           "name": "_get_wal_master_path",
-          "line": 6126
+          "line": 6129
         },
         {
           "name": "_enregistrer_lifecycle_serveur",
-          "line": 6130
+          "line": 6133
         },
         {
           "name": "_consolider_bougies_et_camembert_seance",
-          "line": 6173
+          "line": 6176
         },
         {
           "name": "_bucket_ut",
-          "line": 6201
+          "line": 6204
         },
         {
           "name": "_sauvegarder_wal_vers_dataset_atomique",
-          "line": 6259
+          "line": 6262
         },
         {
           "name": "_worker_sauvegarde_periodique_wal",
-          "line": 6337
+          "line": 6340
         },
         {
           "name": "__init__",
-          "line": 6400
+          "line": 6403
         },
         {
           "name": "__getattr__",
-          "line": 6402
+          "line": 6405
         },
         {
           "name": "__call__",
-          "line": 6404
+          "line": 6407
         },
         {
           "name": "_wrapped_create_app",
-          "line": 6507
+          "line": 6510
         },
         {
           "name": "_wal_exec_atomique",
-          "line": 6545
+          "line": 6548
         },
         {
           "name": "_importer_csv_vers_sqlite_wal",
-          "line": 6574
+          "line": 6577
         },
         {
           "name": "_flt",
-          "line": 6621
+          "line": 6624
         },
         {
           "name": "_score_synth",
-          "line": 6672
+          "line": 6675
         },
         {
           "name": "_tx_s",
-          "line": 6696
+          "line": 6699
         },
         {
           "name": "_quality",
-          "line": 6729
+          "line": 6732
         },
         {
           "name": "_bkt",
-          "line": 6765
+          "line": 6768
         },
         {
           "name": "_tx_i",
-          "line": 6791
+          "line": 6794
         }
       ]
     },
@@ -6728,7 +6728,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-25 11:23:47",
+  "updated_at": "2026-12-25 11:44:55",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9755,8 +9755,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 10,
-      "last_seen": "2026-12-25 11:23:46",
+      "count": 11,
+      "last_seen": "2026-12-25 11:44:55",
       "hits": [
         "cible(py=True, html=True)"
       ]
@@ -10023,7 +10023,65 @@
       "hits": [
         "CH-WaveCandle.html:ch-salon-audio-video-module-v1"
       ]
+    },
+    "deploy:feat(v3.93-HF): Chantier B Salon Audio/Visuel": {
+      "count": 1,
+      "last_seen": "2026-12-25 11:24:30",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "refonte_dev_studio_v2_complete": {
+      "count": 1,
+      "last_seen": "2026-12-25 11:36:28",
+      "hits": [
+        "dev_studio/patch_guard.py",
+        "dev_studio/banc_essai_integral.py",
+        "dev_studio/station_dev_studio.py"
+      ]
+    },
+    "regle_sre_threading_tcp_et_do_post_local": {
+      "count": 1,
+      "last_seen": "2026-12-25 11:41:19",
+      "hits": [
+        "dev_studio/banc_essai_integral.py:ThreadingTCPServer",
+        "dev_studio/banc_essai_integral.py:do_POST",
+        "config_adresses.py:HF_SPACE_FRONTAL"
+      ]
+    },
+    "audit_sre_hf_root_et_bvmt_api": {
+      "count": 1,
+      "last_seen": "2026-12-25 11:41:51",
+      "hits": [
+        "dev_studio/banc_essai_integral.py:bvmt_api"
+      ]
+    },
+    "audit_integral_sre_v2": {
+      "count": 1,
+      "last_seen": "2026-12-25 11:42:06",
+      "hits": [
+        "anomalies=0",
+        "boot_ms=340.9",
+        "hf_ms=1071.5"
+      ]
+    },
+    "rpc_simu_referentiel_predictif_post_bvmt_api": {
+      "count": 1,
+      "last_seen": "2026-12-25 11:43:43",
+      "hits": [
+        "quant_data_server.py:servir_referentiel_predictif_rpc",
+        "app.py:simu_referentiel_predictif"
+      ]
+    },
+    "raccordement_rpc_simu_referentiel_584_valeurs_hf": {
+      "count": 1,
+      "last_seen": "2026-12-25 11:44:29",
+      "hits": [
+        "CH-WaveCandle.html:ensureWorker",
+        "dev_studio/banc_essai_integral.py"
+      ]
     }
   },
-  "last_deploy_ts": 1798193630.6307716
+  "last_deploy_ts": 1798194352.9913943
 }

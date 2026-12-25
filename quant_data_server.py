@@ -234,6 +234,12 @@ def servir_chandeliers_window(b: dict, db_path: str = None) -> str:
     _CH_CW_SERVER_CACHE[cw_key] = (time.time(), out_cw)
     return out_cw
 
+
+def servir_referentiel_predictif_rpc(b: dict = None, db_path: str = None) -> str:
+    force = bool((b or {}).get("force", False))
+    res = construire_referentiel_predictif(db_path=db_path, force=force)
+    return json.dumps(res, ensure_ascii=False)
+
 if __name__ == "__main__":
     d = construire_referentiel_predictif(force=True)
     ab = next((x for x in d["items"] if x["valeur"] == "AMEN BANK"), None)

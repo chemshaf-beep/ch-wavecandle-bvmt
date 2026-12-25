@@ -5773,6 +5773,9 @@ FROM carnet_ordres_audit;
                 _res_sql.setdefault("ok", True)
             return json.dumps(_res_sql, ensure_ascii=False, default=str)
 
+        if cmd == "simu_referentiel_predictif":
+            import quant_data_server as qds
+            return qds.servir_referentiel_predictif_rpc(b)
         if cmd == "seance_bulk":
             import quant_data_server as qds
             return qds.servir_seance_bulk(b)
