@@ -27042,32 +27042,52 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
 (function(){
   if (window.__CH_RBAC_MODAL_INIT) return;
   window.__CH_RBAC_MODAL_INIT = true;
-
-  async function _chargerListeUsersAdmin() {
+  var _allUsersCache = [];
+  function _filtrerEtAfficherUsers() {
     var tb = document.getElementById("ch-adm-tbody");
-    if (!tb || !window.__CH_RPC_CALL) return;
-    tb.innerHTML = '<tr><td colspan="5" style="padding:10px;color:#94a3b8;">Chargement des comptes...</td></tr>';
-    var r = await window.__CH_RPC_CALL({ cmd: "admin_list_users", token: window.__CH_GET_TOKEN() });
-    if (!r || !r.ok) {
-      tb.innerHTML = '<tr><td colspan="5" style="padding:10px;color:#f87171;">' + ((r && r.err) || "Erreur") + '</td></tr>';
+    if (!tb) return;
+    var q = String(document.getElementById("ch-adm-search")?.value || "").trim().toLowerCase();
+    var fRole = String(document.getElementById("ch-adm-filter-role")?.value || "ALL");
+    var fStat = String(document.getElementById("ch-adm-filter-stat")?.value || "ALL");
+    var list = _allUsersCache.filter(function(u) {
+      if (q && !(String(u.email || "").toLowerCase().includes(q) || String(u.nom || "").toLowerCase().includes(q))) return false;
+      if (fRole !== "ALL" && String(u.role || "user") !== fRole) return false;
+      if (fStat === "VERIFIED" && (!u.verified || u.banned)) return false;
+      if (fStat === "PENDING" && u.verified) return false;
+      if (fStat === "BANNED" && !u.banned) return false;
+      if (fStat === "ONLINE" && !u.online) return false;
+      return true;
+    });
+    if (!list.length) {
+      tb.innerHTML = '<tr><td colspan="6" style="padding:12px;color:#94a3b8;text-align:center;">Aucun compte ne correspond aux filtres.</td></tr>';
       return;
     }
-    var users = r.users || [];
     var htmlRows = "";
-    for (var i = 0; i < users.length; i++) {
-      var u = users[i];
+    for (var i = 0; i < list.length; i++) {
+      var u = list[i];
       var colR = u.role === "admin" ? "#f59e0b" : (u.role === "developer" ? "#38bdf8" : "#94a3b8");
-      htmlRows += '<tr style="border-bottom:1px solid #1e293b;">' +
-        '<td style="padding:7px 8px;">' + u.email + '</td>' +
+      var badgeStat = u.banned
+        ? '<span style="background:#7f1d1d;color:#fca5a5;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:700;">⛔ SUSPENDU</span>'
+        : (u.verified
+          ? '<span style="background:#064e3b;color:#6ee7b7;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:700;">✅ VÉRIFIÉ</span>'
+          : '<span style="background:#78350f;color:#fde68a;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:700;">⏳ ATTENTE OTP</span>');
+      var badgeOnline = u.online ? ' <span title="En ligne" style="color:#22c55e;font-weight:800;">●</span>' : '';
+      htmlRows += '<tr style="border-bottom:1px solid #1e293b;' + (u.banned ? 'opacity:0.75;' : '') + '">' +
+        '<td style="padding:7px 8px;">' + u.email + badgeOnline + '<div style="font-size:10px;color:#64748b;">Inscrit: ' + (u.date || "-") + ' • Accès: ' + (u.last_login || "-") + '</div></td>' +
         '<td style="padding:7px 8px;">' + u.nom + '</td>' +
         '<td style="padding:7px 8px;">' + (u.created_by_admin ? "Spécial (Admin)" : "Inscription E-mail") + '</td>' +
-        '<td style="padding:7px 8px;font-weight:700;color:' + colR + ';">' + String(u.role || "user").toUpperCase() + '</td>' +
-        '<td style="padding:7px 8px;">' +
-          '<select data-em="' + u.email + '" class="ch-adm-sel-role" style="background:#0f172a;color:#fff;border:1px solid #475569;border-radius:4px;padding:3px 6px;font-size:11px;">' +
-            '<option value="user"' + (u.role === "user" ? " selected" : "") + '>Utilisateur</option>' +
-            '<option value="developer"' + (u.role === "developer" ? " selected" : "") + '>Développeur</option>' +
-            '<option value="admin"' + (u.role === "admin" ? " selected" : "") + '>Administrateur</option>' +
-          '</select>' +
+        '<td style="padding:7px 8px;">' + badgeStat + '</td>' +
+        '<td style="padding:7px 8px;"><select data-em="' + u.email + '" class="ch-adm-sel-role" style="background:#0f172a;color:' + colR + ';border:1px solid #475569;border-radius:4px;padding:3px 6px;font-size:11px;font-weight:700;">' +
+          '<option value="user"' + (u.role === "user" ? " selected" : "") + '>Utilisateur</option>' +
+          '<option value="developer"' + (u.role === "developer" ? " selected" : "") + '>Développeur</option>' +
+          '<option value="admin"' + (u.role === "admin" ? " selected" : "") + '>Administrateur</option>' +
+        '</select></td>' +
+        '<td style="padding:7px 8px;white-space:nowrap;">' +
+          (!u.verified ? '<button data-act="verify" data-em="' + u.email + '" style="background:#059669;color:#fff;border:none;border-radius:4px;padding:3px 6px;font-size:10.5px;cursor:pointer;margin-right:4px;">✅ Valider</button>' : '') +
+          '<button data-act="ban" data-em="' + u.email + '" style="background:' + (u.banned ? '#0284c7' : '#d97706') + ';color:#fff;border:none;border-radius:4px;padding:3px 6px;font-size:10.5px;cursor:pointer;margin-right:4px;">' + (u.banned ? '🔓 Activer' : '⛔ Suspendre') + '</button>' +
+          '<button data-act="pwd" data-em="' + u.email + '" style="background:#334155;color:#e2e8f0;border:1px solid #475569;border-radius:4px;padding:3px 6px;font-size:10.5px;cursor:pointer;margin-right:4px;">🔑 MDP</button>' +
+          '<button data-act="revoke" data-em="' + u.email + '" style="background:#334155;color:#fbbf24;border:1px solid #475569;border-radius:4px;padding:3px 6px;font-size:10.5px;cursor:pointer;margin-right:4px;">⏏️ Session</button>' +
+          '<button data-act="del" data-em="' + u.email + '" style="background:#7f1d1d;color:#fecaca;border:none;border-radius:4px;padding:3px 6px;font-size:10.5px;cursor:pointer;">🗑️</button>' +
         '</td></tr>';
     }
     tb.innerHTML = htmlRows;
@@ -27079,6 +27099,37 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
         _chargerListeUsersAdmin();
       };
     });
+    tb.querySelectorAll("button[data-act]").forEach(function(btn) {
+      btn.onclick = async function() {
+        var act = btn.dataset.act, em = btn.dataset.em, st = document.getElementById("ch-adm-status"), res = null;
+        if (act === "verify") res = await window.__CH_RPC_CALL({ cmd: "admin_verify_user", token: window.__CH_GET_TOKEN(), email: em });
+        else if (act === "ban") res = await window.__CH_RPC_CALL({ cmd: "admin_toggle_ban", token: window.__CH_GET_TOKEN(), email: em });
+        else if (act === "pwd") {
+          var np = window.prompt("Nouveau mot de passe pour " + em + " (>= 8 caractères) :");
+          if (!np) return;
+          res = await window.__CH_RPC_CALL({ cmd: "admin_reset_password", token: window.__CH_GET_TOKEN(), email: em, pass: np });
+        } else if (act === "revoke") res = await window.__CH_RPC_CALL({ cmd: "admin_revoke_sessions", token: window.__CH_GET_TOKEN(), email: em });
+        else if (act === "del") {
+          if (!window.confirm("Confirmer la suppression définitive du compte " + em + " ?")) return;
+          res = await window.__CH_RPC_CALL({ cmd: "admin_delete_user", token: window.__CH_GET_TOKEN(), email: em });
+        }
+        if (res && st) { st.style.color = res.ok ? "#34d399" : "#f87171"; st.textContent = res.msg || res.err || ""; }
+        _chargerListeUsersAdmin();
+      };
+    });
+  }
+
+  async function _chargerListeUsersAdmin() {
+    var tb = document.getElementById("ch-adm-tbody");
+    if (!tb || !window.__CH_RPC_CALL) return;
+    tb.innerHTML = '<tr><td colspan="6" style="padding:10px;color:#94a3b8;">Chargement des comptes...</td></tr>';
+    var r = await window.__CH_RPC_CALL({ cmd: "admin_list_users", token: window.__CH_GET_TOKEN() });
+    if (!r || !r.ok) {
+      tb.innerHTML = '<tr><td colspan="6" style="padding:10px;color:#f87171;">' + ((r && r.err) || "Erreur") + '</td></tr>';
+      return;
+    }
+    _allUsersCache = r.users || [];
+    _filtrerEtAfficherUsers();
   }
 
   window.__CH_OUVRIR_ADMIN = async function() {
@@ -27088,14 +27139,22 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
       mod.id = "ch-modal-admin-rbac";
       mod.style.cssText = "position:fixed;inset:0;z-index:100000;background:rgba(2,6,23,0.82);display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;";
       mod.innerHTML =
-        '<div style="background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:10px;width:min(760px,95vw);max-height:88vh;overflow:auto;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.6);">' +
+        '<div style="background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:10px;width:min(1040px,96vw);max-height:90vh;overflow:auto;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.65);">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:10px;margin-bottom:14px;">' +
-            '<h3 style="margin:0;color:#38bdf8;font-size:16px;">🛡️ Administration des Comptes Spéciaux & Droits (RBAC)</h3>' +
-            '<button id="ch-adm-close" style="background:#334155;color:#fff;border:none;border-radius:5px;padding:4px 10px;cursor:pointer;">Fermer ✕</button>' +
+            '<h3 style="margin:0;color:#38bdf8;font-size:16px;">👑 Administration Complète — Utilisateurs, Inscriptions OTP, RBAC & Infrastructure</h3>' +
+            '<div style="display:flex;gap:8px;">' +
+              '<button id="ch-adm-export-csv" style="background:#065f46;color:#d1fae5;border:1px solid #10b981;border-radius:5px;padding:4px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">📥 Exporter CSV</button>' +
+              '<button id="ch-adm-close" style="background:#334155;color:#fff;border:none;border-radius:5px;padding:4px 10px;cursor:pointer;">Fermer ✕</button>' +
+            '</div>' +
+          '</div>' +
+          '<div id="ch-adm-infra-cards" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;">' +
+            '<div style="background:#1e293b;padding:10px;border-radius:8px;border:1px solid #334155;"><div style="font-size:10.5px;color:#94a3b8;font-weight:700;">📧 INSCRIPTIONS & STATUTS</div><div id="ch-adm-kpi-users" style="font-size:13.5px;font-weight:800;color:#34d399;margin-top:4px;">Chargement...</div></div>' +
+            '<div style="background:#1e293b;padding:10px;border-radius:8px;border:1px solid #334155;"><div style="font-size:10.5px;color:#94a3b8;font-weight:700;">📦 PARTITIONS COLD / WARM / HOT</div><div id="ch-adm-kpi-parts" style="font-size:12.5px;font-weight:800;color:#38bdf8;margin-top:4px;">Chargement...</div><button id="ch-adm-btn-parts" style="margin-top:6px;background:#0369a1;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:10.5px;cursor:pointer;">🔄 Actualiser tranches ≤8Mo</button></div>' +
+            '<div style="background:#1e293b;padding:10px;border-radius:8px;border:1px solid #334155;"><div style="font-size:10.5px;color:#94a3b8;font-weight:700;">🗄️ BASE SQLITE & NEON</div><div id="ch-adm-kpi-db" style="font-size:13px;font-weight:800;color:#fbbf24;margin-top:4px;">Chargement...</div></div>' +
           '</div>' +
           '<div style="background:#1e293b;padding:12px;border-radius:8px;margin-bottom:14px;">' +
-            '<div style="font-size:12px;font-weight:700;color:#94a3b8;margin-bottom:8px;">CRÉER UN COMPTE SPÉCIAL (NON ACCESSIBLE PAR INSCRIPTION PUBLIQUE)</div>' +
-            '<div style="display:grid;grid-template-columns:1.2fr 1fr 1fr 0.9fr auto;gap:8px;">' +
+            '<div style="font-size:11.5px;font-weight:700;color:#94a3b8;margin-bottom:8px;">CRÉER UN COMPTE SPÉCIAL (ACCÈS IMMÉDIAT SANS OTP)</div>' +
+            '<div style="display:grid;grid-template-columns:1.3fr 1fr 1fr 0.9fr auto;gap:8px;">' +
               '<input id="ch-adm-email" placeholder="E-mail" style="background:#0f172a;color:#fff;border:1px solid #475569;border-radius:5px;padding:6px 8px;font-size:12px;">' +
               '<input id="ch-adm-nom" placeholder="Nom affiché" style="background:#0f172a;color:#fff;border:1px solid #475569;border-radius:5px;padding:6px 8px;font-size:12px;">' +
               '<input id="ch-adm-pass" type="password" placeholder="Mot de passe (>=8 car.)" style="background:#0f172a;color:#fff;border:1px solid #475569;border-radius:5px;padding:6px 8px;font-size:12px;">' +
@@ -27106,17 +27165,50 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
               '</select>' +
               '<button id="ch-adm-create" style="background:#0284c7;color:#fff;border:none;border-radius:5px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;">+ Créer</button>' +
             '</div>' +
-            '<div id="ch-adm-status" style="margin-top:8px;font-size:12px;color:#34d399;"></div>' +
+            '<div id="ch-adm-status" style="margin-top:8px;font-size:12px;color:#34d399;font-weight:600;"></div>' +
+          '</div>' +
+          '<div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">' +
+            '<input id="ch-adm-search" placeholder="🔍 Rechercher par e-mail ou nom..." style="flex:1;min-width:220px;background:#1e293b;color:#fff;border:1px solid #475569;border-radius:5px;padding:6px 10px;font-size:12px;">' +
+            '<select id="ch-adm-filter-role" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:5px;padding:6px 8px;font-size:12px;">' +
+              '<option value="ALL">Tous les rôles</option><option value="admin">Administrateur</option><option value="developer">Développeur</option><option value="user">Utilisateur</option>' +
+            '</select>' +
+            '<select id="ch-adm-filter-stat" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:5px;padding:6px 8px;font-size:12px;">' +
+              '<option value="ALL">Tous les statuts</option><option value="VERIFIED">✅ Vérifiés</option><option value="PENDING">⏳ En attente OTP</option><option value="BANNED">⛔ Suspendus</option><option value="ONLINE">● En ligne</option>' +
+            '</select>' +
           '</div>' +
           '<table style="width:100%;border-collapse:collapse;font-size:12px;">' +
             '<thead><tr style="background:#1e293b;color:#94a3b8;text-align:left;">' +
-              '<th style="padding:8px;">E-mail</th><th style="padding:8px;">Nom</th><th style="padding:8px;">Origine</th><th style="padding:8px;">Rôle actif</th><th style="padding:8px;">Action</th>' +
+              '<th style="padding:8px;">E-mail & Historique</th><th style="padding:8px;">Nom</th><th style="padding:8px;">Origine</th><th style="padding:8px;">Statut</th><th style="padding:8px;">Rôle</th><th style="padding:8px;">Actions Admin</th>' +
             '</tr></thead>' +
             '<tbody id="ch-adm-tbody"></tbody>' +
           '</table>' +
         '</div>';
       document.body.appendChild(mod);
       document.getElementById("ch-adm-close").onclick = function() { mod.style.display = "none"; };
+      document.getElementById("ch-adm-search").oninput = _filtrerEtAfficherUsers;
+      document.getElementById("ch-adm-filter-role").onchange = _filtrerEtAfficherUsers;
+      document.getElementById("ch-adm-filter-stat").onchange = _filtrerEtAfficherUsers;
+      document.getElementById("ch-adm-export-csv").onclick = function() {
+        var linesCsv = ["email;nom;role;origine;verifie;suspendu;date_inscription;derniere_connexion"];
+        _allUsersCache.forEach(function(u) {
+          linesCsv.push([u.email, u.nom, u.role, u.created_by_admin ? "Admin" : "OTP", u.verified ? "OUI" : "NON", u.banned ? "OUI" : "NON", u.date || "", u.last_login || ""].join(";"));
+        });
+        var blob = new Blob([linesCsv.join("\n")], { type: "text/csv;charset=utf-8;" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "utilisateurs_ch_wavecandle_" + new Date().toISOString().slice(0, 10) + ".csv";
+        a.click();
+      };
+      var btnParts = document.getElementById("ch-adm-btn-parts");
+      if (btnParts) {
+        btnParts.onclick = async function() {
+          btnParts.textContent = "⏳ Génération...";
+          var rp = await window.__CH_RPC_CALL({ cmd: "admin_build_partitions", token: window.__CH_GET_TOKEN() });
+          btnParts.textContent = (rp && rp.ok) ? "✅ Tranches ≤8Mo à jour" : "⚠️ Erreur";
+          setTimeout(function() { btnParts.textContent = "🔄 Actualiser tranches ≤8Mo"; }, 2500);
+          window.__CH_OUVRIR_ADMIN();
+        };
+      }
       document.getElementById("ch-adm-create").onclick = async function() {
         var st = document.getElementById("ch-adm-status");
         st.textContent = "Création en cours...";
@@ -27135,6 +27227,17 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
     }
     mod.style.display = "flex";
     _chargerListeUsersAdmin();
+    window.__CH_RPC_CALL({ cmd: "admin_infra_status", token: window.__CH_GET_TOKEN() }).then(function(inf) {
+      if (!inf || !inf.ok) return;
+      var us = inf.users_stats || {};
+      var pt = inf.partitions || {};
+      var elU = document.getElementById("ch-adm-kpi-users");
+      var elP = document.getElementById("ch-adm-kpi-parts");
+      var elD = document.getElementById("ch-adm-kpi-db");
+      if (elU) elU.textContent = (us.verified || 0) + " vérifiés / " + (us.total || 0) + " (" + (us.banned || 0) + " suspendus)";
+      if (elP) elP.textContent = pt.exists ? ("HOT " + pt.hot_kb + " Ko | WARM " + pt.warm_mb + " Mo (" + pt.warm_parts + "×≤8Mo)") : "Non généré";
+      if (elD) elD.textContent = "WAL " + (inf.sqlite_mb || 0) + " Mo | Neon " + (inf.neon_configured ? "Actif" : "Local");
+    });
   };
 })();
 </script>

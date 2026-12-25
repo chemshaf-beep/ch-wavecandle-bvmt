@@ -3518,7 +3518,10 @@ def _rpc_login(payload_json: str):
         pwd = str(b.get("pass", ""))
         db = _charger_users()
         u = db.get(email)
+        if u and u.get("banned"):
+            return json.dumps({"ok": False, "err": "Ce compte est suspendu. Contactez l'Administrateur."})
         if u and u.get("verified") and _verifier_pwd(email, pwd, u.get("hash", "")):
+            u["last_login"] = datetime.datetime.now().strftime("%d/%m/%Y %H:%M")
             role_u = _get_user_role(email)
             if u.get("role") != role_u:
                 u["role"] = role_u
@@ -5805,7 +5808,7 @@ FROM carnet_ordres_audit;
                 limit=int(b.get("limit") or 150)
             )
             return json.dumps(res_exp, ensure_ascii=False, default=str)
-        if cmd in ("whoami_role", "admin_list_users", "admin_create_special_user", "admin_set_role", "save_user_preset", "delete_user_preset", "multi_agg", "chat_upload_media", "chat_get_media", "chat_edit", "chat_delete", "chat_list", "chat_set_pseudo", "chat_post"):
+        if cmd in ("whoami_role", "admin_list_users", "admin_create_special_user", "admin_set_role", "admin_infra_status", "admin_build_partitions", "admin_verify_user", "admin_toggle_ban", "admin_reset_password", "admin_revoke_sessions", "admin_delete_user", "save_user_preset", "delete_user_preset", "multi_agg", "chat_upload_media", "chat_get_media", "chat_edit", "chat_delete", "chat_list", "chat_set_pseudo", "chat_post"):
             import frontal_services_server as fss
             _res_fss = fss.executer_service_frontal(cmd, b, tk, self, globals())
             if _res_fss is not None:
