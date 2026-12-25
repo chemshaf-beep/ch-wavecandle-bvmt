@@ -334,3 +334,28 @@ if __name__ == "__main__":
     d = construire_referentiel_predictif(force=True)
     ab = next((x for x in d["items"] if x["valeur"] == "AMEN BANK"), None)
     print(f"[QUANT-SERVER-OK] {d['count']} valeurs | taille JSON={len(json.dumps(d))//1024} Ko | AMEN BANK={ab}")
+
+
+def servir_sql_explorer_rpc(b: dict, d: dict, host_globals: dict) -> str:
+    if not str(d.get("table") or "").strip() and not str(d.get("sql") or "").strip():
+        d["table"] = "ticks_live"
+    _sql_q_chk = str(d.get("sql") or "").strip().upper()
+    _is_read_only = (not _sql_q_chk) or (
+        _sql_q_chk.startswith("SELECT ")
+        and not any(k in _sql_q_chk for k in ("INSERT ", "UPDATE ", "DELETE ", "DROP ", "ALTER ", "REPLACE ", "ATTACH ", "PRAGMA "))
+    )
+    _auth_fn = host_globals.get("_auth_check_role")
+    if (not _is_read_only) and callable(_auth_fn) and (not _auth_fn(d.get("token"), ("admin", "dev"))):
+        return json.dumps({"status": 401, "err": "Authentification Admin requise pour modification"}, ensure_ascii=False)
+    _exp_fn = host_globals.get("_wal_sql_explorer_hf")
+    _res_sql = _exp_fn(
+        table=str(d.get("table") or "ticks_live"),
+        q=str(d.get("q") or ""),
+        sql=str(d.get("sql") or ""),
+        limit=int(d.get("limit") or 150)
+    ) if callable(_exp_fn) else {"ok": False, "err": "sql_explorer indisponible"}
+    if isinstance(_res_sql, dict):
+        if "rows" not in _res_sql and "items" in _res_sql:
+            _res_sql["rows"] = _res_sql["items"]
+        _res_sql.setdefault("ok", True)
+    return json.dumps(_res_sql, ensure_ascii=False, default=str)

@@ -5830,23 +5830,8 @@ FROM carnet_ordres_audit;
             ok_bk = _sauvegarder_wal_vers_dataset_atomique("MANUEL_ADMIN")
             return json.dumps({"ok": bool(ok_bk), "msg": "Sauvegarde atomique Dataset exécutée" if ok_bk else "Verrou occupé ou token manquant"}, ensure_ascii=False)
         if cmd == "sql_explorer":
-            if not str(d.get("table") or "").strip() and not str(d.get("sql") or "").strip():
-                d["table"] = "ticks_live"
-            _sql_q_chk = str(d.get("sql") or "").strip().upper()
-            _is_read_only = (not _sql_q_chk) or (_sql_q_chk.startswith("SELECT ") and not any(k in _sql_q_chk for k in ("INSERT ", "UPDATE ", "DELETE ", "DROP ", "ALTER ", "REPLACE ", "ATTACH ", "PRAGMA ")))
-            if (not _is_read_only) and (not _auth_check_role(d.get("token"), ("admin", "dev"))):
-                return json.dumps({"status": 401, "err": "Authentification Admin requise pour modification"}, ensure_ascii=False)
-            _res_sql = _wal_sql_explorer_hf(
-                table=str(d.get("table") or "ticks_live"),
-                q=str(d.get("q") or ""),
-                sql=str(d.get("sql") or ""),
-                limit=int(d.get("limit") or 150)
-            )
-            if isinstance(_res_sql, dict):
-                if "rows" not in _res_sql and "items" in _res_sql:
-                    _res_sql["rows"] = _res_sql["items"]
-                _res_sql.setdefault("ok", True)
-            return json.dumps(_res_sql, ensure_ascii=False, default=str)
+            import quant_data_server as qds
+            return qds.servir_sql_explorer_rpc(b, d, globals())
 
         if cmd == "simu_referentiel_predictif":
             import quant_data_server as qds
@@ -5883,29 +5868,11 @@ FROM carnet_ordres_audit;
             return json.dumps(_wal_ticks_seance_hf(str(b.get("valeur") or ""), str(b.get("seance_iso") or "")), ensure_ascii=False)
         if cmd == "synthese_wal_all":
             return json.dumps(_wal_synthese_all_hf(str(b.get("ticker") or "")), ensure_ascii=False)
-        if cmd == "sql_explorer":
-            _q_raw_sql = str(b.get("sql") or "").strip()
-            _is_public_live_read = (
-                _q_raw_sql.upper().startswith("SELECT ")
-                and ";" not in _q_raw_sql
-                and ("FROM TICKS_LIVE" in _q_raw_sql.upper() or "FROM VAGUES_POLYGONALES" in _q_raw_sql.upper())
-            )
-            if not _is_public_live_read and not _est_dev_ou_admin(tk):
-                return json.dumps({"status": 403, "ok": False, "error": "Accès refusé (403) : Explorateur SQLite WAL réservé aux développeurs et administrateurs habilités."})
-            res_exp = _explorer_sqlite_wal(
-                table_name=str(b.get("table") or "marche_580"),
-                filtre=str(b.get("q") or ""),
-                custom_sql=str(b.get("sql") or ""),
-                limit=int(b.get("limit") or 150)
-            )
-            return json.dumps(res_exp, ensure_ascii=False, default=str)
-        if cmd in ("whoami_role", "admin_list_users", "admin_create_special_user", "admin_set_role", "admin_infra_status", "admin_build_partitions", "admin_verify_user", "admin_toggle_ban", "admin_reset_password", "admin_revoke_sessions", "admin_delete_user", "save_user_preset", "delete_user_preset", "multi_agg", "chat_upload_media", "chat_get_media", "chat_edit", "chat_delete", "chat_list", "chat_set_pseudo", "chat_post"):
+        if cmd in ("serveurs_status", "dev_audit", "dev_repair", "mobile_capture", "whoami_role", "admin_list_users", "admin_create_special_user", "admin_set_role", "admin_infra_status", "admin_build_partitions", "admin_verify_user", "admin_toggle_ban", "admin_reset_password", "admin_revoke_sessions", "admin_delete_user", "save_user_preset", "list_user_presets", "delete_user_preset", "multi_agg", "chat_upload_media", "chat_get_media", "chat_edit", "chat_delete", "chat_list", "chat_set_pseudo", "chat_post"):
             import frontal_services_server as fss
             _res_fss = fss.executer_service_frontal(cmd, b, tk, self, globals())
             if _res_fss is not None:
                 return _res_fss
-        if cmd == "mobile_capture":
-            return _enregistrer_capture_mobile_et_push(b)
         if cmd == "index":
             return json.dumps({"status": 200, "data": _construire_index()})
         rel_path = str(b.get("path", "")).lstrip("/")
