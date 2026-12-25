@@ -25310,15 +25310,13 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
 
       // 1. Interroger le dernier tick reel de toute la place BVMT dans ticks_live SQLite WAL
       const valInit = (selTk ? String(selTk.value || "") : "AMEN BANK").split("[")[0].trim().toUpperCase() || "AMEN BANK";
-      let dFast = null;
-      if (window.location.protocol !== "file:") {
-        try {
-          const rFast = await fetch(`/api/live_radar_tick?valeur=${encodeURIComponent(valInit)}&seance_iso=${encodeURIComponent(isoJour)}&radar_on=${radarOn ? "1" : "0"}&last_sig=${encodeURIComponent(String(lastIdxRadar || ""))}`, { cache: "no-store" });
-          if (rFast.ok) dFast = await rFast.json();
-        } catch (_eFast) {
-          if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("live_radar_tick", _eFast);
-        }
-      }
+      const dFast = await chRpcSqliteWal({
+        cmd: "live_radar_tick",
+        valeur: valInit,
+        seance_iso: isoJour,
+        radar_on: radarOn ? "1" : "0",
+        last_sig: String(lastIdxRadar || "")
+      });
       const dLast = (dFast && dFast.radar) ? dFast.radar : await chRpcSqliteWal({ cmd: "radar_last_tick", seance_iso: isoJour });
       let latestIdx = 0, latestTk = "", latestHr = "", latestPx = 0, latestDq = 0;
       if (dLast && dLast.ok && dLast.valeur) {

@@ -3321,7 +3321,7 @@
   },
   "files": {
     "CH-WaveCandle.html": {
-      "lines": 29316,
+      "lines": 29314,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5513,336 +5513,336 @@
         },
         {
           "name": "ch-multiseances-sqlite-fast",
-          "line": 25539
+          "line": 25537
         },
         {
           "name": "mapGranToUt",
-          "line": 25547
+          "line": 25545
         },
         {
           "name": "chargerMultiSeancesRapideWal",
-          "line": 25562
+          "line": 25560
         },
         {
           "name": "ch-outils-drag-and-guard-clean",
-          "line": 25909
+          "line": 25907
         },
         {
           "name": "stabilizeBootTraceBox",
-          "line": 25929
+          "line": 25927
         },
         {
           "name": "ch-orderflow-ribbon-js",
-          "line": 26043
+          "line": 26041
         },
         {
           "name": "setRibbonOpen",
-          "line": 26054
+          "line": 26052
         },
         {
           "name": "fmtN",
-          "line": 26068
+          "line": 26066
         },
         {
           "name": "escHtml",
-          "line": 26073
+          "line": 26071
         },
         {
           "name": "renderFluxStatus",
-          "line": 26077
+          "line": 26075
         },
         {
           "name": "renderMicrostructure",
-          "line": 26104
+          "line": 26102
         },
         {
           "name": "pollOrderFlow",
-          "line": 26200
+          "line": 26198
         },
         {
           "name": "ch-dev-reconcile-tool",
-          "line": 26221
+          "line": 26219
         },
         {
           "name": "fileToB64Obj",
-          "line": 26226
+          "line": 26224
         },
         {
           "name": "injectRowIntoControllerModal",
-          "line": 26356
+          "line": 26354
         },
         {
           "name": "ch-radar-box-clair-transparent",
-          "line": 26388
+          "line": 26386
         },
         {
           "name": "ch-scrub-btn-texture-restore",
-          "line": 26432
+          "line": 26430
         },
         {
           "name": "ch-sse-realtime-client",
-          "line": 26541
+          "line": 26539
         },
         {
           "name": "connectSse",
-          "line": 26551
+          "line": 26549
         },
         {
           "name": "ch-indexeddb-persistent-calc-cache",
-          "line": 26629
+          "line": 26627
         },
         {
           "name": "openCalcDb",
-          "line": 26637
+          "line": 26635
         },
         {
           "name": "ch-conditional-offline-loader",
-          "line": 26678
+          "line": 26676
         },
         {
           "name": "ch-direct-offline-db-loader",
-          "line": 26689
+          "line": 26687
         },
         {
           "name": "ch-native-live-dev-probe",
-          "line": 26691
+          "line": 26689
         },
         {
           "name": "ch-spy-local-controller",
-          "line": 26794
+          "line": 26792
         },
         {
           "name": "rendreSpyDeplacable",
-          "line": 26796
+          "line": 26794
         },
         {
           "name": "ch-rbac-admin-ui",
-          "line": 26918
+          "line": 26916
         },
         {
           "name": "_getToken",
-          "line": 26924
+          "line": 26922
         },
         {
           "name": "_rpcCall",
-          "line": 26934
+          "line": 26932
         },
         {
           "name": "_appliquerVisibiliteRBAC",
-          "line": 26980
+          "line": 26978
         },
         {
           "name": "_rafraichirRoleServeur",
-          "line": 27014
+          "line": 27012
         },
         {
           "name": "ch-rbac-admin-modal",
-          "line": 27041
+          "line": 27039
         },
         {
           "name": "_filtrerEtAfficherUsers",
-          "line": 27046
+          "line": 27044
         },
         {
           "name": "_chargerListeUsersAdmin",
-          "line": 27122
+          "line": 27120
         },
         {
           "name": "ch-hf-rbac-and-logos",
-          "line": 27244
+          "line": 27242
         },
         {
           "name": "_verifierRoleDepuisSession",
-          "line": 27354
+          "line": 27352
         },
         {
           "name": "_syncVisRBAC",
-          "line": 27370
+          "line": 27368
         },
         {
           "name": "ch-move-live-to-autres-v332",
-          "line": 27571
+          "line": 27569
         },
         {
           "name": "monterEmpreinteAdminEtLiveSousTitre",
-          "line": 27573
+          "line": 27571
         },
         {
           "name": "ch-pb-market-banner-css",
-          "line": 27628
+          "line": 27626
         },
         {
           "name": "ch-pb-market-status-js",
-          "line": 27658
+          "line": 27656
         },
         {
           "name": "majCarteEtatMarchePreBaked",
-          "line": 27660
+          "line": 27658
         },
         {
           "name": "ch-compteurs-zoom-stretch-v334",
-          "line": 27699
+          "line": 27697
         },
         {
           "name": "appliquerEchellesCompteursCockpit",
-          "line": 27732
+          "line": 27730
         },
         {
           "name": "obtenirElementSelectionne",
-          "line": 27749
+          "line": 27747
         },
         {
           "name": "obtenirEchelleSelection",
-          "line": 27764
+          "line": 27762
         },
         {
           "name": "definirEchelleSelection",
-          "line": 27772
+          "line": 27770
         },
         {
           "name": "nettoyerCadresSelection",
-          "line": 27796
+          "line": 27794
         },
         {
           "name": "positionnerPoigneeEtirement",
-          "line": 27810
+          "line": 27808
         },
         {
           "name": "afficherSelectionObjet",
-          "line": 27852
+          "line": 27850
         },
         {
           "name": "ch-autres-subgroups-organizer-v334",
-          "line": 27976
+          "line": 27974
         },
         {
           "name": "setDrawerOpen",
-          "line": 27980
+          "line": 27978
         },
         {
           "name": "majCompteurTiroir",
-          "line": 27987
+          "line": 27985
         },
         {
           "name": "classerDansTiroirStatique",
-          "line": 27996
+          "line": 27994
         },
         {
           "name": "ch-station-tiroirs-natifs-exact",
-          "line": 28298
+          "line": 28296
         },
         {
           "name": "mkBtn",
-          "line": 28303
+          "line": 28301
         },
         {
           "name": "corrigerPastilleEtFenetreBoom",
-          "line": 28319
+          "line": 28317
         },
         {
           "name": "synchroniserTiroirsNatifs",
-          "line": 28335
+          "line": 28333
         },
         {
           "name": "ch-detector-date-hist-drift",
-          "line": 28464
+          "line": 28462
         },
         {
           "name": "ch-rbac-stable-css",
-          "line": 28510
+          "line": 28508
         },
         {
           "name": "ch-light-theme-contrast-v353",
-          "line": 28513
+          "line": 28511
         },
         {
           "name": "ch-simu-worker-predictif-unifie",
-          "line": 28518
+          "line": 28516
         },
         {
           "name": "estRamadanOuEte",
-          "line": 28521
+          "line": 28519
         },
         {
           "name": "ensureWorker",
-          "line": 28523
+          "line": 28521
         },
         {
           "name": "ch-multiseances-prediction-engine",
-          "line": 28622
+          "line": 28620
         },
         {
           "name": "lireCacheLocal",
-          "line": 28628
+          "line": 28626
         },
         {
           "name": "ecrireCacheLocal",
-          "line": 28640
+          "line": 28638
         },
         {
           "name": "chargerReferentielFondamental",
-          "line": 28670
+          "line": 28668
         },
         {
           "name": "prochainesDatesOuvreesBvmt",
-          "line": 28691
+          "line": 28689
         },
         {
           "name": "monterBoitePredictionMulti",
-          "line": 28821
+          "line": 28819
         },
         {
           "name": "ch-seances-terminees-aes-vault",
-          "line": 28880
+          "line": 28878
         },
         {
           "name": "openVaultDb",
-          "line": 28889
+          "line": 28887
         },
         {
           "name": "getNonExtractableKey",
-          "line": 28908
+          "line": 28906
         },
         {
           "name": "ch-dev-chrono-profiler",
-          "line": 29009
+          "line": 29007
         },
         {
           "name": "ensurePanel",
-          "line": 29033
+          "line": 29031
         },
         {
           "name": "renderPanel",
-          "line": 29059
+          "line": 29057
         },
         {
           "name": "ch-opfs-hybrid-partitions-v1",
-          "line": 29107
+          "line": 29105
         },
         {
           "name": "sha256Hex",
-          "line": 29111
+          "line": 29109
         },
         {
           "name": "hydraterTrancheStreaming",
-          "line": 29117
+          "line": 29115
         },
         {
           "name": "hydraterJalonHotSilencieux",
-          "line": 29164
+          "line": 29162
         },
         {
           "name": "ch-salon-audio-video-module-v1",
-          "line": 29210
+          "line": 29208
         },
         {
           "name": "stopVoiceRecording",
-          "line": 29220
+          "line": 29218
         }
       ]
     },
     "app.py": {
-      "lines": 6905,
+      "lines": 6917,
       "symbols": [
         {
           "name": "_filtered_stdout_write",
@@ -6318,115 +6318,115 @@
         },
         {
           "name": "_hf_reconstruire_memoire_depuis_csv",
-          "line": 6003
+          "line": 6015
         },
         {
           "name": "_hf_verifier_avant_push_github",
-          "line": 6031
+          "line": 6043
         },
         {
           "name": "_hf_executer_reprise_froid_github",
-          "line": 6047
+          "line": 6059
         },
         {
           "name": "_hf_collecteur_leger_cycle",
-          "line": 6066
+          "line": 6078
         },
         {
           "name": "_hf_fastapi_internal_rpc",
-          "line": 6139
+          "line": 6151
         },
         {
           "name": "_hf_fastapi_api_delta",
-          "line": 6147
+          "line": 6159
         },
         {
           "name": "_hf_fastapi_api_microstructure",
-          "line": 6157
+          "line": 6169
         },
         {
           "name": "_hf_fastapi_ingest_delta",
-          "line": 6163
+          "line": 6175
         },
         {
           "name": "_rattraper_agressivite_3d_1j",
-          "line": 6188
+          "line": 6200
         },
         {
           "name": "_get_wal_master_path",
-          "line": 6207
+          "line": 6219
         },
         {
           "name": "_enregistrer_lifecycle_serveur",
-          "line": 6211
+          "line": 6223
         },
         {
           "name": "_consolider_bougies_et_camembert_seance",
-          "line": 6254
+          "line": 6266
         },
         {
           "name": "_bucket_ut",
-          "line": 6282
+          "line": 6294
         },
         {
           "name": "_sauvegarder_wal_vers_dataset_atomique",
-          "line": 6340
+          "line": 6352
         },
         {
           "name": "_worker_sauvegarde_periodique_wal",
-          "line": 6418
+          "line": 6430
         },
         {
           "name": "__init__",
-          "line": 6481
+          "line": 6493
         },
         {
           "name": "__getattr__",
-          "line": 6483
+          "line": 6495
         },
         {
           "name": "__call__",
-          "line": 6485
+          "line": 6497
         },
         {
           "name": "_wrapped_create_app",
-          "line": 6588
+          "line": 6600
         },
         {
           "name": "_api_live_radar_tick_fast",
-          "line": 6624
+          "line": 6636
         },
         {
           "name": "_wal_exec_atomique",
-          "line": 6645
+          "line": 6657
         },
         {
           "name": "_importer_csv_vers_sqlite_wal",
-          "line": 6674
+          "line": 6686
         },
         {
           "name": "_flt",
-          "line": 6721
+          "line": 6733
         },
         {
           "name": "_score_synth",
-          "line": 6772
+          "line": 6784
         },
         {
           "name": "_tx_s",
-          "line": 6796
+          "line": 6808
         },
         {
           "name": "_quality",
-          "line": 6829
+          "line": 6841
         },
         {
           "name": "_bkt",
-          "line": 6865
+          "line": 6877
         },
         {
           "name": "_tx_i",
-          "line": 6891
+          "line": 6903
         }
       ]
     },
@@ -6736,7 +6736,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-25 12:50:46",
+  "updated_at": "2026-12-25 12:55:38",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9763,8 +9763,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 18,
-      "last_seen": "2026-12-25 12:50:46",
+      "count": 19,
+      "last_seen": "2026-12-25 12:55:38",
       "hits": [
         "cible(py=True, html=True)"
       ]
@@ -10066,12 +10066,12 @@
       ]
     },
     "audit_integral_sre_v2": {
-      "count": 8,
-      "last_seen": "2026-12-25 12:43:58",
+      "count": 9,
+      "last_seen": "2026-12-25 12:53:29",
       "hits": [
         "anomalies=0",
-        "boot_ms=356.5",
-        "hf_ms=8186.5"
+        "boot_ms=364.3",
+        "hf_ms=15738.8"
       ]
     },
     "rpc_simu_referentiel_predictif_post_bvmt_api": {
@@ -10269,7 +10269,30 @@
       "hits": [
         "CH-WaveCandle.html:syncLiveFromSqliteWal"
       ]
+    },
+    "deploy:perf(v3.93-HF): route FastAPI native GET /api": {
+      "count": 1,
+      "last_seen": "2026-12-25 12:51:26",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "fix_neon_seq_ticks_intraday_pro_et_cmd_live_radar_tick": {
+      "count": 1,
+      "last_seen": "2026-12-25 12:55:04",
+      "hits": [
+        "app.py:_wal_radar_last_tick_hf",
+        "app.py:live_radar_tick"
+      ]
+    },
+    "fix_ui_live_radar_tick_sans_404": {
+      "count": 1,
+      "last_seen": "2026-12-25 12:55:12",
+      "hits": [
+        "CH-WaveCandle.html:syncLiveFromSqliteWal"
+      ]
     }
   },
-  "last_deploy_ts": 1798199023.1962378
+  "last_deploy_ts": 1798199585.644562
 }

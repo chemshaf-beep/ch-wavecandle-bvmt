@@ -4382,7 +4382,7 @@ def _wal_radar_last_tick_hf(seance_iso: str = ""):
                     _iso_r = (_ri[0] if _ri and _ri[0] else "")
                 if _iso_r:
                     _cur_r.execute(
-                        "SELECT id, valeur, heure, cours, delta_qte FROM ticks_intraday_pro WHERE seance_iso=%s AND cours > 0 AND delta_qte > 0 ORDER BY heure DESC, id DESC LIMIT 1",
+                        "SELECT COALESCE(seq, 0), valeur, heure, cours, delta_qte FROM ticks_intraday_pro WHERE seance_iso=%s AND cours > 0 AND delta_qte > 0 ORDER BY heure DESC, seq DESC LIMIT 1",
                         (_iso_r,)
                     )
                     _rw_n = _cur_r.fetchone()
@@ -5866,6 +5866,18 @@ FROM carnet_ordres_audit;
             return json.dumps(_executer_audit_station_dev(), ensure_ascii=False)
         if cmd == "dev_repair":
             return json.dumps(_reparer_rubrique_station_dev(json.dumps(payload)), ensure_ascii=False)
+        if cmd == "live_radar_tick":
+            _iso_lr = str(b.get("seance_iso") or "")
+            _rad_lr = _wal_radar_last_tick_hf(_iso_lr)
+            _val_lr = str(b.get("valeur") or "AMEN BANK").split("[")[0].strip().upper()
+            _sw_lr = False
+            if str(b.get("radar_on", "1")) == "1" and _rad_lr.get("ok") and _rad_lr.get("valeur"):
+                _rsig_lr = f"{_rad_lr.get('idx')}|{_rad_lr.get('valeur')}|{_rad_lr.get('heure')}|{_rad_lr.get('delta_qte')}"
+                if _rsig_lr != str(b.get("last_sig") or "") and _rad_lr["valeur"] != _val_lr:
+                    _val_lr = _rad_lr["valeur"]
+                    _sw_lr = True
+            _ts_lr = _wal_ticks_seance_hf(_val_lr, _iso_lr)
+            return json.dumps({"ok": True, "radar": _rad_lr, "valeur_active": _val_lr, "switched": _sw_lr, "ticks_seance": _ts_lr}, ensure_ascii=False)
         if cmd == "radar_last_tick":
             return json.dumps(_wal_radar_last_tick_hf(str(b.get("seance_iso") or "")), ensure_ascii=False)
         if cmd == "ticks_seance":
