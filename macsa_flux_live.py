@@ -15,23 +15,101 @@ def _est_jour_ouvre_bvmt(dt_tn=None):
     d = dt_tn or datetime.now(TZ_TUNIS_HFT)
     return (d.weekday() < 5) and (d.strftime("%Y-%m-%d") not in JOURS_FERIES_BVMT_2026)
 
+_CH_BN_LAST_NEON_COUNT = 0
+_CH_BN_LAST_HF_TS = 0.0
+
+def _archiver_boite_noire_10_seances_hf(ticks_list, seance_iso, final_cloture=False) -> bool:
+    """
+    Archive atomique JSONL.GZ dans HafDev/ch-wavecandle-data/boite_noire_10s/seance_YYYY-MM-DD.jsonl.gz
+    avec rotation glissante stricte a 10 seances ouvrees (0 commit supplementaire).
+    """
+    if not ticks_list or not seance_iso:
+        return True
+    try:
+        import gzip
+        from huggingface_hub import HfApi, CommitOperationAdd, CommitOperationDelete
+        import config_adresses as _ca_bn
+        _, _hf_tok = _ca_bn.charger_tokens()
+        if not _hf_tok:
+            return False
+        ds_repo = _ca_bn.ADRESSES.get("HF_DATASET_DATA", "HafDev/ch-wavecandle-data")
+        api = HfApi(token=_hf_tok)
+        raw_jsonl = chr(10).join(json.dumps(t, ensure_ascii=False) for t in ticks_list).encode("utf-8")
+        gz_bytes = gzip.compress(raw_jsonl, compresslevel=6)
+        target_path = f"boite_noire_10s/seance_{seance_iso}.jsonl.gz"
+        ops = [CommitOperationAdd(path_in_repo=target_path, path_or_fileobj=gz_bytes)]
+        if final_cloture:
+            info = api.dataset_info(ds_repo)
+            bn_files = sorted([s.rfilename for s in (info.siblings or []) if s.rfilename.startswith("boite_noire_10s/seance_") and s.rfilename.endswith(".jsonl.gz")])
+            if target_path not in bn_files:
+                bn_files.append(target_path)
+                bn_files.sort()
+            for old_f in bn_files[:-10]:
+                ops.append(CommitOperationDelete(path_in_repo=old_f))
+        api.create_commit(
+            repo_id=ds_repo,
+            repo_type="dataset",
+            operations=ops,
+            commit_message=f"data(boite-noire-10s): {seance_iso} ({len(ticks_list)} ops, {round(len(gz_bytes)/1024, 1)} Ko)"
+        )
+        print(f"[BOITE-NOIRE-10S-OK] {target_path} ({len(ticks_list)} ops | {round(len(gz_bytes)/1024, 1)} Ko)", flush=True)
+        return True
+    except Exception as _e_bn:
+        ch_gerer_erreur("macsa_flux_live.py:boite_noire_10s", _e_bn)
+        return False
+
 def _sauver_dump_seance_ram(ticks_list, seance_iso):
+    global _CH_BN_LAST_NEON_COUNT, _CH_BN_LAST_HF_TS
     try:
         dump_fp = "/tmp/chw_seance_ram.json" if os.name != "nt" else os.path.join(os.environ.get("TEMP", "."), "chw_seance_ram.json")
         tmp_fp = dump_fp + ".tmp"
         with open(tmp_fp, "w", encoding="utf-8") as _df:
-            json.dump({"version": "v2.54-HFT", "seance_iso": seance_iso, "count": len(ticks_list), "ticks": ticks_list}, _df, ensure_ascii=False)
+            json.dump({"version": "v4.0-HFT", "seance_iso": seance_iso, "count": len(ticks_list), "ticks": ticks_list}, _df, ensure_ascii=False)
         os.replace(tmp_fp, dump_fp)
+        if not ticks_list:
+            _CH_BN_LAST_NEON_COUNT = 0
+            return
+        if len(ticks_list) > _CH_BN_LAST_NEON_COUNT:
+            nouveaux = ticks_list[_CH_BN_LAST_NEON_COUNT:]
+            try:
+                import storage_engine as _se_bn
+                _pg = _se_bn.get_pg_conn()
+                with _pg.cursor() as _cur_pg:
+                    for _tk_i, _tk in enumerate(nouveaux, start=_CH_BN_LAST_NEON_COUNT + 1):
+                        _val_u = str(_tk.get("ticker") or _tk.get("valeur") or "").strip().upper()
+                        _hr_u = str(_tk.get("heure") or "09:00:00").strip()
+                        _px_u = float(_tk.get("prix") or _tk.get("cours") or 0.0)
+                        _qt_u = float(_tk.get("qte") or _tk.get("delta_qte") or 0.0)
+                        _sn_u = str(_tk.get("sens") or _tk.get("statut") or "NEUTRE").strip().upper()
+                        if _val_u and _px_u > 0 and _qt_u > 0:
+                            _cur_pg.execute(
+                                "INSERT INTO ticks_intraday_pro (seance_iso, valeur, idx, heure, cours, delta_qte, sens_lr) VALUES (%s, %s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING",
+                                (seance_iso, _val_u, _tk_i, _hr_u, _px_u, _qt_u, _sn_u)
+                            )
+                _pg.commit()
+                _CH_BN_LAST_NEON_COUNT = len(ticks_list)
+            except Exception as _e_pg_bn:
+                ch_gerer_erreur("macsa_flux_live.py:neon_stream_2s", _e_pg_bn)
+        now_m = time.monotonic()
+        if (now_m - _CH_BN_LAST_HF_TS) >= 900.0:
+            if _archiver_boite_noire_10_seances_hf(ticks_list, seance_iso, final_cloture=False):
+                _CH_BN_LAST_HF_TS = now_m
     except Exception as _ch_err:
         ch_gerer_erreur("macsa_flux_live.py:L20", _ch_err)
 
 def _purger_operations_seance_achevee(seance_iso, raison="ACK_BASE_FRONTAL"):
-    global _COL_ALL_SEANCE_TICKS
+    global _COL_ALL_SEANCE_TICKS, _CH_BN_LAST_NEON_COUNT
     nb_purges = len(_COL_ALL_SEANCE_TICKS)
     if nb_purges > 0:
+        ok_archive = _archiver_boite_noire_10_seances_hf(list(_COL_ALL_SEANCE_TICKS), seance_iso, final_cloture=True)
+        if not ok_archive:
+            print(f"[PURGE-BLOQUEE-SECURITE] Echec archivage boite_noire_10s pour {seance_iso} : {nb_purges} operations conservees en RAM.", flush=True)
+            return False
         _COL_ALL_SEANCE_TICKS.clear()
+        _CH_BN_LAST_NEON_COUNT = 0
         _sauver_dump_seance_ram([], seance_iso)
-        print(f"[PURGE-COLLECTOR-OK] {nb_purges} opérations de la séance {seance_iso} vidées ({raison}).", flush=True)
+        print(f"[PURGE-COLLECTOR-OK] {nb_purges} opérations de la séance {seance_iso} archivées (10 séances) puis vidées ({raison}).", flush=True)
+    return True
 # === [TABLEAU_INDEX_ARCHITECTURE_DEBUT] ===
 # FICHIER : macsa_flux_live.py | Collecteur Temps Reel WebSocket/REST MAC SA (77 valeurs BVMT -> SQLite WAL ticks_reels, ticks_live, limites_carnet, carnet_variations)
 # TOTAL   : 977 lignes | 4 definitions principales (Recherche rapide : Ctrl+F [IDX-])
