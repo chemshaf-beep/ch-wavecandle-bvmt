@@ -6736,7 +6736,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-25 12:59:39",
+  "updated_at": "2026-12-25 13:06:22",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9763,10 +9763,10 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 20,
-      "last_seen": "2026-12-25 12:59:39",
+      "count": 21,
+      "last_seen": "2026-12-25 13:06:22",
       "hits": [
-        "cible(py=True, html=True)"
+        "verification_complete"
       ]
     },
     "deploy:feat(v3.93-HF): storage_partition_manager Col": {
@@ -10066,12 +10066,12 @@
       ]
     },
     "audit_integral_sre_v2": {
-      "count": 9,
-      "last_seen": "2026-12-25 12:53:29",
+      "count": 10,
+      "last_seen": "2026-12-25 13:02:31",
       "hits": [
         "anomalies=0",
-        "boot_ms=364.3",
-        "hf_ms=15738.8"
+        "boot_ms=525.2",
+        "hf_ms=13626.9"
       ]
     },
     "rpc_simu_referentiel_predictif_post_bvmt_api": {
@@ -10307,7 +10307,23 @@
       "hits": [
         "app.py:_wal_radar_last_tick_hf"
       ]
+    },
+    "deploy:fix(v3.93-HF): schema exact ticks_intraday_pr": {
+      "count": 1,
+      "last_seen": "2026-12-25 13:00:17",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "deploy_final_neon_seq_idx_et_qds_table": {
+      "count": 1,
+      "last_seen": "2026-12-25 13:05:55",
+      "hits": [
+        "app.py:_wal_radar_last_tick_hf",
+        "quant_data_server.py"
+      ]
     }
   },
-  "last_deploy_ts": 1798199585.644562
+  "last_deploy_ts": 1798200125.9808877
 }
