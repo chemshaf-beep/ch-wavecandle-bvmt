@@ -44,7 +44,7 @@ def lire_stats_et_journal_gas(limite: int = 60) -> dict:
             cur.execute("SELECT COUNT(*) FILTER (WHERE type_event IN ('OTP_SENT','RESEND_CODE','ADMIN_INVITE') AND provider='GAS' AND created_at >= date_trunc('day', NOW())), COUNT(*) FILTER (WHERE type_event='OTP_VERIFIED'), COUNT(*) FILTER (WHERE type_event IN ('OTP_SENT','RESEND_CODE')), COALESCE(AVG(latence_ms) FILTER (WHERE latence_ms>0), 0), COUNT(*) FILTER (WHERE type_event='MAIL_ERROR') FROM ch_gas_email_audit")
             sent_24h, verif_tot, sent_tot, avg_ms, err_tot = cur.fetchone() or (0, 0, 0, 0, 0)
             cur.execute("SELECT COUNT(*) FROM ch_pending_otp WHERE expires_at > %s", (time.time(),))
-            pend_cnt = int(cur.fetchone()[0] or 0)
+            pend_cnt = int((cur.fetchone() or [0])[0] or 0)
             cur.execute("SELECT event_id, email, nom, type_event, provider, http_status, latence_ms, code_masque, erreur_detail, created_at FROM ch_gas_email_audit ORDER BY created_at DESC LIMIT %s", (limite,))
             logs = [{"id": r[0], "email": r[1], "nom": r[2], "type": r[3], "provider": r[4], "status": r[5], "latence_ms": r[6], "code": r[7], "err": r[8], "date": str(r[9])} for r in cur.fetchall()]
         conv_pct = round((float(verif_tot) / max(1, float(sent_tot))) * 100.0, 1)

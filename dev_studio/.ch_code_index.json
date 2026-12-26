@@ -6761,7 +6761,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-26 05:28:19",
+  "updated_at": "2026-12-26 08:00:06",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9788,10 +9788,10 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 58,
-      "last_seen": "2026-12-26 05:28:19",
+      "count": 59,
+      "last_seen": "2026-12-26 08:00:06",
       "hits": [
-        "cible(py=False, html=True)"
+        "verification_complete"
       ]
     },
     "deploy:feat(v3.93-HF): storage_partition_manager Col": {
@@ -11349,7 +11349,42 @@
       "hits": [
         "index.html"
       ]
+    },
+    "deploy:fix(ui): stabilisation tiroir Administration ": {
+      "count": 1,
+      "last_seen": "2026-12-26 05:29:41",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "integration_audit_code_ps1_pyright_et_pip_audit_dans_pipeline": {
+      "count": 1,
+      "last_seen": "2026-12-26 07:38:35",
+      "hits": [
+        "pyrightconfig.json",
+        "dev_studio/audit_code.ps1",
+        "dev_studio/station_auto_pipeline.py"
+      ]
+    },
+    "fix_3_fetchone_none_safe_pyright_zero_erreur": {
+      "count": 1,
+      "last_seen": "2026-12-26 07:43:53",
+      "hits": [
+        "comm_live_server.py",
+        "gas_email_audit.py",
+        "pyrightconfig.json"
+      ]
+    },
+    "integration_htmlhint_audit_web_ps1_et_outils_complets": {
+      "count": 1,
+      "last_seen": "2026-12-26 07:55:08",
+      "hits": [
+        ".htmlhintrc",
+        "dev_studio/audit_web.ps1",
+        "dev_studio/station_auto_pipeline.py"
+      ]
     }
   },
-  "last_deploy_ts": 1798258932.4775698
+  "last_deploy_ts": 1798259439.0685983
 }

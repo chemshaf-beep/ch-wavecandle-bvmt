@@ -128,7 +128,7 @@ def executer_commande_comm(cmd: str, b: dict, user_email: str, user_pseudo: str,
                 if not (is_admin or rc[0] == em or tgt == em): return {"ok": False, "error": "Non autorisé"}
                 if act == "PROMOTE_STAGE":
                     cur.execute("SELECT COUNT(*) FROM ch_channel_members WHERE channel_id=%s AND role_salon IN ('OWNER','SPEAKER')", (cid,))
-                    if int(cur.fetchone()[0] or 0) >= int(rc[1] or 3): return {"ok": False, "error": "Scène complète"}
+                    if int((cur.fetchone() or [0])[0] or 0) >= int(rc[1] or 3): return {"ok": False, "error": "Scène complète"}
                     cur.execute("UPDATE ch_channel_members SET role_salon='SPEAKER', hand_raised=FALSE, hand_raised_at=NULL, muted_by_mod=FALSE WHERE channel_id=%s AND user_email=%s", (cid, tgt))
                 elif act == "DEMOTE_AUDIENCE":
                     cur.execute("UPDATE ch_channel_members SET role_salon='AUDIENCE', hand_raised=FALSE, hand_raised_at=NULL WHERE channel_id=%s AND user_email=%s", (cid, tgt))
@@ -168,7 +168,7 @@ def executer_commande_comm(cmd: str, b: dict, user_email: str, user_pseudo: str,
             if cmd == "comm_webrtc_signal":
                 cid, tgt, styp = str(b.get("channel_id") or "").strip(), str(b.get("target_email") or "*").strip().lower(), str(b.get("signal_type") or "").strip().upper()
                 cur.execute("INSERT INTO webrtc_signals (channel_id, sender_email, target_email, signal_type, payload_json) VALUES (%s,%s,%s,%s,%s) RETURNING id", (cid, em, tgt, styp, json.dumps(b.get("payload") or {}, ensure_ascii=False)))
-                sid = int(cur.fetchone()[0])
+                sid = int((cur.fetchone() or [0])[0])
                 _notify_event(cur, {"type": "WEBRTC_SIGNAL", "id": sid, "channel_id": cid, "sender": em, "target": tgt, "signal_type": styp})
                 conn.commit()
                 return {"ok": True, "signal_id": sid}

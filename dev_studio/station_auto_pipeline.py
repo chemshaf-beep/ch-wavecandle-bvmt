@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-import os, subprocess, sys
+import os, shutil, subprocess, sys
 from pathlib import Path
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -24,6 +24,8 @@ def executer_pipeline(patch_json=None):
     print("\n[3/3] Contrôle Syntaxe Serveurs, Intégrité SHA-256 & Dry-Run Comm/GAS...")
     subprocess.run([sys.executable, "-m", "ruff", "check", "app.py", "quant_data_server.py", "frontal_services_server.py", "comm_live_server.py", "gas_email_audit.py", "circuit_securite_dataset.py", "storage_engine.py"], cwd=str(ROOT), env=env, check=True)
     subprocess.run([str(ROOT / "tools" / "biome.exe"), "lint", "--diagnostic-level=error", "index.html"], cwd=str(ROOT), env=env, check=True)
+    if shutil.which("pyright"): subprocess.run([shutil.which("pyright")], cwd=str(ROOT), env=env, check=True)
+    if shutil.which("htmlhint"): subprocess.run([shutil.which("htmlhint"), "index.html"], cwd=str(ROOT), env=env, check=True)
     r2 = subprocess.run([sys.executable, "-m", "py_compile", "app.py", "quant_data_server.py", "frontal_services_server.py", "comm_live_server.py", "gas_email_audit.py", "circuit_securite_dataset.py", "storage_engine.py"], cwd=str(ROOT), env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=25)
     if r2.returncode != 0:
         print((r2.stdout + "\n" + r2.stderr).strip()); sys.exit(1)

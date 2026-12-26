@@ -190,7 +190,7 @@ def sceller_jalon_dataset_hf(db_path: Path, label: str = "cloture", inclure_db_m
                 if cfp.is_file():
                     zf.write(cfp, arcname=rel_code)
 
-        ops = [
+        ops: list = [
             CommitOperationAdd(path_in_repo=jalon_rel, path_or_fileobj=str(zip_fp)),
             CommitOperationAdd(path_in_repo="jalons/MANIFESTE_INTEGRITE.json", path_or_fileobj=str(manifest_fp)),
         ]
