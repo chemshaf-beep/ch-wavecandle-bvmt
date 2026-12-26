@@ -50,10 +50,17 @@ def executer_service_frontal(cmd: str, b: dict, tk: str, handler_self, host_glob
 
     if cmd.startswith("comm_"):
         from comm_live_server import executer_commande_comm
-        u_info = _TOKENS_ACTIFS.get(tk) if "_TOKENS_ACTIFS" in globals() else {}
-        u_em = (u_info.get("email") if isinstance(u_info, dict) else str(u_info or "")) or str(b.get("email") or "invite@ch-wavecandle.tn")
-        u_ps = (u_info.get("pseudo") if isinstance(u_info, dict) else "") or str(b.get("pseudo") or u_em.split("@")[0])
-        is_adm = bool((isinstance(u_info, dict) and u_info.get("role") in ("ADMIN", "SUPERADMIN")) or (tk and "_ADMIN_TOKEN" in globals() and tk == _ADMIN_TOKEN))
+        _tk_map = host_globals.get("_TOKENS_ACTIFS") or globals().get("_TOKENS_ACTIFS") or {}
+        u_info = _tk_map.get(tk) if isinstance(_tk_map, dict) else {}
+        _res_fn = host_globals.get("_resolve_email_from_token") or globals().get("_resolve_email_from_token")
+        _em_tk = _res_fn(tk) if (tk and callable(_res_fn)) else ""
+        _dev = str(b.get("device_id") or "")[:12]
+        u_em = (_em_tk or (u_info.get("email") if isinstance(u_info, dict) else str(u_info or "")) or str(b.get("email") or "")).strip().lower()
+        if not u_em:
+            u_em = f"membre_{_dev or 'web'}@ch-wavecandle.tn"
+        u_ps = (u_info.get("pseudo") or u_info.get("nom") if isinstance(u_info, dict) else "") or str(b.get("pseudo") or u_em.split("@")[0])
+        _adm_fn = host_globals.get("_est_admin") or globals().get("_est_admin")
+        is_adm = bool((callable(_adm_fn) and tk and _adm_fn(tk)) or (isinstance(u_info, dict) and str(u_info.get("role","")).upper() in ("ADMIN", "SUPERADMIN")))
         return executer_commande_comm(cmd, b, u_em, u_ps, is_adm)
 
     if cmd in ("simu_save_analyse", "simu_list_analyses", "simu_delete_analyse"):

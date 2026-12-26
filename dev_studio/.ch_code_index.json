@@ -3321,7 +3321,7 @@
   },
   "files": {
     "index.html": {
-      "lines": 29351,
+      "lines": 29403,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5845,27 +5845,27 @@
         },
         {
           "name": "rpcComm",
-          "line": 29189
+          "line": 29190
         },
         {
           "name": "compresserAvatarWebP",
-          "line": 29208
+          "line": 29205
         },
         {
           "name": "demarrerFluxScene",
-          "line": 29222
+          "line": 29219
         },
         {
           "name": "renderModalPro",
-          "line": 29240
+          "line": 29237
         },
         {
           "name": "refreshCommUI",
-          "line": 29277
+          "line": 29329
         },
         {
           "name": "ch-gas-admin-live-ui",
-          "line": 29334
+          "line": 29386
         }
       ]
     },
@@ -6761,7 +6761,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-26 09:09:57",
+  "updated_at": "2026-12-26 09:18:21",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9788,10 +9788,10 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 66,
-      "last_seen": "2026-12-26 09:09:57",
+      "count": 67,
+      "last_seen": "2026-12-26 09:18:21",
       "hits": [
-        "cible(py=False, html=True)"
+        "cible(py=True, html=True)"
       ]
     },
     "deploy:feat(v3.93-HF): storage_partition_manager Col": {
@@ -11471,7 +11471,23 @@
         "comm_live_server.py",
         "index.html"
       ]
+    },
+    "deploy:fix(comm): identite ch_auth_token distincte P": {
+      "count": 1,
+      "last_seen": "2026-12-26 09:12:04",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "maillage_webrtc_p2p_pc_mobile_et_resolution_identite_distincte": {
+      "count": 1,
+      "last_seen": "2026-12-26 09:18:09",
+      "hits": [
+        "frontal_services_server.py",
+        "index.html"
+      ]
     }
   },
-  "last_deploy_ts": 1798271963.9217746
+  "last_deploy_ts": 1798272783.5963085
 }
