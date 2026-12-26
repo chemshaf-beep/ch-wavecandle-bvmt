@@ -3321,7 +3321,7 @@
   },
   "files": {
     "index.html": {
-      "lines": 29502,
+      "lines": 29523,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5869,11 +5869,11 @@
         },
         {
           "name": "refreshCommUI",
-          "line": 29391
+          "line": 29411
         },
         {
           "name": "ch-gas-admin-live-ui",
-          "line": 29485
+          "line": 29506
         }
       ]
     },
@@ -6769,7 +6769,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-26 23:40:28",
+  "updated_at": "2026-12-27 00:15:01",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9796,8 +9796,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 82,
-      "last_seen": "2026-12-26 23:40:28",
+      "count": 83,
+      "last_seen": "2026-12-27 00:15:01",
       "hits": [
         "cible(py=False, html=True)"
       ]
@@ -11678,7 +11678,23 @@
       "hits": [
         "index.html"
       ]
+    },
+    "deploy:fix(webrtc): file d'attente ICE avant setRemo": {
+      "count": 1,
+      "last_seen": "2026-12-26 23:42:11",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "purge_totale_crash_15s_redemarrage_serveur_et_rafraichissement_f5_pagehide": {
+      "count": 1,
+      "last_seen": "2026-12-27 00:14:50",
+      "hits": [
+        "comm_live_server.py",
+        "index.html"
+      ]
     }
   },
-  "last_deploy_ts": 1798324522.5562954
+  "last_deploy_ts": 1798324991.9915352
 }

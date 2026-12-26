@@ -10,6 +10,7 @@ import storage_engine as se
 from config_adresses import ch_gerer_erreur
 
 _TABLES_READY = False
+_BOOT_PURGED = False
 BUDGET_JOUR_SFU_GO = 33.3
 CONSO_AUDITEUR_GO_H = 0.158
 
@@ -67,9 +68,19 @@ def executer_commande_comm(cmd: str, b: dict, user_email: str, user_pseudo: str,
         with conn.cursor() as cur:
             cur.execute("DELETE FROM webrtc_signals WHERE created_at < NOW() - INTERVAL '10 minutes'")
 
+            global _BOOT_PURGED
+            if not _BOOT_PURGED:
+                cur.execute("DELETE FROM ch_channel_members")
+                cur.execute("DELETE FROM webrtc_signals")
+                cur.execute("UPDATE ch_channels SET is_live=FALSE")
+                _BOOT_PURGED = True
             if cmd == "comm_init_state":
                 cid = str(b.get("channel_id") or "general-bvmt").strip()
-                cur.execute("INSERT INTO ch_channel_members (channel_id, user_email, role_salon, last_seen_at) VALUES (%s,%s,%s,NOW()) ON CONFLICT (channel_id, user_email) DO UPDATE SET last_seen_at=NOW()", (cid, em, "OWNER" if is_admin else "AUDIENCE"))
+                cur.execute("DELETE FROM ch_channel_members WHERE last_seen_at < NOW() - INTERVAL '15 seconds'")
+                if b.get("reset_boot"):
+                    cur.execute("INSERT INTO ch_channel_members (channel_id, user_email, role_salon, last_seen_at) VALUES (%s,%s,'AUDIENCE',NOW()) ON CONFLICT (channel_id, user_email) DO UPDATE SET role_salon='AUDIENCE', hand_raised=FALSE, last_seen_at=NOW()", (cid, em))
+                else:
+                    cur.execute("INSERT INTO ch_channel_members (channel_id, user_email, role_salon, last_seen_at) VALUES (%s,%s,'AUDIENCE',NOW()) ON CONFLICT (channel_id, user_email) DO UPDATE SET last_seen_at=NOW()", (cid, em))
                 cur.execute("INSERT INTO ch_profiles (user_email, pseudo, statut_presence, updated_at) VALUES (%s,%s,'EN_SEANCE',NOW()) ON CONFLICT (user_email) DO UPDATE SET statut_presence='EN_SEANCE', updated_at=NOW()", (em, ps))
                 cur.execute("SELECT channel_id, nom, type_canal, description, owner_email, max_presentateurs, is_live FROM ch_channels ORDER BY created_at ASC")
                 chans = [{"channel_id": r[0], "nom": r[1], "type_canal": r[2], "description": r[3], "owner_email": r[4], "max_presentateurs": r[5], "is_live": r[6]} for r in cur.fetchall()]
@@ -133,8 +144,8 @@ def executer_commande_comm(cmd: str, b: dict, user_email: str, user_pseudo: str,
                     cur.execute("SELECT COUNT(*) FROM ch_channel_members WHERE channel_id=%s AND role_salon IN ('OWNER','SPEAKER')", (cid,))
                     if int((cur.fetchone() or [0])[0] or 0) >= int(rc[1] or 3): return {"ok": False, "error": "Scène complète"}
                     cur.execute("UPDATE ch_channel_members SET role_salon='SPEAKER', hand_raised=FALSE, hand_raised_at=NULL, muted_by_mod=FALSE WHERE channel_id=%s AND user_email=%s", (cid, tgt))
-                elif act == "DEMOTE_AUDIENCE":
-                    cur.execute("UPDATE ch_channel_members SET role_salon='AUDIENCE', hand_raised=FALSE, hand_raised_at=NULL WHERE channel_id=%s AND user_email=%s", (cid, tgt))
+                elif act in ("DEMOTE_AUDIENCE", "LEAVE_STAGE"):
+                    cur.execute("UPDATE ch_channel_members SET role_salon='AUDIENCE', hand_raised=FALSE, hand_raised_at=NULL, last_seen_at=NOW() WHERE channel_id=%s AND user_email=%s", (cid, tgt or em))
                 elif act == "MUTE_USER":
                     cur.execute("UPDATE ch_channel_members SET muted_by_mod=TRUE WHERE channel_id=%s AND user_email=%s", (cid, tgt))
                 elif act == "SET_MAX_PRESENTATEURS":
