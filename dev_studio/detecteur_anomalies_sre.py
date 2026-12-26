@@ -68,7 +68,11 @@ def executer_detection_anomalies(include_hf: bool = True) -> dict:
             return super().do_GET()
         def do_POST(self):
             return self._send_ok_json()
-    _httpd = ThreadingHTTPServer(("127.0.0.1", port), _QuietHandler)
+    class _QuietThreadingServer(ThreadingHTTPServer):
+        def handle_error(self, request, client_address):
+            if isinstance(sys.exc_info()[1], (ConnectionAbortedError, ConnectionResetError, BrokenPipeError)): return
+            super().handle_error(request, client_address)
+    _httpd = _QuietThreadingServer(("127.0.0.1", port), _QuietHandler)
     threading.Thread(target=_httpd.serve_forever, daemon=True).start()
     try:
         base_url = f"http://127.0.0.1:{port}"

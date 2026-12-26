@@ -1,7 +1,8 @@
 import threading
+
 _CH_DS_SYNC_LOCK = threading.Lock()
 import traceback
-from config_adresses import ch_gerer_erreur
+
 # === [TABLEAU_INDEX_ARCHITECTURE_DEBUT] ===
 # FICHIER : app.py | Serveur Cloud / Hugging Face Space (Sync GitHub, Lee-Ready, Regles BVMT, Reprise et API Web)
 # TOTAL   : 4663 lignes | 91 definitions principales (Recherche rapide : Ctrl+F [IDX-])
@@ -100,17 +101,24 @@ from config_adresses import ch_gerer_erreur
 # === [TABLEAU_INDEX_ARCHITECTURE_FIN] ===
 from starlette.middleware import Middleware
 from starlette.middleware.cors import CORSMiddleware
+
+from config_adresses import ch_gerer_erreur
+
 _PURGED_TEMP_LOGS = set()
+import os
 import shutil
 import tempfile
-import os, time
+import time
+
 os.environ["TZ"] = "Africa/Tunis"
 if hasattr(time, "tzset"):
     try: time.tzset()
     except Exception as _ch_err:
         ch_gerer_erreur("app.py:L106", _ch_err)
 import gzip
-import os, time
+import os
+import time
+
 os.environ['TZ'] = 'Africa/Tunis'
 try:
     time.tzset()
@@ -123,6 +131,7 @@ except Exception as _ch_err:
 # ==============================================================================
 import os
 import sys
+
 _orig_stdout_write = sys.stdout.write
 _last_tlm_ts = 0.0
 def _filtered_stdout_write(s):
@@ -135,17 +144,18 @@ def _filtered_stdout_write(s):
         _last_tlm_ts = now_t
     return _orig_stdout_write(txt)
 sys.stdout.write = _filtered_stdout_write
-import time
-import datetime
-import re
-import json
 import csv
-import warnings
-import requests
-import pandas as pd
-import numpy as np
+import datetime
+import json
+import re
 import signal
-import threading  
+import threading
+import time
+import warnings
+
+import numpy as np
+import pandas as pd
+import requests
 
 # Interdiction passive des avertissements SSL liés aux infrastructures Falcon
 requests.packages.urllib3.disable_warnings(requests.packages.urllib3.exceptions.InsecureRequestWarning)
@@ -2216,7 +2226,7 @@ def filtrer_et_unifier_dataframe_cote(df_actions, df_final_cote, regime_actif, d
 
 # === EXTENSION SERVEUR WEB CLOUD & SAUVEGARDE GITHUB (HUGGING FACE SPACES) ===
 import base64
-from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlparse
 
 GH_TOKEN = os.environ.get("GH_TOKEN", "").strip()
@@ -2228,7 +2238,7 @@ def _sync_lot_vers_hf_space(paires_rel_fp, msg="Auto-archive BVMT lot"):
         hf_tk = (os.getenv("HF_TOKEN") or os.getenv("HUGGINGFACEHUB_API_TOKEN") or "").strip()
         if not hf_tk or not paires_rel_fp:
             return
-        from huggingface_hub import HfApi, CommitOperationAdd
+        from huggingface_hub import CommitOperationAdd, HfApi
         api_hf = HfApi(token=hf_tk)
         repo_hf = os.getenv("SPACE_ID", "hafdev/ch-wavecandle").strip()
         ops = []
@@ -2585,7 +2595,8 @@ class HandlerStationCloud(BaseHTTPRequestHandler):
                 return
             if _u_hf.path in ('/api/microstructure', '/bvmt_api/microstructure', '/api/carnet_ordres'):
                 import sqlite3 as _sq_hf
-                from orderflow_engine import _db_path, init_tables_orderflow, evaluer_etat_flux, calculer_wobi_reglementaire
+
+                from orderflow_engine import _db_path, calculer_wobi_reglementaire, evaluer_etat_flux, init_tables_orderflow
                 _qs = _up_hf.parse_qs(_u_hf.query)
                 _tk = _qs.get('ticker', _qs.get('isin', ['']))[0].strip().upper()
                 _ch = _sq_hf.connect(_db_path(), timeout=5.0)
@@ -3004,7 +3015,9 @@ def lancer_collecteur_bvmt():
 
 
 import traceback
+
 import gradio as gr
+
 try:
     import spaces
 except ImportError:
@@ -3173,10 +3186,12 @@ def _boucle_index_cloud():
             log_diag_py("INDEX_LOOP_ERR", str(ex))
         time.sleep(1.5)
 
-import hashlib, random, smtplib
+import hashlib
+import hmac as _hmac
+import random
+import smtplib
 from email.message import EmailMessage
 
-import hmac as _hmac
 _USERS_FILE = os.path.join(_BASE_DIR, "users_db.json")
 _TOKENS_FILE = os.path.join(_BASE_DIR, "sessions_actives.json")
 _SESSION_SECRET = (os.environ.get("SESSION_SECRET") or os.environ.get("HF_TOKEN") or "CH_WAVECANDLE_BVMT_2026_SESSION_KEY").encode("utf-8")
@@ -3266,7 +3281,10 @@ def _restaurer_token_si_inconnu(tk_val: str) -> bool:
 _TOKENS_ACTIFS = _charger_tokens_disque()
 _PENDING_OTP = {}
 
-import urllib.request, urllib.error
+import urllib.error
+import urllib.request
+
+
 def _get_users_repo():
     return os.environ.get("GH_USERS_REPO", "").strip() or globals().get("GH_REPO", "").strip()
 
@@ -3405,8 +3423,10 @@ def _rpc_register(payload_json: str):
         nom = str(b.get("nom", "")).strip()
         email = str(b.get("email", "")).strip().lower()
         pwd = str(b.get("pass", ""))
-        from gas_email_audit import valider_et_suggerer_email, enregistrer_event_gas
-        import storage_engine as _se_otp, uuid as _u_otp
+        import uuid as _u_otp
+
+        import storage_engine as _se_otp
+        from gas_email_audit import enregistrer_event_gas, valider_et_suggerer_email
         v_em = valider_et_suggerer_email(email)
         if not v_em.get("ok"):
             return json.dumps({"ok": False, "err": v_em.get("err"), "suggestion": v_em.get("suggestion", "")})
@@ -3569,7 +3589,8 @@ def _sha256_fichier_rapide(fp, sz, mt_ms):
 def _construire_index():
     hf, hmeta = [], {}
     try:
-        import sqlite3, glob
+        import glob
+        import sqlite3
         _db_idx = os.path.join(_HIST_DIR, "bvmt_live.db")
         if os.path.isfile(_db_idx):
             _con_i = sqlite3.connect(_db_idx, timeout=1.5)
@@ -3992,7 +4013,8 @@ def _email_depuis_token(tk_val):
     return ""
 
 def _lire_xlsx_table(fp_xlsx, max_rows=300):
-    import zipfile, xml.etree.ElementTree as ET
+    import xml.etree.ElementTree as ET
+    import zipfile
     rows_out = []
     with zipfile.ZipFile(fp_xlsx, "r") as zf:
         shared = []
@@ -4103,6 +4125,7 @@ def _generer_miniature_pdf_b64(mid):
     return ""
 
 import builtins as _bi
+
 _orig_print = _bi.print
 _last_tlm_log = 0.0
 def _clean_hf_print(*args, **kwargs):
@@ -4118,7 +4141,12 @@ _bi.print = _clean_hf_print
 
 def _enregistrer_capture_mobile_et_push(payload_json):
     """Recoit une capture d'ecran smartphone (base64 + contexte ecran + geometrie DOM), la sauve et la pousse sur GH_DATA_REPO."""
-    import os, re, json, base64, datetime, urllib.request
+    import base64
+    import datetime
+    import json
+    import os
+    import re
+    import urllib.request
     try:
         data = json.loads(payload_json) if isinstance(payload_json, str) else (payload_json or {})
         img_b64 = str(data.get("image_b64", "")).strip()
@@ -4210,7 +4238,9 @@ def _wal_live_snapshot_hf(ticker: str = ""):
     deltas_out = []
     if tk_q:
         try:
-            from datetime import datetime as _dt_s, timezone as _tz_s, timedelta as _td_s
+            from datetime import datetime as _dt_s
+            from datetime import timedelta as _td_s
+            from datetime import timezone as _tz_s
             _iso_today = _dt_s.now(_tz_s(_td_s(hours=1))).strftime("%Y-%m-%d")
             _t_res = _wal_ticks_seance_hf(tk_q, _iso_today)
             for _i_d, _tr in enumerate(_t_res.get("ticks") or [], 1):
@@ -4223,7 +4253,8 @@ def _wal_live_snapshot_hf(ticker: str = ""):
     return {"ok": True, "actif": True, "seq": len(deltas_out), "source": "SQLITE_WAL", "items": items, "rows": items, "deltas": deltas_out, "carnet": carnet}
 
 def _wal_get_logo_bytes(cle_logo: str):
-    import sqlite3, urllib.parse
+    import sqlite3
+    import urllib.parse
     db_fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Historique", "bvmt_live.db")
     if not os.path.isfile(db_fp) or os.path.getsize(db_fp) < 5_000_000:
         return None, None
@@ -4586,7 +4617,11 @@ def _wal_synthese_all_hf(ticker: str = ""):
 _LAST_GH_OFFLINE_PUSH_TS = 0.0
 def _pousser_offline_db_vers_github_continu(force=False):
     global _LAST_GH_OFFLINE_PUSH_TS
-    import time as _t_gh, sqlite3 as _sq_gh, base64 as _b64_gh, urllib.request as _ur_gh, urllib.parse as _up_gh
+    import base64 as _b64_gh
+    import sqlite3 as _sq_gh
+    import time as _t_gh
+    import urllib.parse as _up_gh
+    import urllib.request as _ur_gh
     now_ts = _t_gh.time()
     if not force and (now_ts - _LAST_GH_OFFLINE_PUSH_TS) < 180.0:
         return
@@ -4632,7 +4667,9 @@ def _pousser_offline_db_vers_github_continu(force=False):
         print(f"[GH-OFFLINE-SYNC-WARN] {_ex_gh_sync}", flush=True)
 
 def _explorer_sqlite_wal(table_name="marche_580", filtre="", custom_sql="", limit=150):
-    import sqlite3, time, re
+    import re
+    import sqlite3
+    import time
     t0 = time.perf_counter()
     db_fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Historique", "bvmt_live.db")
     if not os.path.isfile(db_fp):
@@ -4691,8 +4728,10 @@ _LAST_CLOTURE_PERSIST_DATE = ""
 def _persister_wal_cloture_si_15h01():
     global _LAST_CLOTURE_PERSIST_DATE
     try:
-        from datetime import datetime as _dt_p, timezone as _tz_p, timedelta as _td_p
         import sqlite3 as _sq_p
+        from datetime import datetime as _dt_p
+        from datetime import timedelta as _td_p
+        from datetime import timezone as _tz_p
         now_tn = _dt_p.now(_tz_p(_td_p(hours=1)))
         if now_tn.weekday() >= 5:
             return
@@ -4714,6 +4753,7 @@ def _persister_wal_cloture_si_15h01():
         repo_id = (os.environ.get("SPACE_ID") or "HafDev/ch-wavecandle").strip()
         if hf_tok:
             from pathlib import Path as _P_cl
+
             from circuit_securite_dataset import sceller_jalon_dataset_hf as _sceller_cl
             _res_jal = _sceller_cl(_P_cl(db_fp), label=f"cloture_{today_k}", inclure_db_maitre=True)
             _LAST_CLOTURE_PERSIST_DATE = today_k
@@ -4850,7 +4890,8 @@ def _executer_audit_station_dev():
     hf_ok = bool((os.environ.get("HF_TOKEN") or os.environ.get("HUGGINGFACEHUB_API_TOKEN") or "").strip())
     add_chk("Cloud & Sync", "Cles API GitHub / Hugging Face", "OK" if (gh_ok or hf_ok) else "ALERTE", f"GH_TOKEN: {'Actif' if gh_ok else 'Absent'} | HF_TOKEN: {'Actif' if hf_ok else 'Absent'}", "cloud_keys", "🔑 Recharger clés API")
     try:
-        import sqlite3, glob
+        import glob
+        import sqlite3
         db_files = [p for p in [os.path.join(REPERTOIRE_HISTO, "bvmt_live.db")] + sorted(glob.glob(os.path.join(REPERTOIRE_HISTO, "**", "bvmt_live_*.db"), recursive=True)) if os.path.isfile(p)]
         if db_files:
             last_db = db_files[-1]
@@ -4948,13 +4989,18 @@ def _synchroniser_fichiers_corriges_cloud(liste_fp, motif="Auto-sync apres audit
 
 def _reparer_rubrique_station_dev(payload_str):
     """Execute la reparation ciblee de chaque rubrique du Controleur & Diagnostic."""
-    import ast, shutil, subprocess, re as _re_rep
+    import ast
+    import re as _re_rep
+    import shutil
+    import subprocess
     tz_tn = datetime.timezone(datetime.timedelta(hours=1))
     now_tn = datetime.datetime.now(tz_tn)
     d_str = now_tn.strftime("%d%m%Y")
     ts_bak_r = now_tn.strftime("%Y%m%d_%H%M%S")
     try:
-        import json as _j_opt, sqlite3 as _sq_opt, glob as _gl_opt
+        import glob as _gl_opt
+        import json as _j_opt
+        import sqlite3 as _sq_opt
         _p_opt = _j_opt.loads(body_raw or "{}")
         if _p_opt.get("repair_id") == "sqlite_wal_opt":
             _dbs = sorted(_gl_opt.glob(os.path.join(REPERTOIRE_HISTO, "**", "bvmt_live_*.db"), recursive=True) + _gl_opt.glob(os.path.join(DOSSIER_SCRIPT, "bvmt_live_*.db")))
@@ -5332,7 +5378,9 @@ def _rpc_data(payload_json: str):
             _nb_persisted = 0
             try:
                 import sqlite3 as _sq_ing
-                from datetime import datetime as _dt_ing, timezone as _tz_ing, timedelta as _td_ing
+                from datetime import datetime as _dt_ing
+                from datetime import timedelta as _td_ing
+                from datetime import timezone as _tz_ing
                 _now_tn = _dt_ing.now(_tz_ing(_td_ing(hours=1)))
                 _s_fr = _now_tn.strftime("%d/%m/%Y")
                 _s_iso = _now_tn.strftime("%Y-%m-%d")
@@ -5433,6 +5481,7 @@ FROM carnet_ordres_audit;
                     if _nb_persisted > 0:
                         try:
                             from pathlib import Path as _P_eng
+
                             from engine.ch_wavecandle_engine import calculer_vagues_et_camembert_seance as _recalc_vc
                             _recalc_vc(_P_eng(_db_ing), _s_iso)
                         except Exception as _ch_err:
@@ -5712,6 +5761,7 @@ FROM carnet_ordres_audit;
                             _con_ing.commit()
                             try:
                                 from pathlib import Path as _P_sy
+
                                 from engine.ch_wavecandle_engine import calculer_vagues_et_camembert_seance as _recalc_sy
                                 _recalc_sy(_P_sy(_db_ing), _s_iso)
                             except Exception as _ex_sy:
@@ -5905,7 +5955,8 @@ FROM carnet_ordres_audit;
         _bname = os.path.basename(rel_path)
         _db_wal = os.path.join(_HIST_DIR, "bvmt_live.db")
         if os.path.isfile(_db_wal) and (_bname.startswith("bourse_historique_reel_") or _bname.startswith("synthese_cloture_reel_")):
-            import sqlite3, re as _re_w
+            import re as _re_w
+            import sqlite3
             _m_sc = _re_w.search(r"(\d{8})\.csv$", _bname)
             if _m_sc:
                 _sc_code = _m_sc.group(1)
@@ -6113,9 +6164,9 @@ if __name__ == "__main__":
     pass  # DESACTIVE (Architecture 100% SQLite WAL sans CSV)
     threading.Thread(target=_generer_index_et_whitelist, daemon=True).start()
     try:
+        import gradio.routes as _gr_rt
         from fastapi import Request as _FaReq
         from fastapi.responses import JSONResponse as _FaJson
-        import gradio.routes as _gr_rt
         if getattr(demo, "app", None) is None:
             demo.app = _gr_rt.App.create_app(demo)
         @demo.app.post("/internal/rpc")
@@ -6405,6 +6456,7 @@ if __name__ == "__main__":
             _hf_tk_b = os.environ.get("HF_TOKEN") or os.environ.get("HUGGINGFACE_HUB_TOKEN") or ""
             if _hf_tk_b:
                 import shutil as _sh_b
+
                 from huggingface_hub import hf_hub_download as _dl_b
                 _db_dst_b = _get_wal_master_path()
                 os.makedirs(os.path.dirname(_db_dst_b) or "Historique", exist_ok=True)
@@ -6414,6 +6466,7 @@ if __name__ == "__main__":
                 os.replace(_tmp_b, _db_dst_b)
                 try:
                     from pathlib import Path as _P_bt
+
                     from circuit_securite_dataset import auto_reparer_depuis_boite_noire_et_jalons as _rep_bt
                     _rep_res = _rep_bt(_P_bt(_db_dst_b))
                     print(f"[DATASET-BOOT-SYNC] Base maître hydratée + audit sécurité OK -> {_rep_res}", flush=True)
@@ -6422,6 +6475,7 @@ if __name__ == "__main__":
                 try:
                     import sqlite3 as _sq_ds
                     from pathlib import Path as _P_ds
+
                     from engine.ch_wavecandle_engine import calculer_vagues_et_camembert_seance as _recalc_ds
                     _iso_ds = _ch_dt_mod.datetime.now(_ch_dt_mod.timezone(_ch_dt_mod.timedelta(hours=1))).strftime("%Y-%m-%d")
                     _cds = _sq_ds.connect(_db_dst_b, timeout=15.0)
@@ -6532,7 +6586,8 @@ if __name__ == "__main__":
                 p_http = scope.get("path") or ""
                 m_http = scope.get("method") or ""
                 if p_http == "/api/live_radar_tick" and m_http == "GET":
-                    import asyncio as _aio_rt, urllib.parse as _up_rt
+                    import asyncio as _aio_rt
+                    import urllib.parse as _up_rt
                     _qs_rt = dict(_up_rt.parse_qsl((scope.get("query_string") or b"").decode("utf-8", errors="ignore")))
                     def _compute_rt():
                         _iso_lr = str(_qs_rt.get("seance_iso") or "")
@@ -6569,7 +6624,8 @@ if __name__ == "__main__":
                     await send({"type": "http.response.body", "body": _body_rt})
                     return
                 if p_http in ("/api/seance_bulk", "/api/chandeliers_window", "/api/simu/referentiel_predictif", "/api/synthese_wal_all") and m_http == "GET":
-                    import asyncio as _aio_q, urllib.parse as _up_q
+                    import asyncio as _aio_q
+                    import urllib.parse as _up_q
                     _qs_q = dict(_up_q.parse_qsl((scope.get("query_string") or b"").decode("utf-8", errors="ignore")))
                     def _compute_qds_asgi():
                         import quant_data_server as _qds
@@ -6706,8 +6762,11 @@ if __name__ == "__main__":
         ch_gerer_erreur("app.py:L5667", _ch_err)
     try:
         import sqlite3 as _sq_b
-        from datetime import datetime as _dt_b, timezone as _tz_b, timedelta as _td_b
+        from datetime import datetime as _dt_b
+        from datetime import timedelta as _td_b
+        from datetime import timezone as _tz_b
         from pathlib import Path as _P_b
+
         from engine.ch_wavecandle_engine import calculer_vagues_et_camembert_seance as _recalc_boot
         _db_boot = os.path.join(_BASE_DIR, "Historique", "bvmt_live.db")
         _iso_boot = _dt_b.now(_tz_b(_td_b(hours=1))).strftime("%Y-%m-%d")
@@ -6737,7 +6796,8 @@ if __name__ == "__main__":
 _WAL_IMPORT_LOCK = threading.Lock()
 
 def _wal_exec_atomique(db_fp, fn_tx):
-    import sqlite3, time
+    import sqlite3
+    import time
     with _WAL_IMPORT_LOCK:
         for _att in range(20):
             con = sqlite3.connect(db_fp, timeout=30.0, isolation_level=None)
@@ -6766,7 +6826,10 @@ def _wal_exec_atomique(db_fp, fn_tx):
         raise RuntimeError("Verrou SQLite WAL indisponible apres 5s")
 
 def _importer_csv_vers_sqlite_wal(csv_path_ou_texte, nom_fichier=""):
-    import sqlite3, csv, io, re
+    import csv
+    import io
+    import re
+    import sqlite3
     db_fp = _get_wal_db_path()
     if os.path.isfile(csv_path_ou_texte):
         bn = os.path.basename(nom_fichier) if nom_fichier else os.path.basename(csv_path_ou_texte)

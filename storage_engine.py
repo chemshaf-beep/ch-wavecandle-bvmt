@@ -1,12 +1,12 @@
-# -*- coding: utf-8 -*-
 """
 storage_engine.py — Moteur de Stockage Intelligent 3-Tiers & Bus Live (CH-WaveCandle Pro)
 Tier 1 : Neon PostgreSQL (Chaud / Live / Fondamentaux / RBAC) + SQLite WAL Local
 Tier 2 : Hugging Face Dataset (HafDev/ch-wavecandle-data) en Apache Parquet
 Tier 3 : GitHub Data (chemshaf-beep/ch-wavecandle-data)
 """
-import os, sys, json, time, sqlite3
-from datetime import datetime
+import os
+import sqlite3
+import sys
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -26,6 +26,7 @@ def get_neon_url():
     return u.strip()
 
 import threading as _th_pg
+
 _PG_TLS = _th_pg.local()
 
 def get_pg_conn():

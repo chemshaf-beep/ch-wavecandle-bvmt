@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 frontal_services_server.py — Serveur 2 Spécialisé : RBAC, Administration, Préférences, Chat & Médias
 Extrait d'app.py selon l'architecture modulaire Strangler Fig (Phase 3.2).
@@ -6,7 +5,10 @@ Extrait d'app.py selon l'architecture modulaire Strangler Fig (Phase 3.2).
 import datetime
 import json
 import os
+import re
+import shutil
 import sys
+import threading
 import time
 
 FRONTEND_COMMANDS = frozenset({
@@ -40,7 +42,7 @@ def executer_service_frontal(cmd: str, b: dict, tk: str, handler_self, host_glob
         return len(to_del)
 
     if cmd in ("admin_gas_live_stats", "admin_gas_test_webhook"):
-        from gas_email_audit import lire_stats_et_journal_gas, enregistrer_event_gas
+        from gas_email_audit import lire_stats_et_journal_gas
         if cmd == "admin_gas_test_webhook":
             ok_t, err_t = _envoyer_code_mail(str(b.get("email") or "test@ch-wavecandle.tn"), "000000", "Test Admin GAS", "PING_TEST")
             return {"ok": ok_t, "msg": "Répondeur GAS opérationnel" if ok_t else err_t, "stats": lire_stats_et_journal_gas(60)}
@@ -417,7 +419,7 @@ def executer_service_frontal(cmd: str, b: dict, tk: str, handler_self, host_glob
                 _bus_c = globals().setdefault('_CH_LIVE_BUS', {'seq': 0, 'events': [], 'cond': threading.Condition()})
                 with _bus_c['cond']:
                     _bus_c['seq'] += 1
-                    _bus_c['events'].append({'seq': _bus_c['seq'], 'type': 'chat_msg', 'json': json.dumps({'salon': salon, 'id': nouv['id']}, ensure_ascii=False)})
+                    _bus_c['events'].append({'seq': _bus_c['seq'], 'type': 'chat_msg', 'json': json.dumps({'salon': m.get('salon', 'general'), 'id': msg_id}, ensure_ascii=False)})
                     if len(_bus_c['events']) > 400: del _bus_c['events'][:-300]
                     _bus_c['cond'].notify_all()
             except Exception as _ch_err:

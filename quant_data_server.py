@@ -1,10 +1,15 @@
 import sys
+
 # -*- coding: utf-8 -*-
 """
 quant_data_server.py — Serveur 1 Spécialisé : Données Boursières, Calculs Quantitatifs & Référentiel Prédictif BVMT
 Utilisé à l'identique par app_windows.py (local) et app.py (HF Space Frontal).
 """
-import os, sys, json, time, sqlite3
+import json
+import os
+import sqlite3
+import sys
+import time
 from datetime import datetime
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))

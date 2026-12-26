@@ -141,7 +141,7 @@ def cmd_deploy(commit_msg: str):
     assert hf_tok and gh_tok, "STOP: Tokens HF/GH manquants"
     files_hf_data = [
         "app.py", "quant_data_server.py", "frontal_services_server.py",
-        "frontal_server_pro.py", "quant_engine_pro.py", "storage_engine.py",
+        "frontal_server_pro.py", "frontal_services_server.py", "comm_live_server.py", "gas_email_audit.py", "circuit_securite_dataset.py", "quant_engine_pro.py", "storage_engine.py",
         "live_bus.py", "registre_urls_et_endpoints.py", "config_adresses.py",
         "dev_studio/__init__.py",
         "dev_studio/station_dev_studio.py",
