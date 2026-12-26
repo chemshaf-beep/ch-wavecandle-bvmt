@@ -17,3 +17,10 @@
 
 ### 3. Prochain Chantier pour la Session Suivante
 - **Visualisation live des emails & inscriptions Google Apps Script** + **Intégration de l'Intelligence Artificielle Financière** (analyse prédictive multi-signaux, détection d'anomalies de carnet et synthèse décisionnelle BVMT).
+### 4. Collecte Live & Visualisation Emails / Inscriptions Google Apps Script (Actif v4.0-PRO)
+- **Persistance & Audit Neon Postgres (`gas_email_audit.py` + `storage_engine.py`)** :
+  - Tables `ch_gas_email_audit` (purge glissante 90 jours, code masqué `48****`, mesure latence `ms`, statut HTTP) et `ch_pending_otp` (survie des codes OTP aux redémarrages HF, purge 24h).
+  - Pré-validation DNS MX + suggestion automatique de fautes de frappe (`gmial.com` -> `gmail.com`) avant consommation de quota.
+  - Jauge quota journalier GAS (`X / 100 emails/24h`) avec bascule automatique vers secours à `85 %`.
+- **Cockpit Admin Live (`index.html` -> `👑 Administrateur` -> `📩 Emails & Inscriptions GAS`)** :
+  - KPI temps réel (`Quota 24h`, `Taux de conversion %`, `Latence GAS ms`, `OTP actifs`), journal chronologique live et bouton **🧪 Tester GAS**.

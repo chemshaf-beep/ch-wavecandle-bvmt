@@ -3357,25 +3357,29 @@ def _verifier_pwd(email: str, pwd: str, stored_hash: str):
     legacy = hashlib.sha256(f"{email.lower().strip()}:{pwd}:BVMT_SALT_2026".encode("utf-8")).hexdigest()
     return (lambda a, b: len(a) == len(b) and sum(ord(x) ^ ord(y) for x, y in zip(a, b, strict=True)) == 0)(legacy, stored_hash)
 
-def _envoyer_code_mail(dest_email: str, code_otp: str):
+def _envoyer_code_mail(dest_email: str, code_otp: str, nom_dest: str = "", type_ev: str = "OTP_SENT"):
+    from gas_email_audit import enregistrer_event_gas, lire_stats_et_journal_gas
     sujet = f"[{code_otp}] Code de validation CH-WaveCandle HFT"
     corps = f"Bienvenue sur la station CH-WaveCandle HFT (Bourse de Tunis).\n\nVotre code de validation à 6 chiffres est : {code_otp}\n\nCe code est valable 15 minutes."
     webhook = os.environ.get("MAIL_WEBHOOK_URL", "").strip()
-    if webhook:
+    st_q = lire_stats_et_journal_gas(1) if webhook else {"bascule_secours_active": False}
+    if webhook and not st_q.get("bascule_secours_active"):
+        t0 = time.monotonic()
         try:
-            req = urllib.request.Request(
-                webhook,
-                data=json.dumps({"to": dest_email, "subject": sujet, "body": corps}).encode("utf-8"),
-                headers={"Content-Type": "application/json", "User-Agent": "CH-WaveCandle-HFT"},
-                method="POST"
-            )
+            req = urllib.request.Request(webhook, data=json.dumps({"to": dest_email, "subject": sujet, "body": corps}).encode("utf-8"), headers={"Content-Type": "application/json", "User-Agent": "CH-WaveCandle-HFT"}, method="POST")
             with urllib.request.urlopen(req, timeout=15) as resp:
                 rep_txt = resp.read().decode("utf-8", errors="replace")
+                ms = int((time.monotonic() - t0) * 1000)
                 if resp.status in (200, 201, 202, 302) and "ServiceLogin" not in rep_txt:
+                    enregistrer_event_gas(dest_email, nom_dest, type_ev, "GAS", resp.status, ms, code_otp)
                     return True, ""
-                return False, "Webhook Google Apps Script non autorisé (vérifiez accès : Tout le monde)."
+                err_s = "Webhook GAS non autorisé (accès : Tout le monde)."
+                enregistrer_event_gas(dest_email, nom_dest, "MAIL_ERROR", "GAS", resp.status, ms, code_otp, err_s)
         except Exception as ex:
-            return False, f"Webhook Mail : {ex}"
+            ms = int((time.monotonic() - t0) * 1000)
+            enregistrer_event_gas(dest_email, nom_dest, "MAIL_ERROR", "GAS", 500, ms, code_otp, str(ex))
+            if not os.environ.get("RESEND_API_KEY", "").strip():
+                return False, f"Webhook Mail : {ex}"
 
     api_key = os.environ.get("RESEND_API_KEY", "").strip()
     if not api_key:
@@ -3401,20 +3405,24 @@ def _rpc_register(payload_json: str):
         nom = str(b.get("nom", "")).strip()
         email = str(b.get("email", "")).strip().lower()
         pwd = str(b.get("pass", ""))
-        if "@" not in email or "." not in email.split("@")[-1]:
-            return json.dumps({"ok": False, "err": "Adresse e-mail invalide."})
+        from gas_email_audit import valider_et_suggerer_email, enregistrer_event_gas
+        import storage_engine as _se_otp, uuid as _u_otp
+        v_em = valider_et_suggerer_email(email)
+        if not v_em.get("ok"):
+            return json.dumps({"ok": False, "err": v_em.get("err"), "suggestion": v_em.get("suggestion", "")})
         if len(pwd) < 8 or not any(c.isdigit() for c in pwd) or not any(c.isalpha() for c in pwd):
             return json.dumps({"ok": False, "err": "Mot de passe : 8 caractères min. avec lettres et chiffres."})
         db = _charger_users()
         if email in db and db[email].get("verified"):
             return json.dumps({"ok": False, "err": "Cet e-mail est déjà inscrit. Connectez-vous."})
         otp = f"{random.randint(100000, 999999)}"
-        _PENDING_OTP[email] = {
-            "otp": otp, "exp": time.time() + 900, "nom": nom,
-            "hash": _hash_pwd(email, pwd),
-            "date": datetime.datetime.now().strftime("%d/%m/%Y %H:%M")
-        }
-        ok_mail, err_mail = _envoyer_code_mail(email, otp)
+        h_pwd, dt_fr, exp_ts = _hash_pwd(email, pwd), datetime.datetime.now().strftime("%d/%m/%Y %H:%M"), time.time() + 900
+        _PENDING_OTP[email] = {"otp": otp, "exp": exp_ts, "nom": nom, "hash": h_pwd, "date": dt_fr}
+        _pg_o = _se_otp.get_pg_conn()
+        with _pg_o.cursor() as _co:
+            _co.execute("INSERT INTO ch_pending_otp (email, otp_code, magic_token, nom, pwd_hash, date_fr, expires_at, updated_at) VALUES (%s,%s,%s,%s,%s,%s,%s,NOW()) ON CONFLICT (email) DO UPDATE SET otp_code=EXCLUDED.otp_code, expires_at=EXCLUDED.expires_at, updated_at=NOW()", (email, otp, _u_otp.uuid4().hex, nom, h_pwd, dt_fr, exp_ts))
+        _pg_o.commit(); _pg_o.close()
+        ok_mail, err_mail = _envoyer_code_mail(email, otp, nom, "OTP_SENT")
         if not ok_mail:
             return json.dumps({"ok": False, "err": f"Échec envoi e-mail : {err_mail}"})
         return json.dumps({"ok": True, "msg": f"Code envoyé à {email}"})
@@ -3438,6 +3446,8 @@ def _rpc_verify(payload_json: str):
         }
         _sauver_users(db)
         del _PENDING_OTP[email]
+        from gas_email_audit import enregistrer_event_gas
+        enregistrer_event_gas(email, pend.get("nom", ""), "OTP_VERIFIED", "GAS", 200, 0, code_saisi)
         tk = _creer_token_persistant(email)
         _TOKENS_ACTIFS[tk] = email
         _sauver_tokens_disque(_TOKENS_ACTIFS)

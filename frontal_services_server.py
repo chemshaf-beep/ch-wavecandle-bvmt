@@ -18,7 +18,7 @@ FRONTEND_COMMANDS = frozenset({
     "chat_list", "chat_set_pseudo", "chat_post",
     "comm_init_state", "comm_save_profile", "comm_create_channel", "comm_join_channel",
     "comm_raise_hand", "comm_stage_control", "comm_post_message", "comm_react_pin",
-    "comm_webrtc_signal", "comm_poll_signals", "comm_schedule_slot", "comm_upload_media", "comm_list_media"
+    "comm_webrtc_signal", "comm_poll_signals", "comm_schedule_slot", "comm_upload_media", "comm_list_media", "admin_gas_live_stats", "admin_gas_test_webhook"
 })
 
 def executer_service_frontal(cmd: str, b: dict, tk: str, handler_self, host_globals: dict):
@@ -38,6 +38,13 @@ def executer_service_frontal(cmd: str, b: dict, tk: str, handler_self, host_glob
         if to_del and "_sauver_tokens_disque" in globals():
             _sauver_tokens_disque(_TOKENS_ACTIFS)
         return len(to_del)
+
+    if cmd in ("admin_gas_live_stats", "admin_gas_test_webhook"):
+        from gas_email_audit import lire_stats_et_journal_gas, enregistrer_event_gas
+        if cmd == "admin_gas_test_webhook":
+            ok_t, err_t = _envoyer_code_mail(str(b.get("email") or "test@ch-wavecandle.tn"), "000000", "Test Admin GAS", "PING_TEST")
+            return {"ok": ok_t, "msg": "Répondeur GAS opérationnel" if ok_t else err_t, "stats": lire_stats_et_journal_gas(60)}
+        return lire_stats_et_journal_gas(60)
 
     if cmd.startswith("comm_"):
         from comm_live_server import executer_commande_comm

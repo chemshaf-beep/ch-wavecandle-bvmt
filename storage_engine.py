@@ -552,6 +552,7 @@ def init_comm_live_tables_neon():
                     "INSERT INTO ch_channels (channel_id, nom, type_canal, description, owner_email, max_presentateurs) VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT (channel_id) DO NOTHING",
                     (cid, nom, tcan, desc, own, maxp)
                 )
+            cur.execute("CREATE TABLE IF NOT EXISTS ch_gas_email_audit (event_id TEXT PRIMARY KEY, email TEXT NOT NULL, nom TEXT DEFAULT '', type_event TEXT NOT NULL, provider TEXT DEFAULT 'GAS', http_status INTEGER DEFAULT 0, latence_ms INTEGER DEFAULT 0, code_masque TEXT DEFAULT '', erreur_detail TEXT DEFAULT '', created_at TIMESTAMPTZ DEFAULT NOW()); CREATE INDEX IF NOT EXISTS idx_gas_audit_dt ON ch_gas_email_audit (created_at DESC); CREATE TABLE IF NOT EXISTS ch_pending_otp (email TEXT PRIMARY KEY, otp_code TEXT NOT NULL, magic_token TEXT NOT NULL, nom TEXT DEFAULT '', pwd_hash TEXT NOT NULL, date_fr TEXT DEFAULT '', expires_at DOUBLE PRECISION NOT NULL, updated_at TIMESTAMPTZ DEFAULT NOW());")
         conn.commit()
     finally:
         conn.close()

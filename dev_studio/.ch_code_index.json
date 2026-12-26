@@ -3321,7 +3321,7 @@
   },
   "files": {
     "index.html": {
-      "lines": 29343,
+      "lines": 29360,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5649,224 +5649,228 @@
         },
         {
           "name": "ch-hf-rbac-and-logos",
-          "line": 27131
+          "line": 27132
         },
         {
           "name": "_verifierRoleDepuisSession",
-          "line": 27241
+          "line": 27242
         },
         {
           "name": "_syncVisRBAC",
-          "line": 27257
+          "line": 27258
         },
         {
           "name": "ch-move-live-to-autres-v332",
-          "line": 27458
+          "line": 27459
         },
         {
           "name": "monterEmpreinteAdminEtLiveSousTitre",
-          "line": 27460
+          "line": 27461
         },
         {
           "name": "ch-pb-market-banner-css",
-          "line": 27513
+          "line": 27514
         },
         {
           "name": "ch-pb-market-status-js",
-          "line": 27543
+          "line": 27544
         },
         {
           "name": "majCarteEtatMarchePreBaked",
-          "line": 27545
+          "line": 27546
         },
         {
           "name": "ch-compteurs-zoom-stretch-v334",
-          "line": 27582
+          "line": 27583
         },
         {
           "name": "appliquerEchellesCompteursCockpit",
-          "line": 27615
+          "line": 27616
         },
         {
           "name": "obtenirElementSelectionne",
-          "line": 27632
+          "line": 27633
         },
         {
           "name": "obtenirEchelleSelection",
-          "line": 27647
+          "line": 27648
         },
         {
           "name": "definirEchelleSelection",
-          "line": 27655
+          "line": 27656
         },
         {
           "name": "nettoyerCadresSelection",
-          "line": 27679
+          "line": 27680
         },
         {
           "name": "positionnerPoigneeEtirement",
-          "line": 27693
+          "line": 27694
         },
         {
           "name": "afficherSelectionObjet",
-          "line": 27735
+          "line": 27736
         },
         {
           "name": "ch-autres-subgroups-organizer-v334",
-          "line": 27857
+          "line": 27858
         },
         {
           "name": "setDrawerOpen",
-          "line": 27861
+          "line": 27862
         },
         {
           "name": "majCompteurTiroir",
-          "line": 27868
+          "line": 27869
         },
         {
           "name": "classerDansTiroirStatique",
-          "line": 27877
+          "line": 27878
         },
         {
           "name": "ch-station-tiroirs-natifs-exact",
-          "line": 28176
+          "line": 28177
         },
         {
           "name": "mkBtn",
-          "line": 28181
+          "line": 28182
         },
         {
           "name": "corrigerPastilleEtFenetreBoom",
-          "line": 28197
+          "line": 28198
         },
         {
           "name": "synchroniserTiroirsNatifs",
-          "line": 28213
+          "line": 28214
         },
         {
           "name": "ch-detector-date-hist-drift",
-          "line": 28343
+          "line": 28344
         },
         {
           "name": "ch-rbac-stable-css",
-          "line": 28388
+          "line": 28389
         },
         {
           "name": "ch-light-theme-contrast-v353",
-          "line": 28391
+          "line": 28392
         },
         {
           "name": "ch-simu-worker-predictif-unifie",
-          "line": 28395
+          "line": 28396
         },
         {
           "name": "estRamadanOuEte",
-          "line": 28398
+          "line": 28399
         },
         {
           "name": "ensureWorker",
-          "line": 28400
+          "line": 28401
         },
         {
           "name": "ch-multiseances-prediction-engine",
-          "line": 28498
+          "line": 28499
         },
         {
           "name": "lireCacheLocal",
-          "line": 28504
+          "line": 28505
         },
         {
           "name": "ecrireCacheLocal",
-          "line": 28516
+          "line": 28517
         },
         {
           "name": "chargerReferentielFondamental",
-          "line": 28546
+          "line": 28547
         },
         {
           "name": "prochainesDatesOuvreesBvmt",
-          "line": 28567
+          "line": 28568
         },
         {
           "name": "monterBoitePredictionMulti",
-          "line": 28697
+          "line": 28698
         },
         {
           "name": "ch-seances-terminees-aes-vault",
-          "line": 28756
+          "line": 28757
         },
         {
           "name": "openVaultDb",
-          "line": 28765
+          "line": 28766
         },
         {
           "name": "getNonExtractableKey",
-          "line": 28784
+          "line": 28785
         },
         {
           "name": "ch-dev-chrono-profiler",
-          "line": 28885
+          "line": 28886
         },
         {
           "name": "ensurePanel",
-          "line": 28909
+          "line": 28910
         },
         {
           "name": "renderPanel",
-          "line": 28935
+          "line": 28936
         },
         {
           "name": "ch-opfs-hybrid-partitions-v1",
-          "line": 28983
+          "line": 28984
         },
         {
           "name": "sha256Hex",
-          "line": 28987
+          "line": 28988
         },
         {
           "name": "hydraterTrancheStreaming",
-          "line": 28993
+          "line": 28994
         },
         {
           "name": "hydraterJalonHotSilencieux",
-          "line": 29040
+          "line": 29041
         },
         {
           "name": "ch-salon-audio-video-module-v1",
-          "line": 29082
+          "line": 29083
         },
         {
           "name": "stopVoiceRecording",
-          "line": 29092
+          "line": 29093
         },
         {
           "name": "ch-comm-pro-unified",
-          "line": 29185
+          "line": 29186
         },
         {
           "name": "rpcComm",
-          "line": 29192
+          "line": 29193
         },
         {
           "name": "compresserAvatarWebP",
-          "line": 29207
+          "line": 29208
         },
         {
           "name": "demarrerFluxScene",
-          "line": 29222
+          "line": 29223
         },
         {
           "name": "renderModalPro",
-          "line": 29247
+          "line": 29248
         },
         {
           "name": "refreshCommUI",
-          "line": 29286
+          "line": 29287
+        },
+        {
+          "name": "ch-gas-admin-live-ui",
+          "line": 29343
         }
       ]
     },
     "app.py": {
-      "lines": 6989,
+      "lines": 6999,
       "symbols": [
         {
           "name": "_filtered_stdout_write",
@@ -6150,315 +6154,315 @@
         },
         {
           "name": "_rpc_register",
-          "line": 3398
+          "line": 3402
         },
         {
           "name": "_rpc_verify",
-          "line": 3424
+          "line": 3432
         },
         {
           "name": "_bootstrap_admin_account",
-          "line": 3448
+          "line": 3458
         },
         {
           "name": "_get_user_role",
-          "line": 3479
+          "line": 3489
         },
         {
           "name": "_resolve_email_from_token",
-          "line": 3497
-        },
-        {
-          "name": "_est_dev_ou_admin",
           "line": 3507
         },
         {
+          "name": "_est_dev_ou_admin",
+          "line": 3517
+        },
+        {
           "name": "_est_admin",
-          "line": 3510
+          "line": 3520
         },
         {
           "name": "_rpc_login",
-          "line": 3513
+          "line": 3523
         },
         {
           "name": "_get_live_dirs",
-          "line": 3537
+          "line": 3547
         },
         {
           "name": "_sha256_fichier_rapide",
-          "line": 3546
+          "line": 3556
         },
         {
           "name": "_construire_index",
-          "line": 3559
+          "line": 3569
         },
         {
           "name": "_calculer_multi_rapide",
-          "line": 3649
+          "line": 3659
         },
         {
           "name": "_hf_data_cfg",
-          "line": 3712
+          "line": 3722
         },
         {
           "name": "_sync_chat_depuis_github",
-          "line": 3717
+          "line": 3727
         },
         {
           "name": "_push_fichier_gh",
-          "line": 3744
+          "line": 3754
         },
         {
           "name": "_worker",
-          "line": 3745
+          "line": 3755
         },
         {
           "name": "_get_pg_conn",
-          "line": 3771
+          "line": 3781
         },
         {
           "name": "_init_pg_tables",
-          "line": 3778
+          "line": 3788
         },
         {
           "name": "_pg_charger_users",
-          "line": 3813
+          "line": 3823
         },
         {
           "name": "_pg_sauver_users",
-          "line": 3831
+          "line": 3841
         },
         {
           "name": "_pg_charger_messages",
-          "line": 3850
+          "line": 3860
         },
         {
           "name": "_pg_sauver_messages",
-          "line": 3864
+          "line": 3874
         },
         {
           "name": "_charger_messages_chat",
-          "line": 3893
+          "line": 3903
         },
         {
           "name": "_sauver_messages_chat",
-          "line": 3926
+          "line": 3936
         },
         {
           "name": "_enregistrer_media_direct",
-          "line": 3947
+          "line": 3957
         },
         {
           "name": "_email_depuis_token",
-          "line": 3976
+          "line": 3986
         },
         {
           "name": "_lire_xlsx_table",
-          "line": 3984
+          "line": 3994
         },
         {
           "name": "_extraire_mini_apercu",
-          "line": 4022
+          "line": 4032
         },
         {
           "name": "_generer_miniature_pdf_b64",
-          "line": 4062
+          "line": 4072
         },
         {
           "name": "_clean_hf_print",
-          "line": 4098
+          "line": 4108
         },
         {
           "name": "_enregistrer_capture_mobile_et_push",
-          "line": 4109
+          "line": 4119
         },
         {
           "name": "_wal_live_snapshot_hf",
-          "line": 4181
+          "line": 4191
         },
         {
           "name": "_wal_get_logo_bytes",
-          "line": 4215
+          "line": 4225
         },
         {
           "name": "_wal_get_logo_b64",
-          "line": 4245
+          "line": 4255
         },
         {
           "name": "_lire_neon_live_ticks",
-          "line": 4259
+          "line": 4269
         },
         {
           "name": "_wal_radar_last_tick_hf",
-          "line": 4367
+          "line": 4377
         },
         {
           "name": "_wal_ticks_seance_hf",
-          "line": 4428
+          "line": 4438
         },
         {
           "name": "_wal_synthese_all_hf",
-          "line": 4559
+          "line": 4569
         },
         {
           "name": "_pousser_offline_db_vers_github_continu",
-          "line": 4577
+          "line": 4587
         },
         {
           "name": "_explorer_sqlite_wal",
-          "line": 4624
+          "line": 4634
         },
         {
           "name": "_persister_wal_cloture_si_15h01",
-          "line": 4681
+          "line": 4691
         },
         {
           "name": "_executer_audit_station_dev",
-          "line": 4714
+          "line": 4724
         },
         {
           "name": "add_chk",
-          "line": 4723
+          "line": 4733
         },
         {
           "name": "_synchroniser_fichiers_corriges_cloud",
-          "line": 4878
+          "line": 4888
         },
         {
           "name": "_reparer_rubrique_station_dev",
-          "line": 4939
+          "line": 4949
         },
         {
           "name": "_find_latest_csv",
-          "line": 4971
+          "line": 4981
         },
         {
           "name": "_rpc_data",
-          "line": 5297
+          "line": 5307
         },
         {
           "name": "_bkt_rt",
-          "line": 5572
+          "line": 5582
         },
         {
           "name": "_hf_reconstruire_memoire_depuis_csv",
-          "line": 5976
+          "line": 5986
         },
         {
           "name": "_hf_verifier_avant_push_github",
-          "line": 6004
+          "line": 6014
         },
         {
           "name": "_hf_executer_reprise_froid_github",
-          "line": 6020
+          "line": 6030
         },
         {
           "name": "_hf_collecteur_leger_cycle",
-          "line": 6039
+          "line": 6049
         },
         {
           "name": "_hf_fastapi_internal_rpc",
-          "line": 6112
+          "line": 6122
         },
         {
           "name": "_hf_fastapi_api_delta",
-          "line": 6120
-        },
-        {
-          "name": "_hf_fastapi_api_microstructure",
           "line": 6130
         },
         {
+          "name": "_hf_fastapi_api_microstructure",
+          "line": 6140
+        },
+        {
           "name": "_hf_fastapi_ingest_delta",
-          "line": 6136
+          "line": 6146
         },
         {
           "name": "_rattraper_agressivite_3d_1j",
-          "line": 6161
+          "line": 6171
         },
         {
           "name": "_get_wal_master_path",
-          "line": 6180
+          "line": 6190
         },
         {
           "name": "_enregistrer_lifecycle_serveur",
-          "line": 6184
+          "line": 6194
         },
         {
           "name": "_consolider_bougies_et_camembert_seance",
-          "line": 6227
+          "line": 6237
         },
         {
           "name": "_bucket_ut",
-          "line": 6255
+          "line": 6265
         },
         {
           "name": "_sauvegarder_wal_vers_dataset_atomique",
-          "line": 6313
+          "line": 6323
         },
         {
           "name": "_worker_sauvegarde_periodique_wal",
-          "line": 6391
+          "line": 6401
         },
         {
           "name": "__init__",
-          "line": 6460
+          "line": 6470
         },
         {
           "name": "__getattr__",
-          "line": 6462
+          "line": 6472
         },
         {
           "name": "__call__",
-          "line": 6464
+          "line": 6474
         },
         {
           "name": "send",
-          "line": 6482
+          "line": 6492
         },
         {
           "name": "_compute_rt",
-          "line": 6527
+          "line": 6537
         },
         {
           "name": "_compute_qds_asgi",
-          "line": 6564
+          "line": 6574
         },
         {
           "name": "_wrapped_create_app",
-          "line": 6691
+          "line": 6701
         },
         {
           "name": "_wal_exec_atomique",
-          "line": 6729
+          "line": 6739
         },
         {
           "name": "_importer_csv_vers_sqlite_wal",
-          "line": 6758
+          "line": 6768
         },
         {
           "name": "_flt",
-          "line": 6805
+          "line": 6815
         },
         {
           "name": "_score_synth",
-          "line": 6856
+          "line": 6866
         },
         {
           "name": "_tx_s",
-          "line": 6880
+          "line": 6890
         },
         {
           "name": "_quality",
-          "line": 6913
+          "line": 6923
         },
         {
           "name": "_bkt",
-          "line": 6949
+          "line": 6959
         },
         {
           "name": "_tx_i",
-          "line": 6975
+          "line": 6985
         }
       ]
     },
@@ -6687,7 +6691,7 @@
       ]
     },
     "storage_engine.py": {
-      "lines": 564,
+      "lines": 565,
       "symbols": [
         {
           "name": "get_neon_url",
@@ -6757,7 +6761,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-26 01:59:39",
+  "updated_at": "2026-12-26 02:28:08",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9784,10 +9788,10 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 46,
-      "last_seen": "2026-12-26 01:59:39",
+      "count": 47,
+      "last_seen": "2026-12-26 02:28:08",
       "hits": [
-        "cible(py=False, html=True)"
+        "cible(py=True, html=True)"
       ]
     },
     "deploy:feat(v3.93-HF): storage_partition_manager Col": {
@@ -10087,12 +10091,12 @@
       ]
     },
     "audit_integral_sre_v2": {
-      "count": 33,
-      "last_seen": "2026-12-26 01:53:54",
+      "count": 34,
+      "last_seen": "2026-12-26 02:02:13",
       "hits": [
         "anomalies=0",
-        "boot_ms=267.0",
-        "hf_ms=1361.6"
+        "boot_ms=267.5",
+        "hf_ms=1433.4"
       ]
     },
     "rpc_simu_referentiel_predictif_post_bvmt_api": {
@@ -11126,7 +11130,43 @@
         "index.html",
         "frontal_services_server.py"
       ]
+    },
+    "deploy:feat(ui): tiroir lateral droit 3 onglets Salo": {
+      "count": 1,
+      "last_seen": "2026-12-26 02:01:02",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "etape1_tables_neon_et_module_gas_email_audit": {
+      "count": 2,
+      "last_seen": "2026-12-26 02:26:38",
+      "hits": [
+        "storage_engine.py",
+        "gas_email_audit.py"
+      ]
+    },
+    "etape2_persistance_otp_neon_et_admin_gas_live_stats": {
+      "count": 1,
+      "last_seen": "2026-12-26 02:27:17",
+      "hits": [
+        "app.py",
+        "frontal_services_server.py",
+        "storage_engine.py"
+      ]
+    },
+    "deploiement_final_cockpit_gas_live_et_passation_ia_financiere": {
+      "count": 1,
+      "last_seen": "2026-12-26 02:28:07",
+      "hits": [
+        "gas_email_audit.py",
+        "app.py",
+        "frontal_services_server.py",
+        "index.html",
+        "dev_studio/INTEGRATION_INTELLIGENCE_ARTIFICIELLE_FINANCIERE.md"
+      ]
     }
   },
-  "last_deploy_ts": 1798246421.3794973
+  "last_deploy_ts": 1798246920.4863622
 }
