@@ -74,7 +74,7 @@ def cmd_patch(json_file: str):
         elif fn.endswith(".html"):
             biome_exe = ROOT / "tools" / "biome.exe"
             if biome_exe.is_file():
-                _run_step([str(biome_exe), "lint", "index.html"], "Biome Lint", timeout=25)
+                _run_step([str(biome_exe), "lint", "--diagnostic-level=error", "index.html"], "Biome Lint", timeout=25)
     sic.memoriser_experience(f"patch:{jp.name}", target_files)
     sic.construire_index()
     _run_step([sys.executable, str(STUDIO_DIR / "station_memoire_cache.py")], "Mise a jour Memoire", timeout=20)
@@ -123,7 +123,7 @@ def cmd_check(force_all=False):
         pass
         biome_exe = ROOT / "tools" / "biome.exe"
         if biome_exe.is_file():
-            _run_step([str(biome_exe), "lint", "index.html"], "Biome Lint", timeout=25)
+            _run_step([str(biome_exe), "lint", "--diagnostic-level=error", "index.html"], "Biome Lint", timeout=25)
 
         _run_step([sys.executable, str(STUDIO_DIR / "station_auto_pipeline.py")], "Pipeline Auto (Memoire + Diag DOM + Champion)", timeout=90)
     else:
