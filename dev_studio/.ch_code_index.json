@@ -3321,7 +3321,7 @@
   },
   "files": {
     "index.html": {
-      "lines": 29407,
+      "lines": 29408,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5861,11 +5861,11 @@
         },
         {
           "name": "refreshCommUI",
-          "line": 29333
+          "line": 29334
         },
         {
           "name": "ch-gas-admin-live-ui",
-          "line": 29390
+          "line": 29391
         }
       ]
     },
@@ -6761,7 +6761,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-26 09:54:11",
+  "updated_at": "2026-12-26 10:05:16",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9788,10 +9788,10 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 72,
-      "last_seen": "2026-12-26 09:54:11",
+      "count": 73,
+      "last_seen": "2026-12-26 10:05:16",
       "hits": [
-        "cible(py=True, html=True)"
+        "cible(py=False, html=True)"
       ]
     },
     "deploy:feat(v3.93-HF): storage_partition_manager Col": {
@@ -11533,7 +11533,22 @@
         "app.py",
         "index.html"
       ]
+    },
+    "deploy:fix(comm): serialisation JSON _rpc_data L5930": {
+      "count": 1,
+      "last_seen": "2026-12-26 09:56:42",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "ajout_sonde_diagnostic_webrtc_et_presence_scene": {
+      "count": 1,
+      "last_seen": "2026-12-26 10:05:05",
+      "hits": [
+        "index.html"
+      ]
     }
   },
-  "last_deploy_ts": 1798274447.5021722
+  "last_deploy_ts": 1798275460.5442321
 }
