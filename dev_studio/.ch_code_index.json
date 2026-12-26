@@ -6761,7 +6761,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-26 22:21:21",
+  "updated_at": "2026-12-26 22:36:14",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9788,8 +9788,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 78,
-      "last_seen": "2026-12-26 22:21:20",
+      "count": 79,
+      "last_seen": "2026-12-26 22:36:14",
       "hits": [
         "cible(py=False, html=True)"
       ]
@@ -11608,7 +11608,22 @@
       "hits": [
         "index.html"
       ]
+    },
+    "deploy:fix(webrtc): alignement ordre m-lines audio/v": {
+      "count": 1,
+      "last_seen": "2026-12-26 22:24:18",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "fix_mobile_turbo_camera_480x270_turn_openrelay_et_cadence_450ms": {
+      "count": 1,
+      "last_seen": "2026-12-26 22:36:02",
+      "hits": [
+        "index.html"
+      ]
     }
   },
-  "last_deploy_ts": 1798319341.7871087
+  "last_deploy_ts": 1798320317.1514478
 }
