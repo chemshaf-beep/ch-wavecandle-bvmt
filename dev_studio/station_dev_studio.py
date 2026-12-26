@@ -178,13 +178,13 @@ def cmd_deploy(commit_msg: str, auto_ok: str = ""):
     print(f"[HF-DATA-DEPLOY-OK] {ca.ADRESSES['HF_SPACE_FRONTAL']} -> {info.commit_url}")
 
     if (ROOT / "index.html").is_file() and "HF_SPACE_FRONTAL_PRO" in ca.ADRESSES:
-        ops_static = [CommitOperationAdd(path_in_repo="index.html", path_or_fileobj=str(ROOT / "index.html"))]
+        ops_static = [CommitOperationAdd(path_in_repo="index.html", path_or_fileobj=str(ROOT / "index.html")), CommitOperationAdd(path_in_repo="sw.js", path_or_fileobj=str(ROOT / "sw.js"))]
         info_st = api.create_commit(repo_id=ca.ADRESSES["HF_SPACE_FRONTAL_PRO"], repo_type="space", operations=ops_static, commit_message=commit_msg)
         print(f"[HF-FRONTAL-CDN-OK] {ca.ADRESSES['HF_SPACE_FRONTAL_PRO']} -> {info_st.commit_url}")
 
     files_gh = files_hf_data + ["index.html", "station_dev_studio.py", "CH_Dev_Studio.bat"]
     ca.gh_push_files("GH_REPO_CODE_BACKUP", {f: f for f in files_gh if (ROOT / f).is_file()}, commit_msg)
-    ca.gh_push_files("GH_REPO_PAGES", {"index.html": "index.html"}, commit_msg)
+    ca.gh_push_files("GH_REPO_PAGES", {"index.html": "index.html", "sw.js": "sw.js"}, commit_msg)
     print(f"[GH-DEPLOY-OK] {ca.ADRESSES['GH_REPO_CODE_BACKUP']} + {ca.ADRESSES['GH_REPO_PAGES']} synchronises.")
 
     sic.memoriser_experience(f"deploy:{commit_msg[:45]}", [ca.ADRESSES["HF_SPACE_FRONTAL"], ca.ADRESSES["GH_REPO_CODE_BACKUP"]])
