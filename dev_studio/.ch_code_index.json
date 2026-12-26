@@ -6761,7 +6761,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-26 22:05:38",
+  "updated_at": "2026-12-26 22:21:21",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9788,8 +9788,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 77,
-      "last_seen": "2026-12-26 22:05:38",
+      "count": 78,
+      "last_seen": "2026-12-26 22:21:20",
       "hits": [
         "cible(py=False, html=True)"
       ]
@@ -11593,7 +11593,22 @@
       "hits": [
         "index.html"
       ]
+    },
+    "deploy:feat(webrtc): boutons Activer/Couper Micro & ": {
+      "count": 1,
+      "last_seen": "2026-12-26 22:08:03",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "fix_ordre_m_lines_audio_video_webrtc_et_relais_live": {
+      "count": 1,
+      "last_seen": "2026-12-26 22:21:09",
+      "hits": [
+        "index.html"
+      ]
     }
   },
-  "last_deploy_ts": 1798317313.6804092
+  "last_deploy_ts": 1798319341.7871087
 }
