@@ -3321,7 +3321,7 @@
   },
   "files": {
     "index.html": {
-      "lines": 29322,
+      "lines": 29343,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5849,19 +5849,19 @@
         },
         {
           "name": "compresserAvatarWebP",
-          "line": 29203
+          "line": 29207
         },
         {
           "name": "demarrerFluxScene",
-          "line": 29218
+          "line": 29222
         },
         {
           "name": "renderModalPro",
-          "line": 29243
+          "line": 29247
         },
         {
           "name": "refreshCommUI",
-          "line": 29265
+          "line": 29286
         }
       ]
     },
@@ -6757,7 +6757,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-26 01:50:25",
+  "updated_at": "2026-12-26 01:59:39",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9784,8 +9784,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 45,
-      "last_seen": "2026-12-26 01:50:25",
+      "count": 46,
+      "last_seen": "2026-12-26 01:59:39",
       "hits": [
         "cible(py=False, html=True)"
       ]
@@ -10087,12 +10087,12 @@
       ]
     },
     "audit_integral_sre_v2": {
-      "count": 32,
-      "last_seen": "2026-12-26 01:43:52",
+      "count": 33,
+      "last_seen": "2026-12-26 01:53:54",
       "hits": [
         "anomalies=0",
-        "boot_ms=262.3",
-        "hf_ms=1880.4"
+        "boot_ms=267.0",
+        "hf_ms=1361.6"
       ]
     },
     "rpc_simu_referentiel_predictif_post_bvmt_api": {
@@ -11110,7 +11110,23 @@
         "index.html",
         "dev_studio/INTEGRATION_INTELLIGENCE_ARTIFICIELLE_FINANCIERE.md"
       ]
+    },
+    "deploy:fix(chat): moteur autonome dans index.html + ": {
+      "count": 1,
+      "last_seen": "2026-12-26 01:52:45",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "posture_tiroir_lateral_droit_comm_pro_et_fix_rpc_hf": {
+      "count": 1,
+      "last_seen": "2026-12-26 01:59:34",
+      "hits": [
+        "index.html",
+        "frontal_services_server.py"
+      ]
     }
   },
-  "last_deploy_ts": 1798245818.6726995
+  "last_deploy_ts": 1798246421.3794973
 }
