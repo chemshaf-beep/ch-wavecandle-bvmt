@@ -3321,7 +3321,7 @@
   },
   "files": {
     "index.html": {
-      "lines": 29357,
+      "lines": 29360,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5669,203 +5669,203 @@
         },
         {
           "name": "ch-pb-market-banner-css",
-          "line": 27514
+          "line": 27517
         },
         {
           "name": "ch-pb-market-status-js",
-          "line": 27544
+          "line": 27547
         },
         {
           "name": "majCarteEtatMarchePreBaked",
-          "line": 27546
+          "line": 27549
         },
         {
           "name": "ch-compteurs-zoom-stretch-v334",
-          "line": 27583
+          "line": 27586
         },
         {
           "name": "appliquerEchellesCompteursCockpit",
-          "line": 27616
+          "line": 27619
         },
         {
           "name": "obtenirElementSelectionne",
-          "line": 27633
+          "line": 27636
         },
         {
           "name": "obtenirEchelleSelection",
-          "line": 27648
+          "line": 27651
         },
         {
           "name": "definirEchelleSelection",
-          "line": 27656
+          "line": 27659
         },
         {
           "name": "nettoyerCadresSelection",
-          "line": 27680
+          "line": 27683
         },
         {
           "name": "positionnerPoigneeEtirement",
-          "line": 27694
+          "line": 27697
         },
         {
           "name": "afficherSelectionObjet",
-          "line": 27736
+          "line": 27739
         },
         {
           "name": "ch-autres-subgroups-organizer-v334",
-          "line": 27858
+          "line": 27861
         },
         {
           "name": "setDrawerOpen",
-          "line": 27862
+          "line": 27865
         },
         {
           "name": "majCompteurTiroir",
-          "line": 27869
+          "line": 27872
         },
         {
           "name": "classerDansTiroirStatique",
-          "line": 27878
+          "line": 27881
         },
         {
           "name": "ch-station-tiroirs-natifs-exact",
-          "line": 28177
+          "line": 28180
         },
         {
           "name": "mkBtn",
-          "line": 28182
+          "line": 28185
         },
         {
           "name": "corrigerPastilleEtFenetreBoom",
-          "line": 28198
+          "line": 28201
         },
         {
           "name": "synchroniserTiroirsNatifs",
-          "line": 28214
+          "line": 28217
         },
         {
           "name": "ch-detector-date-hist-drift",
-          "line": 28344
+          "line": 28347
         },
         {
           "name": "ch-rbac-stable-css",
-          "line": 28389
-        },
-        {
-          "name": "ch-light-theme-contrast-v353",
           "line": 28392
         },
         {
-          "name": "ch-simu-worker-predictif-unifie",
-          "line": 28396
+          "name": "ch-light-theme-contrast-v353",
+          "line": 28395
         },
         {
-          "name": "estRamadanOuEte",
+          "name": "ch-simu-worker-predictif-unifie",
           "line": 28399
         },
         {
+          "name": "estRamadanOuEte",
+          "line": 28402
+        },
+        {
           "name": "ensureWorker",
-          "line": 28401
+          "line": 28404
         },
         {
           "name": "ch-multiseances-prediction-engine",
-          "line": 28499
+          "line": 28502
         },
         {
           "name": "lireCacheLocal",
-          "line": 28505
+          "line": 28508
         },
         {
           "name": "ecrireCacheLocal",
-          "line": 28517
+          "line": 28520
         },
         {
           "name": "chargerReferentielFondamental",
-          "line": 28547
+          "line": 28550
         },
         {
           "name": "prochainesDatesOuvreesBvmt",
-          "line": 28568
+          "line": 28571
         },
         {
           "name": "monterBoitePredictionMulti",
-          "line": 28698
+          "line": 28701
         },
         {
           "name": "ch-seances-terminees-aes-vault",
-          "line": 28757
+          "line": 28760
         },
         {
           "name": "openVaultDb",
-          "line": 28766
+          "line": 28769
         },
         {
           "name": "getNonExtractableKey",
-          "line": 28785
+          "line": 28788
         },
         {
           "name": "ch-dev-chrono-profiler",
-          "line": 28886
+          "line": 28889
         },
         {
           "name": "ensurePanel",
-          "line": 28910
+          "line": 28913
         },
         {
           "name": "renderPanel",
-          "line": 28936
+          "line": 28939
         },
         {
           "name": "ch-opfs-hybrid-partitions-v1",
-          "line": 28984
+          "line": 28987
         },
         {
           "name": "sha256Hex",
-          "line": 28988
+          "line": 28991
         },
         {
           "name": "hydraterTrancheStreaming",
-          "line": 28994
+          "line": 28997
         },
         {
           "name": "hydraterJalonHotSilencieux",
-          "line": 29041
+          "line": 29044
         },
         {
           "name": "ch-salon-audio-video-module-v1",
-          "line": 29083
+          "line": 29086
         },
         {
           "name": "stopVoiceRecording",
-          "line": 29093
+          "line": 29096
         },
         {
           "name": "ch-comm-pro-unified",
-          "line": 29186
+          "line": 29189
         },
         {
           "name": "rpcComm",
-          "line": 29198
+          "line": 29201
         },
         {
           "name": "compresserAvatarWebP",
-          "line": 29215
+          "line": 29218
         },
         {
           "name": "demarrerFluxScene",
-          "line": 29229
+          "line": 29232
         },
         {
           "name": "renderModalPro",
-          "line": 29247
+          "line": 29250
         },
         {
           "name": "refreshCommUI",
-          "line": 29283
+          "line": 29286
         },
         {
           "name": "ch-gas-admin-live-ui",
-          "line": 29340
+          "line": 29343
         }
       ]
     },
@@ -6761,7 +6761,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-26 03:19:28",
+  "updated_at": "2026-12-26 03:28:15",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9788,8 +9788,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 51,
-      "last_seen": "2026-12-26 03:19:28",
+      "count": 52,
+      "last_seen": "2026-12-26 03:28:15",
       "hits": [
         "cible(py=False, html=True)"
       ]
@@ -10091,12 +10091,12 @@
       ]
     },
     "audit_integral_sre_v2": {
-      "count": 38,
-      "last_seen": "2026-12-26 03:13:26",
+      "count": 39,
+      "last_seen": "2026-12-26 03:22:04",
       "hits": [
         "anomalies=0",
-        "boot_ms=270.8",
-        "hf_ms=1419.2"
+        "boot_ms=283.6",
+        "hf_ms=1423.6"
       ]
     },
     "rpc_simu_referentiel_predictif_post_bvmt_api": {
@@ -11233,7 +11233,22 @@
       "hits": [
         "index.html"
       ]
+    },
+    "deploy:fix(ui): affichage explicite Total Salle (X s": {
+      "count": 1,
+      "last_seen": "2026-12-26 03:20:56",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "fix_arret_clignotement_bouton_administrateur_et_mutations_dom": {
+      "count": 1,
+      "last_seen": "2026-12-26 03:28:10",
+      "hits": [
+        "index.html"
+      ]
     }
   },
-  "last_deploy_ts": 1798251193.4666328
+  "last_deploy_ts": 1798251711.565571
 }
