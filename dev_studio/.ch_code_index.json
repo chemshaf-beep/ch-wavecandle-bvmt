@@ -6761,7 +6761,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-26 03:10:58",
+  "updated_at": "2026-12-26 03:19:28",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9788,8 +9788,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 50,
-      "last_seen": "2026-12-26 03:10:58",
+      "count": 51,
+      "last_seen": "2026-12-26 03:19:28",
       "hits": [
         "cible(py=False, html=True)"
       ]
@@ -10091,12 +10091,12 @@
       ]
     },
     "audit_integral_sre_v2": {
-      "count": 37,
-      "last_seen": "2026-12-26 02:57:49",
+      "count": 38,
+      "last_seen": "2026-12-26 03:13:26",
       "hits": [
         "anomalies=0",
-        "boot_ms=266.8",
-        "hf_ms=1970.7"
+        "boot_ms=270.8",
+        "hf_ms=1419.2"
       ]
     },
     "rpc_simu_referentiel_predictif_post_bvmt_api": {
@@ -11218,7 +11218,22 @@
       "hits": [
         "index.html"
       ]
+    },
+    "deploy:fix(scene): inscription automatique ch_channe": {
+      "count": 1,
+      "last_seen": "2026-12-26 03:12:15",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "clarification_compteur_total_salle_scene_et_auditeurs": {
+      "count": 1,
+      "last_seen": "2026-12-26 03:19:23",
+      "hits": [
+        "index.html"
+      ]
     }
   },
-  "last_deploy_ts": 1798250255.9457016
+  "last_deploy_ts": 1798251193.4666328
 }
