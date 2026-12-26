@@ -3321,7 +3321,7 @@
   },
   "files": {
     "index.html": {
-      "lines": 29350,
+      "lines": 29357,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5849,23 +5849,23 @@
         },
         {
           "name": "compresserAvatarWebP",
-          "line": 29211
+          "line": 29215
         },
         {
           "name": "demarrerFluxScene",
-          "line": 29225
+          "line": 29229
         },
         {
           "name": "renderModalPro",
-          "line": 29241
+          "line": 29247
         },
         {
           "name": "refreshCommUI",
-          "line": 29277
+          "line": 29283
         },
         {
           "name": "ch-gas-admin-live-ui",
-          "line": 29333
+          "line": 29340
         }
       ]
     },
@@ -6761,7 +6761,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-26 02:54:39",
+  "updated_at": "2026-12-26 03:10:58",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9788,8 +9788,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 49,
-      "last_seen": "2026-12-26 02:54:39",
+      "count": 50,
+      "last_seen": "2026-12-26 03:10:58",
       "hits": [
         "cible(py=False, html=True)"
       ]
@@ -10091,12 +10091,12 @@
       ]
     },
     "audit_integral_sre_v2": {
-      "count": 36,
-      "last_seen": "2026-12-26 02:46:43",
+      "count": 37,
+      "last_seen": "2026-12-26 02:57:49",
       "hits": [
         "anomalies=0",
-        "boot_ms=261.5",
-        "hf_ms=1460.6"
+        "boot_ms=266.8",
+        "hf_ms=1970.7"
       ]
     },
     "rpc_simu_referentiel_predictif_post_bvmt_api": {
@@ -11203,7 +11203,22 @@
       "hits": [
         "index.html"
       ]
+    },
+    "deploy:fix(video): preservation flux WebRTC au redim": {
+      "count": 1,
+      "last_seen": "2026-12-26 02:56:38",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "fix_inscription_automatique_scene_et_compteur_presents_webrtc": {
+      "count": 1,
+      "last_seen": "2026-12-26 03:10:53",
+      "hits": [
+        "index.html"
+      ]
     }
   },
-  "last_deploy_ts": 1798249590.6442044
+  "last_deploy_ts": 1798250255.9457016
 }
