@@ -131,7 +131,7 @@ def generer_instantane():
 if __name__ == "__main__":
     generer_instantane()
 try:
-    from generer_briefing_definitif import generer_briefing_az
-    generer_briefing_az()
+    pass  # Briefing gere via dev_studio/INTEGRATION_INTELLIGENCE_ARTIFICIELLE_FINANCIERE.md
+    pass  # Briefing consolide dans dev_studio/INTEGRATION_INTELLIGENCE_ARTIFICIELLE_FINANCIERE.md
 except Exception as _e_br:
     print(f"[WARN] Briefing auto: {_e_br}")
