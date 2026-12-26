@@ -6733,7 +6733,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-26 01:35:10",
+  "updated_at": "2026-12-26 01:40:52",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9760,10 +9760,10 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 43,
-      "last_seen": "2026-12-26 01:35:10",
+      "count": 44,
+      "last_seen": "2026-12-26 01:40:52",
       "hits": [
-        "cible(py=False, html=True)"
+        "cible(py=True, html=True)"
       ]
     },
     "deploy:feat(v3.93-HF): storage_partition_manager Col": {
@@ -10063,12 +10063,12 @@
       ]
     },
     "audit_integral_sre_v2": {
-      "count": 30,
-      "last_seen": "2026-12-26 01:19:28",
+      "count": 31,
+      "last_seen": "2026-12-26 01:38:10",
       "hits": [
         "anomalies=0",
-        "boot_ms=262.4",
-        "hf_ms=1689.9"
+        "boot_ms=263.1",
+        "hf_ms=1501.8"
       ]
     },
     "rpc_simu_referentiel_predictif_post_bvmt_api": {
@@ -11053,7 +11053,24 @@
       "hits": [
         "index.html"
       ]
+    },
+    "deploy:fix(ui): bouton Plein ecran PC distinct du Mo": {
+      "count": 1,
+      "last_seen": "2026-12-26 01:36:59",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "fix_bouton_chat_et_dossier_passation_v4_pro_complet": {
+      "count": 1,
+      "last_seen": "2026-12-26 01:40:47",
+      "hits": [
+        "index.html",
+        "frontal_services_server.py",
+        "dev_studio/BRIEFING_MASTER_IA.md"
+      ]
     }
   },
-  "last_deploy_ts": 1798244354.1162336
+  "last_deploy_ts": 1798245477.2127993
 }

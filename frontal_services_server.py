@@ -481,7 +481,7 @@ def executer_service_frontal(cmd: str, b: dict, tk: str, handler_self, host_glob
 
     if cmd == "chat_post":
         _flood_map = globals().setdefault("_CH_CHAT_FLOOD_TS", {})
-        _flood_key = str(tk or self.client_address[0] or "anon")
+        _flood_key = str(tk or getattr(self, "client_address", ["anon"])[0] or "anon")
         _now_f = time.time()
         if (_now_f - float(_flood_map.get(_flood_key, 0.0))) < 1.5:
             return json.dumps({"status": 429, "err": "Veuillez patienter 1.5s entre deux messages."})
