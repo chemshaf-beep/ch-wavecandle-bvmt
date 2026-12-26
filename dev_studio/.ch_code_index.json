@@ -3321,7 +3321,7 @@
   },
   "files": {
     "index.html": {
-      "lines": 29348,
+      "lines": 29349,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5861,11 +5861,11 @@
         },
         {
           "name": "refreshCommUI",
-          "line": 29274
+          "line": 29275
         },
         {
           "name": "ch-gas-admin-live-ui",
-          "line": 29331
+          "line": 29332
         }
       ]
     },
@@ -6761,7 +6761,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-26 08:32:03",
+  "updated_at": "2026-12-26 08:56:52",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9788,10 +9788,10 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 64,
-      "last_seen": "2026-12-26 08:32:03",
+      "count": 65,
+      "last_seen": "2026-12-26 08:56:52",
       "hits": [
-        "verification_complete"
+        "cible(py=False, html=True)"
       ]
     },
     "deploy:feat(v3.93-HF): storage_partition_manager Col": {
@@ -11433,7 +11433,29 @@
         "dev_studio/station_dev_studio.py",
         "biome.json"
       ]
+    },
+    "deploy:chore(qa): Biome 2.6.12 0-warning + Ruff + Py": {
+      "count": 1,
+      "last_seen": "2026-12-26 08:34:21",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "nettoyage_cloud_hf_github_27_fichiers_obsoletes_supprimes": {
+      "count": 1,
+      "last_seen": "2026-12-26 08:42:27",
+      "hits": [
+        "dev_studio/station_dev_studio.py"
+      ]
+    },
+    "fix_rpcComm_url_backend_et_presence_temps_reel_pc_mobile": {
+      "count": 1,
+      "last_seen": "2026-12-26 08:56:40",
+      "hits": [
+        "index.html"
+      ]
     }
   },
-  "last_deploy_ts": 1798269987.3939822
+  "last_deploy_ts": 1798270519.5902476
 }
