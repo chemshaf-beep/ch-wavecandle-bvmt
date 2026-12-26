@@ -3321,7 +3321,7 @@
   },
   "files": {
     "index.html": {
-      "lines": 29349,
+      "lines": 29351,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5849,23 +5849,23 @@
         },
         {
           "name": "compresserAvatarWebP",
-          "line": 29206
+          "line": 29208
         },
         {
           "name": "demarrerFluxScene",
-          "line": 29220
+          "line": 29222
         },
         {
           "name": "renderModalPro",
-          "line": 29238
+          "line": 29240
         },
         {
           "name": "refreshCommUI",
-          "line": 29275
+          "line": 29277
         },
         {
           "name": "ch-gas-admin-live-ui",
-          "line": 29332
+          "line": 29334
         }
       ]
     },
@@ -6761,7 +6761,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-26 08:56:52",
+  "updated_at": "2026-12-26 09:09:57",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9788,8 +9788,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 65,
-      "last_seen": "2026-12-26 08:56:52",
+      "count": 66,
+      "last_seen": "2026-12-26 09:09:57",
       "hits": [
         "cible(py=False, html=True)"
       ]
@@ -11455,7 +11455,23 @@
       "hits": [
         "index.html"
       ]
+    },
+    "deploy:fix(comm): routage rpcComm vers backend HF + ": {
+      "count": 1,
+      "last_seen": "2026-12-26 08:58:25",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "fix_identite_ch_auth_token_et_dom_partiel_zero_clignotement_video": {
+      "count": 1,
+      "last_seen": "2026-12-26 09:09:45",
+      "hits": [
+        "comm_live_server.py",
+        "index.html"
+      ]
     }
   },
-  "last_deploy_ts": 1798270519.5902476
+  "last_deploy_ts": 1798271963.9217746
 }

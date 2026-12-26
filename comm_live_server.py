@@ -69,6 +69,7 @@ def executer_commande_comm(cmd: str, b: dict, user_email: str, user_pseudo: str,
 
             if cmd == "comm_init_state":
                 cid = str(b.get("channel_id") or "general-bvmt").strip()
+                cur.execute("INSERT INTO ch_channel_members (channel_id, user_email, role_salon, last_seen_at) VALUES (%s,%s,%s,NOW()) ON CONFLICT (channel_id, user_email) DO UPDATE SET last_seen_at=NOW()", (cid, em, "OWNER" if is_admin else "AUDIENCE"))
                 cur.execute("INSERT INTO ch_profiles (user_email, pseudo, statut_presence, updated_at) VALUES (%s,%s,'EN_SEANCE',NOW()) ON CONFLICT (user_email) DO UPDATE SET statut_presence='EN_SEANCE', updated_at=NOW()", (em, ps))
                 cur.execute("SELECT channel_id, nom, type_canal, description, owner_email, max_presentateurs, is_live FROM ch_channels ORDER BY created_at ASC")
                 chans = [{"channel_id": r[0], "nom": r[1], "type_canal": r[2], "description": r[3], "owner_email": r[4], "max_presentateurs": r[5], "is_live": r[6]} for r in cur.fetchall()]
@@ -108,7 +109,9 @@ def executer_commande_comm(cmd: str, b: dict, user_email: str, user_pseudo: str,
                 ro = cur.fetchone()
                 rdef = "OWNER" if (ro and ro[0] == em) or is_admin else "AUDIENCE"
                 cur.execute("INSERT INTO ch_channel_members (channel_id, user_email, role_salon, last_seen_at) VALUES (%s,%s,%s,NOW()) ON CONFLICT (channel_id, user_email) DO UPDATE SET last_seen_at=NOW()", (cid, em, rdef))
-                if b.get("set_live") is not None and rdef == "OWNER": cur.execute("UPDATE ch_channels SET is_live=%s WHERE channel_id=%s", (bool(b.get("set_live")), cid))
+                if b.get("set_live"):
+                    cur.execute("UPDATE ch_channel_members SET role_salon=CASE WHEN role_salon='OWNER' THEN 'OWNER' ELSE 'SPEAKER' END, last_seen_at=NOW() WHERE channel_id=%s AND user_email=%s", (cid, em))
+                    cur.execute("UPDATE ch_channels SET is_live=TRUE WHERE channel_id=%s", (cid,))
                 _notify_event(cur, {"type": "MEMBER_JOINED", "channel_id": cid, "email": em})
                 conn.commit()
                 return {"ok": True, "channel_id": cid, "role": rdef}
