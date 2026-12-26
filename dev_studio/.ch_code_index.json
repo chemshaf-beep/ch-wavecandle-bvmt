@@ -6761,7 +6761,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-26 08:10:49",
+  "updated_at": "2026-12-26 08:22:05",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9788,8 +9788,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 60,
-      "last_seen": "2026-12-26 08:10:49",
+      "count": 62,
+      "last_seen": "2026-12-26 08:22:05",
       "hits": [
         "verification_complete"
       ]
@@ -11409,7 +11409,15 @@
         "dev_studio/detecteur_anomalies_sre.py",
         "dev_studio/station_dev_studio.py"
       ]
+    },
+    "deploy:chore(qa): validation complete Ruff + Biome 2": {
+      "count": 1,
+      "last_seen": "2026-12-26 08:16:45",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
     }
   },
-  "last_deploy_ts": 1798268705.1207669
+  "last_deploy_ts": 1798269466.2447407
 }
