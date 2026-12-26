@@ -6761,7 +6761,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-26 09:18:21",
+  "updated_at": "2026-12-26 09:28:56",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9788,10 +9788,10 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 67,
-      "last_seen": "2026-12-26 09:18:21",
+      "count": 69,
+      "last_seen": "2026-12-26 09:28:56",
       "hits": [
-        "cible(py=True, html=True)"
+        "cible(py=True, html=False)"
       ]
     },
     "deploy:feat(v3.93-HF): storage_partition_manager Col": {
@@ -11487,7 +11487,22 @@
         "frontal_services_server.py",
         "index.html"
       ]
+    },
+    "deploy:feat(webrtc): maillage video/audio P2P temps ": {
+      "count": 1,
+      "last_seen": "2026-12-26 09:19:41",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "fix_lecture_os_environ_hf_token_et_secret_space_l52": {
+      "count": 1,
+      "last_seen": "2026-12-26 09:28:55",
+      "hits": [
+        "config_adresses.py"
+      ]
     }
   },
-  "last_deploy_ts": 1798272783.5963085
+  "last_deploy_ts": 1798273237.6568353
 }

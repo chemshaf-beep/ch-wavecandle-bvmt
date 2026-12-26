@@ -49,8 +49,8 @@ ADRESSES = {
 
 def charger_tokens():
     """Charge HF_TOKEN et le GH_TOKEN ayant les droits push depuis .env et .env_win."""
-    gh_cands = []
-    hf_tok = ""
+    gh_cands = [v.strip() for v in (os.environ.get("GH_TOKEN"), os.environ.get("GITHUB_TOKEN")) if v and v.strip()]
+    hf_tok = (os.environ.get("HF_TOKEN") or os.environ.get("HUGGINGFACEHUB_API_TOKEN") or os.environ.get("TOKEN_HF") or "").strip()
     for fn in (".env", ".env_win"):
         fp = os.path.join(ROOT, fn)
         if os.path.exists(fp):
