@@ -3321,7 +3321,7 @@
   },
   "files": {
     "index.html": {
-      "lines": 29190,
+      "lines": 29192,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -6663,7 +6663,7 @@
       ]
     },
     "storage_engine.py": {
-      "lines": 460,
+      "lines": 564,
       "symbols": [
         {
           "name": "get_neon_url",
@@ -6696,6 +6696,10 @@
         {
           "name": "exporter_datalake_parquet_local",
           "line": 423
+        },
+        {
+          "name": "init_comm_live_tables_neon",
+          "line": 456
         }
       ]
     },
@@ -6729,7 +6733,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-26 00:01:52",
+  "updated_at": "2026-12-26 01:15:49",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9756,8 +9760,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 40,
-      "last_seen": "2026-12-26 00:01:52",
+      "count": 42,
+      "last_seen": "2026-12-26 01:15:49",
       "hits": [
         "cible(py=True, html=True)"
       ]
@@ -10059,12 +10063,12 @@
       ]
     },
     "audit_integral_sre_v2": {
-      "count": 28,
-      "last_seen": "2026-12-25 23:05:41",
+      "count": 29,
+      "last_seen": "2026-12-26 00:05:12",
       "hits": [
         "anomalies=0",
-        "boot_ms=272.2",
-        "hf_ms=1493.5"
+        "boot_ms=272.7",
+        "hf_ms=1417.5"
       ]
     },
     "rpc_simu_referentiel_predictif_post_bvmt_api": {
@@ -11009,7 +11013,32 @@
       "hits": [
         "circuit_securite_dataset.py"
       ]
+    },
+    "deploy:sec(v4.0-PRO): circuit de securite Dataset HF": {
+      "count": 1,
+      "last_seen": "2026-12-26 00:04:00",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "comm_live_server_complet_valide_patchguard": {
+      "count": 1,
+      "last_seen": "2026-12-26 01:14:11",
+      "hits": [
+        "comm_live_server.py"
+      ]
+    },
+    "deploiement_systeme_unifie_salons_groupes_mediatheque_scene_salle_webrtc": {
+      "count": 1,
+      "last_seen": "2026-12-26 01:15:44",
+      "hits": [
+        "comm_live_server.py",
+        "frontal_services_server.py",
+        "ch_comm_live_engine.js",
+        "index.html"
+      ]
     }
   },
-  "last_deploy_ts": 1798225049.2949445
+  "last_deploy_ts": 1798239899.5677557
 }

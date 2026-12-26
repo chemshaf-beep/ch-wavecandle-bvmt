@@ -453,7 +453,111 @@ def exporter_datalake_parquet_local():
     print(f"[PARQUET-TOTAL] 89,46 Mo SQLite compressés en {total_pq:.2f} Mo Parquet zstd !")
     return out_dir
 
+def init_comm_live_tables_neon():
+    conn = get_pg_conn()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS ch_profiles (
+                    user_email TEXT PRIMARY KEY,
+                    pseudo TEXT NOT NULL,
+                    avatar_webp_b64 TEXT DEFAULT '',
+                    specialite TEXT DEFAULT 'Trader BVMT',
+                    statut_presence TEXT DEFAULT 'EN_SEANCE',
+                    updated_at TIMESTAMPTZ DEFAULT NOW()
+                );
+                CREATE TABLE IF NOT EXISTS ch_channels (
+                    channel_id TEXT PRIMARY KEY,
+                    nom TEXT NOT NULL,
+                    type_canal TEXT NOT NULL DEFAULT 'PUBLIC',
+                    description TEXT DEFAULT '',
+                    owner_email TEXT NOT NULL DEFAULT 'admin@ch-wavecandle.tn',
+                    max_presentateurs INTEGER NOT NULL DEFAULT 3,
+                    is_live BOOLEAN NOT NULL DEFAULT FALSE,
+                    created_at TIMESTAMPTZ DEFAULT NOW()
+                );
+                CREATE TABLE IF NOT EXISTS ch_channel_members (
+                    channel_id TEXT NOT NULL,
+                    user_email TEXT NOT NULL,
+                    role_salon TEXT NOT NULL DEFAULT 'AUDIENCE',
+                    hand_raised BOOLEAN NOT NULL DEFAULT FALSE,
+                    hand_raised_at TIMESTAMPTZ,
+                    muted_by_mod BOOLEAN NOT NULL DEFAULT FALSE,
+                    last_seen_at TIMESTAMPTZ DEFAULT NOW(),
+                    PRIMARY KEY (channel_id, user_email)
+                );
+                CREATE TABLE IF NOT EXISTS ch_messages_v2 (
+                    msg_id TEXT PRIMARY KEY,
+                    channel_id TEXT NOT NULL,
+                    parent_msg_id TEXT DEFAULT '',
+                    author_email TEXT NOT NULL,
+                    author_pseudo TEXT NOT NULL,
+                    contenu TEXT NOT NULL,
+                    ticker_ref TEXT DEFAULT '',
+                    media_id TEXT DEFAULT '',
+                    reactions_json TEXT DEFAULT '{}',
+                    is_pinned BOOLEAN NOT NULL DEFAULT FALSE,
+                    created_at TIMESTAMPTZ DEFAULT NOW()
+                );
+                CREATE INDEX IF NOT EXISTS idx_ch_msg_v2_chan ON ch_messages_v2 (channel_id, created_at DESC);
+                CREATE TABLE IF NOT EXISTS ch_media_catalog (
+                    media_id TEXT PRIMARY KEY,
+                    channel_id TEXT NOT NULL,
+                    author_email TEXT NOT NULL,
+                    author_pseudo TEXT NOT NULL,
+                    titre TEXT NOT NULL,
+                    type_media TEXT NOT NULL DEFAULT 'VIDEO_CAM',
+                    ticker_ref TEXT DEFAULT '',
+                    duree_sec INTEGER DEFAULT 0,
+                    taille_ko INTEGER DEFAULT 0,
+                    thumb_b64 TEXT DEFAULT '',
+                    storage_provider TEXT NOT NULL DEFAULT 'HF_DATASET',
+                    storage_ref TEXT NOT NULL,
+                    is_pinned BOOLEAN NOT NULL DEFAULT FALSE,
+                    created_at TIMESTAMPTZ DEFAULT NOW()
+                );
+                CREATE TABLE IF NOT EXISTS webrtc_signals (
+                    id SERIAL PRIMARY KEY,
+                    channel_id TEXT NOT NULL,
+                    sender_email TEXT NOT NULL,
+                    target_email TEXT NOT NULL DEFAULT '*',
+                    signal_type TEXT NOT NULL,
+                    payload_json TEXT NOT NULL,
+                    created_at TIMESTAMPTZ DEFAULT NOW()
+                );
+                CREATE INDEX IF NOT EXISTS idx_webrtc_sig_chan ON webrtc_signals (channel_id, id);
+                CREATE TABLE IF NOT EXISTS ch_room_scheduler (
+                    slot_id TEXT PRIMARY KEY,
+                    channel_id TEXT NOT NULL,
+                    organisateur_email TEXT NOT NULL,
+                    organisateur_pseudo TEXT NOT NULL DEFAULT '',
+                    titre_seminaire TEXT NOT NULL,
+                    date_debut_utc TIMESTAMPTZ NOT NULL,
+                    duree_min INTEGER NOT NULL DEFAULT 45,
+                    max_presentateurs INTEGER NOT NULL DEFAULT 3,
+                    mode_allocation TEXT NOT NULL DEFAULT 'SFU_NORMAL',
+                    auditeurs_estimes INTEGER NOT NULL DEFAULT 15,
+                    statut TEXT NOT NULL DEFAULT 'PLANIFIE',
+                    created_at TIMESTAMPTZ DEFAULT NOW()
+                );
+            """)
+            salons_def = [
+                ("general-bvmt", "Général BVMT", "PUBLIC", "Flux marché, annonces CMF et échanges en direct sur les 77 actions", "admin@ch-wavecandle.tn", 3),
+                ("vagues-chemsi-hafedh", "Vagues Chemsi Hafedh", "PUBLIC", "Analyses polygonales, pentes et figures intrajournalières", "admin@ch-wavecandle.tn", 3),
+                ("gros-blocs-orderflow", "Gros Blocs & Order Flow", "PUBLIC", "Alertes ATP, Iceberg, Lee-Ready 6 niveaux et carnets 5 limites", "admin@ch-wavecandle.tn", 2),
+                ("formation-station", "Formation & Séminaires", "SEMINAIRE", "Séminaires en direct, débriefings de clôture et capsules vidéo", "admin@ch-wavecandle.tn", 1),
+            ]
+            for cid, nom, tcan, desc, own, maxp in salons_def:
+                cur.execute(
+                    "INSERT INTO ch_channels (channel_id, nom, type_canal, description, owner_email, max_presentateurs) VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT (channel_id) DO NOTHING",
+                    (cid, nom, tcan, desc, own, maxp)
+                )
+        conn.commit()
+    finally:
+        conn.close()
+
 if __name__ == "__main__":
+    init_comm_live_tables_neon()
     verifier_budget_neon()
 
 

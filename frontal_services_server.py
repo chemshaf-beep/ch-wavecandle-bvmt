@@ -15,7 +15,10 @@ FRONTEND_COMMANDS = frozenset({
     "admin_toggle_ban", "admin_reset_password", "admin_revoke_sessions", "admin_delete_user",
     "save_user_preset", "delete_user_preset", "multi_agg",
     "chat_upload_media", "chat_get_media", "chat_edit", "chat_delete",
-    "chat_list", "chat_set_pseudo", "chat_post"
+    "chat_list", "chat_set_pseudo", "chat_post",
+    "comm_init_state", "comm_save_profile", "comm_create_channel", "comm_join_channel",
+    "comm_raise_hand", "comm_stage_control", "comm_post_message", "comm_react_pin",
+    "comm_webrtc_signal", "comm_poll_signals", "comm_schedule_slot", "comm_upload_media", "comm_list_media"
 })
 
 def executer_service_frontal(cmd: str, b: dict, tk: str, handler_self, host_globals: dict):
@@ -35,6 +38,14 @@ def executer_service_frontal(cmd: str, b: dict, tk: str, handler_self, host_glob
         if to_del and "_sauver_tokens_disque" in globals():
             _sauver_tokens_disque(_TOKENS_ACTIFS)
         return len(to_del)
+
+    if cmd.startswith("comm_"):
+        from comm_live_server import executer_commande_comm
+        u_info = _TOKENS_ACTIFS.get(tk) if "_TOKENS_ACTIFS" in globals() else {}
+        u_em = (u_info.get("email") if isinstance(u_info, dict) else str(u_info or "")) or str(b.get("email") or "invite@ch-wavecandle.tn")
+        u_ps = (u_info.get("pseudo") if isinstance(u_info, dict) else "") or str(b.get("pseudo") or u_em.split("@")[0])
+        is_adm = bool((isinstance(u_info, dict) and u_info.get("role") in ("ADMIN", "SUPERADMIN")) or (tk and "_ADMIN_TOKEN" in globals() and tk == _ADMIN_TOKEN))
+        return executer_commande_comm(cmd, b, u_em, u_ps, is_adm)
 
     if cmd in ("simu_save_analyse", "simu_list_analyses", "simu_delete_analyse"):
         import storage_engine as _se_fss
