@@ -66,7 +66,7 @@ def executer_commande_comm(cmd: str, b: dict, user_email: str, user_pseudo: str,
     conn = se.get_pg_conn()
     try:
         with conn.cursor() as cur:
-            cur.execute("DELETE FROM webrtc_signals WHERE created_at < NOW() - INTERVAL '10 minutes'")
+            cur.execute("DELETE FROM webrtc_signals WHERE created_at < NOW() - INTERVAL '25 seconds'")
 
             global _BOOT_PURGED
             if not _BOOT_PURGED:
@@ -78,6 +78,7 @@ def executer_commande_comm(cmd: str, b: dict, user_email: str, user_pseudo: str,
                 cid = str(b.get("channel_id") or "general-bvmt").strip()
                 cur.execute("DELETE FROM ch_channel_members WHERE last_seen_at < NOW() - INTERVAL '15 seconds'")
                 if b.get("reset_boot"):
+                    cur.execute("DELETE FROM webrtc_signals WHERE sender_email=%s OR target_email=%s", (em, em))
                     cur.execute("INSERT INTO ch_channel_members (channel_id, user_email, role_salon, last_seen_at) VALUES (%s,%s,'AUDIENCE',NOW()) ON CONFLICT (channel_id, user_email) DO UPDATE SET role_salon='AUDIENCE', hand_raised=FALSE, last_seen_at=NOW()", (cid, em))
                 else:
                     cur.execute("INSERT INTO ch_channel_members (channel_id, user_email, role_salon, last_seen_at) VALUES (%s,%s,'AUDIENCE',NOW()) ON CONFLICT (channel_id, user_email) DO UPDATE SET last_seen_at=NOW()", (cid, em))
