@@ -6761,7 +6761,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-26 08:00:06",
+  "updated_at": "2026-12-26 08:10:49",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9788,8 +9788,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 59,
-      "last_seen": "2026-12-26 08:00:06",
+      "count": 60,
+      "last_seen": "2026-12-26 08:10:49",
       "hits": [
         "verification_complete"
       ]
@@ -10091,12 +10091,12 @@
       ]
     },
     "audit_integral_sre_v2": {
-      "count": 42,
-      "last_seen": "2026-12-26 04:30:24",
+      "count": 43,
+      "last_seen": "2026-12-26 08:09:52",
       "hits": [
         "anomalies=0",
-        "boot_ms=259.0",
-        "hf_ms=1596.4"
+        "boot_ms=264.0",
+        "hf_ms=1974.2"
       ]
     },
     "rpc_simu_referentiel_predictif_post_bvmt_api": {
@@ -11384,7 +11384,32 @@
         "dev_studio/audit_web.ps1",
         "dev_studio/station_auto_pipeline.py"
       ]
+    },
+    "deploy:chore(qa): validation stricte Ruff + Biome 2.": {
+      "count": 1,
+      "last_seen": "2026-12-26 08:04:02",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "forcage_mode_construction_dans_tous_les_tests_python_et_playwright": {
+      "count": 1,
+      "last_seen": "2026-12-26 08:07:24",
+      "hits": [
+        "dev_studio/station_auto_pipeline.py",
+        "dev_studio/detecteur_anomalies_sre.py",
+        "dev_studio/banc_essai_integral.py"
+      ]
+    },
+    "fix_indentation_das_et_verrou_validation_deploy_auto_ok": {
+      "count": 1,
+      "last_seen": "2026-12-26 08:09:38",
+      "hits": [
+        "dev_studio/detecteur_anomalies_sre.py",
+        "dev_studio/station_dev_studio.py"
+      ]
     }
   },
-  "last_deploy_ts": 1798259439.0685983
+  "last_deploy_ts": 1798268705.1207669
 }

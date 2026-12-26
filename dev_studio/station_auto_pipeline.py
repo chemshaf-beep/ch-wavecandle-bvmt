@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(STUDIO))
 def executer_pipeline(patch_json=None):
     env = os.environ.copy()
     env["PYTHONPATH"] = f"{ROOT}{os.pathsep}{STUDIO}"
+    env["CH_MODE_STATION"] = "CONSTRUCTION"
     if patch_json:
         print(f"[1/3] Application patch chirurgical : {patch_json}")
         r0 = subprocess.run([sys.executable, str(STUDIO / "station_patch_chirurgical.py"), patch_json], cwd=str(ROOT), env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=40)

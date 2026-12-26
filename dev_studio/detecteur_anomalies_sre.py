@@ -95,6 +95,7 @@ def executer_detection_anomalies(include_hf: bool = True) -> dict:
                 page.on("response", lambda res: http_errors.append(f"HTTP_{res.status}:{res.url}") if res.status >= 400 and "favicon" not in res.url else None)
                 page.on("pageerror", lambda err: page_errors.append(str(err)))
                 t_nav = time.perf_counter()
+                page.add_init_script("window.__CH_MODE_STATION = 'CONSTRUCTION'; window.__CH_ADMIN_CONFIRMED = true;")
                 page.goto(f"{base_url}/index.html", wait_until="domcontentloaded", timeout=20000)
                 page.wait_for_timeout(1800)
                 boot_ms = round((time.perf_counter() - t_nav) * 1000, 1)

@@ -116,6 +116,7 @@ def executer_audit_complet():
             page.on("console", lambda m: console_errs.append(m.text) if m.type == "error" else None)
 
             t_boot0 = time.perf_counter()
+            page.add_init_script("window.__CH_MODE_STATION = 'CONSTRUCTION'; window.__CH_ADMIN_CONFIRMED = true;")
             page.goto(url_loc, wait_until="domcontentloaded", timeout=30000)
             page.wait_for_selector("#selTicker", state="attached", timeout=15000)
             boot_ms = round((time.perf_counter() - t_boot0) * 1000, 1)

@@ -133,7 +133,7 @@ def cmd_check(force_all=False):
     sic.construire_index()
     print("\n[CHECK 100% VERT] Tous les controles concernes sont valides.")
 
-def cmd_deploy(commit_msg: str):
+def cmd_deploy(commit_msg: str, auto_ok: str = ""):
     commit_msg = str(commit_msg or "chore(v3.93-HF): mise a jour station").strip()
     cmd_check()
     from huggingface_hub import CommitOperationAdd, CommitOperationDelete
@@ -168,6 +168,12 @@ def cmd_deploy(commit_msg: str):
             ops_hf.append(CommitOperationDelete(path_in_repo="CH-WaveCandle.html"))
     except Exception as _e_del:
         sys.stderr.write("[ERR:sds:del_old_html] " + str(_e_del) + chr(10))
+    _val_ok = str(auto_ok or os.environ.get("CH_AUTO_DEPLOY", "")).strip().lower()
+    if _val_ok != "ok":
+        _rep = input("\n[VALIDATION HUMAINE REQUISE] Tests locaux 100% VERTS. Déployer en production maintenant ? [oui/ok = valider | autre = quitter] : ").strip().lower()
+        if _rep not in ("oui", "ok"):
+            print("[ARRET IMMEDIAT] Déploiement annulé par l'utilisateur (0 modification distante).")
+            sys.exit(0)
     info = api.create_commit(repo_id=ca.ADRESSES["HF_SPACE_FRONTAL"], repo_type="space", operations=ops_hf, commit_message=commit_msg)
     print(f"[HF-DATA-DEPLOY-OK] {ca.ADRESSES['HF_SPACE_FRONTAL']} -> {info.commit_url}")
 
@@ -224,5 +230,8 @@ if __name__ == "__main__":
     elif args[0] == "audit":
         _run_step([sys.executable, str(STUDIO_DIR / "detecteur_anomalies_sre.py")], "Detecteur Specialise Anomalies SRE", timeout=120)
         _run_step([sys.executable, str(STUDIO_DIR / "banc_essai_integral.py")], "Banc d Essai & Metrologie Integral", timeout=120)
-    elif args[0] == "deploy": cmd_deploy(" ".join(args[1:]) if len(args) >= 2 else "chore(v3.93-HF): update")
+    elif args[0] == "deploy":
+        _has_ok = "--ok" in args[1:]
+        _msg_a = [a for a in args[1:] if a != "--ok"]
+        cmd_deploy(" ".join(_msg_a) if _msg_a else "chore(v3.93-HF): update", auto_ok="ok" if _has_ok else "")
     elif args[0] == "status": cmd_status()
