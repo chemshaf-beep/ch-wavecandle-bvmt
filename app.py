@@ -5927,7 +5927,7 @@ FROM carnet_ordres_audit;
             import frontal_services_server as fss
             _res_fss = fss.executer_service_frontal(cmd, b, tk, None, globals())
             if _res_fss is not None:
-                return _res_fss
+                return json.dumps(_res_fss, ensure_ascii=False, default=str)
         if cmd == "index":
             return json.dumps({"status": 200, "data": _construire_index()})
         rel_path = str(b.get("path", "")).lstrip("/")
