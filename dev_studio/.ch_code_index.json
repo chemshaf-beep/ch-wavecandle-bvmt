@@ -3321,7 +3321,7 @@
   },
   "files": {
     "index.html": {
-      "lines": 29403,
+      "lines": 29407,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5849,23 +5849,23 @@
         },
         {
           "name": "compresserAvatarWebP",
-          "line": 29205
+          "line": 29209
         },
         {
           "name": "demarrerFluxScene",
-          "line": 29219
+          "line": 29223
         },
         {
           "name": "renderModalPro",
-          "line": 29237
+          "line": 29241
         },
         {
           "name": "refreshCommUI",
-          "line": 29329
+          "line": 29333
         },
         {
           "name": "ch-gas-admin-live-ui",
-          "line": 29386
+          "line": 29390
         }
       ]
     },
@@ -6761,7 +6761,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-26 09:28:56",
+  "updated_at": "2026-12-26 09:36:27",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9788,10 +9788,10 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 69,
-      "last_seen": "2026-12-26 09:28:56",
+      "count": 70,
+      "last_seen": "2026-12-26 09:36:27",
       "hits": [
-        "cible(py=True, html=False)"
+        "cible(py=False, html=True)"
       ]
     },
     "deploy:feat(v3.93-HF): storage_partition_manager Col": {
@@ -11502,7 +11502,22 @@
       "hits": [
         "config_adresses.py"
       ]
+    },
+    "deploy:fix(auth): lecture os.environ HF_TOKEN/GH_TOK": {
+      "count": 1,
+      "last_seen": "2026-12-26 09:30:41",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "fix_complet_rpcComm_gradio_api_et_stun_webrtc": {
+      "count": 1,
+      "last_seen": "2026-12-26 09:36:15",
+      "hits": [
+        "index.html"
+      ]
     }
   },
-  "last_deploy_ts": 1798273237.6568353
+  "last_deploy_ts": 1798273901.846015
 }
