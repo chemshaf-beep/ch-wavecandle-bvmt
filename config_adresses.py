@@ -97,7 +97,7 @@ def gh_req(method, path, payload=None, gh_token=None):
     for essai in range(1, 5):
         try:
             req = urllib.request.Request(url, data=data, headers=headers, method=method)
-            with urllib.request.urlopen(req, timeout=35) as resp:
+            with urllib.request.urlopen(req, timeout=90) as resp:
                 return json.loads(resp.read().decode("utf-8"))
         except Exception:
             if essai == 4:

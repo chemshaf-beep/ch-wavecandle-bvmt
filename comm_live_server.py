@@ -3,7 +3,7 @@ import json
 import os
 import time
 import uuid
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 
 import config_adresses as ca
 import storage_engine as se
@@ -190,7 +190,7 @@ def executer_commande_comm(cmd: str, b: dict, user_email: str, user_pseudo: str,
                 pr = max(1, min(int(dispo["plafond_presentateurs"]), int(b.get("max_presentateurs") or 3)))
                 mode = "P2P_ILLIMITE" if aud <= 4 and pr <= 4 else f"SFU_{dispo['palier']}"
                 sid = f"slot_{uuid.uuid4().hex[:10]}"
-                cur.execute("INSERT INTO ch_room_scheduler (slot_id, channel_id, organisateur_email, organisateur_pseudo, titre_seminaire, date_debut_utc, duree_min, max_presentateurs, mode_allocation, auditeurs_estimes, statut) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'PLANIFIE')", (sid, cid, em, ps, str(b.get("titre_seminaire") or "Séminaire BVMT")[:100], str(b.get("date_debut_utc") or datetime.now(UTC).isoformat()), dur, pr, mode, aud))
+                cur.execute("INSERT INTO ch_room_scheduler (slot_id, channel_id, organisateur_email, organisateur_pseudo, titre_seminaire, date_debut_utc, duree_min, max_presentateurs, mode_allocation, auditeurs_estimes, statut) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'PLANIFIE')", (sid, cid, em, ps, str(b.get("titre_seminaire") or "Séminaire BVMT")[:100], str(b.get("date_debut_utc") or datetime.now(timezone.utc).isoformat()), dur, pr, mode, aud))
                 conn.commit()
                 return {"ok": True, "slot_id": sid, "duree_accordee_min": dur, "presentateurs_accordes": pr, "mode_allocation": mode}
 
