@@ -6421,7 +6421,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-27 13:52:22",
+  "updated_at": "2026-12-27 14:06:27",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9448,8 +9448,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 121,
-      "last_seen": "2026-12-27 13:52:22",
+      "count": 122,
+      "last_seen": "2026-12-27 14:06:27",
       "hits": [
         "verification_complete"
       ]
@@ -12027,7 +12027,22 @@
         "assets/js/ch_ia_quant_panel.js",
         "assets/js/ch_comm_webrtc.js"
       ]
+    },
+    "deploy:feat(ai-quant-v4+webrtc-fast): bouton IA Quan": {
+      "count": 1,
+      "last_seen": "2026-12-27 13:57:29",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "trickle_ice_35ms_et_offer_answer_instantanes_sur_ws_ram": {
+      "count": 1,
+      "last_seen": "2026-12-27 14:05:21",
+      "hits": [
+        "assets/js/ch_comm_webrtc.js"
+      ]
     }
   },
-  "last_deploy_ts": 1798375078.2245002
+  "last_deploy_ts": 1798376314.3082273
 }
