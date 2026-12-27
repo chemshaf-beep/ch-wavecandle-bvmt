@@ -3321,7 +3321,7 @@
   },
   "files": {
     "index.html": {
-      "lines": 29804,
+      "lines": 29873,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5853,27 +5853,27 @@
         },
         {
           "name": "rpcComm",
-          "line": 29257
+          "line": 29264
         },
         {
           "name": "compresserAvatarWebP",
-          "line": 29294
+          "line": 29301
         },
         {
           "name": "demarrerFluxScene",
-          "line": 29308
+          "line": 29339
         },
         {
           "name": "renderModalPro",
-          "line": 29350
+          "line": 29389
         },
         {
           "name": "refreshCommUI",
-          "line": 29641
+          "line": 29707
         },
         {
           "name": "ch-gas-admin-live-ui",
-          "line": 29787
+          "line": 29856
         }
       ]
     },
@@ -6777,7 +6777,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-27 07:28:00",
+  "updated_at": "2026-12-27 08:06:46",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9804,8 +9804,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 112,
-      "last_seen": "2026-12-27 07:28:00",
+      "count": 113,
+      "last_seen": "2026-12-27 08:06:46",
       "hits": [
         "cible(py=False, html=True)"
       ]
@@ -12141,7 +12141,22 @@
       "hits": [
         "index.html"
       ]
+    },
+    "deploy:feat(webrtc): detection intelligente evenemen": {
+      "count": 1,
+      "last_seen": "2026-12-27 07:29:22",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "architecture_10_piliers_webrtc_bvmt_live_p2p_silencieux_vad_wakelock": {
+      "count": 1,
+      "last_seen": "2026-12-27 08:06:35",
+      "hits": [
+        "index.html"
+      ]
     }
   },
-  "last_deploy_ts": 1798352358.7072294
+  "last_deploy_ts": 1798353020.875758
 }
