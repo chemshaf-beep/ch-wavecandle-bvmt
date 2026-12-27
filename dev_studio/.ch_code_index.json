@@ -3321,7 +3321,7 @@
   },
   "files": {
     "index.html": {
-      "lines": 29742,
+      "lines": 29750,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5857,28 +5857,28 @@
         },
         {
           "name": "compresserAvatarWebP",
-          "line": 29253
+          "line": 29260
         },
         {
           "name": "demarrerFluxScene",
-          "line": 29267
+          "line": 29274
         },
         {
           "name": "renderModalPro",
-          "line": 29309
+          "line": 29316
         },
         {
           "name": "refreshCommUI",
-          "line": 29584
+          "line": 29592
         },
         {
           "name": "ch-gas-admin-live-ui",
-          "line": 29725
+          "line": 29733
         }
       ]
     },
     "app.py": {
-      "lines": 7105,
+      "lines": 7113,
       "symbols": [
         {
           "name": "_filtered_stdout_write",
@@ -6441,40 +6441,44 @@
           "line": 6757
         },
         {
+          "name": "_api_comm_fast",
+          "line": 6799
+        },
+        {
           "name": "_ws_comm_live_endpoint",
-          "line": 6797
+          "line": 6805
         },
         {
           "name": "_wal_exec_atomique",
-          "line": 6841
+          "line": 6849
         },
         {
           "name": "_importer_csv_vers_sqlite_wal",
-          "line": 6871
+          "line": 6879
         },
         {
           "name": "_flt",
-          "line": 6921
+          "line": 6929
         },
         {
           "name": "_score_synth",
-          "line": 6972
+          "line": 6980
         },
         {
           "name": "_tx_s",
-          "line": 6996
+          "line": 7004
         },
         {
           "name": "_quality",
-          "line": 7029
+          "line": 7037
         },
         {
           "name": "_bkt",
-          "line": 7065
+          "line": 7073
         },
         {
           "name": "_tx_i",
-          "line": 7091
+          "line": 7099
         }
       ]
     },
@@ -6773,7 +6777,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-27 05:35:22",
+  "updated_at": "2026-12-27 05:45:35",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9800,10 +9804,10 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 107,
-      "last_seen": "2026-12-27 05:35:22",
+      "count": 108,
+      "last_seen": "2026-12-27 05:45:34",
       "hits": [
-        "cible(py=False, html=True)"
+        "cible(py=True, html=True)"
       ]
     },
     "deploy:feat(v3.93-HF): storage_partition_manager Col": {
@@ -12060,7 +12064,23 @@
         "HafDev/ch-wavecandle",
         "chemshaf-beep/ch-wavecandle-bvmt"
       ]
+    },
+    "deploy:restore(webrtc): retour exact a la version ra": {
+      "count": 1,
+      "last_seen": "2026-12-27 05:37:33",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "perf_webrtc_route_fastapi_directe_api_comm_fast_et_ws_backend": {
+      "count": 1,
+      "last_seen": "2026-12-27 05:44:18",
+      "hits": [
+        "app.py",
+        "index.html"
+      ]
     }
   },
-  "last_deploy_ts": 1798345698.9589918
+  "last_deploy_ts": 1798346308.6313229
 }

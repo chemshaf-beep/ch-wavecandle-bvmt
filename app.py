@@ -6791,7 +6791,15 @@ if __name__ == "__main__":
     except Exception as _ch_err:
         ch_gerer_erreur("app.py:boot_dedup_seance", _ch_err)
     try:
-        from fastapi import WebSocket, WebSocketDisconnect
+        import json as _j_comm_api
+
+        from fastapi import Request, WebSocket, WebSocketDisconnect
+        from fastapi.responses import JSONResponse
+        @demo.app.post("/api/comm_fast")
+        async def _api_comm_fast(request: Request):
+            raw_b = await request.body()
+            res_str = _rpc_data(raw_b.decode("utf-8", errors="replace"))
+            return JSONResponse(_j_comm_api.loads(res_str) if isinstance(res_str, str) else res_str)
         _WS_ROOMS = {}
         @demo.app.websocket("/ws/comm_live")
         async def _ws_comm_live_endpoint(websocket: WebSocket):
