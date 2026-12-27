@@ -145,8 +145,10 @@ def executer_commande_comm(cmd: str, b: dict, user_email: str, user_pseudo: str,
                     cur.execute("SELECT COUNT(*) FROM ch_channel_members WHERE channel_id=%s AND role_salon IN ('OWNER','SPEAKER')", (cid,))
                     if int((cur.fetchone() or [0])[0] or 0) >= int(rc[1] or 3): return {"ok": False, "error": "Scène complète"}
                     cur.execute("UPDATE ch_channel_members SET role_salon='SPEAKER', hand_raised=FALSE, hand_raised_at=NULL, muted_by_mod=FALSE WHERE channel_id=%s AND user_email=%s", (cid, tgt))
-                elif act in ("DEMOTE_AUDIENCE", "LEAVE_STAGE"):
-                    cur.execute("UPDATE ch_channel_members SET role_salon='AUDIENCE', hand_raised=FALSE, hand_raised_at=NULL, last_seen_at=NOW() WHERE channel_id=%s AND user_email=%s", (cid, tgt or em))
+                elif act == "DEMOTE_AUDIENCE":
+                    cur.execute("UPDATE ch_channel_members SET role_salon='AUDIENCE', hand_raised=FALSE, hand_raised_at=NULL, last_seen_at=NOW() WHERE channel_id=%s AND user_email=%s", (cid, tgt))
+                elif act == "LEAVE_STAGE":
+                    cur.execute("DELETE FROM ch_channel_members WHERE channel_id=%s AND user_email=%s", (cid, tgt or em))
                 elif act == "MUTE_USER":
                     cur.execute("UPDATE ch_channel_members SET muted_by_mod=TRUE WHERE channel_id=%s AND user_email=%s", (cid, tgt))
                 elif act == "SET_MAX_PRESENTATEURS":
