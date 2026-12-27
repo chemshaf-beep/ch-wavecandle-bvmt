@@ -3321,7 +3321,7 @@
   },
   "files": {
     "index.html": {
-      "lines": 29772,
+      "lines": 29804,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5853,27 +5853,27 @@
         },
         {
           "name": "rpcComm",
-          "line": 29230
+          "line": 29257
         },
         {
           "name": "compresserAvatarWebP",
-          "line": 29267
+          "line": 29294
         },
         {
           "name": "demarrerFluxScene",
-          "line": 29281
+          "line": 29308
         },
         {
           "name": "renderModalPro",
-          "line": 29323
+          "line": 29350
         },
         {
           "name": "refreshCommUI",
-          "line": 29614
+          "line": 29641
         },
         {
           "name": "ch-gas-admin-live-ui",
-          "line": 29755
+          "line": 29787
         }
       ]
     },
@@ -6777,7 +6777,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-27 07:16:19",
+  "updated_at": "2026-12-27 07:28:00",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9804,8 +9804,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 111,
-      "last_seen": "2026-12-27 07:16:19",
+      "count": 112,
+      "last_seen": "2026-12-27 07:28:00",
       "hits": [
         "cible(py=False, html=True)"
       ]
@@ -12126,7 +12126,22 @@
       "hits": [
         "index.html"
       ]
+    },
+    "deploy:perf(webrtc): alignement rapidite PC sur Mobi": {
+      "count": 1,
+      "last_seen": "2026-12-27 07:18:22",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "feat_detection_auto_evenementielle_cachee_pip_et_selecteur_manuel": {
+      "count": 1,
+      "last_seen": "2026-12-27 07:27:48",
+      "hits": [
+        "index.html"
+      ]
     }
   },
-  "last_deploy_ts": 1798351857.9439795
+  "last_deploy_ts": 1798352358.7072294
 }
