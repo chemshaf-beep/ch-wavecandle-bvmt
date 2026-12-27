@@ -146,6 +146,20 @@ def main():
         except Exception as e:
             log_test("Audit direct HF Space Iframe (Playwright)", False, str(e))
 
+    bad_urls = []
+    u_bad_hf = "https://" + "hf.space"
+    u_bad_gh = "https://" + "github.io"
+    for rel_f in ["config_adresses.py", "registre_urls_et_endpoints.py", "index.html"] + [x.relative_to(BASE_DIR).as_posix() for x in sorted((BASE_DIR / "assets" / "js").glob("*.js"))]:
+        fp_u = BASE_DIR / rel_f
+        if fp_u.is_file():
+            txt_u = fp_u.read_text(encoding="utf-8", errors="replace")
+            for q in ('"', "'"):
+                if f"{q}{u_bad_hf}{q}" in txt_u or f"{q}{u_bad_gh}{q}" in txt_u:
+                    bad_urls.append(rel_f)
+    import config_adresses as _ca_chk
+    be_ok = "hafdev-ch-wavecandle." in str(_ca_chk.ADRESSES.get("URL_HF_SPACE_FRONTAL", ""))
+    log_test("Intégrité URLs & Zéro domaine racine", len(bad_urls) == 0 and be_ok, f"bad_urls={bad_urls}, backend_ok={be_ok}")
+
     _h_lines = (BASE_DIR / "index.html").read_text(encoding="utf-8").splitlines()
     _no_guard = [idx for idx, line in enumerate(_h_lines, 1) if (re.search(r"\bcatch\s*(?:\(|\{)", line) and "__CH_GUARD" not in " ".join(_h_lines[idx-1:min(len(_h_lines), idx+4)]))]
     for _js_mod in sorted((BASE_DIR / "assets" / "js").glob("*.js")):
