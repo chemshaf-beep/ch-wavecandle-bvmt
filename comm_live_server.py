@@ -81,7 +81,8 @@ def executer_commande_comm(cmd: str, b: dict, user_email: str, user_pseudo: str,
                     cur.execute("DELETE FROM webrtc_signals WHERE sender_email=%s OR target_email=%s", (em, em))
                     cur.execute("INSERT INTO ch_channel_members (channel_id, user_email, role_salon, last_seen_at) VALUES (%s,%s,'AUDIENCE',NOW()) ON CONFLICT (channel_id, user_email) DO UPDATE SET role_salon='AUDIENCE', hand_raised=FALSE, last_seen_at=NOW()", (cid, em))
                 else:
-                    cur.execute("INSERT INTO ch_channel_members (channel_id, user_email, role_salon, last_seen_at) VALUES (%s,%s,'AUDIENCE',NOW()) ON CONFLICT (channel_id, user_email) DO UPDATE SET last_seen_at=NOW()", (cid, em))
+                    _kl = bool(b.get("keep_live"))
+                    cur.execute("INSERT INTO ch_channel_members (channel_id, user_email, role_salon, last_seen_at) VALUES (%s,%s,%s,NOW()) ON CONFLICT (channel_id, user_email) DO UPDATE SET role_salon=CASE WHEN %s AND ch_channel_members.role_salon='AUDIENCE' THEN 'SPEAKER' ELSE ch_channel_members.role_salon END, last_seen_at=NOW()", (cid, em, "SPEAKER" if _kl else "AUDIENCE", _kl))
                 cur.execute("INSERT INTO ch_profiles (user_email, pseudo, statut_presence, updated_at) VALUES (%s,%s,'EN_SEANCE',NOW()) ON CONFLICT (user_email) DO UPDATE SET statut_presence='EN_SEANCE', updated_at=NOW()", (em, ps))
                 cur.execute("SELECT channel_id, nom, type_canal, description, owner_email, max_presentateurs, is_live FROM ch_channels ORDER BY created_at ASC")
                 chans = [{"channel_id": r[0], "nom": r[1], "type_canal": r[2], "description": r[3], "owner_email": r[4], "max_presentateurs": r[5], "is_live": r[6]} for r in cur.fetchall()]
