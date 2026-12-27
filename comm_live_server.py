@@ -193,8 +193,15 @@ def executer_commande_comm(cmd: str, b: dict, user_email: str, user_pseudo: str,
 
             if cmd == "comm_poll_signals":
                 cid, lid = str(b.get("channel_id") or "").strip(), int(b.get("last_signal_id") or 0)
-                cur.execute("SELECT id, sender_email, target_email, signal_type, payload_json FROM webrtc_signals WHERE channel_id=%s AND id>%s AND sender_email<>%s AND (target_email='*' OR target_email=%s) ORDER BY (CASE signal_type WHEN 'SPY_TELEMETRY' THEN 2 ELSE 1 END), id ASC LIMIT 50", (cid, lid, em, em))
-                sigs = [{"id": r[0], "sender": r[1], "target": r[2], "signal_type": r[3], "payload": json.loads(r[4] or "{}")} for r in cur.fetchall()]
+                import time as _t_poll
+                sigs = []
+                for _i_p in range(14):
+                    cur.execute("SELECT id, sender_email, target_email, signal_type, payload_json FROM webrtc_signals WHERE channel_id=%s AND id>%s AND sender_email<>%s AND (target_email='*' OR target_email=%s) ORDER BY (CASE signal_type WHEN 'SPY_TELEMETRY' THEN 2 ELSE 1 END), id ASC LIMIT 50", (cid, lid, em, em))
+                    sigs = [{"id": r[0], "sender": r[1], "target": r[2], "signal_type": r[3], "payload": json.loads(r[4] or "{}")} for r in cur.fetchall()]
+                    if sigs or _i_p == 13:
+                        break
+                    conn.commit()
+                    _t_poll.sleep(0.15)
                 conn.commit()
                 return {"ok": True, "signals": sigs}
 
