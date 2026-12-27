@@ -3321,7 +3321,7 @@
   },
   "files": {
     "index.html": {
-      "lines": 29577,
+      "lines": 29558,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5869,11 +5869,11 @@
         },
         {
           "name": "refreshCommUI",
-          "line": 29465
+          "line": 29446
         },
         {
           "name": "ch-gas-admin-live-ui",
-          "line": 29560
+          "line": 29541
         }
       ]
     },
@@ -6769,7 +6769,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-27 01:26:50",
+  "updated_at": "2026-12-27 01:46:39",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9796,10 +9796,10 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 87,
-      "last_seen": "2026-12-27 01:26:50",
+      "count": 88,
+      "last_seen": "2026-12-27 01:46:39",
       "hits": [
-        "cible(py=True, html=True)"
+        "cible(py=False, html=True)"
       ]
     },
     "deploy:feat(v3.93-HF): storage_partition_manager Col": {
@@ -11757,7 +11757,22 @@
         "app.py",
         "index.html"
       ]
+    },
+    "deploy:feat(webrtc+ux): connexion directe sans aller": {
+      "count": 1,
+      "last_seen": "2026-12-27 01:28:01",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "patch_optimal_promise_all_webrtc_et_suppression_3e_vignette_parasite": {
+      "count": 1,
+      "last_seen": "2026-12-27 01:46:28",
+      "hits": [
+        "index.html"
+      ]
     }
   },
-  "last_deploy_ts": 1798330230.5810344
+  "last_deploy_ts": 1798331341.267402
 }
