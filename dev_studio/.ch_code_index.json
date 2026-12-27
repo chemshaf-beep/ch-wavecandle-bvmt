@@ -3321,7 +3321,7 @@
   },
   "files": {
     "index.html": {
-      "lines": 29578,
+      "lines": 29591,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5853,27 +5853,27 @@
         },
         {
           "name": "rpcComm",
-          "line": 29214
+          "line": 29215
         },
         {
           "name": "compresserAvatarWebP",
-          "line": 29233
+          "line": 29234
         },
         {
           "name": "demarrerFluxScene",
-          "line": 29247
+          "line": 29248
         },
         {
           "name": "renderModalPro",
-          "line": 29284
+          "line": 29287
         },
         {
           "name": "refreshCommUI",
-          "line": 29466
+          "line": 29477
         },
         {
           "name": "ch-gas-admin-live-ui",
-          "line": 29561
+          "line": 29574
         }
       ]
     },
@@ -6769,7 +6769,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-27 02:14:32",
+  "updated_at": "2026-12-27 02:30:56",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9796,8 +9796,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 90,
-      "last_seen": "2026-12-27 02:14:31",
+      "count": 91,
+      "last_seen": "2026-12-27 02:30:56",
       "hits": [
         "cible(py=False, html=True)"
       ]
@@ -11803,7 +11803,22 @@
         "comm_live_server.py",
         "index.html"
       ]
+    },
+    "deploy:fix(webrtc): replaceTrack strict par kind (au": {
+      "count": 1,
+      "last_seen": "2026-12-27 02:16:25",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "ajout_spy_chrono_webrtc_et_transceivers_sendrecv_non_initiateur": {
+      "count": 1,
+      "last_seen": "2026-12-27 02:30:44",
+      "hits": [
+        "index.html"
+      ]
     }
   },
-  "last_deploy_ts": 1798333680.9989433
+  "last_deploy_ts": 1798334247.6567276
 }
