@@ -5365,6 +5365,9 @@ def _rpc_data(payload_json: str):
         if _cmd_d == "ia_analyse":
             import quant_data_server as qds
             return qds.servir_ia_analyse_rpc(b)
+        if _cmd_d == "ia_scanner":
+            import quant_data_server as qds
+            return qds.servir_ia_scanner_rpc(b)
         if _cmd_d == "partitions_manifest":
             _man_fp = os.path.join(_BASE_DIR, "Historique", "partitions", "manifest_partitions.json")
             if not os.path.isfile(_man_fp):
@@ -5902,6 +5905,9 @@ FROM carnet_ordres_audit;
         if cmd == "ia_analyse":
             import quant_data_server as qds
             return qds.servir_ia_analyse_rpc(b)
+        if cmd == "ia_scanner":
+            import quant_data_server as qds
+            return qds.servir_ia_scanner_rpc(b)
         if cmd == "seance_bulk":
             import quant_data_server as qds
             return qds.servir_seance_bulk(b)
@@ -6634,7 +6640,7 @@ if __name__ == "__main__":
                     })
                     await send({"type": "http.response.body", "body": _body_rt})
                     return
-                if p_http in ("/api/seance_bulk", "/api/chandeliers_window", "/api/simu/referentiel_predictif", "/api/synthese_wal_all", "/api/ia_analyse") and m_http == "GET":
+                if p_http in ("/api/seance_bulk", "/api/chandeliers_window", "/api/simu/referentiel_predictif", "/api/synthese_wal_all", "/api/ia_analyse", "/api/ia_scanner") and m_http == "GET":
                     import asyncio as _aio_q
                     import urllib.parse as _up_q
                     _qs_q = dict(_up_q.parse_qsl((scope.get("query_string") or b"").decode("utf-8", errors="ignore")))
@@ -6654,6 +6660,8 @@ if __name__ == "__main__":
                             return json.dumps(_wal_synthese_all_hf(str(_qs_q.get("ticker") or "")), ensure_ascii=False).encode("utf-8")
                         if p_http == "/api/ia_analyse":
                             return _qds.servir_ia_analyse_rpc({"valeur": _qs_q.get("valeur", ""), "seance_iso": _qs_q.get("seance_iso", "")}).encode("utf-8")
+                        if p_http == "/api/ia_scanner":
+                            return _qds.servir_ia_scanner_rpc({"seance_iso": _qs_q.get("seance_iso", ""), "top_n": int(_qs_q.get("top_n", "8") or 8)}).encode("utf-8")
                         return _qds.servir_referentiel_predictif_rpc({}).encode("utf-8")
                     _body_q = await _aio_q.to_thread(_compute_qds_asgi)
                     await send({

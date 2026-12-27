@@ -394,3 +394,31 @@ def servir_ia_analyse_rpc(b: dict, db_path: str = "Historique/bvmt_live.db") -> 
     except Exception as _ch_err:
         ch_gerer_erreur("quant_data_server.py:servir_ia_analyse_rpc", _ch_err)
         return json.dumps({"ok": False, "erreur": str(_ch_err), "valeur": ticker}, ensure_ascii=False)
+
+
+_IA_SCAN_CACHE: dict[str, tuple[float, str]] = {}
+
+def servir_ia_scanner_rpc(b: dict, db_path: str = "Historique/bvmt_live.db") -> str:
+    """Sert le classement IA des opportunites BVMT (cache TTL 5s)."""
+    import json
+    import time
+    from pathlib import Path
+
+    from config_adresses import ch_gerer_erreur
+    from engine.ch_ia_financiere import scanner_opportunites_ia_bvmt
+
+    seance_iso = str((b or {}).get("seance_iso") or "").strip()
+    top_n = int((b or {}).get("top_n") or 8)
+    cle = f"{seance_iso}:{top_n}"
+    now = time.monotonic()
+    hit = _IA_SCAN_CACHE.get(cle)
+    if hit and (now - hit[0]) < 5.0:
+        return hit[1]
+    try:
+        res = scanner_opportunites_ia_bvmt(Path(db_path), seance_iso=seance_iso, top_n=top_n)
+        payload = json.dumps(res, ensure_ascii=False)
+        _IA_SCAN_CACHE[cle] = (now, payload)
+        return payload
+    except Exception as _ch_err:
+        ch_gerer_erreur("quant_data_server.py:servir_ia_scanner_rpc", _ch_err)
+        return json.dumps({"ok": False, "erreur": str(_ch_err), "items": []}, ensure_ascii=False)

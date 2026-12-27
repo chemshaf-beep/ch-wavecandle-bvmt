@@ -1,7 +1,7 @@
 """
-ch_ia_financiere.py — Moteur d'Intelligence Artificielle Financiere BVMT (CH-IA-QUANT v4.0).
-Methode Chemsi Hafedh : Lee-Ready T-1, Vagues Polygonales Natives, Carnet 5 Limites (OFI/WOBI),
-Processus de Hawkes HFT, 5 Regimes de Markov BVMT & Memoire Walk-Forward 5 ans.
+ch_ia_financiere.py — Moteur d'Intelligence Artificielle Financiere BVMT (CH-IA-QUANT v4.1).
+Methode Chemsi Hafedh : Lee-Ready T-1, Vagues Polygonales Natives, Carnet 5 Limites + Repli Cloture,
+Processus de Hawkes HFT, 5 Regimes de Markov BVMT, Memoire Walk-Forward 5 ans & Scanner 77 Actions.
 """
 import math
 import sqlite3
@@ -21,10 +21,8 @@ REGIMES_BVMT = (
     "STRESS_PROXIMITE_SEUIL",
 )
 
-
 def _clamp(val: float, lo: float = 0.0, hi: float = 1.0) -> float:
     return max(lo, min(hi, float(val)))
-
 
 def _sens_tick_lee_ready_t1(row: dict[str, Any]) -> float:
     """Determine le sens acheteur (+1) / vendeur (-1) / neutre (0) selon la regle Lee-Ready sur carnet T-1."""
@@ -44,11 +42,12 @@ def _sens_tick_lee_ready_t1(row: dict[str, Any]) -> float:
     var = float(row.get("variation") or 0.0)
     return 1.0 if var > 0 else (-1.0 if var < 0 else 0.0)
 
-
-def calculer_ofi_multi_niveaux(carnet_rows: list[dict[str, Any]]) -> dict[str, Any]:
-    """Calcule l'Order Flow Imbalance (OFI) pondere exponentiellement sur les 5 limites (sens A/V, rang 1..5)."""
-    if not carnet_rows:
-        return {"ofi_norm": 0.0, "wobi": 0.5, "pression": "NEUTRE", "profondeur_bid": 0.0, "profondeur_ask": 0.0}
+def calculer_ofi_multi_niveaux(
+    carnet_rows: list[dict[str, Any]],
+    fallback_qt_a: float = 0.0,
+    fallback_qt_v: float = 0.0,
+) -> dict[str, Any]:
+    """Calcule l'Order Flow Imbalance (OFI) sur les 5 limites BVMT avec repli sur le carnet de cloture."""
     poids = np.array([1.0, 0.65, 0.42, 0.27, 0.18], dtype=np.float64)
     q_bid = np.zeros(5, dtype=np.float64)
     q_ask = np.zeros(5, dtype=np.float64)
@@ -61,11 +60,18 @@ def calculer_ofi_multi_niveaux(carnet_rows: list[dict[str, Any]]) -> dict[str, A
                 q_bid[rg - 1] += qte
             elif s.startswith("V"):
                 q_ask[rg - 1] += qte
+    source = "CARNET_5L_LIVE"
+    if float(np.sum(q_bid) + np.sum(q_ask)) <= 0.0 and (fallback_qt_a > 0.0 or fallback_qt_v > 0.0):
+        q_bid[0] = max(0.0, float(fallback_qt_a))
+        q_ask[0] = max(0.0, float(fallback_qt_v))
+        source = "CARNET_CLOTURE_L1"
     bid_w = float(np.sum(q_bid * poids))
     ask_w = float(np.sum(q_ask * poids))
     tot_w = bid_w + ask_w
-    wobi = (bid_w / tot_w) if tot_w > 0.0 else 0.5
-    ofi_norm = float(np.clip((bid_w - ask_w) / tot_w, -1.0, 1.0)) if tot_w > 0.0 else 0.0
+    if tot_w <= 0.0:
+        return {"ofi_norm": 0.0, "wobi": 0.5, "pression": "NEUTRE", "profondeur_bid": 0.0, "profondeur_ask": 0.0, "source": "VIDE"}
+    wobi = bid_w / tot_w
+    ofi_norm = float(np.clip((bid_w - ask_w) / tot_w, -1.0, 1.0))
     pression = "ACHETEUSE" if ofi_norm > 0.18 else ("VENDEUSE" if ofi_norm < -0.18 else "EQUILIBREE")
     return {
         "ofi_norm": round(ofi_norm, 4),
@@ -73,6 +79,7 @@ def calculer_ofi_multi_niveaux(carnet_rows: list[dict[str, Any]]) -> dict[str, A
         "pression": pression,
         "profondeur_bid": round(float(np.sum(q_bid)), 2),
         "profondeur_ask": round(float(np.sum(q_ask)), 2),
+        "source": source,
     }
 
 
@@ -102,7 +109,6 @@ def calculer_intensite_hawkes(vagues: list[dict[str, Any]], alpha: float = 0.62,
         "cascade_active": bool(ratio_exc >= 0.45),
         "nb_vagues": len(vagues),
     }
-
 
 def analyser_smart_money_footprint(ticks: list[dict[str, Any]], volume_moyen_20j: float, diff_vol_nette_syn: float = 0.0) -> dict[str, Any]:
     """Segmente l'empreinte des ordres (Retail vs Algo TWAP vs Sweep Institutionnel vs Gros Blocs)."""
@@ -161,10 +167,9 @@ def detecter_regime_markov_bvmt(
         "distribution": {REGIMES_BVMT[i]: round(float(probs[i]), 4) for i in range(len(REGIMES_BVMT))},
     }
 
-
 def evaluer_memoire_walk_forward(db_path: Path, ticker: str, sens_signal: int) -> dict[str, Any]:
     """Interroge l'historique SQLite WAL pour mesurer le taux de reussite historique reel de la valeur."""
-    if not db_path.is_file() or sens_signal == 0:
+    if not db_path.is_file():
         return {"echantillons": 0, "win_rate_historique_pct": 50.0, "gain_moyen_j1_pct": 0.0}
     try:
         con = sqlite3.connect(str(db_path), timeout=3.0)
@@ -174,14 +179,19 @@ def evaluer_memoire_walk_forward(db_path: Path, ticker: str, sens_signal: int) -
         ).fetchall()
         con.close()
         closes = np.array([float(r[0] or 0.0) for r in rows if float(r[0] or 0.0) > 0.0], dtype=np.float64)
-        if len(closes) < 15:
+        if len(closes) < 12:
             return {"echantillons": len(closes), "win_rate_historique_pct": 50.0, "gain_moyen_j1_pct": 0.0}
         rets = np.diff(closes) / closes[:-1] * 100.0
-        cond = (rets[:-1] > 0.35) if sens_signal > 0 else (rets[:-1] < -0.35)
+        if sens_signal > 0:
+            cond = rets[:-1] > 0.25
+        elif sens_signal < 0:
+            cond = rets[:-1] < -0.25
+        else:
+            cond = np.abs(rets[:-1]) >= 0.15
         next_rets = rets[1:][cond]
         if len(next_rets) == 0:
-            return {"echantillons": 0, "win_rate_historique_pct": 50.0, "gain_moyen_j1_pct": 0.0}
-        wins = np.sum(next_rets > 0.0) if sens_signal > 0 else np.sum(next_rets < 0.0)
+            next_rets = rets[1:]
+        wins = np.sum(next_rets < 0.0) if sens_signal < 0 else np.sum(next_rets > 0.0)
         return {
             "echantillons": int(len(next_rets)),
             "win_rate_historique_pct": round(float(wins / len(next_rets) * 100.0), 2),
@@ -198,7 +208,7 @@ def analyser_valeur_ia_bvmt(
     seance_iso: str = "",
     seuil_max_pct: float = 6.09,
 ) -> dict[str, Any]:
-    """Point d'entree unifie CH-IA-QUANT v4.0 : produit un diagnostic quantitatif explicable en < 15 ms."""
+    """Point d'entree unifie CH-IA-QUANT v4.1 : produit un diagnostic quantitatif explicable en < 15 ms."""
     t0 = time.perf_counter()
     ticker_clean = str(ticker or "").strip().upper()
     ticks: list[dict[str, Any]] = []
@@ -207,6 +217,8 @@ def analyser_valeur_ia_bvmt(
     variation_pct = 0.0
     diff_vol_nette_syn = 0.0
     vol_moy_20j = 5000.0
+    fb_qt_a = 0.0
+    fb_qt_v = 0.0
 
     if db_path.is_file():
         try:
@@ -217,12 +229,14 @@ def analyser_valeur_ia_bvmt(
                 seance_iso = str(r_dt["d"] or "") if r_dt else ""
             if seance_iso:
                 r_syn = con.execute(
-                    "SELECT variation, volume, diff_vol_nette, seuil_s_haut, cloture_veille FROM synthese_cloture WHERE valeur = ? AND seance_iso = ?",
+                    "SELECT variation, volume, diff_vol_nette, seuil_s_haut, cloture_veille, qt_a, qt_v FROM synthese_cloture WHERE valeur = ? AND seance_iso = ?",
                     (ticker_clean, seance_iso),
                 ).fetchone()
                 if r_syn:
                     variation_pct = float(r_syn["variation"] or 0.0)
                     diff_vol_nette_syn = float(r_syn["diff_vol_nette"] or 0.0)
+                    fb_qt_a = float(r_syn["qt_a"] or 0.0)
+                    fb_qt_v = float(r_syn["qt_v"] or 0.0)
                     cv = float(r_syn["cloture_veille"] or 0.0)
                     sh = float(r_syn["seuil_s_haut"] or 0.0)
                     if cv > 0.0 and sh > cv:
@@ -230,10 +244,13 @@ def analyser_valeur_ia_bvmt(
                 ticks = [
                     dict(r)
                     for r in con.execute(
-                        "SELECT cours, delta_qte, variation, nature_operation, t1_achat, t1_vente FROM ticks_live WHERE valeur = ? AND seance_iso = ? LIMIT 800",
+                        "SELECT cours, delta_qte, variation, nature_operation, t1_achat, t1_vente, t0_qt_a, t0_qt_v FROM ticks_live WHERE valeur = ? AND seance_iso = ? LIMIT 800",
                         (ticker_clean, seance_iso),
                     ).fetchall()
                 ]
+                if ticks and fb_qt_a <= 0.0 and fb_qt_v <= 0.0:
+                    fb_qt_a = float(ticks[-1].get("t0_qt_a") or 0.0)
+                    fb_qt_v = float(ticks[-1].get("t0_qt_v") or 0.0)
                 vagues = [
                     dict(r)
                     for r in con.execute(
@@ -258,7 +275,7 @@ def analyser_valeur_ia_bvmt(
         except Exception as _ch_err:
             ch_gerer_erreur("ch_ia_financiere.py:analyser_valeur_ia_bvmt", _ch_err)
 
-    ofi = calculer_ofi_multi_niveaux(carnet_rows)
+    ofi = calculer_ofi_multi_niveaux(carnet_rows, fallback_qt_a=fb_qt_a, fallback_qt_v=fb_qt_v)
     hawkes = calculer_intensite_hawkes(vagues)
     footprint = analyser_smart_money_footprint(ticks, vol_moy_20j, diff_vol_nette_syn=diff_vol_nette_syn)
     markov = detecter_regime_markov_bvmt(variation_pct, ofi, hawkes, footprint, seuil_max_pct=seuil_max_pct)
@@ -269,7 +286,7 @@ def analyser_valeur_ia_bvmt(
         + 0.35 * (1.0 if footprint["delta_net_tnd"] > 0 else (-1.0 if footprint["delta_net_tnd"] < 0 else 0.0)) * footprint["score_institutionnel"]
     )
     score_directionnel = round(float(np.clip(score_brut * 100.0, -100.0, 100.0)), 1)
-    sens_sig = 1 if score_directionnel >= 15.0 else (-1 if score_directionnel <= -15.0 else 0)
+    sens_sig = 1 if score_directionnel >= 12.0 else (-1 if score_directionnel <= -12.0 else 0)
     wf = evaluer_memoire_walk_forward(db_path, ticker_clean, sens_sig)
 
     liquide_ok = (len(ticks) >= 3) or (len(vagues) >= 2) or (ofi["profondeur_bid"] + ofi["profondeur_ask"] > 0)
@@ -277,13 +294,13 @@ def analyser_valeur_ia_bvmt(
         verdict = "LIQUIDITE_INSUFFISANTE"
         confiance_pct = 25.0
     else:
-        verdict = "HAUSSIER_INSTITUTIONNEL" if score_directionnel >= 20.0 else ("BAISSIER_INSTITUTIONNEL" if score_directionnel <= -20.0 else "NEUTRE_OBSERVATION")
+        verdict = "HAUSSIER_INSTITUTIONNEL" if score_directionnel >= 18.0 else ("BAISSIER_INSTITUTIONNEL" if score_directionnel <= -18.0 else "NEUTRE_OBSERVATION")
         confiance_pct = round(min(95.0, 45.0 + 0.35 * abs(score_directionnel) + 0.20 * wf["win_rate_historique_pct"]), 1)
 
     lat_ms = round((time.perf_counter() - t0) * 1000.0, 2)
     return {
         "ok": True,
-        "moteur": "CH-IA-QUANT-v4.0",
+        "moteur": "CH-IA-QUANT-v4.1",
         "methode": "Chemsi Hafedh (Vagues Polygonales + Lee-Ready T-1 + Carnet 5L)",
         "valeur": ticker_clean,
         "seance_iso": seance_iso,
@@ -297,3 +314,58 @@ def analyser_valeur_ia_bvmt(
         "walk_forward_5ans": wf,
         "latence_ms": lat_ms,
     }
+
+
+def scanner_opportunites_ia_bvmt(db_path: Path, seance_iso: str = "", top_n: int = 8) -> dict[str, Any]:
+    """Classe en < 40 ms les actions BVMT actives selon le score institutionnel et les anomalies."""
+    t0 = time.perf_counter()
+    if not db_path.is_file():
+        return {"ok": False, "erreur": "Base SQLite introuvable", "items": []}
+    try:
+        con = sqlite3.connect(str(db_path), timeout=3.0)
+        con.row_factory = sqlite3.Row
+        if not seance_iso:
+            r_d = con.execute("SELECT MAX(seance_iso) AS d FROM synthese_cloture").fetchone()
+            seance_iso = str(r_d["d"] or "") if r_d else ""
+        rows = con.execute(
+            """
+            SELECT s.valeur, s.cloture, s.variation, s.volume, s.capitaux
+            FROM synthese_cloture s
+            WHERE s.seance_iso = ? AND s.volume > 0 AND COALESCE(s.est_sys_config, 0) = 0
+            ORDER BY s.capitaux DESC LIMIT 45
+            """,
+            (seance_iso,),
+        ).fetchall()
+        con.close()
+
+        candidats: list[dict[str, Any]] = []
+        for r in rows:
+            tk = str(r["valeur"] or "").strip().upper()
+            if not tk:
+                continue
+            diag = analyser_valeur_ia_bvmt(tk, db_path, seance_iso=seance_iso)
+            if diag.get("verdict") == "LIQUIDITE_INSUFFISANTE":
+                continue
+            candidats.append({
+                "valeur": tk,
+                "cloture": round(float(r["cloture"] or 0.0), 3),
+                "variation": round(float(r["variation"] or 0.0), 2),
+                "capitaux": round(float(r["capitaux"] or 0.0), 0),
+                "verdict": diag["verdict"],
+                "score": diag["score_directionnel"],
+                "confiance_pct": diag["confiance_pct"],
+                "regime": diag["regime_markov"]["regime_dominant"],
+                "cascade_hft": diag["hawkes_hft"]["cascade_active"],
+            })
+        candidats.sort(key=lambda x: abs(float(x["score"])) * (float(x["confiance_pct"]) / 100.0), reverse=True)
+        lat_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+        return {
+            "ok": True,
+            "seance_iso": seance_iso,
+            "total_analyses": len(candidats),
+            "items": candidats[:max(1, min(int(top_n), 20))],
+            "latence_ms": lat_ms,
+        }
+    except Exception as _ch_err:
+        ch_gerer_erreur("ch_ia_financiere.py:scanner_opportunites_ia_bvmt", _ch_err)
+        return {"ok": False, "erreur": str(_ch_err), "items": []}
