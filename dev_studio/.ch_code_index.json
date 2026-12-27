@@ -6773,7 +6773,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-27 04:00:31",
+  "updated_at": "2026-12-27 04:14:25",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9800,8 +9800,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 98,
-      "last_seen": "2026-12-27 04:00:31",
+      "count": 99,
+      "last_seen": "2026-12-27 04:14:25",
       "hits": [
         "cible(py=False, html=True)"
       ]
@@ -11929,7 +11929,23 @@
       "hits": [
         "index.html"
       ]
+    },
+    "deploy:perf(webrtc+ws): branchement direct __CH_HAND": {
+      "count": 1,
+      "last_seen": "2026-12-27 04:02:35",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "fix_portee_window_ch_ensure_comm_ws_et_test_playwright_scene_salle": {
+      "count": 1,
+      "last_seen": "2026-12-27 04:14:14",
+      "hits": [
+        "index.html",
+        "dev_studio/station_test_headless.py"
+      ]
     }
   },
-  "last_deploy_ts": 1798339703.711188
+  "last_deploy_ts": 1798340614.7720034
 }
