@@ -6790,6 +6790,39 @@ if __name__ == "__main__":
             _recalc_boot(_P_b(_db_boot), _iso_boot)
     except Exception as _ch_err:
         ch_gerer_erreur("app.py:boot_dedup_seance", _ch_err)
+    try:
+        from fastapi import WebSocket, WebSocketDisconnect
+        _WS_ROOMS = {}
+        @demo.app.websocket("/ws/comm_live")
+        async def _ws_comm_live_endpoint(websocket: WebSocket):
+            await websocket.accept()
+            chan = str(websocket.query_params.get("chan") or "general-bvmt").strip()
+            em = str(websocket.query_params.get("email") or "").strip().lower()
+            room = _WS_ROOMS.setdefault(chan, {})
+            if em:
+                room[em] = websocket
+            try:
+                while True:
+                    msg = await websocket.receive_text()
+                    import json as _j_ws
+                    pkt = _j_ws.loads(msg)
+                    tgt = str(pkt.get("target_email") or "*").strip().lower()
+                    for r_em, r_ws in list(room.items()):
+                        if r_em != em and (tgt == "*" or tgt == r_em):
+                            try:
+                                await r_ws.send_text(msg)
+                            except Exception as _e_send:
+                                ch_gerer_erreur("app.py:ws_comm_send", _e_send)
+                                room.pop(r_em, None)
+            except WebSocketDisconnect:
+                if em and room.get(em) is websocket:
+                    room.pop(em, None)
+            except Exception as _e_ws:
+                ch_gerer_erreur("app.py:ws_comm_loop", _e_ws)
+                if em and room.get(em) is websocket:
+                    room.pop(em, None)
+    except Exception as _e_mount_ws:
+        ch_gerer_erreur("app.py:mount_ws_comm_live", _e_mount_ws)
     os.environ["no_proxy"] = "localhost,127.0.0.1,0.0.0.0"
     os.environ["NO_PROXY"] = "localhost,127.0.0.1,0.0.0.0"
     _launch_kw = dict(allowed_paths=[_BASE_DIR], server_name="0.0.0.0", server_port=int(os.environ.get("PORT", "7860")), ssr_mode=False, app_kwargs={"middleware": [Middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])]})
