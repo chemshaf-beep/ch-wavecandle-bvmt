@@ -6790,7 +6790,13 @@ if __name__ == "__main__":
             _recalc_boot(_P_b(_db_boot), _iso_boot)
     except Exception as _ch_err:
         ch_gerer_erreur("app.py:boot_dedup_seance", _ch_err)
-    demo.launch(allowed_paths=[_BASE_DIR], server_name="0.0.0.0", server_port=int(os.environ.get("PORT", "7860")), ssr_mode=False, app_kwargs={"middleware": [Middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])]})
+    os.environ["no_proxy"] = "localhost,127.0.0.1,0.0.0.0"
+    os.environ["NO_PROXY"] = "localhost,127.0.0.1,0.0.0.0"
+    _launch_kw = dict(allowed_paths=[_BASE_DIR], server_name="0.0.0.0", server_port=int(os.environ.get("PORT", "7860")), ssr_mode=False, app_kwargs={"middleware": [Middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])]})
+    try:
+        demo.launch(**_launch_kw)
+    except ValueError:
+        demo.launch(**_launch_kw, share=True)
 
 
 _WAL_IMPORT_LOCK = threading.Lock()

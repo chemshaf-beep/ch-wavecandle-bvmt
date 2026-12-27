@@ -5878,7 +5878,7 @@
       ]
     },
     "app.py": {
-      "lines": 7062,
+      "lines": 7068,
       "symbols": [
         {
           "name": "_filtered_stdout_write",
@@ -6442,35 +6442,35 @@
         },
         {
           "name": "_wal_exec_atomique",
-          "line": 6798
+          "line": 6804
         },
         {
           "name": "_importer_csv_vers_sqlite_wal",
-          "line": 6828
+          "line": 6834
         },
         {
           "name": "_flt",
-          "line": 6878
+          "line": 6884
         },
         {
           "name": "_score_synth",
-          "line": 6929
+          "line": 6935
         },
         {
           "name": "_tx_s",
-          "line": 6953
+          "line": 6959
         },
         {
           "name": "_quality",
-          "line": 6986
+          "line": 6992
         },
         {
           "name": "_bkt",
-          "line": 7022
+          "line": 7028
         },
         {
           "name": "_tx_i",
-          "line": 7048
+          "line": 7054
         }
       ]
     },
@@ -6769,7 +6769,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-27 01:00:00",
+  "updated_at": "2026-12-27 01:08:14",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9796,10 +9796,10 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 85,
-      "last_seen": "2026-12-27 01:00:00",
+      "count": 86,
+      "last_seen": "2026-12-27 01:08:14",
       "hits": [
-        "cible(py=False, html=True)"
+        "cible(py=True, html=False)"
       ]
     },
     "deploy:feat(v3.93-HF): storage_partition_manager Col": {
@@ -11726,7 +11726,22 @@
         "comm_live_server.py",
         "index.html"
       ]
+    },
+    "deploy:fix(webrtc+ui): harmonisation affichages PiP/": {
+      "count": 1,
+      "last_seen": "2026-12-27 01:01:27",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "fix_gradio_launch_no_proxy_et_fallback_share_true_sur_hf_space": {
+      "count": 1,
+      "last_seen": "2026-12-27 01:08:13",
+      "hits": [
+        "app.py"
+      ]
     }
   },
-  "last_deploy_ts": 1798328702.2990444
+  "last_deploy_ts": 1798329747.3884
 }
