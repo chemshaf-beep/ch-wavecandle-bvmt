@@ -16,7 +16,6 @@ if sys.platform == "win32":
     except Exception as _ch_err:
         ch_gerer_erreur("test_playwright_hf_live.py:L15", _ch_err)
 
-
 def run_hf_live_audit():
     hf_url = ca.ADRESSES.get("URL_HF_SPACE_FRONTAL_PRO", "").rstrip("/") + "/"
     assert "hafdev-ch-wavecandle-frontal" in hf_url, f"URL frontale invalide: {hf_url}"
@@ -82,7 +81,6 @@ def run_hf_live_audit():
     print(f"[PW-HF-LIVE] page_errors={len(page_errors)} critLogs={st_last.get('critLogs')} http404={len(net_404)}")
     print(f"=== BILAN PLAYWRIGHT HF LIVE : {'SUCCES' if ok else 'ECHEC'} ===")
     sys.exit(0 if ok else 1)
-
 
 if __name__ == "__main__":
     run_hf_live_audit()

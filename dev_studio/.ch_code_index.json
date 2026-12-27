@@ -6421,7 +6421,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-27 10:44:53",
+  "updated_at": "2026-12-27 10:56:09",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9448,8 +9448,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 116,
-      "last_seen": "2026-12-27 10:44:53",
+      "count": 117,
+      "last_seen": "2026-12-27 10:56:08",
       "hits": [
         "verification_complete"
       ]
@@ -11943,13 +11943,21 @@
       ]
     },
     "audit_anti_url_tronquee_et_sonde_gradio_empty_dans_test_integrite_et_playwright": {
-      "count": 1,
-      "last_seen": "2026-12-27 10:44:45",
+      "count": 2,
+      "last_seen": "2026-12-27 10:56:01",
       "hits": [
         "dev_studio/test_integrite_totale.py",
         "dev_studio/test_playwright_hf_live.py"
       ]
+    },
+    "deploy:fix(urls+audit): restauration adresses HF/GH ": {
+      "count": 1,
+      "last_seen": "2026-12-27 10:46:55",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
     }
   },
-  "last_deploy_ts": 1798364319.2865431
+  "last_deploy_ts": 1798364881.7777152
 }
