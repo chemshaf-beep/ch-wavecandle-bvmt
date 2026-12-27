@@ -3321,7 +3321,7 @@
   },
   "files": {
     "index.html": {
-      "lines": 29619,
+      "lines": 29620,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5869,11 +5869,11 @@
         },
         {
           "name": "refreshCommUI",
-          "line": 29497
+          "line": 29496
         },
         {
           "name": "ch-gas-admin-live-ui",
-          "line": 29602
+          "line": 29603
         }
       ]
     },
@@ -6769,7 +6769,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-27 02:46:01",
+  "updated_at": "2026-12-27 03:00:07",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9796,8 +9796,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 92,
-      "last_seen": "2026-12-27 02:46:01",
+      "count": 93,
+      "last_seen": "2026-12-27 03:00:07",
       "hits": [
         "cible(py=False, html=True)"
       ]
@@ -11833,7 +11833,22 @@
       "hits": [
         "index.html"
       ]
+    },
+    "deploy:feat(dev-spy+webrtc): Spy Multi-Appareils con": {
+      "count": 1,
+      "last_seen": "2026-12-27 02:47:26",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "spy_persistant_120_lignes_telemetrie_mobile_pc_et_blocage_peer_fantome_ice": {
+      "count": 1,
+      "last_seen": "2026-12-27 02:59:56",
+      "hits": [
+        "index.html"
+      ]
     }
   },
-  "last_deploy_ts": 1798335199.5574641
+  "last_deploy_ts": 1798336107.0646918
 }
