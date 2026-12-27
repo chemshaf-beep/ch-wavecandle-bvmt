@@ -3321,7 +3321,7 @@
   },
   "files": {
     "index.html": {
-      "lines": 29674,
+      "lines": 29685,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5873,7 +5873,7 @@
         },
         {
           "name": "ch-gas-admin-live-ui",
-          "line": 29657
+          "line": 29668
         }
       ]
     },
@@ -6773,7 +6773,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-27 03:34:51",
+  "updated_at": "2026-12-27 03:44:58",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9800,10 +9800,10 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 96,
-      "last_seen": "2026-12-27 03:34:51",
+      "count": 97,
+      "last_seen": "2026-12-27 03:44:58",
       "hits": [
-        "cible(py=True, html=True)"
+        "cible(py=False, html=True)"
       ]
     },
     "deploy:feat(v3.93-HF): storage_partition_manager Col": {
@@ -11899,7 +11899,22 @@
         "app.py",
         "index.html"
       ]
+    },
+    "deploy:feat(webrtc+ws): relais WebSocket RAM /ws/com": {
+      "count": 1,
+      "last_seen": "2026-12-27 03:36:03",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "fix_persistance_console_spy_protection_connected_synchro_et_fermeture_ws": {
+      "count": 1,
+      "last_seen": "2026-12-27 03:44:47",
+      "hits": [
+        "index.html"
+      ]
     }
   },
-  "last_deploy_ts": 1798338331.9586914
+  "last_deploy_ts": 1798339023.4743009
 }
