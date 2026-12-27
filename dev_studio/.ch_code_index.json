@@ -3321,7 +3321,7 @@
   },
   "files": {
     "index.html": {
-      "lines": 29620,
+      "lines": 29622,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5869,11 +5869,11 @@
         },
         {
           "name": "refreshCommUI",
-          "line": 29496
+          "line": 29498
         },
         {
           "name": "ch-gas-admin-live-ui",
-          "line": 29603
+          "line": 29605
         }
       ]
     },
@@ -6769,7 +6769,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-27 03:00:07",
+  "updated_at": "2026-12-27 03:09:38",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9796,8 +9796,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 93,
-      "last_seen": "2026-12-27 03:00:07",
+      "count": 94,
+      "last_seen": "2026-12-27 03:09:38",
       "hits": [
         "cible(py=False, html=True)"
       ]
@@ -11848,7 +11848,23 @@
       "hits": [
         "index.html"
       ]
+    },
+    "deploy:fix(webrtc+spy): journal Spy persistant (PC+M": {
+      "count": 1,
+      "last_seen": "2026-12-27 03:02:26",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "fix_webrtc_lowercase_emails_offer_spy_et_fallback_3_5s": {
+      "count": 1,
+      "last_seen": "2026-12-27 03:09:26",
+      "hits": [
+        "comm_live_server.py",
+        "index.html"
+      ]
     }
   },
-  "last_deploy_ts": 1798336107.0646918
+  "last_deploy_ts": 1798337006.0519798
 }
