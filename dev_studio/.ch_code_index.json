@@ -3321,7 +3321,7 @@
   },
   "files": {
     "index.html": {
-      "lines": 29708,
+      "lines": 29719,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5865,15 +5865,15 @@
         },
         {
           "name": "renderModalPro",
-          "line": 29306
+          "line": 29309
         },
         {
           "name": "refreshCommUI",
-          "line": 29567
+          "line": 29578
         },
         {
           "name": "ch-gas-admin-live-ui",
-          "line": 29691
+          "line": 29702
         }
       ]
     },
@@ -6773,7 +6773,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-27 04:43:16",
+  "updated_at": "2026-12-27 04:59:01",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9800,8 +9800,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 102,
-      "last_seen": "2026-12-27 04:43:15",
+      "count": 103,
+      "last_seen": "2026-12-27 04:59:01",
       "hits": [
         "cible(py=False, html=True)"
       ]
@@ -11991,7 +11991,22 @@
       "hits": [
         "index.html"
       ]
+    },
+    "deploy:perf(webrtc): regroupement ICE_BATCH (1 reque": {
+      "count": 1,
+      "last_seen": "2026-12-27 04:45:41",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "fix_pc_remote_video_ontrack_et_reneg_offer_cam_2e_appareil": {
+      "count": 1,
+      "last_seen": "2026-12-27 04:58:50",
+      "hits": [
+        "index.html"
+      ]
     }
   },
-  "last_deploy_ts": 1798342562.8351004
+  "last_deploy_ts": 1798343199.6173167
 }
