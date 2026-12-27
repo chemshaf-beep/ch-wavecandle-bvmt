@@ -3321,7 +3321,7 @@
   },
   "files": {
     "index.html": {
-      "lines": 29688,
+      "lines": 29690,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5853,27 +5853,27 @@
         },
         {
           "name": "rpcComm",
-          "line": 29228
+          "line": 29230
         },
         {
           "name": "compresserAvatarWebP",
-          "line": 29251
+          "line": 29253
         },
         {
           "name": "demarrerFluxScene",
-          "line": 29265
+          "line": 29267
         },
         {
           "name": "renderModalPro",
-          "line": 29304
+          "line": 29306
         },
         {
           "name": "refreshCommUI",
-          "line": 29552
+          "line": 29554
         },
         {
           "name": "ch-gas-admin-live-ui",
-          "line": 29671
+          "line": 29673
         }
       ]
     },
@@ -6773,7 +6773,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-27 04:14:25",
+  "updated_at": "2026-12-27 04:22:39",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9800,8 +9800,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 99,
-      "last_seen": "2026-12-27 04:14:25",
+      "count": 100,
+      "last_seen": "2026-12-27 04:22:39",
       "hits": [
         "cible(py=False, html=True)"
       ]
@@ -11945,7 +11945,23 @@
         "index.html",
         "dev_studio/station_test_headless.py"
       ]
+    },
+    "deploy:fix(webrtc+qa): exposition globale window.__C": {
+      "count": 1,
+      "last_seen": "2026-12-27 04:16:52",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "bump_sw_cache_r2_purge_mobile_et_remontee_erreurs_mobile_spy_pc": {
+      "count": 1,
+      "last_seen": "2026-12-27 04:22:28",
+      "hits": [
+        "sw.js",
+        "index.html"
+      ]
     }
   },
-  "last_deploy_ts": 1798340614.7720034
+  "last_deploy_ts": 1798341470.458662
 }
