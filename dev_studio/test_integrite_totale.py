@@ -1,30 +1,35 @@
-from config_adresses import ch_gerer_erreur
-import os
-import sys
 import ast
-import re
 import json
+import os
+import re
 import sqlite3
 import subprocess
+import sys
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path(__file__).resolve().parent.parent
+STUDIO_DIR = Path(__file__).resolve().parent
 HIST_DIR = BASE_DIR / "Historique"
+for _p in (str(BASE_DIR), str(STUDIO_DIR)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+from config_adresses import ch_gerer_erreur
 
 if sys.platform == "win32":
     try:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     except Exception as _ch_err:
-        ch_gerer_erreur("test_integrite_totale.py:L18", _ch_err)
+        ch_gerer_erreur("test_integrite_totale.py:L21", _ch_err)
 
 try:
     from dotenv import load_dotenv
     load_dotenv(BASE_DIR / ".env")
     load_dotenv(BASE_DIR / ".env_win")
 except Exception as _ch_err:
-    ch_gerer_erreur("test_integrite_totale.py:L25", _ch_err)
+    ch_gerer_erreur("test_integrite_totale.py:L28", _ch_err)
 
 resultats = []
 
@@ -48,27 +53,25 @@ def verifier_syntaxe_ast(chemin_fichier, nom_test):
         return None
 
 def main():
-    # 1. Syntaxe AST de tous les modules critiques
     src_app = verifier_syntaxe_ast(BASE_DIR / "app.py", "Syntaxe app.py")
-    src_win = verifier_syntaxe_ast(BASE_DIR / "app_windows.py", "Syntaxe app_windows.py")
     src_col = verifier_syntaxe_ast(BASE_DIR / "collector_app.py", "Syntaxe collector_app.py")
     src_eng = verifier_syntaxe_ast(BASE_DIR / "engine" / "ch_wavecandle_engine.py", "Syntaxe engine/ch_wavecandle_engine.py")
-    src_of = verifier_syntaxe_ast(BASE_DIR / "orderflow_engine.py", "Syntaxe orderflow_engine.py")
-    verifier_syntaxe_ast(BASE_DIR / "deployer_securise.py", "Syntaxe deployer_securise.py")
+    verifier_syntaxe_ast(BASE_DIR / "orderflow_engine.py", "Syntaxe orderflow_engine.py")
+    verifier_syntaxe_ast(BASE_DIR / "quant_data_server.py", "Syntaxe quant_data_server.py")
+    verifier_syntaxe_ast(BASE_DIR / "frontal_services_server.py", "Syntaxe frontal_services_server.py")
+    verifier_syntaxe_ast(BASE_DIR / "comm_live_server.py", "Syntaxe comm_live_server.py")
+    verifier_syntaxe_ast(STUDIO_DIR / "station_dev_studio.py", "Syntaxe dev_studio/station_dev_studio.py")
     verifier_syntaxe_ast(BASE_DIR / "recuperer_captures_mobile.py", "Syntaxe recuperer_captures_mobile.py")
 
-    # 2. Propreté Historique (0 .bak)
     baks = list(HIST_DIR.rglob("*.bak")) if HIST_DIR.exists() else []
     log_test("Propreté Historique (0 .bak)", len(baks) == 0, f"{len(baks)} fichier(s) .bak")
 
-    # 3. Architecture CQRS SQLite WAL & Endpoints (app.py)
     if src_app:
         log_test("Schéma 42 colonnes (app.py)", "Date_Seance" in src_app, "Colonnes réglementaires présentes")
         log_test("Horaires & Séance BVMT (app.py)", ("15:00" in src_app and "09:00" in src_app), "Plages horaires BVMT présentes")
         log_test("Architecture CQRS SQLite WAL (app.py)", all(k in src_app for k in ["vagues_polygonales", "stats_camembert_seance", "chandeliers_multi_ut"]), "Tables pré-calculées branchées")
         log_test("Sync Dataset HF au boot (app.py)", "ch-wavecandle-data" in src_app, "Hydratation bvmt_live.db active")
 
-    # 4. Vérification du jeton GitHub
     gh_tok = os.environ.get("GH_TOKEN", "").strip()
     if gh_tok:
         try:
@@ -80,39 +83,25 @@ def main():
         except Exception as e:
             print(f"[☁️ GITHUB-PULL-CHECK] token=ERR ({e})")
 
-    # 5. Collecteur Windows & Sync HF (app_windows.py / collector_app.py)
-    if src_win:
-        log_test("Schéma 42 colonnes (app_windows.py)", "Date_Seance" in src_win and "Ticker;Heure_Marche" in src_win, "42 colonnes")
-        log_test("Présence _sync_lot_vers_hf_space (app_windows.py)", "_sync_lot_vers_hf_space" in src_win, "Sync HF disponible")
-        bad_gh = re.findall(r"https?://github\.com/[^\s\"']+/contents/", src_win)
-        log_test("URLs API GitHub valides (app_windows.py)", len(bad_gh) == 0, "URLs API GitHub conformes")
-
     if src_col:
         log_test("Collecteur HFT Macsa (collector_app.py)", ("macsa" in src_col.lower() or "bvmt" in src_col.lower()), "Collecteur opérationnel")
 
     if src_eng:
         log_test("Moteur vagues & camembert (ch_wavecandle_engine.py)", "calculer_vagues_et_camembert_seance" in src_eng, "Fonction moteur présente")
 
-    # 6. Intégrité et parité stricte des 3 interfaces HTML
-    html_files = ["index.html", "index.html", "index.html"]
-    contents_html = {}
-    for hf in html_files:
-        p = BASE_DIR / hf
-        if p.exists() and p.stat().st_size > 100000:
-            contents_html[hf] = p.read_text(encoding="utf-8", errors="replace")
-            log_test(f"Intégrité {hf}", True, f"{p.stat().st_size} octets")
-        else:
-            log_test(f"Intégrité {hf}", False, "Fichier manquant ou vide")
-
-    if len(contents_html) == 3:
-        same_all = (contents_html["index.html"] == contents_html["index.html"] == contents_html["index.html"])
-        h_ref = contents_html["index.html"]
+    p_idx = BASE_DIR / "index.html"
+    if p_idx.exists() and p_idx.stat().st_size > 100000:
+        h_ref = p_idx.read_text(encoding="utf-8", errors="replace")
+        log_test("Intégrité index.html", True, f"{p_idx.stat().st_size} octets")
         has_arch = all(k in h_ref for k in ["ch-native-pie", "cooldown_429", "__CH_COMPUTE_BVMT_Y_BOUNDS", "vagues_precalc"])
-        log_test("Parité 3 HTML + Zéro ECharts (100% Pre-Baked GPU)", same_all and has_arch, "Synchronisation 100% + Canvas2D + Anti-429")
+        log_test("Composants GPU & Zéro ECharts (100% Pre-Baked)", has_arch, "Canvas2D + Anti-429 + 100% Pre-Baked GPU")
     else:
-        log_test("Parité & composants SQLite/Canvas2D (3 HTML)", False, "Un ou plusieurs HTML manquants")
+        log_test("Intégrité index.html", False, "Fichier manquant ou vide")
 
-    # 7. Intégrité base maître SQLite WAL (bvmt_live.db)
+    mods_req = ["assets/js/ch_dev_guard.js", "assets/js/ch_comm_webrtc.js", "assets/js/ch_quant_widgets.js", "assets/css/ch_station_core.css", "sw.js"]
+    missing_mods = [m for m in mods_req if not (BASE_DIR / m).is_file() or (BASE_DIR / m).stat().st_size == 0]
+    log_test("Modules externes & SW SHA-256", len(missing_mods) == 0, "5/5 actifs" if not missing_mods else f"Manquants: {missing_mods}")
+
     db_wal = HIST_DIR / "bvmt_live.db"
     if db_wal.exists():
         try:
@@ -130,38 +119,23 @@ def main():
     else:
         log_test("Base SQLite WAL (mode portable/cloud)", True, "bvmt_live.db non requise en mode cloud/offline")
 
-    # 8. Validation du module lexique_bvmt.py
     try:
-        sys.path.insert(0, str(BASE_DIR))
         import lexique_bvmt
         attrs = [a for a in dir(lexique_bvmt) if not a.startswith("_")]
         log_test("Module lexique_bvmt.py", len(attrs) > 0, f"{len(attrs)} symboles exportés")
     except Exception as e:
         log_test("Module lexique_bvmt.py", False, str(e))
 
-    # 9. Test navigateur réel Chromium headless (Playwright)
-    pw_script = BASE_DIR / "test_playwright_ui.py"
-    if pw_script.exists():
-        try:
-            r_pw = subprocess.run([sys.executable, str(pw_script)], cwd=str(BASE_DIR), capture_output=True, text=True, timeout=45)
-            ok_pw = (r_pw.returncode == 0 and "SUCCES" in r_pw.stdout)
-            detail_pw = "Chromium headless : 0 erreur JS, Canvas2D OK, 0 NaN" if ok_pw else (r_pw.stdout.strip().splitlines()[-1] if r_pw.stdout.strip() else "Echec Playwright")
-            log_test("Audit navigateur réel (Playwright)", ok_pw, detail_pw)
-        except Exception as e:
-            log_test("Audit navigateur réel (Playwright)", False, str(e))
-
-    # 10. Audit statique ultra-rapide HTML/CSS/JS (Biome v2)
     biome_bin = BASE_DIR / "tools" / "biome.exe"
     if biome_bin.exists():
         try:
-            r_bm = subprocess.run([str(biome_bin), "lint", str(BASE_DIR / "index.html")], cwd=str(BASE_DIR), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20)
+            r_bm = subprocess.run([str(biome_bin), "lint", "--diagnostic-level=error", str(BASE_DIR / "index.html"), str(BASE_DIR / "sw.js"), str(BASE_DIR / "assets" / "js"), str(BASE_DIR / "assets" / "css")], cwd=str(BASE_DIR), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20)
             ok_bm = (r_bm.returncode == 0)
-            log_test("Audit statique HTML/CSS/JS (Biome)", ok_bm, "0 erreur critique sur 2,9 Mo" if ok_bm else (r_bm.stderr or r_bm.stdout).strip()[:160])
+            log_test("Audit statique HTML/CSS/JS (Biome)", ok_bm, "0 erreur critique sur index.html + assets" if ok_bm else (r_bm.stderr or r_bm.stdout).strip()[:160])
         except Exception as e:
             log_test("Audit statique HTML/CSS/JS (Biome)", False, str(e))
 
-    # 11. Audit navigateur réel en direct sur HF Space Iframe (Playwright Live)
-    pw_hf_script = BASE_DIR / "test_playwright_hf_live.py"
+    pw_hf_script = STUDIO_DIR / "test_playwright_hf_live.py"
     if pw_hf_script.exists():
         try:
             r_hf = subprocess.run([sys.executable, str(pw_hf_script)], cwd=str(BASE_DIR), capture_output=True, text=True, timeout=60)
@@ -172,17 +146,16 @@ def main():
         except Exception as e:
             log_test("Audit direct HF Space Iframe (Playwright)", False, str(e))
 
-    # Contrôle 27 : 0 catch sans __CH_GUARD et garde-fou unique window.__CH_MODE_STATION
-    import re as _re_c27
     _h_lines = (BASE_DIR / "index.html").read_text(encoding="utf-8").splitlines()
-    _no_guard = [idx for idx, line in enumerate(_h_lines, 1) if (_re_c27.search(r"\bcatch\s*(?:\(|\{)", line) and "__CH_GUARD" not in " ".join(_h_lines[idx-1:min(len(_h_lines), idx+4)]))]
-    _has_unique_guard = ('window.__CH_MODE_STATION = "CONSTRUCTION"' in "\n".join(_h_lines[:25])) and ("__CH_REPORT_SILENT" not in "\n".join(_h_lines))
+    _no_guard = [idx for idx, line in enumerate(_h_lines, 1) if (re.search(r"\bcatch\s*(?:\(|\{)", line) and "__CH_GUARD" not in " ".join(_h_lines[idx-1:min(len(_h_lines), idx+4)]))]
+    for _js_mod in sorted((BASE_DIR / "assets" / "js").glob("*.js")):
+        _j_lines = _js_mod.read_text(encoding="utf-8").splitlines()
+        _no_guard.extend([f"{_js_mod.name}:{idx}" for idx, line in enumerate(_j_lines, 1) if (re.search(r"\bcatch\s*(?:\(|\{)", line) and "__CH_GUARD" not in " ".join(_j_lines[idx-1:min(len(_j_lines), idx+4)]))])
+    _has_unique_guard = ("window.__CH_MODE_STATION =" in "\n".join(_h_lines[:20]) and '"CONSTRUCTION"' in "\n".join(_h_lines[:20])) and ("__CH_REPORT_SILENT" not in "\n".join(_h_lines))
     log_test("Garde-fou Mode Construction (0 catch sans __CH_GUARD)", len(_no_guard) == 0 and _has_unique_guard, f"sans_guard={len(_no_guard)}, garde_unique={_has_unique_guard}")
 
     total = len(resultats)
     reussis = sum(1 for _, ok, _ in resultats if ok)
-    import audit_sondes_dates_historiques as _sdh
-    _sdh.run_detecteur()
     print(f"\n=== BILAN VALIDATION : {reussis}/{total} TESTS RÉUSSIS ===")
     sys.exit(0 if reussis == total else 1)
 

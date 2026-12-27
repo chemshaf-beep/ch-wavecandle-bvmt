@@ -1,5 +1,12 @@
-# -*- coding: utf-8 -*-
-import ast, datetime, json, os, re, shutil, subprocess, sys, time
+import ast
+import datetime
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
 from pathlib import Path
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -11,9 +18,11 @@ STUDIO_DIR = ROOT / "dev_studio"
 sys.path.insert(0, str(STUDIO_DIR))
 sys.path.insert(0, str(ROOT))
 
-import config_adresses as ca
 import station_inspecteur_code as sic
 from station_patch_chirurgical import appliquer_patch_json
+
+import config_adresses as ca
+
 
 def _run_step(cmd_list, label, timeout=120):
     print(f"\n>>> [{label}] {' '.join(str(x) for x in cmd_list)}")
@@ -83,7 +92,7 @@ def _detecter_scopes_modifies():
     last_dep_ts = float(idx.get("last_deploy_ts", 0))
     if last_dep_ts <= 0:
         return {"py": True, "html": True, "reason": "premiere_verification_complete"}
-    py_list = ("app.py", "quant_data_server.py", "frontal_server_pro.py", "frontal_services_server.py", "quant_engine_pro.py", "storage_engine.py", "live_bus.py", "config_adresses.py")
+    py_list = ("app.py", "quant_data_server.py", "frontal_server_pro.py", "quant_engine_pro.py", "storage_engine.py", "live_bus.py", "config_adresses.py")
     py_changed = any((ROOT / f).is_file() and (ROOT / f).stat().st_mtime > last_dep_ts for f in py_list)
     html_changed = (ROOT / "index.html").is_file() and (ROOT / "index.html").stat().st_mtime > last_dep_ts
     if not py_changed and not html_changed:
@@ -133,6 +142,51 @@ def cmd_check(force_all=False):
     sic.construire_index()
     print("\n[CHECK 100% VERT] Tous les controles concernes sont valides.")
 
+def _maj_sw_sha256_et_sri():
+    import base64
+    import hashlib
+    import re
+    h_tot = hashlib.sha256()
+    assets_urls = ["./", "./index.html"]
+    assets_dir = ROOT / "assets"
+    sri_map = {}
+    if assets_dir.exists():
+        for p in sorted(assets_dir.rglob("*")):
+            if p.is_file() and p.suffix.lower() in (".js", ".css", ".json"):
+                raw = p.read_bytes()
+                h_tot.update(raw)
+                rel = "./" + p.relative_to(ROOT).as_posix()
+                assets_urls.append(rel)
+                sri_map[rel] = "sha384-" + base64.b64encode(hashlib.sha384(raw).digest()).decode("ascii")
+    idx_p = ROOT / "index.html"
+    if idx_p.is_file():
+        html_txt = idx_p.read_text(encoding="utf-8")
+        def _upd_tag(m):
+            tag = m.group(0)
+            m_src = re.search(r'(?:src|href)=["\'](\./assets/[^"\']+)["\']', tag)
+            if not m_src:
+                return tag
+            sri = sri_map.get(m_src.group(1))
+            if not sri:
+                return tag
+            if "integrity=" in tag:
+                return re.sub(r'integrity=["\'][^"\']*["\']', f'integrity="{sri}"', tag)
+            return tag[:-1] + f' integrity="{sri}" crossorigin="anonymous">'
+        new_html = re.sub(r'<(?:script|link)\b[^>]+(?:src|href)=["\']\./assets/[^"\']+["\'][^>]*>', _upd_tag, html_txt)
+        if new_html != html_txt:
+            idx_p.write_text(new_html, encoding="utf-8")
+        h_tot.update(idx_p.read_bytes())
+    short_sha = h_tot.hexdigest()[:12]
+    sw_p = ROOT / "sw.js"
+    if sw_p.is_file():
+        sw_txt = sw_p.read_text(encoding="utf-8")
+        sw_txt = re.sub(r'const CACHE_NAME\s*=\s*"[^"]+";', f'const CACHE_NAME = "ch-wavecandle-{short_sha}";', sw_txt, count=1)
+        arr_js = "[" + ", ".join(f'"{u}"' for u in assets_urls) + "]"
+        sw_txt = re.sub(r'const ASSETS\s*=\s*\[[^\]]*\];', f'const ASSETS = {arr_js};', sw_txt, count=1)
+        sw_p.write_text(sw_txt, encoding="utf-8")
+    print(f"[SW+SRI-OK] Cache SHA256={short_sha} | {len(assets_urls)-2} module(s) signes SRI-384.")
+
+
 def cmd_deploy(commit_msg: str, auto_ok: str = ""):
     commit_msg = str(commit_msg or "chore(v3.93-HF): mise a jour station").strip()
     cmd_check()
@@ -141,7 +195,7 @@ def cmd_deploy(commit_msg: str, auto_ok: str = ""):
     assert hf_tok and gh_tok, "STOP: Tokens HF/GH manquants"
     files_hf_data = [
         "app.py", "quant_data_server.py", "frontal_services_server.py",
-        "frontal_server_pro.py", "frontal_services_server.py", "comm_live_server.py", "gas_email_audit.py", "circuit_securite_dataset.py", "quant_engine_pro.py", "storage_engine.py",
+        "frontal_server_pro.py", "comm_live_server.py", "gas_email_audit.py", "circuit_securite_dataset.py", "quant_engine_pro.py", "storage_engine.py",
         "live_bus.py", "registre_urls_et_endpoints.py", "config_adresses.py",
         "dev_studio/__init__.py",
         "dev_studio/station_dev_studio.py",
@@ -160,8 +214,10 @@ def cmd_deploy(commit_msg: str, auto_ok: str = ""):
         "dev_studio/BRIEFING_MASTER_IA.md",
         "dev_studio/MEMOIRE_PASSATION_COMPLETE.md",
     ]
+    _maj_sw_sha256_et_sri()
+    assets_rel = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "assets").rglob("*") if p.is_file() and p.suffix.lower() in (".js", ".css", ".json")) if (ROOT / "assets").exists() else []
     api = ca.HfApi(token=hf_tok)
-    ops_hf = [CommitOperationAdd(path_in_repo=f, path_or_fileobj=str(ROOT / f)) for f in files_hf_data if (ROOT / f).is_file()]
+    ops_hf = [CommitOperationAdd(path_in_repo=f, path_or_fileobj=str(ROOT / f)) for f in (files_hf_data + assets_rel) if (ROOT / f).is_file()]
     try:
         existing_files = {s.rfilename for s in (api.space_info(ca.ADRESSES["HF_SPACE_FRONTAL"]).siblings or [])}
         if "CH-WaveCandle.html" in existing_files:
@@ -178,13 +234,14 @@ def cmd_deploy(commit_msg: str, auto_ok: str = ""):
     print(f"[HF-DATA-DEPLOY-OK] {ca.ADRESSES['HF_SPACE_FRONTAL']} -> {info.commit_url}")
 
     if (ROOT / "index.html").is_file() and "HF_SPACE_FRONTAL_PRO" in ca.ADRESSES:
-        ops_static = [CommitOperationAdd(path_in_repo="index.html", path_or_fileobj=str(ROOT / "index.html")), CommitOperationAdd(path_in_repo="sw.js", path_or_fileobj=str(ROOT / "sw.js"))]
+        ops_static = [CommitOperationAdd(path_in_repo=f, path_or_fileobj=str(ROOT / f)) for f in (["index.html", "sw.js"] + assets_rel) if (ROOT / f).is_file()]
         info_st = api.create_commit(repo_id=ca.ADRESSES["HF_SPACE_FRONTAL_PRO"], repo_type="space", operations=ops_static, commit_message=commit_msg)
         print(f"[HF-FRONTAL-CDN-OK] {ca.ADRESSES['HF_SPACE_FRONTAL_PRO']} -> {info_st.commit_url}")
 
-    files_gh = files_hf_data + ["index.html", "station_dev_studio.py", "CH_Dev_Studio.bat"]
+    files_gh = files_hf_data + assets_rel + ["index.html", "sw.js", "station_dev_studio.py", "CH_Dev_Studio.bat"]
     ca.gh_push_files("GH_REPO_CODE_BACKUP", {f: f for f in files_gh if (ROOT / f).is_file()}, commit_msg)
-    ca.gh_push_files("GH_REPO_PAGES", {"index.html": "index.html", "sw.js": "sw.js"}, commit_msg)
+    pages_map = {f: f for f in (["index.html", "sw.js"] + assets_rel) if (ROOT / f).is_file()}
+    ca.gh_push_files("GH_REPO_PAGES", pages_map, commit_msg)
     print(f"[GH-DEPLOY-OK] {ca.ADRESSES['GH_REPO_CODE_BACKUP']} + {ca.ADRESSES['GH_REPO_PAGES']} synchronises.")
 
     sic.memoriser_experience(f"deploy:{commit_msg[:45]}", [ca.ADRESSES["HF_SPACE_FRONTAL"], ca.ADRESSES["GH_REPO_CODE_BACKUP"]])

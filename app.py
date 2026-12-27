@@ -3120,7 +3120,12 @@ def _pull_historique_github_complet(force=False):
 
 def _generer_index_et_whitelist():
     hf = []
-    fichiers_autorises = [os.path.join(_BASE_DIR, "index.html"), _INDEX_FILE]
+    fichiers_autorises = [os.path.join(_BASE_DIR, "index.html"), os.path.join(_BASE_DIR, "sw.js"), _INDEX_FILE]
+    _assets_dir = os.path.join(_BASE_DIR, "assets")
+    if os.path.isdir(_assets_dir):
+        for _ar, _, _afiles in os.walk(_assets_dir):
+            for _afn in _afiles:
+                fichiers_autorises.append(os.path.join(_ar, _afn))
     for root, _, files in os.walk(_HIST_DIR):
         if "Backup" in root: continue
         for fn in files:

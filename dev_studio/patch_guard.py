@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 patch_guard.py — Garde-fou chirurgical & transactionnel de Station Dev Studio.
 Garantit : rfind('</body>') obligatoire, syntaxe AST valide, 0 except: pass, 0 catch vide, rollback atomique.
@@ -6,6 +5,7 @@ Garantit : rfind('</body>') obligatoire, syntaxe AST valide, 0 except: pass, 0 c
 import ast
 import re
 from pathlib import Path
+
 
 def appliquer_patch_texte_securise(filepath: Path, old_block: str, new_block: str, expected_count: int = 1):
     raw = filepath.read_text(encoding="utf-8")
@@ -29,6 +29,10 @@ def injecter_script_fin_body(html_path: Path, script_id: str, script_html: str):
     return True
 
 def valider_contenu(filepath: Path, content: str):
+    if filepath.suffix.lower() in (".js", ".css"):
+        if not content or not content.strip():
+            raise ValueError(f"[PATCH-GUARD] Contenu {filepath.name} vide interdit.")
+        return
     suf = filepath.suffix.lower()
     if suf == ".py":
         tree = ast.parse(content, filename=str(filepath))
