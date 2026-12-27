@@ -3321,7 +3321,7 @@
   },
   "files": {
     "index.html": {
-      "lines": 29591,
+      "lines": 29619,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5853,27 +5853,27 @@
         },
         {
           "name": "rpcComm",
-          "line": 29215
+          "line": 29228
         },
         {
           "name": "compresserAvatarWebP",
-          "line": 29234
+          "line": 29247
         },
         {
           "name": "demarrerFluxScene",
-          "line": 29248
+          "line": 29261
         },
         {
           "name": "renderModalPro",
-          "line": 29287
+          "line": 29300
         },
         {
           "name": "refreshCommUI",
-          "line": 29477
+          "line": 29497
         },
         {
           "name": "ch-gas-admin-live-ui",
-          "line": 29574
+          "line": 29602
         }
       ]
     },
@@ -6769,7 +6769,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-27 02:30:56",
+  "updated_at": "2026-12-27 02:46:01",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9796,8 +9796,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 91,
-      "last_seen": "2026-12-27 02:30:56",
+      "count": 92,
+      "last_seen": "2026-12-27 02:46:01",
       "hits": [
         "cible(py=False, html=True)"
       ]
@@ -11818,7 +11818,22 @@
       "hits": [
         "index.html"
       ]
+    },
+    "deploy:feat(webrtc): Spy Chrono temps reel + bouton ": {
+      "count": 1,
+      "last_seen": "2026-12-27 02:32:19",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "spy_multi_appareils_consolide_sur_pc_mode_dev_copier_tout_et_anti_collision_4s": {
+      "count": 1,
+      "last_seen": "2026-12-27 02:45:48",
+      "hits": [
+        "index.html"
+      ]
     }
   },
-  "last_deploy_ts": 1798334247.6567276
+  "last_deploy_ts": 1798335199.5574641
 }
