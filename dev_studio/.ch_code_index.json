@@ -3321,7 +3321,7 @@
   },
   "files": {
     "index.html": {
-      "lines": 29690,
+      "lines": 29695,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5873,7 +5873,7 @@
         },
         {
           "name": "ch-gas-admin-live-ui",
-          "line": 29673
+          "line": 29678
         }
       ]
     },
@@ -6773,7 +6773,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-27 04:22:39",
+  "updated_at": "2026-12-27 04:32:47",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9800,8 +9800,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 100,
-      "last_seen": "2026-12-27 04:22:39",
+      "count": 101,
+      "last_seen": "2026-12-27 04:32:47",
       "hits": [
         "cible(py=False, html=True)"
       ]
@@ -11961,7 +11961,22 @@
         "sw.js",
         "index.html"
       ]
+    },
+    "deploy:fix(cache+spy): bump sw.js r2 (purge auto mob": {
+      "count": 1,
+      "last_seen": "2026-12-27 04:24:56",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "fix_affichage_instantane_refresh_comm_ui_et_timeout_4_5s": {
+      "count": 1,
+      "last_seen": "2026-12-27 04:32:35",
+      "hits": [
+        "index.html"
+      ]
     }
   },
-  "last_deploy_ts": 1798341470.458662
+  "last_deploy_ts": 1798341952.3755898
 }
