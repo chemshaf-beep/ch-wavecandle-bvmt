@@ -6421,7 +6421,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-27 10:21:48",
+  "updated_at": "2026-12-27 10:35:40",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9448,8 +9448,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 114,
-      "last_seen": "2026-12-27 10:21:48",
+      "count": 115,
+      "last_seen": "2026-12-27 10:35:40",
       "hits": [
         "cible(py=True, html=True)"
       ]
@@ -11917,7 +11917,23 @@
       "hits": [
         "assets/js/ch_quant_widgets.js"
       ]
+    },
+    "deploy:refactor(arch): decoupage modulaire 4 modules": {
+      "count": 1,
+      "last_seen": "2026-12-27 10:27:35",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "restauration_urls_completes_hf_spaces_et_github_pages": {
+      "count": 1,
+      "last_seen": "2026-12-27 10:33:42",
+      "hits": [
+        "config_adresses.py",
+        "index.html"
+      ]
     }
   },
-  "last_deploy_ts": 1798355429.6304538
+  "last_deploy_ts": 1798363716.363759
 }

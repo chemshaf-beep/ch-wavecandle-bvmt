@@ -1,27 +1,29 @@
 import sys
 import traceback
 from datetime import datetime
+
 # -*- coding: utf-8 -*-
 """
 Référentiel unique et centralisé de toutes les adresses, dépôts, Spaces et URLs
 de la Station Quantitative BVMT CH-WaveCandle HFT.
 """
+import base64
+import json
 import os
 import time
-import json
-import base64
-import urllib.request
 import urllib.parse
+import urllib.request
+
 from huggingface_hub import HfApi
 
 ROOT = r"C:\Bourse\Station_CH_Wavecandle"
 
 ADRESSES = {
     # 1. URLs Publiques Web
-    "URL_HF_SPACE_FRONTAL": "https://hf.space",
+    "URL_HF_SPACE_FRONTAL": "https://hafdev-ch-wavecandle.hf.space",
     "URL_HF_SPACE_FRONTAL_PRO": "https://hafdev-ch-wavecandle-frontal.static.hf.space",
-    "URL_HF_SPACE_COLLECTOR": "https://hf.space",
-    "URL_GITHUB_PAGES": "https://github.io",
+    "URL_HF_SPACE_COLLECTOR": "https://hafdev-ch-wavecandle-collector.hf.space",
+    "URL_GITHUB_PAGES": "https://ch-wavecandle.github.io",
     "URL_LOCAL_WINDOWS": "http://127.0.0.1:7860",
 
     # 2. Dépôts Hugging Face (Spaces & Dataset)
