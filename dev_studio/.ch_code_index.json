@@ -3321,7 +3321,7 @@
   },
   "files": {
     "index.html": {
-      "lines": 29719,
+      "lines": 29736,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5873,7 +5873,7 @@
         },
         {
           "name": "ch-gas-admin-live-ui",
-          "line": 29702
+          "line": 29719
         }
       ]
     },
@@ -6773,7 +6773,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-27 04:59:01",
+  "updated_at": "2026-12-27 05:04:59",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9800,8 +9800,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 103,
-      "last_seen": "2026-12-27 04:59:01",
+      "count": 104,
+      "last_seen": "2026-12-27 05:04:59",
       "hits": [
         "cible(py=False, html=True)"
       ]
@@ -12006,7 +12006,22 @@
       "hits": [
         "index.html"
       ]
+    },
+    "deploy:fix(webrtc): affichage video distante PC (vid": {
+      "count": 1,
+      "last_seen": "2026-12-27 05:03:43",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "fix_persistance_vignettes_distantes_apres_refresh_comm_ui": {
+      "count": 1,
+      "last_seen": "2026-12-27 05:04:48",
+      "hits": [
+        "index.html"
+      ]
     }
   },
-  "last_deploy_ts": 1798343199.6173167
+  "last_deploy_ts": 1798344282.0506039
 }
