@@ -6421,7 +6421,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-27 13:34:04",
+  "updated_at": "2026-12-27 13:52:22",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9448,8 +9448,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 120,
-      "last_seen": "2026-12-27 13:34:04",
+      "count": 121,
+      "last_seen": "2026-12-27 13:52:22",
       "hits": [
         "verification_complete"
       ]
@@ -12011,7 +12011,23 @@
       "hits": [
         "assets/js/ch_comm_webrtc.js"
       ]
+    },
+    "deploy:feat(webrtc-fast+ai-quant-v4): connexion WebR": {
+      "count": 1,
+      "last_seen": "2026-12-27 13:36:48",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "ancrage_bouton_ia_quant_sur_ch_role_pill_hdr_et_prewarm_ws_ram_400ms": {
+      "count": 1,
+      "last_seen": "2026-12-27 13:51:08",
+      "hits": [
+        "assets/js/ch_ia_quant_panel.js",
+        "assets/js/ch_comm_webrtc.js"
+      ]
     }
   },
-  "last_deploy_ts": 1798374004.0315485
+  "last_deploy_ts": 1798375078.2245002
 }
