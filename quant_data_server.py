@@ -364,3 +364,33 @@ def servir_sql_explorer_rpc(b: dict, d: dict, host_globals: dict) -> str:
             _res_sql["rows"] = _res_sql["items"]
         _res_sql.setdefault("ok", True)
     return json.dumps(_res_sql, ensure_ascii=False, default=str)
+
+
+_IA_CACHE_TTL: dict[tuple[str, str], tuple[float, str]] = {}
+
+def servir_ia_analyse_rpc(b: dict, db_path: str = "Historique/bvmt_live.db") -> str:
+    """Sert le diagnostic quantitatif CH-IA-QUANT v4.0 avec cache TTL 2.0s pour le direct live."""
+    import json
+    import time
+    from pathlib import Path
+
+    from config_adresses import ch_gerer_erreur
+    from engine.ch_ia_financiere import analyser_valeur_ia_bvmt
+
+    ticker = str((b or {}).get("valeur") or (b or {}).get("ticker") or "BIAT").strip().upper()
+    seance_iso = str((b or {}).get("seance_iso") or "").strip()
+    cle = (ticker, seance_iso)
+    now = time.monotonic()
+    hit = _IA_CACHE_TTL.get(cle)
+    if hit and (now - hit[0]) < 2.0:
+        return hit[1]
+    try:
+        res = analyser_valeur_ia_bvmt(ticker, Path(db_path), seance_iso=seance_iso)
+        payload = json.dumps(res, ensure_ascii=False)
+        if len(_IA_CACHE_TTL) > 400:
+            _IA_CACHE_TTL.clear()
+        _IA_CACHE_TTL[cle] = (now, payload)
+        return payload
+    except Exception as _ch_err:
+        ch_gerer_erreur("quant_data_server.py:servir_ia_analyse_rpc", _ch_err)
+        return json.dumps({"ok": False, "erreur": str(_ch_err), "valeur": ticker}, ensure_ascii=False)
