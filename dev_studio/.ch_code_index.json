@@ -3321,7 +3321,7 @@
   },
   "files": {
     "index.html": {
-      "lines": 29545,
+      "lines": 29577,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5869,16 +5869,16 @@
         },
         {
           "name": "refreshCommUI",
-          "line": 29433
+          "line": 29465
         },
         {
           "name": "ch-gas-admin-live-ui",
-          "line": 29528
+          "line": 29560
         }
       ]
     },
     "app.py": {
-      "lines": 7068,
+      "lines": 7072,
       "symbols": [
         {
           "name": "_filtered_stdout_write",
@@ -6442,35 +6442,35 @@
         },
         {
           "name": "_wal_exec_atomique",
-          "line": 6804
+          "line": 6808
         },
         {
           "name": "_importer_csv_vers_sqlite_wal",
-          "line": 6834
+          "line": 6838
         },
         {
           "name": "_flt",
-          "line": 6884
+          "line": 6888
         },
         {
           "name": "_score_synth",
-          "line": 6935
+          "line": 6939
         },
         {
           "name": "_tx_s",
-          "line": 6959
+          "line": 6963
         },
         {
           "name": "_quality",
-          "line": 6992
+          "line": 6996
         },
         {
           "name": "_bkt",
-          "line": 7028
+          "line": 7032
         },
         {
           "name": "_tx_i",
-          "line": 7054
+          "line": 7058
         }
       ]
     },
@@ -6769,7 +6769,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-27 01:08:14",
+  "updated_at": "2026-12-27 01:26:50",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9796,10 +9796,10 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 86,
-      "last_seen": "2026-12-27 01:08:14",
+      "count": 87,
+      "last_seen": "2026-12-27 01:26:50",
       "hits": [
-        "cible(py=True, html=False)"
+        "cible(py=True, html=True)"
       ]
     },
     "deploy:feat(v3.93-HF): storage_partition_manager Col": {
@@ -11741,7 +11741,23 @@
       "hits": [
         "app.py"
       ]
+    },
+    "deploy:fix(hf-space): no_proxy localhost + fallback ": {
+      "count": 1,
+      "last_seen": "2026-12-27 01:09:29",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "fix_webrtc_direct_sans_aller_retour_et_repli_intelligent_auto_hover_vs_manuel": {
+      "count": 1,
+      "last_seen": "2026-12-27 01:26:38",
+      "hits": [
+        "app.py",
+        "index.html"
+      ]
     }
   },
-  "last_deploy_ts": 1798329747.3884
+  "last_deploy_ts": 1798330230.5810344
 }

@@ -6796,6 +6796,10 @@ if __name__ == "__main__":
     try:
         demo.launch(**_launch_kw)
     except ValueError:
+        try:
+            demo.close()
+        except Exception as _e_cl:
+            ch_gerer_erreur("app.py:demo_close", _e_cl)
         demo.launch(**_launch_kw, share=True)
 
 
