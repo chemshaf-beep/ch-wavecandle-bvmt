@@ -212,7 +212,8 @@ def servir_seance_bulk(b: dict, db_path: str = None) -> str:
     u_ut = str(b.get("ut") or "5m").strip()
     s_iso = str(b.get("seance_iso") or "").strip()
     bk = (u_ut, s_iso)
-    if bk in _CH_SEANCE_BULK_CACHE and (time.time() - _CH_SEANCE_BULK_CACHE[bk][0]) < 30.0:
+    _ttl_bk = 2.0 if (not s_iso or s_iso >= time.strftime("%Y-%m-%d")) else 30.0
+    if bk in _CH_SEANCE_BULK_CACHE and (time.time() - _CH_SEANCE_BULK_CACHE[bk][0]) < _ttl_bk:
         return _CH_SEANCE_BULK_CACHE[bk][1]
     db_fp = db_path or os.path.join(BASE_DIR, "Historique", "bvmt_live.db")
     if not os.path.isfile(db_fp):
@@ -222,6 +223,18 @@ def servir_seance_bulk(b: dict, db_path: str = None) -> str:
         if not s_iso:
             r_last = con.execute("SELECT MAX(seance_iso) FROM chandeliers_multi_ut WHERE ut = ?", (u_ut,)).fetchone()
             s_iso = str(r_last[0] or "") if r_last else ""
+            try:
+                import storage_engine as _se_sb
+                from config_adresses import ch_gerer_erreur as _cge_sb
+                _c_sb = _se_sb.get_pg_conn()
+                if _c_sb:
+                    with _c_sb.cursor() as _cur_sb:
+                        _cur_sb.execute("SELECT MAX(seance_iso)::text FROM ticks_intraday_pro")
+                        _rn_sb = _cur_sb.fetchone()
+                        if _rn_sb and _rn_sb[0] and str(_rn_sb[0]) > s_iso:
+                            s_iso = str(_rn_sb[0])
+            except Exception as _e_sb:
+                _cge_sb("quant_data_server.py:servir_seance_bulk", _e_sb)
         rows = con.execute(
             "SELECT UPPER(valeur), seance, seance_iso, bucket_heure, ouverture, plus_haut, plus_bas, cloture, volume, capitaux, nb_ticks, "
             "COALESCE(qte_ach,0), COALESCE(qte_ven,0), COALESCE(qte_neu,0) "

@@ -23,6 +23,23 @@ def get_neon_url():
                 u, _ = winreg.QueryValueEx(k, "NEON_DATABASE_URL")
         except Exception as _exc_pro:
             import logging as _lg; _lg.getLogger("CH-PRO").warning("%s: %s", __name__, _exc_pro)
+    if not u:
+        for _ef in (".env_win", ".env"):
+            _ep = os.path.join(BASE_DIR, _ef)
+            if os.path.isfile(_ep):
+                try:
+                    with open(_ep, encoding="utf-8", errors="ignore") as _fh:
+                        for _ln in _fh:
+                            _s = _ln.strip()
+                            if _s.startswith(("NEON_DATABASE_URL=", "DATABASE_URL=")):
+                                u = _s.split("=", 1)[1].strip().strip('"').strip("'")
+                                if u:
+                                    os.environ["NEON_DATABASE_URL"] = u
+                                    break
+                except Exception as _exc_env:
+                    import logging as _lg_e; _lg_e.getLogger("CH-PRO").warning("%s: %s", __name__, _exc_env)
+            if u:
+                break
     return u.strip()
 
 import threading as _th_pg

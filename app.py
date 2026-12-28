@@ -4503,7 +4503,6 @@ def _lire_neon_live_ticks(valeur: str = "", seance_iso: str = "", since_seq: int
                                 "qte": int(cr[3] or 0), "prix": float(cr[4] or 0.0)
                             })
                 res.update({"ok": True, "ticks": ticks_out, "rows42": rows42_out, "max_seq": max_s, "seance_iso": iso_q})
-        conn.close()
     except Exception as _e_nl:
         try:
             ch_gerer_erreur("app.py:_lire_neon_live_ticks", _e_nl)

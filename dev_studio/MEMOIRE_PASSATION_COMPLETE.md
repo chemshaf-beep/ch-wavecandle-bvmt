@@ -1,22 +1,41 @@
-# MÉMOIRE DE PASSATION TECHNIQUE & OPÉRATIONNELLE — CH-WAVECANDLE PRO (v3.93-HF)
+# DOSSIER DE PASSATION TECHNIQUE & OPÉRATIONNEL — CH-WAVECANDLE HFT
+**Méthode Chemsi Hafedh — Station Quantitative BVMT**
+**Dernière mise à jour vérifiée :** 28/12/2026 07:26:25
+**Répertoire maître :** `C:\Bourse\Station_CH_Wavecandle`
 
-## 1. ARCHITECTURE MODULAIRE (ZERO CORS, 100% GPU)
-- **app.py** : Point d'entrée unique ASGI / Gradio (`HafDev/ch-wavecandle`), sert `CH-WaveCandle.html` (100% `NativePreBakedEngine` GPU, zéro ECharts), routes ASGI directes (`/api/live_radar_tick`, `/api/seance_bulk`, `/api/chandeliers_window`, `/bvmt_api`) avec cache RAM court (`1.5s`) et hydratation au démarrage (`[DATASET-BOOT-SYNC]`).
-- **quant_data_server.py** : Données boursières BVMT, Lee-Ready 6 Niveaux, Vagues Polygonales, Carnet 5L, Chandeliers 3D, `/api/simu/referentiel_predictif`, fallback automatique sur Neon Postgres (`ticks_intraday_pro`) pour la séance clôturée du jour, et `servir_sql_explorer_rpc`.
-- **frontal_services_server.py** : 29 services frontaux (RBAC, OTP Google Apps Script, Chat & Médias, Presets utilisateur, Diagnostic Dev, Mobile Capture et `mes_analyses` Neon Postgres).
-- **HafDev/ch-wavecandle-collector (`collector_app.py`)** : Collecteur isolé du navigateur, écrit live dans Neon Postgres + batch Dataset HF, réveillé par `.github/workflows/wake_hf_spaces.yml` via `config_adresses.py` (zéro URL en dur). *Chantier futur noté : `timeout=25s` + backoff `15s` sur `[FRONTAL-PUSH-ERR]`.*
+---
 
-## 2. LOGIQUE MÉTIER & RÉGLEMENTAIRE BVMT (HEURE DE TUNIS)
-- **Groupes en Continu (`11`, `12`, `99`)** : `08:30` Pré-ouverture | `09:00` Fixing d'ouverture -> Continu | `14:00` Pré-fixing clôture | `14:05` Fixing clôture | `14:05–14:15` TAL (Trading au Dernier Cours).
-- **Groupes au Fixing (`21`, `22`, `32`, `51`, `52`, `71`, `81`)** : `08:30–11:30` Pré-ouverture | `11:30` 1er Fixing | `11:30–14:05` Pré-ouverture | `14:05` 2nd Fixing.
-- **Marché de Gros / Blocs & Clôture** : `14:15` Fermeture continu & ouverture marché de gros | `14:45` Fermeture marché de gros (fenêtre corrections jusqu'à `15:00`) | `15:00` Fermeture définitive du marché.
-- **Immuabilité & Lee-Ready** : Toute exécution `(seance_iso, valeur, ExecID)` est immuable (`INSERT OR IGNORE`). Lee-Ready calculé sur le carnet `T-1`.
-- **Simulateur Prédictif Unifié** : 3 scénarios (`FONDAMENTAL`, `BLOCS`, `STRESS`), 4 horizons (`+5/+10/+20/+60` séances ouvrées), respect réglementaire (`±3%`, `TABLE_RAMADAN_BVMT`, gels `15m/10m/5m`), cache local + sauvegarde/rechargement cloud Neon (`mes_analyses`).
+## 1. État Vérifié de la Station & Métriques Réelles
+* **`index.html`** : `1,467,979` octets (Moteur 100 % Pre-Baked Canvas2D GPU, zéro ECharts en production, coffre IndexedDB AES `v3.94-clean`, cache RAM instantané `2.5–6.5 ms`).
+* **`sw.js`** : Stratégie **Network-First (`cache: "no-store"`)** sur `index.html` et la navigation (`zéro Ctrl+F5 requis` après déploiement) + **Cache-First** sur `/logos/`.
+* **Base SQLite WAL (`Historique/bvmt_live.db`)** :
+  * Ticks temps réel (`ticks_live`) : **`61,986`**
+  * Vagues polygonales (`vagues_polygonales`) : **`17,717`**
+  * Chandeliers journaliers (`chandeliers_multi_ut`, `ut='1J'`) : **`3,858`**
+  * Dernière séance clôturée en base : **`2026-12-25`** (`25/12/2026`)
+* **Arsenal de Validation (`dev_studio/test_integrite_totale.py`)** : **`27/27` tests obligatoires**, verrouillés automatiquement dans `dev_studio/station_dev_studio.py` (`VERROU_OBLIGATOIRE_TESTS_AVANT_DEPLOY`) avant toute validation humaine et avant tout déploiement.
 
-## 3. UTILISATION DES MOYENS DE BORD (`dev_studio/`)
-- `python dev_studio\station_dev_studio.py search "terme"` : Recherche dans l'index auto-apprenant (`.ch_code_index.json`).
-- `python dev_studio\station_dev_studio.py check` : Contrôle intelligent ciblé (AST Python, `0 except: pass`, Biome JS, DOM/Champion).
-- `python dev_studio\station_dev_studio.py anomalies` : Détecteur spécialisé SRE (`detecteur_anomalies_sre.py` : SQLite WAL, cohérence sélecteur/titre, anti-clignotement DOM, `0` erreur HTTP/JS, latence HF).
-- `python dev_studio\station_dev_studio.py audit` : Détecteur d'anomalies + Banc d'essai intégral (`banc_essai_integral.py`).
-- `python dev_studio\station_dev_studio.py deploy "message"` : Contrôle local -> Push synchronisé HF Space + GitHub -> Mise à jour `BRIEFING_MASTER_IA.md` -> Attente 45s -> Vérification Playwright live.
-- **Règles strictes** : `0` erreur & `0` warning (Biome + Console), `0 except: pass` / `0` catch vide (`window.__CH_GUARD` / `ch_gerer_erreur`), `0` URL en dur (`config_adresses.py`), sauvegarde de référence dans `C:\Bourse\Sauvegardes_Station\avant_decoupage_serveurs_et_simu_predictive_20261224`.
+---
+
+## 2. Correctifs Majeurs Validés & Verrouillés
+1. **Bascule & Cadrage Multiséances (`index.html`)** :
+   * Bascule automatique en granularité **Journalier (`1J`)** au premier passage `Séance unique -> Multiséances`.
+   * Désactivation des bornes de seuils journaliers intraday (`__CH_COMPUTE_BVMT_Y_BOUNDS`) en mode `MULTI`, réinitialisation automatique de `yManualMin`/`yManualMax` et marge verticale confortable **`+22 %` haut / `+12 %` bas**.
+   * Réaffichage systématique de `#chNativePreBakedStage` (`st.style.display = "block"`) lors des hits `_pbCache` (élimine tout écran noir lors d'un aller-retour `Séance unique <-> Multiséances`).
+2. **Synchronisation KPI & Latence (`index.html` + `assets/js/ch_dev_guard.js`)** :
+   * Synchronisation immédiate (`< 5 ms`, `HTTP=0`) du cadran central (`syncCockpitGauge` + `_syncKpiDepuisHitRaw`) sur `prix_fin`/`close` et `qte_dern_op`/`cumul` en **Séance unique** et **Multiséances**.
+   * Panneau **⏱️ Chronomètre & Latence Dev** (`#ch-dev-chrono-panel`) piloté par délégation globale sur `document`.
+3. **Intégrité Backend & Données (`quant_data_server.py`)** :
+   * Validation stricte `YYYY-MM-DD` de `seance_iso` bloquant toute erreur PostgreSQL Neon (`invalid input syntax for type date: "undefined"`).
+4. **Pipeline de Déploiement Sécurisé (`dev_studio/station_dev_studio.py`)** :
+   * Commande unique : `python dev_studio\station_dev_studio.py deploy "<message>"`
+   * Exécute obligatoirement les **27/27 tests** (dont Playwright HF Live + Playwright Local E2E), exige `ok` de l'opérateur, puis synchronise le Space Backend HF, le Space Frontal Statique HF et les 2 dépôts GitHub (`ch-wavecandle/ch-wavecandle.github.io`, `chemshaf-beep/ch-wavecandle-bvmt`).
+
+---
+
+## 3. Règles Impératives pour la Suite (Perfectionnement de l'Intelligence Artificielle)
+* **Zéro modification à l'aveugle** : Toujours inspecter les lignes exactes (`station_inspecteur_code.py` / lecture ciblée) avant tout patch.
+* **Patchs chirurgicaux uniquement** : Utiliser `dev_studio/patch_guard.py` (`appliquer_patch_texte_securise` + `valider_contenu`), interdisant tout `except: pass` silencieux et toute modification ambiguë.
+* **Contrôle statique systématique** : `biome lint --diagnostic-level=error index.html sw.js` (JS/HTML) et `ruff check .` (Python).
+* **Auto-apprentissage permanent** : Enregistrer chaque avancée via `station_inspecteur_code.memoriser_experience(...)` et reconstruire l'index (`construire_index()`).
+* **Déploiement strictement encadré** : Uniquement via `python dev_studio\station_dev_studio.py deploy "..."` (qui exécute automatiquement les **27/27 tests** avant le push).
