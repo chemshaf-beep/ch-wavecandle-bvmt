@@ -288,7 +288,7 @@ def servir_chandeliers_window(b: dict, db_path: str = None) -> str:
             where.append("UPPER(valeur) = ?"); params.append(val_u)
         if s_iso:
             where.append("seance_iso = ?"); params.append(s_iso)
-        tbl = "chandeliers_gros_blocs_ut" if filtre_blocs in ("SANS_BLOCS", "BLOCS_SEULS") else "chandeliers_multi_ut"
+        tbl = "chandeliers_multi_ut"
         if filtre_blocs in ("SANS_BLOCS", "BLOCS_SEULS"):
             where.append("filtre_blocs = ?"); params.append(filtre_blocs)
         rows = con.execute(
