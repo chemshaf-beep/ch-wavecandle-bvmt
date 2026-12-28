@@ -4436,7 +4436,7 @@ def _lire_neon_live_ticks(valeur: str = "", seance_iso: str = "", since_seq: int
                         SELECT seq_idx, valeur, heure, cours, qte, capitaux, sens_lr, nature_op, est_gros_bloc, bid_ref, ask_ref, isin
                         FROM ticks_intraday_pro
                         WHERE seance_iso = %s::date AND UPPER(valeur) = %s AND seq_idx > %s
-                        ORDER BY seq_idx ASC LIMIT %s
+                        ORDER BY heure ASC, seq_idx ASC LIMIT %s
                     """, (iso_q, val_q, seq_q, int(limit)))
                 else:
                     cur.execute("""
@@ -4524,29 +4524,22 @@ def _lire_neon_live_ticks(valeur: str = "", seance_iso: str = "", since_seq: int
                     if flag_v == "DEBUT" or not vagues_srv_out:
                         vagues_srv_out.append({
                             "sens": sens, "nature": nat, "nature_dominante": nat,
-                            "heure_deb": hr, "heure_fin": hr,
-                            "prix_deb": px, "prix_fin": px,
-                            "prix_max": px, "prix_min": px,
-                            "prix_haut": px, "prix_bas": px,
-                            "cumul": qt, "montant": cp, "cmp": px,
+                            "heure_deb": hr, "heure_fin": hr, "prix_deb": px, "prix_fin": px,
+                            "prix_max": px, "prix_min": px, "plus_haut": px, "plus_bas": px,
+                            "cumul": qt, "volume": qt, "qte": qt, "montant": cp, "cmp": px,
                             "cumul_qte": qt, "cumul_vol": cp, "nb_ticks": 1,
                             "ticks": [{"heure": hr, "prix": px, "qte": qt}],
                         })
                     else:
                         vg_c = vagues_srv_out[-1]
-                        vg_c["heure_fin"] = hr
-                        vg_c["prix_fin"] = px
+                        vg_c["heure_fin"] = hr; vg_c["prix_fin"] = px
                         if px > vg_c["prix_max"]:
-                            vg_c["prix_max"] = px
-                            vg_c["prix_haut"] = px
+                            vg_c["prix_max"] = vg_c["plus_haut"] = px
                         if px < vg_c["prix_min"]:
-                            vg_c["prix_min"] = px
-                            vg_c["prix_bas"] = px
-                        vg_c["cumul"] += qt
-                        vg_c["montant"] += cp
+                            vg_c["prix_min"] = vg_c["plus_bas"] = px
+                        vg_c["cumul"] += qt; vg_c["volume"] = vg_c["qte"] = vg_c["cumul_qte"] = vg_c["cumul"]
+                        vg_c["montant"] += cp; vg_c["cumul_vol"] = vg_c["montant"]
                         vg_c["cmp"] = round(vg_c["montant"] / vg_c["cumul"], 3) if vg_c["cumul"] > 0 else px
-                        vg_c["cumul_qte"] = vg_c["cumul"]
-                        vg_c["cumul_vol"] = vg_c["montant"]
                         vg_c["nb_ticks"] += 1
                         vg_c["ticks"].append({"heure": hr, "prix": px, "qte": qt})
                     ticks_out.append({
