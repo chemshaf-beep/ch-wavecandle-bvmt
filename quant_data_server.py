@@ -313,6 +313,24 @@ def servir_chandeliers_window(b: dict, db_path: str = None) -> str:
                             _bn["qte_ach"], _bn["qte_ven"], _bn["qte_neu"],
                             _bn["ticks_ach"], _bn["ticks_ven"], _bn["ticks_neu"],
                         ))
+        _fb_mode = str(b.get("filtre_blocs") or "TOUS").strip().upper()
+        if _fb_mode in ("SANS_BLOCS", "BLOCS_SEULS"):
+            _rows_fb = []
+            for _r in rows:
+                _lst = list(_r)
+                _qa, _qv, _qn = float(_lst[11] or 0.0), float(_lst[12] or 0.0), float(_lst[13] or 0.0)
+                _clo_f = float(_lst[6] or 0.0)
+                if _fb_mode == "SANS_BLOCS":
+                    _v_new = max(0.0, _qa + _qv)
+                    if _v_new <= 0:
+                        continue
+                    _lst[7] = round(_v_new, 2); _lst[8] = round(_v_new * _clo_f, 2); _lst[13] = 0.0; _lst[16] = 0
+                else:
+                    if _qn <= 0:
+                        continue
+                    _lst[7] = round(_qn, 2); _lst[8] = round(_qn * _clo_f, 2); _lst[11] = 0.0; _lst[12] = 0.0; _lst[14] = 0; _lst[15] = 0
+                _rows_fb.append(tuple(_lst))
+            rows = _rows_fb
         if u_ut == "1J":
             dedup_1j = {}
             for r in rows:
