@@ -190,6 +190,10 @@ def _maj_sw_sha256_et_sri():
 def cmd_deploy(commit_msg: str, auto_ok: str = ""):
     commit_msg = str(commit_msg or "chore(v3.93-HF): mise a jour station").strip()
     cmd_check()
+    # VERROU_OBLIGATOIRE_TESTS_AVANT_DEPLOY : aucun deploiement sans 100 % des tests locaux & E2E
+    _r_tests = subprocess.run([sys.executable, str(ROOT / "dev_studio" / "test_integrite_totale.py")], cwd=str(ROOT))
+    if _r_tests.returncode != 0:
+        raise RuntimeError("[DEPLOY-BLOCKED] Les tests obligatoires (test_integrite_totale.py) ont echoue. Deploiement annule !")
     from huggingface_hub import CommitOperationAdd, CommitOperationDelete
     gh_tok, hf_tok = ca.charger_tokens()
     assert hf_tok and gh_tok, "STOP: Tokens HF/GH manquants"
