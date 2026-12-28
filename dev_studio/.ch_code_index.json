@@ -6143,7 +6143,7 @@
       ]
     },
     "macsa_flux_live.py": {
-      "lines": 1556,
+      "lines": 1555,
       "symbols": [
         {
           "name": "ch_gerer_erreur",
@@ -6441,7 +6441,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-28 19:52:22",
+  "updated_at": "2026-12-28 19:58:14",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9468,10 +9468,10 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 155,
-      "last_seen": "2026-12-28 19:52:21",
+      "count": 156,
+      "last_seen": "2026-12-28 19:58:14",
       "hits": [
-        "cible(py=False, html=True)"
+        "verification_complete"
       ]
     },
     "deploy:feat(v3.93-HF): storage_partition_manager Col": {
@@ -12872,7 +12872,23 @@
       "hits": [
         "macsa_flux_live.py"
       ]
+    },
+    "deploy:feat(bvmt-max): sentinelle Niveau 1 + fenetre": {
+      "count": 1,
+      "last_seen": "2026-12-28 19:54:04",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "rattrapage_100pct_tous_elig_et_gzip_gradio_app": {
+      "count": 1,
+      "last_seen": "2026-12-28 19:58:02",
+      "hits": [
+        "macsa_flux_live.py",
+        "app.py"
+      ]
     }
   },
-  "last_deploy_ts": 1798469074.4948819
+  "last_deploy_ts": 1798484109.112532
 }
