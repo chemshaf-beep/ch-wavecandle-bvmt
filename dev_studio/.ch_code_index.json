@@ -5522,7 +5522,7 @@
       ]
     },
     "app.py": {
-      "lines": 7293,
+      "lines": 7304,
       "symbols": [
         {
           "name": "_filtered_stdout_write",
@@ -5962,183 +5962,183 @@
         },
         {
           "name": "_wal_radar_last_tick_hf",
-          "line": 4574
+          "line": 4585
         },
         {
           "name": "_wal_ticks_seance_hf",
-          "line": 4635
+          "line": 4646
         },
         {
           "name": "_wal_synthese_all_hf",
-          "line": 4768
+          "line": 4779
         },
         {
           "name": "_pousser_offline_db_vers_github_continu",
-          "line": 4786
+          "line": 4797
         },
         {
           "name": "_explorer_sqlite_wal",
-          "line": 4837
+          "line": 4848
         },
         {
           "name": "_persister_wal_cloture_si_15h01",
-          "line": 4896
+          "line": 4907
         },
         {
           "name": "_executer_audit_station_dev",
-          "line": 4932
+          "line": 4943
         },
         {
           "name": "add_chk",
-          "line": 4941
+          "line": 4952
         },
         {
           "name": "_synchroniser_fichiers_corriges_cloud",
-          "line": 5097
+          "line": 5108
         },
         {
           "name": "_reparer_rubrique_station_dev",
-          "line": 5158
+          "line": 5169
         },
         {
           "name": "_find_latest_csv",
-          "line": 5195
+          "line": 5206
         },
         {
           "name": "_rpc_data",
-          "line": 5521
+          "line": 5532
         },
         {
           "name": "_bkt_rt",
-          "line": 5805
+          "line": 5816
         },
         {
           "name": "_hf_reconstruire_memoire_depuis_csv",
-          "line": 6217
+          "line": 6228
         },
         {
           "name": "_hf_verifier_avant_push_github",
-          "line": 6245
+          "line": 6256
         },
         {
           "name": "_hf_executer_reprise_froid_github",
-          "line": 6261
+          "line": 6272
         },
         {
           "name": "_hf_collecteur_leger_cycle",
-          "line": 6280
+          "line": 6291
         },
         {
           "name": "_hf_fastapi_internal_rpc",
-          "line": 6353
+          "line": 6364
         },
         {
           "name": "_hf_fastapi_api_delta",
-          "line": 6361
+          "line": 6372
         },
         {
           "name": "_hf_fastapi_api_microstructure",
-          "line": 6371
+          "line": 6382
         },
         {
           "name": "_hf_fastapi_ingest_delta",
-          "line": 6377
+          "line": 6388
         },
         {
           "name": "_rattraper_agressivite_3d_1j",
-          "line": 6402
+          "line": 6413
         },
         {
           "name": "_get_wal_master_path",
-          "line": 6421
+          "line": 6432
         },
         {
           "name": "_enregistrer_lifecycle_serveur",
-          "line": 6425
+          "line": 6436
         },
         {
           "name": "_consolider_bougies_et_camembert_seance",
-          "line": 6468
+          "line": 6479
         },
         {
           "name": "_bucket_ut",
-          "line": 6496
+          "line": 6507
         },
         {
           "name": "_sauvegarder_wal_vers_dataset_atomique",
-          "line": 6554
+          "line": 6565
         },
         {
           "name": "_worker_sauvegarde_periodique_wal",
-          "line": 6632
+          "line": 6643
         },
         {
           "name": "__init__",
-          "line": 6704
+          "line": 6715
         },
         {
           "name": "__getattr__",
-          "line": 6706
+          "line": 6717
         },
         {
           "name": "__call__",
-          "line": 6708
+          "line": 6719
         },
         {
           "name": "send",
-          "line": 6726
+          "line": 6737
         },
         {
           "name": "_compute_rt",
-          "line": 6772
+          "line": 6783
         },
         {
           "name": "_compute_qds_asgi",
-          "line": 6810
+          "line": 6821
         },
         {
           "name": "_wrapped_create_app",
-          "line": 6941
+          "line": 6952
         },
         {
           "name": "_api_comm_fast",
-          "line": 6988
+          "line": 6999
         },
         {
           "name": "_ws_comm_live_endpoint",
-          "line": 6996
+          "line": 7007
         },
         {
           "name": "_wal_exec_atomique",
-          "line": 7029
+          "line": 7040
         },
         {
           "name": "_importer_csv_vers_sqlite_wal",
-          "line": 7059
+          "line": 7070
         },
         {
           "name": "_flt",
-          "line": 7109
+          "line": 7120
         },
         {
           "name": "_score_synth",
-          "line": 7160
+          "line": 7171
         },
         {
           "name": "_tx_s",
-          "line": 7184
+          "line": 7195
         },
         {
           "name": "_quality",
-          "line": 7217
+          "line": 7228
         },
         {
           "name": "_bkt",
-          "line": 7253
+          "line": 7264
         },
         {
           "name": "_tx_i",
-          "line": 7279
+          "line": 7290
         }
       ]
     },
@@ -6437,7 +6437,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-28 11:07:42",
+  "updated_at": "2026-12-28 11:26:38",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9464,8 +9464,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 140,
-      "last_seen": "2026-12-28 11:07:42",
+      "count": 141,
+      "last_seen": "2026-12-28 11:26:38",
       "hits": [
         "cible(py=True, html=False)"
       ]
@@ -12623,7 +12623,29 @@
         "app.py",
         "quant_data_server.py"
       ]
+    },
+    "deploy:fix(leeready): sens_lr live + regle BLOC dern": {
+      "count": 1,
+      "last_seen": "2026-12-28 11:09:35",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "recalcul_5ans_et_live_regle_bloc_dernier_sens": {
+      "count": 1,
+      "last_seen": "2026-12-28 11:12:39",
+      "hits": [
+        "engine/lee_ready_5ans_calibrator.py"
+      ]
+    },
+    "fix_vagues_polygones_autonomes_ticks_cmp_max_min_app": {
+      "count": 1,
+      "last_seen": "2026-12-28 11:26:37",
+      "hits": [
+        "app.py"
+      ]
     }
   },
-  "last_deploy_ts": 1798449102.2123036
+  "last_deploy_ts": 1798452647.2897768
 }

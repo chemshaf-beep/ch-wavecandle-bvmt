@@ -4523,21 +4523,32 @@ def _lire_neon_live_ticks(valeur: str = "", seance_iso: str = "", since_seq: int
                         cam_acc["qte_ven"] += qt; cam_acc["vol_ven"] += cp; cam_acc["ticks_ven"] += 1
                     if flag_v == "DEBUT" or not vagues_srv_out:
                         vagues_srv_out.append({
-                            "sens": sens, "heure_deb": hr, "heure_fin": hr,
-                            "prix_deb": px, "prix_fin": px, "prix_haut": px, "prix_bas": px,
-                            "cumul_qte": qt, "cumul_vol": cp, "nb_ticks": 1, "nature_dominante": nat,
+                            "sens": sens, "nature": nat, "nature_dominante": nat,
+                            "heure_deb": hr, "heure_fin": hr,
+                            "prix_deb": px, "prix_fin": px,
+                            "prix_max": px, "prix_min": px,
+                            "prix_haut": px, "prix_bas": px,
+                            "cumul": qt, "montant": cp, "cmp": px,
+                            "cumul_qte": qt, "cumul_vol": cp, "nb_ticks": 1,
+                            "ticks": [{"heure": hr, "prix": px, "qte": qt}],
                         })
                     else:
                         vg_c = vagues_srv_out[-1]
                         vg_c["heure_fin"] = hr
                         vg_c["prix_fin"] = px
-                        if px > vg_c["prix_haut"]:
+                        if px > vg_c["prix_max"]:
+                            vg_c["prix_max"] = px
                             vg_c["prix_haut"] = px
-                        if px < vg_c["prix_bas"]:
+                        if px < vg_c["prix_min"]:
+                            vg_c["prix_min"] = px
                             vg_c["prix_bas"] = px
-                        vg_c["cumul_qte"] += qt
-                        vg_c["cumul_vol"] += cp
+                        vg_c["cumul"] += qt
+                        vg_c["montant"] += cp
+                        vg_c["cmp"] = round(vg_c["montant"] / vg_c["cumul"], 3) if vg_c["cumul"] > 0 else px
+                        vg_c["cumul_qte"] = vg_c["cumul"]
+                        vg_c["cumul_vol"] = vg_c["montant"]
                         vg_c["nb_ticks"] += 1
+                        vg_c["ticks"].append({"heure": hr, "prix": px, "qte": qt})
                     ticks_out.append({
                         "seq_idx": s_id, "valeur": v_nom, "heure": hr, "cours": px, "qte": qt,
                         "capitaux": cp, "sens_lr": sens, "statut": sens, "nature_op": nat,
