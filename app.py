@@ -4450,7 +4450,21 @@ def _lire_neon_live_ticks(valeur: str = "", seance_iso: str = "", since_seq: int
                 date_fr = f"{parts[2]}/{parts[1]}/{parts[0]}" if len(parts) == 3 else iso_q
                 prev_sens, cum_qte, cum_cap, first_px = {}, {}, {}, {}
                 max_s = seq_q
-                ticks_out, rows42_out, isin_found = [], [], ""
+                ticks_out, rows_ui_out, vagues_srv_out, isin_found = [], [], [], ""
+                cam_acc = {"qte_ach": 0.0, "vol_ach": 0.0, "qte_ven": 0.0, "vol_ven": 0.0, "qte_neu": 0.0, "vol_neu": 0.0, "ticks_ach": 0, "ticks_ven": 0, "ticks_neu": 0}
+                veille_ref = 0.0
+                if val_q:
+                    try:
+                        import sqlite3 as _sq_v
+                        _db_v = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Historique", "bvmt_live.db")
+                        if os.path.isfile(_db_v):
+                            _cv_con = _sq_v.connect(f"file:{_db_v.replace(chr(92), '/')}?mode=ro", uri=True, timeout=1.0)
+                            _rv_row = _cv_con.execute("SELECT cloture FROM synthese_cloture WHERE UPPER(valeur)=? AND cloture > 0 ORDER BY seance_iso DESC LIMIT 1", (val_q,)).fetchone()
+                            _cv_con.close()
+                            if _rv_row and _rv_row[0]:
+                                veille_ref = float(_rv_row[0])
+                    except Exception as _ev_ref:
+                        ch_gerer_erreur("app.py:_lire_neon_live_ticks_veille", _ev_ref)
                 for r in raw_rows:
                     s_id = int(r[0] or 0)
                     if s_id > max_s:
@@ -4475,19 +4489,37 @@ def _lire_neon_live_ticks(valeur: str = "", seance_iso: str = "", since_seq: int
                     if v_nom not in first_px and px > 0:
                         first_px[v_nom] = px
                     ouv_p = first_px.get(v_nom, px)
+                    cv_p = veille_ref if veille_ref > 0 else ouv_p
                     cmp_p = round(cum_cap[v_nom] / cum_qte[v_nom], 3) if cum_qte[v_nom] > 0 else px
+                    if sens == "ACHAT":
+                        cam_acc["qte_ach"] += qt; cam_acc["vol_ach"] += cp; cam_acc["ticks_ach"] += 1
+                    elif sens == "VENTE":
+                        cam_acc["qte_ven"] += qt; cam_acc["vol_ven"] += cp; cam_acc["ticks_ven"] += 1
+                    else:
+                        cam_acc["qte_neu"] += qt; cam_acc["vol_neu"] += cp; cam_acc["ticks_neu"] += 1
+                    if flag_v == "DEBUT" or not vagues_srv_out:
+                        vagues_srv_out.append({
+                            "sens": sens, "heure_deb": hr, "heure_fin": hr,
+                            "prix_deb": px, "prix_fin": px, "prix_haut": px, "prix_bas": px,
+                            "cumul_qte": qt, "cumul_vol": cp, "nb_ticks": 1, "nature_dominante": nat,
+                        })
+                    else:
+                        vg_c = vagues_srv_out[-1]
+                        vg_c["heure_fin"] = hr
+                        vg_c["prix_fin"] = px
+                        if px > vg_c["prix_haut"]:
+                            vg_c["prix_haut"] = px
+                        if px < vg_c["prix_bas"]:
+                            vg_c["prix_bas"] = px
+                        vg_c["cumul_qte"] += qt
+                        vg_c["cumul_vol"] += cp
+                        vg_c["nb_ticks"] += 1
                     ticks_out.append({
                         "seq_idx": s_id, "valeur": v_nom, "heure": hr, "cours": px, "qte": qt,
                         "capitaux": cp, "sens_lr": sens, "statut": sens, "nature_op": nat,
                         "alerte_volatilis": flag_v, "bid_ref": bid_p, "ask_ref": ask_p, "seance_iso": iso_q
                     })
-                    rows42_out.append([
-                        v_nom, hr, hr, sens, qt, px, "Seance ordinaire", flag_v, "Normal",
-                        "AAAAAH", cmp_p, "OUVERT", 10, bid_p, ask_p, 10,
-                        ouv_p, 0, 0, ouv_p, px, 0.0, cmp_p, cum_qte[v_nom], cum_cap[v_nom],
-                        hr, "5", 10, bid_p, ask_p, 10, ouv_p, 0, 0, ouv_p, px, 0.0,
-                        cmp_p, cum_qte[v_nom], cum_cap[v_nom], date_fr, iso_q
-                    ])
+                    rows_ui_out.append([hr, px, qt, sens, nat, flag_v, cum_qte[v_nom], cv_p, ouv_p, cmp_p])
                 if val_q:
                     if not isin_found:
                         cur.execute("SELECT isin FROM valeurs_referentiel WHERE UPPER(libelle_court)=%s OR UPPER(mnemonique)=%s LIMIT 1", (val_q, val_q))
@@ -4502,7 +4534,9 @@ def _lire_neon_live_ticks(valeur: str = "", seance_iso: str = "", since_seq: int
                                 "rang": int(cr[1] or 0), "ordres": int(cr[2] or 0),
                                 "qte": int(cr[3] or 0), "prix": float(cr[4] or 0.0)
                             })
-                res.update({"ok": True, "ticks": ticks_out, "rows42": rows42_out, "max_seq": max_s, "seance_iso": iso_q})
+                _tot_q_cam = cam_acc["qte_ach"] + cam_acc["qte_ven"] + cam_acc["qte_neu"]
+                cam_acc["agressivite_ach_pct"] = round((cam_acc["qte_ach"] / _tot_q_cam * 100.0), 1) if _tot_q_cam > 0 else 50.0
+                res.update({"ok": True, "ticks": ticks_out, "rows42": rows_ui_out, "vagues_precalc": vagues_srv_out, "camembert_precalc": cam_acc, "max_seq": max_s, "seance_iso": iso_q})
     except Exception as _e_nl:
         try:
             ch_gerer_erreur("app.py:_lire_neon_live_ticks", _e_nl)
@@ -4587,6 +4621,8 @@ def _wal_ticks_seance_hf(valeur: str, seance_iso: str = ""):
         _res_neon_w = {
             "ok": True, "valeur": val_q, "seance_iso": neon_d.get("seance_iso", iso_q),
             "ticks": neon_d["rows42"], "count": len(neon_d["rows42"]),
+            "vagues_precalc": neon_d.get("vagues_precalc", []),
+            "camembert_precalc": neon_d.get("camembert_precalc"),
             "carnet": neon_d.get("carnet"), "source": "NEON_LIVE_v3.93-HF"
         }
         if len(_WAL_TICKS_SEANCE_CACHE) > 256:
