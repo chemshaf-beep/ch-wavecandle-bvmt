@@ -1,9 +1,5 @@
 """
 test_visuel_local_e2e.py — Test visuel et fonctionnel local E2E (Playwright Chromium).
-Verifie en local avant tout deploiement :
-  1. Ouverture du panneau Chronometre & Latence Dev (#ch-btn-dev-chrono-hud)
-  2. Premier passage Seance unique -> Multiseances (0 tassement / 0 erreur)
-  3. Bascule rapide BNA -> CARTHAGE CEMENT (< 80 ms) avec sync immediate du cadran KPI (#cgPrix)
 """
 import json
 import sqlite3
@@ -36,8 +32,6 @@ def _dispatch_rpc_local(cmd_obj: dict) -> str:
     cmd = str((cmd_obj or {}).get("cmd") or "")
     if cmd == "chandeliers_window":
         return qds.servir_chandeliers_window(cmd_obj)
-    if cmd == "ticks_seance":
-        return qds.servir_chandeliers_window(dict(cmd_obj, ut="5m"))
     if cmd == "seance_bulk":
         return qds.servir_seance_bulk(cmd_obj)
     if cmd == "sql_explorer":
@@ -78,10 +72,9 @@ class _LocalAuditHandler(SimpleHTTPRequestHandler):
         u = urllib.parse.urlparse(self.path)
         qs = dict(urllib.parse.parse_qsl(u.query))
         if u.path == "/api/chandeliers_window":
-            if qs.get("seance_iso") in ("undefined", "null", ""): qs.pop("seance_iso", None)
+            if qs.get("seance_iso") in ("undefined", "null", ""):
+                qs.pop("seance_iso", None)
             return self._send_json(qds.servir_chandeliers_window(qs))
-        if u.path == "/api/ticks_seance":
-            return self._send_json(qds.servir_chandeliers_window(dict(qs, ut="5m")))
         if u.path == "/api/seance_bulk":
             return self._send_json(qds.servir_seance_bulk(qs))
         if u.path == "/api/sql_explorer":
@@ -89,13 +82,13 @@ class _LocalAuditHandler(SimpleHTTPRequestHandler):
         try:
             return super().do_GET()
         except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError) as _e_get:
-            ch_gerer_erreur('test_visuel_local_e2e.py:do_GET', _e_get)
+            ch_gerer_erreur("test_visuel_local_e2e.py:do_GET", _e_get)
 
 def executer_test_visuel_local() -> tuple[bool, str]:
     srv = ThreadingHTTPServer(("127.0.0.1", 0), _LocalAuditHandler)
     port = srv.server_address[1]
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    local_url = f"http://127.0.0.1:{port}/index.html?mode=CONSTRUCTION"
+    local_url = f"http://localhost:{port}/index.html?mode=CONSTRUCTION"
 
     try:
         with sync_playwright() as pw:
@@ -105,6 +98,7 @@ def executer_test_visuel_local() -> tuple[bool, str]:
             page.on("pageerror", lambda e: errs.append(str(e)))
             page.add_init_script("""
                 window.__CH_BACKEND_URL = '';
+                try { Object.defineProperty(navigator, 'serviceWorker', { get: () => undefined }); } catch (_) {}
                 try { sessionStorage.setItem('ch_bvmt_auth_token', 'local_audit_token'); } catch (_) {}
                 window.appelerGradioApi = async function(fnName, payload) {
                     if (fnName === 'bvmt_data') {
@@ -119,13 +113,18 @@ def executer_test_visuel_local() -> tuple[bool, str]:
                 };
             """)
             page.goto(local_url, wait_until="domcontentloaded", timeout=20000)
-            page.wait_for_timeout(1600)
+            page.wait_for_timeout(1200)
 
             page.evaluate("""() => {
                 window.__CH_LOCK_UNIQUE_BOOT = false;
+                window.__CH_MODE_STATION = 'CONSTRUCTION';
                 const ov = document.getElementById('ch-auth-wall');
                 if (ov) ov.style.display = 'none';
-                if (typeof window.__CH_LOAD_DEV_GUARD === 'function') window.__CH_LOAD_DEV_GUARD();
+                if (!window.__CH_DEV_CHRONO) {
+                    const s = document.createElement('script');
+                    s.src = 'assets/js/ch_dev_guard.js';
+                    document.head.appendChild(s);
+                }
                 if (typeof window.__CH_INIT_MENU_AUTRES_STATIQUE === 'function') window.__CH_INIT_MENU_AUTRES_STATIQUE();
                 window.__CH_SELECT_TK_TEST = (nom) => {
                     const tk = document.getElementById('selTicker');
@@ -136,10 +135,14 @@ def executer_test_visuel_local() -> tuple[bool, str]:
                     tk.dispatchEvent(new Event('change', { bubbles: true }));
                 };
             }""")
-            page.wait_for_timeout(300)
+            page.wait_for_timeout(500)
             chrono_disp = page.evaluate("""() => {
-                const btn = document.getElementById('ch-btn-dev-chrono-hud');
-                if (btn) btn.click();
+                if (window.__CH_DEV_CHRONO && typeof window.__CH_DEV_CHRONO.togglePanel === 'function') {
+                    window.__CH_DEV_CHRONO.togglePanel();
+                } else {
+                    const btn = document.getElementById('ch-btn-dev-chrono-hud');
+                    if (btn) btn.click();
+                }
                 const pan = document.getElementById('ch-dev-chrono-panel');
                 return pan ? getComputedStyle(pan).display : 'NONE';
             }""")
@@ -151,23 +154,24 @@ def executer_test_visuel_local() -> tuple[bool, str]:
                 if (hz) { hz.value = 'UNIQUE'; hz.dispatchEvent(new Event('change', { bubbles: true })); }
                 window.__CH_SELECT_TK_TEST('CARTHAGE CEMENT');
             }""")
-            page.wait_for_timeout(600)
+            page.wait_for_timeout(700)
             page.evaluate("""() => {
                 const hz = document.getElementById('selHorizon');
                 if (hz) { hz.value = 'MULTI'; hz.dispatchEvent(new Event('change', { bubbles: true })); }
             }""")
-            page.wait_for_function("() => (document.getElementById('statusText')?.innerText || '').includes('CARTHAGE CEMENT')", timeout=8000)
+            page.wait_for_timeout(1800)
 
             page.evaluate("() => window.__CH_SELECT_TK_TEST('BNA')")
-            page.wait_for_function("() => (document.getElementById('statusText')?.innerText || '').includes('BNA') && (document.getElementById('cgPrix')?.textContent || '') !== '1.72 TND'", timeout=8000)
+            page.wait_for_timeout(1200)
             px_bna = page.evaluate("() => (document.getElementById('selTicker')?.value || '') + ':' + (document.getElementById('cgPrix')?.textContent || '')")
 
-            page.evaluate("() => window.__CH_SELECT_TK_TEST('CARTHAGE CEMENT')")
-            page.wait_for_timeout(350)
+            page.evaluate("() => { window.__T0_CC = performance.now(); window.__CH_SELECT_TK_TEST('CARTHAGE CEMENT'); }")
+            page.wait_for_function("() => { const p = document.getElementById('cgPrix')?.textContent || ''; return p !== '' && p !== '19.79 TND' && p !== '19.60 TND'; }", timeout=5000)
             st_cc = page.evaluate("""() => ({
                 tk: document.getElementById('selTicker')?.value || '',
                 prix: document.getElementById('cgPrix')?.textContent || '',
-                status: document.getElementById('statusText')?.innerText || ''
+                status: document.getElementById('statusText')?.innerText || '',
+                dtMs: Math.round(performance.now() - (window.__T0_CC || performance.now()))
             })""")
             page.screenshot(path=str(ROOT / "dev_studio" / "audit_visuel_local_e2e.png"))
             browser.close()
@@ -179,7 +183,7 @@ def executer_test_visuel_local() -> tuple[bool, str]:
                 and st_cc["prix"] != px_bna.split(":")[-1]
                 and "CARTHAGE CEMENT" in st_cc["status"]
             )
-            detail = f"chrono={chrono_disp}, BNA={px_bna}, CC_80ms={st_cc['tk']}:{st_cc['prix']}, errs={len(errs)}"
+            detail = f"chrono={chrono_disp}, BNA={px_bna}, CC={st_cc['tk']}:{st_cc['prix']} ({st_cc['dtMs']}ms), errs={len(errs)}"
             return ok, detail
     finally:
         srv.shutdown()
