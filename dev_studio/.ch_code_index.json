@@ -6143,7 +6143,7 @@
       ]
     },
     "macsa_flux_live.py": {
-      "lines": 1573,
+      "lines": 1636,
       "symbols": [
         {
           "name": "ch_gerer_erreur",
@@ -6267,7 +6267,7 @@
         },
         {
           "name": "_num_l1",
-          "line": 1499
+          "line": 1562
         }
       ]
     },
@@ -6441,7 +6441,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-28 20:03:02",
+  "updated_at": "2026-12-28 20:23:25",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9468,8 +9468,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 157,
-      "last_seen": "2026-12-28 20:03:02",
+      "count": 158,
+      "last_seen": "2026-12-28 20:23:25",
       "hits": [
         "verification_complete"
       ]
@@ -12904,7 +12904,29 @@
         "macsa_flux_live.py",
         "app.py"
       ]
+    },
+    "deploy:perf+fix(bvmt): Gzip HTTP x6 sur index.html +": {
+      "count": 1,
+      "last_seen": "2026-12-28 20:04:51",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "sync_direct_neon_sans_toucher_valeurs_deja_calculees_live": {
+      "count": 1,
+      "last_seen": "2026-12-28 20:14:02",
+      "hits": [
+        "macsa_flux_live.py"
+      ]
+    },
+    "fix_get_pg_conn_psycopg2_sync_neon_macsa_flux_live": {
+      "count": 1,
+      "last_seen": "2026-12-28 20:16:28",
+      "hits": [
+        "macsa_flux_live.py"
+      ]
     }
   },
-  "last_deploy_ts": 1798484465.1957083
+  "last_deploy_ts": 1798484756.7057042
 }
