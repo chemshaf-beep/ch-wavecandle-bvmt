@@ -207,6 +207,7 @@ def analyser_valeur_ia_bvmt(
     db_path: Path,
     seance_iso: str = "",
     seuil_max_pct: float = 6.09,
+    preload_neon: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Point d'entree unifie CH-IA-QUANT v4.1 : produit un diagnostic quantitatif explicable en < 15 ms."""
     t0 = time.perf_counter()
@@ -275,56 +276,76 @@ def analyser_valeur_ia_bvmt(
         except Exception as _ch_err:
             ch_gerer_erreur("ch_ia_financiere.py:analyser_valeur_ia_bvmt", _ch_err)
 
+    from engine.vigie_marche_bvmt import obtenir_contexte_vigie
+    vigie = obtenir_contexte_vigie(ticker_clean)
+    _isin_vigie = str(vigie.get("isin") or "").strip()
+
     if not ticks:
         try:
-            from storage_engine import get_pg_conn as _get_pg_ia
-            _c_pg = _get_pg_ia()
-            if _c_pg:
-                with _c_pg.cursor() as _cur_pg:
-                    _dt_pg = seance_iso
-                    if not _dt_pg:
-                        _cur_pg.execute("SELECT MAX(seance_iso)::text FROM ticks_intraday_pro WHERE UPPER(valeur) = %s", (ticker_clean,))
-                        _r_dtp = _cur_pg.fetchone()
-                        _dt_pg = str(_r_dtp[0] or "") if _r_dtp else ""
-                    if _dt_pg:
-                        seance_iso = _dt_pg
-                        _cur_pg.execute(
-                            "SELECT cours, qte, sens_lr, nature_op, bid_ref, ask_ref, isin FROM ticks_intraday_pro "
-                            "WHERE UPPER(valeur) = %s AND seance_iso = %s ORDER BY seq_idx ASC LIMIT 800",
-                            (ticker_clean, _dt_pg),
-                        )
-                        _pg_tks = _cur_pg.fetchall()
-                        if _pg_tks:
-                            _isin_live = str(_pg_tks[0][6] or "").strip()
-                            _px0 = float(_pg_tks[0][0] or 0.0)
-                            _px1 = float(_pg_tks[-1][0] or 0.0)
-                            if _px0 > 0:
-                                variation_pct = round((_px1 - _px0) / _px0 * 100.0, 2)
-                            _v_cur = None
-                            for _c_px, _c_qt, _c_sn, _c_nt, _c_br, _c_ar, _ in _pg_tks:
-                                _sn_u = "ACHAT" if str(_c_sn or "").upper() == "ACHAT" else "VENTE"
-                                ticks.append({
-                                    "cours": float(_c_px or 0.0), "delta_qte": float(_c_qt or 0.0),
-                                    "variation": variation_pct, "nature_operation": f"{_sn_u}_{_c_nt or 'DIRECT'}",
-                                    "t1_achat": float(_c_br or 0.0), "t1_vente": float(_c_ar or 0.0),
-                                    "t0_qt_a": 0.0, "t0_qt_v": 0.0,
-                                })
-                                if _v_cur is None or _v_cur["sens"] != _sn_u:
-                                    if _v_cur is not None:
-                                        vagues.append(_v_cur)
-                                    _v_cur = {"sens": _sn_u, "cumul_qte": float(_c_qt or 0.0), "cumul_vol": float(_c_px or 0.0) * float(_c_qt or 0.0), "nature_dominante": str(_c_nt or "DIRECT")}
-                                else:
-                                    _v_cur["cumul_qte"] += float(_c_qt or 0.0)
-                                    _v_cur["cumul_vol"] += float(_c_px or 0.0) * float(_c_qt or 0.0)
-                            if _v_cur is not None:
-                                vagues.append(_v_cur)
+            _pg_tks = (preload_neon.get("ticks_by_val", {}).get(ticker_clean) if preload_neon else None)
+            _pre_carnet = (preload_neon.get("carnets_by_isin", {}).get(_isin_vigie) if preload_neon and _isin_vigie else None)
+            _pre_veille = (preload_neon.get("veille_by_isin", {}).get(_isin_vigie) if preload_neon and _isin_vigie else None)
+            if _pg_tks is None:
+                from storage_engine import get_pg_conn as _get_pg_ia
+                _c_pg = _get_pg_ia()
+                if _c_pg:
+                    with _c_pg.cursor() as _cur_pg:
+                        _dt_pg = seance_iso
+                        if not _dt_pg:
+                            _cur_pg.execute("SELECT MAX(seance_iso)::text FROM ticks_intraday_pro WHERE UPPER(valeur) = %s", (ticker_clean,))
+                            _r_dtp = _cur_pg.fetchone()
+                            _dt_pg = str(_r_dtp[0] or "") if _r_dtp else ""
+                        if _dt_pg:
+                            seance_iso = _dt_pg
+                            _cur_pg.execute(
+                                "SELECT cours, qte, sens_lr, nature_op, bid_ref, ask_ref, isin FROM ticks_intraday_pro "
+                                "WHERE UPPER(valeur) = %s AND seance_iso = %s ORDER BY seq_idx ASC LIMIT 800",
+                                (ticker_clean, _dt_pg),
+                            )
+                            _pg_tks = _cur_pg.fetchall()
+                            _isin_live = (_pg_tks[0][6] if _pg_tks and _pg_tks[0][6] else "") or _isin_vigie
                             if _isin_live and not carnet_rows:
                                 _cur_pg.execute(
                                     "SELECT sens, rang, qte, prix FROM limites_carnet_live WHERE isin = %s ORDER BY rang ASC LIMIT 10",
                                     (_isin_live,),
                                 )
                                 carnet_rows = [{"sens": r[0], "rang": r[1], "quantite": r[2], "prix": r[3]} for r in _cur_pg.fetchall()]
-                _c_pg.close()
+                            if _isin_live:
+                                _cur_pg.execute(
+                                    "SELECT prix_cloture FROM historique_5ans_bvmt WHERE isin = %s AND date_seance < %s ORDER BY date_seance DESC LIMIT 1",
+                                    (_isin_live, _dt_pg),
+                                )
+                                _rv_p = _cur_pg.fetchone()
+                                if _rv_p and _rv_p[0]:
+                                    _pre_veille = float(_rv_p[0])
+                    _c_pg.close()
+            else:
+                if _pre_carnet and not carnet_rows:
+                    carnet_rows = _pre_carnet
+
+            if _pg_tks:
+                _px1 = float(_pg_tks[-1][0] or 0.0)
+                _px_ref_v = float(_pre_veille or 0.0) or float(_pg_tks[0][0] or 0.0)
+                if _px_ref_v > 0 and _px1 > 0:
+                    variation_pct = round((_px1 - _px_ref_v) / _px_ref_v * 100.0, 2)
+                _v_cur = None
+                for _c_px, _c_qt, _c_sn, _c_nt, _c_br, _c_ar, _ in _pg_tks:
+                    _sn_u = "ACHAT" if str(_c_sn or "").upper() == "ACHAT" else "VENTE"
+                    ticks.append({
+                        "cours": float(_c_px or 0.0), "delta_qte": float(_c_qt or 0.0),
+                        "variation": variation_pct, "nature_operation": f"{_sn_u}_{_c_nt or 'DIRECT'}",
+                        "t1_achat": float(_c_br or 0.0), "t1_vente": float(_c_ar or 0.0),
+                        "t0_qt_a": 0.0, "t0_qt_v": 0.0,
+                    })
+                    if _v_cur is None or _v_cur["sens"] != _sn_u:
+                        if _v_cur is not None:
+                            vagues.append(_v_cur)
+                        _v_cur = {"sens": _sn_u, "cumul_qte": float(_c_qt or 0.0), "cumul_vol": float(_c_px or 0.0) * float(_c_qt or 0.0), "nature_dominante": str(_c_nt or "DIRECT")}
+                    else:
+                        _v_cur["cumul_qte"] += float(_c_qt or 0.0)
+                        _v_cur["cumul_vol"] += float(_c_px or 0.0) * float(_c_qt or 0.0)
+                if _v_cur is not None:
+                    vagues.append(_v_cur)
         except Exception as _e_pg_ia:
             ch_gerer_erreur("ch_ia_financiere.py:neon_live_fallback", _e_pg_ia)
 
@@ -333,8 +354,6 @@ def analyser_valeur_ia_bvmt(
     footprint = analyser_smart_money_footprint(ticks, vol_moy_20j, diff_vol_nette_syn=diff_vol_nette_syn)
     markov = detecter_regime_markov_bvmt(variation_pct, ofi, hawkes, footprint, seuil_max_pct=seuil_max_pct)
 
-    from engine.vigie_marche_bvmt import obtenir_contexte_vigie
-    vigie = obtenir_contexte_vigie(ticker_clean)
     sc_sante = float(vigie.get("score_sante") or 60.0)
     biais_fond = (sc_sante - 60.0) / 40.0
 
@@ -385,6 +404,7 @@ def analyser_valeur_ia_bvmt(
         "secteur": vigie.get("secteur"),
         "seance_iso": seance_iso,
         "verdict": verdict,
+        "variation_pct": variation_pct,
         "score_directionnel": score_directionnel,
         "confiance_pct": confiance_pct,
         "regime_markov": markov,
@@ -420,17 +440,39 @@ def scanner_opportunites_ia_bvmt(db_path: Path, seance_iso: str = "", top_n: int
         ).fetchall()
         con.close()
 
+        preload_neon: dict[str, Any] | None = None
         if not rows:
             from storage_engine import get_pg_conn as _get_pg_sc
             _c_sc = _get_pg_sc()
             if _c_sc:
+                preload_neon = {"ticks_by_val": {}, "carnets_by_isin": {}, "veille_by_isin": {}}
                 with _c_sc.cursor() as _cur_sc:
                     _cur_sc.execute(
-                        "SELECT UPPER(valeur), MAX(cours), 0.0, SUM(qte), SUM(capitaux) FROM ticks_intraday_pro "
-                        "WHERE seance_iso = %s GROUP BY UPPER(valeur) ORDER BY SUM(capitaux) DESC LIMIT 55",
+                        "SELECT UPPER(valeur), cours, qte, sens_lr, nature_op, bid_ref, ask_ref, isin "
+                        "FROM ticks_intraday_pro WHERE seance_iso = %s ORDER BY seq_idx ASC",
                         (seance_iso,),
                     )
-                    rows = [{"valeur": r[0], "cloture": r[1], "variation": r[2], "volume": r[3], "capitaux": r[4]} for r in _cur_sc.fetchall()]
+                    _agg_sc: dict[str, dict[str, Any]] = {}
+                    for _v_u, _cx, _qx, _sx, _nx, _bx, _ax, _ix in _cur_sc.fetchall():
+                        _vk = str(_v_u or "").strip()
+                        if not _vk:
+                            continue
+                        preload_neon["ticks_by_val"].setdefault(_vk, []).append((_cx, _qx, _sx, _nx, _bx, _ax, _ix))
+                        _ag = _agg_sc.setdefault(_vk, {"valeur": _vk, "cloture": 0.0, "volume": 0.0, "capitaux": 0.0})
+                        _ag["cloture"] = float(_cx or 0.0)
+                        _ag["volume"] += float(_qx or 0.0)
+                        _ag["capitaux"] += float(_cx or 0.0) * float(_qx or 0.0)
+                    _cur_sc.execute("SELECT isin, sens, rang, qte, prix FROM limites_carnet_live ORDER BY rang ASC")
+                    for _is_k, _sn_k, _rg_k, _qt_k, _px_k in _cur_sc.fetchall():
+                        preload_neon["carnets_by_isin"].setdefault(str(_is_k or ""), []).append({"sens": _sn_k, "rang": _rg_k, "quantite": _qt_k, "prix": _px_k})
+                    _cur_sc.execute(
+                        "SELECT DISTINCT ON (isin) isin, prix_cloture FROM historique_5ans_bvmt WHERE date_seance < %s ORDER BY isin, date_seance DESC",
+                        (seance_iso,),
+                    )
+                    for _is_v, _px_v in _cur_sc.fetchall():
+                        if _px_v:
+                            preload_neon["veille_by_isin"][str(_is_v or "")] = float(_px_v)
+                rows = sorted(_agg_sc.values(), key=lambda x: x["capitaux"], reverse=True)[:55]
                 _c_sc.close()
 
         candidats: list[dict[str, Any]] = []
@@ -438,7 +480,7 @@ def scanner_opportunites_ia_bvmt(db_path: Path, seance_iso: str = "", top_n: int
             tk = str(r["valeur"] or "").strip().upper()
             if not tk or any(tag in tk for tag in (" DA", "(DA", " DS", "BTA ", "ENAT")):
                 continue
-            diag = analyser_valeur_ia_bvmt(tk, db_path, seance_iso=seance_iso)
+            diag = analyser_valeur_ia_bvmt(tk, db_path, seance_iso=seance_iso, preload_neon=preload_neon)
             if diag.get("verdict") == "LIQUIDITE_INSUFFISANTE" or diag.get("mode_cotation") in ("DROITS_DA", "OBLIGATIONS"):
                 continue
             vig = diag.get("vigie_fondamentale") or {}
@@ -447,7 +489,7 @@ def scanner_opportunites_ia_bvmt(db_path: Path, seance_iso: str = "", top_n: int
                 "isin": diag.get("isin"),
                 "mode_cotation": diag.get("mode_cotation", "CONTINU"),
                 "cloture": round(float(r["cloture"] or 0.0), 3),
-                "variation": round(float(r["variation"] or 0.0), 2),
+                "variation": round(float(diag.get("variation_pct") if diag.get("variation_pct") is not None else (r.get("variation") or 0.0)), 2),
                 "capitaux": round(float(r["capitaux"] or 0.0), 0),
                 "verdict": diag["verdict"],
                 "score": diag["score_directionnel"],

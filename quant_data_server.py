@@ -431,7 +431,12 @@ def servir_ia_analyse_rpc(b: dict, db_path: str = "Historique/bvmt_live.db") -> 
     cle = (ticker, seance_iso)
     now = time.monotonic()
     hit = _IA_CACHE_TTL.get(cle)
-    if hit and (now - hit[0]) < 2.0:
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    _now_tn_a = datetime.now(ZoneInfo("Africa/Tunis"))
+    _hm_tn_a = _now_tn_a.hour * 100 + _now_tn_a.minute
+    _ttl_a = 2.0 if ((_now_tn_a.weekday() < 5) and (830 <= _hm_tn_a <= 1505)) else 600.0
+    if hit and (now - hit[0]) < _ttl_a:
         return hit[1]
     try:
         res = analyser_valeur_ia_bvmt(ticker, Path(db_path), seance_iso=seance_iso)
@@ -461,7 +466,13 @@ def servir_ia_scanner_rpc(b: dict, db_path: str = "Historique/bvmt_live.db") -> 
     cle = f"{seance_iso}:{top_n}"
     now = time.monotonic()
     hit = _IA_SCAN_CACHE.get(cle)
-    if hit and (now - hit[0]) < 5.0:
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    _now_tn = datetime.now(ZoneInfo("Africa/Tunis"))
+    _hm_tn = _now_tn.hour * 100 + _now_tn.minute
+    _en_seance_ia = (_now_tn.weekday() < 5) and (830 <= _hm_tn <= 1505)
+    _ttl_partage = 5.0 if _en_seance_ia else 600.0
+    if hit and (now - hit[0]) < _ttl_partage:
         return hit[1]
     try:
         res = scanner_opportunites_ia_bvmt(Path(db_path), seance_iso=seance_iso, top_n=top_n)
