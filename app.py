@@ -4448,7 +4448,7 @@ def _lire_neon_live_ticks(valeur: str = "", seance_iso: str = "", since_seq: int
                 raw_rows = cur.fetchall() or []
                 parts = iso_q.split("-")
                 date_fr = f"{parts[2]}/{parts[1]}/{parts[0]}" if len(parts) == 3 else iso_q
-                prev_sens, cum_qte, cum_cap, first_px = {}, {}, {}, {}
+                prev_sens, prev_px_val, cum_qte, cum_cap, first_px = {}, {}, {}, {}, {}
                 max_s = seq_q
                 ticks_out, rows_ui_out, vagues_srv_out, isin_found = [], [], [], ""
                 cam_acc = {"qte_ach": 0.0, "vol_ach": 0.0, "qte_ven": 0.0, "vol_ven": 0.0, "qte_neu": 0.0, "vol_neu": 0.0, "ticks_ach": 0, "ticks_ven": 0, "ticks_neu": 0}
@@ -4474,10 +4474,33 @@ def _lire_neon_live_ticks(valeur: str = "", seance_iso: str = "", since_seq: int
                     px = float(r[3] or 0.0)
                     qt = float(r[4] or 0.0)
                     cp = float(r[5] or (px * qt))
-                    sens = str(r[6] or "ACHAT").strip().upper()
-                    if sens not in ("ACHAT", "VENTE", "NEUTRE"):
+                    sens_raw = str(r[6] or "").strip().upper()
+                    nat = str(r[7] or ("GROS_BLOC" if r[8] else "ORDRE_NORMAL")).strip().upper()
+                    est_bloc = bool(r[8]) or ("BLOC" in nat) or (sens_raw == "NEUTRE") or (hr >= "14:15:00")
+                    ref_px_b = prev_px_val.get(v_nom) or (veille_ref if veille_ref > 0 else first_px.get(v_nom, px))
+                    last_sn_b = prev_sens.get(v_nom, "ACHAT")
+                    if est_bloc:
+                        if ref_px_b > 0 and px > ref_px_b:
+                            sens = "ACHAT"
+                        elif ref_px_b > 0 and px < ref_px_b:
+                            sens = "VENTE"
+                        elif veille_ref > 0 and px > veille_ref:
+                            sens = "ACHAT"
+                        elif veille_ref > 0 and px < veille_ref:
+                            sens = "VENTE"
+                        else:
+                            sens = last_sn_b
+                        nat = f"BLOC_{sens}"
+                    elif sens_raw in ("ACHAT", "VENTE"):
+                        sens = sens_raw
+                    elif ref_px_b > 0 and px > ref_px_b:
                         sens = "ACHAT"
-                    nat = str(r[7] or ("GROS_BLOC" if r[8] else "ORDRE_NORMAL"))
+                    elif ref_px_b > 0 and px < ref_px_b:
+                        sens = "VENTE"
+                    else:
+                        sens = last_sn_b
+                    if px > 0:
+                        prev_px_val[v_nom] = px
                     bid_p = float(r[9] or px)
                     ask_p = float(r[10] or px)
                     if r[11] and not isin_found:
@@ -4491,12 +4514,13 @@ def _lire_neon_live_ticks(valeur: str = "", seance_iso: str = "", since_seq: int
                     ouv_p = first_px.get(v_nom, px)
                     cv_p = veille_ref if veille_ref > 0 else ouv_p
                     cmp_p = round(cum_cap[v_nom] / cum_qte[v_nom], 3) if cum_qte[v_nom] > 0 else px
-                    if sens == "ACHAT":
-                        cam_acc["qte_ach"] += qt; cam_acc["vol_ach"] += cp; cam_acc["ticks_ach"] += 1
-                    elif sens == "VENTE":
-                        cam_acc["qte_ven"] += qt; cam_acc["vol_ven"] += cp; cam_acc["ticks_ven"] += 1
-                    else:
+                    if est_bloc:
                         cam_acc["qte_neu"] += qt; cam_acc["vol_neu"] += cp; cam_acc["ticks_neu"] += 1
+                        cam_acc[f"qte_bloc_{sens.lower()}"] = cam_acc.get(f"qte_bloc_{sens.lower()}", 0.0) + qt
+                    elif sens == "ACHAT":
+                        cam_acc["qte_ach"] += qt; cam_acc["vol_ach"] += cp; cam_acc["ticks_ach"] += 1
+                    else:
+                        cam_acc["qte_ven"] += qt; cam_acc["vol_ven"] += cp; cam_acc["ticks_ven"] += 1
                     if flag_v == "DEBUT" or not vagues_srv_out:
                         vagues_srv_out.append({
                             "sens": sens, "heure_deb": hr, "heure_fin": hr,

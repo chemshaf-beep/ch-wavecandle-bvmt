@@ -298,6 +298,21 @@ def servir_chandeliers_window(b: dict, db_path: str = None) -> str:
             params + [lim]
         ).fetchall()
         rows.reverse()
+        if val_u and (not s_iso or s_iso >= time.strftime("%Y-%m-%d")):
+            _iso_n = s_iso or time.strftime("%Y-%m-%d")
+            _agg_n = _agreger_chandeliers_neon(_iso_n, u_ut).get(val_u, [])
+            if _agg_n:
+                _exist_k = {(str(r[1]), str(r[2])) for r in rows}
+                for _bn in _agg_n:
+                    _kn = (str(_bn["date_iso"]), str(_bn["heure"]))
+                    if _kn not in _exist_k:
+                        rows.append((
+                            _bn["seance"], _bn["date_iso"], _bn["heure"],
+                            _bn["open"], _bn["high"], _bn["low"], _bn["close"],
+                            _bn["volume"], _bn["capitaux"], _bn["nb_ticks"], 0,
+                            _bn["qte_ach"], _bn["qte_ven"], _bn["qte_neu"],
+                            _bn["ticks_ach"], _bn["ticks_ven"], _bn["ticks_neu"],
+                        ))
         if u_ut == "1J":
             dedup_1j = {}
             for r in rows:
