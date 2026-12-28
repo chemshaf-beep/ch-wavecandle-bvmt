@@ -453,3 +453,36 @@ def servir_ia_scanner_rpc(b: dict, db_path: str = "Historique/bvmt_live.db") -> 
     except Exception as _ch_err:
         ch_gerer_erreur("quant_data_server.py:servir_ia_scanner_rpc", _ch_err)
         return json.dumps({"ok": False, "erreur": str(_ch_err), "items": []}, ensure_ascii=False)
+
+
+def servir_vagues_5ans(b: dict, db_path: str = None) -> str:
+    t0 = time.perf_counter()
+    val_u = str(b.get("valeur") or "").strip().upper()
+    if not val_u:
+        return json.dumps({"ok": False, "error": "Valeur requise"})
+    db_fp = db_path or os.path.join(BASE_DIR, "Historique", "bvmt_live.db")
+    if not os.path.isfile(db_fp):
+        return json.dumps({"ok": False, "error": "Base bvmt_live.db introuvable"})
+    con = _open_ro_sqlite(db_fp)
+    try:
+        rows = con.execute(
+            "SELECT vague_idx, sens, date_deb, date_fin, prix_deb, prix_fin, prix_haut, prix_bas, cumul_qte, cumul_vol, nb_seances, regime_dominant, COALESCE(cmp, prix_fin), COALESCE(sommets_json, '[]') "
+            "FROM vagues_5ans_wal WHERE UPPER(valeur) = ? ORDER BY vague_idx ASC",
+            (val_u,),
+        ).fetchall()
+    finally:
+        con.close()
+    vagues_out = []
+    for r in rows:
+        pts = json.loads(r[13] or "[]")
+        vagues_out.append({
+            "vague_idx": int(r[0]), "sens": r[1], "nature": r[11], "regime_dominant": r[11],
+            "heure_deb": r[2], "heure_fin": r[3], "date_deb": r[2], "date_fin": r[3],
+            "prix_deb": float(r[4] or 0), "prix_fin": float(r[5] or 0),
+            "prix_max": float(r[6] or 0), "prix_min": float(r[7] or 0),
+            "plus_haut": float(r[6] or 0), "plus_bas": float(r[7] or 0),
+            "cumul": float(r[8] or 0), "volume": float(r[8] or 0),
+            "montant": float(r[9] or 0), "cmp": float(r[12] or 0),
+            "nb_seances": int(r[10] or 1), "ticks": pts,
+        })
+    return json.dumps({"ok": True, "valeur": val_u, "count": len(vagues_out), "vagues": vagues_out, "ms": round((time.perf_counter() - t0) * 1000.0, 1)}, ensure_ascii=False)

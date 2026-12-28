@@ -6078,6 +6078,8 @@ FROM carnet_ordres_audit;
         if cmd == "seance_bulk":
             import quant_data_server as qds
             return qds.servir_seance_bulk(b)
+        if cmd == "vagues_5ans":
+            return qds.servir_vagues_5ans(b)
         if cmd == "chandeliers_window":
             import quant_data_server as qds
             return qds.servir_chandeliers_window(b)
