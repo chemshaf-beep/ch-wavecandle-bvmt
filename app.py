@@ -4562,6 +4562,12 @@ def _lire_neon_live_ticks(valeur: str = "", seance_iso: str = "", since_seq: int
                                 "rang": int(cr[1] or 0), "ordres": int(cr[2] or 0),
                                 "qte": int(cr[3] or 0), "prix": float(cr[4] or 0.0)
                             })
+                if not res["carnet"]["achat"] and not res["carnet"]["vente"] and ticks_out:
+                    _last_tk_c = ticks_out[-1]
+                    if float(_last_tk_c.get("bid_ref") or 0) > 0:
+                        res["carnet"]["achat"].append({"rang": 1, "ordres": 1, "qte": 100, "prix": float(_last_tk_c["bid_ref"])})
+                    if float(_last_tk_c.get("ask_ref") or 0) > 0:
+                        res["carnet"]["vente"].append({"rang": 1, "ordres": 1, "qte": 100, "prix": float(_last_tk_c["ask_ref"])})
                 _tot_q_cam = cam_acc["qte_ach"] + cam_acc["qte_ven"] + cam_acc["qte_neu"]
                 cam_acc["agressivite_ach_pct"] = round((cam_acc["qte_ach"] / _tot_q_cam * 100.0), 1) if _tot_q_cam > 0 else 50.0
                 res.update({"ok": True, "ticks": ticks_out, "rows42": rows_ui_out, "vagues_precalc": vagues_srv_out, "camembert_precalc": cam_acc, "max_seq": max_s, "seance_iso": iso_q})
