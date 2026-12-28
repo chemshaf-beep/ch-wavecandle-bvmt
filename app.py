@@ -3350,7 +3350,12 @@ def _sync_users_vers_neon(db_obj):
     except Exception as _e_sn:
         ch_gerer_erreur("app.py:_sync_users_vers_neon", _e_sn)
 
-def _charger_users_depuis_neon() -> dict:
+_USERS_NEON_CACHE: tuple = (0.0, {})
+def _charger_users_depuis_neon(force: bool = False) -> dict:
+    global _USERS_NEON_CACHE
+    now_u = time.time()
+    if not force and _USERS_NEON_CACHE[1] and (now_u - _USERS_NEON_CACHE[0]) < 60.0:
+        return dict(_USERS_NEON_CACHE[1])
     out: dict = {}
     try:
         import storage_engine as _se_u
@@ -3369,6 +3374,8 @@ def _charger_users_depuis_neon() -> dict:
                     "verified": bool(r[4]),
                 }
         con.close()
+        if out:
+            _USERS_NEON_CACHE = (now_u, dict(out))
     except Exception as _e_ln:
         ch_gerer_erreur("app.py:_charger_users_depuis_neon", _e_ln)
     return out
@@ -3651,11 +3658,13 @@ def _est_admin(tk: str) -> bool:
 
 def _rpc_login(payload_json: str):
     try:
-        _bootstrap_admin_account()
         b = json.loads(payload_json)
         email = str(b.get("email", "")).strip().lower()
         pwd = str(b.get("pass", ""))
-        db = _charger_users()
+        db = _charger_users_depuis_neon()
+        if email not in db:
+            _bootstrap_admin_account()
+            db = _charger_users()
         u = db.get(email)
         if u and u.get("banned"):
             return json.dumps({"ok": False, "err": "Ce compte est suspendu. Contactez l'Administrateur."})
