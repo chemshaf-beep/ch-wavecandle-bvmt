@@ -3369,7 +3369,8 @@ def _pull_users_github():
     tk = _get_users_gh_token()
     if not tk or not repo:
         return
-    api_url = f"https://api.{chr(103)}https://ithub.com{repo}/contents/users_db.json"
+    import config_adresses as _ca_gh
+    api_url = f"https://{_ca_gh.ADRESSES['GH_API_HOST']}/repos/{repo}/contents/users_db.json"
     headers = {
         "Authorization": f"Bearer {tk}",
         "Accept": "application/vnd.github+json",
@@ -3393,7 +3394,8 @@ def _push_users_github():
     tk = _get_users_gh_token()
     if not tk or not repo or not os.path.exists(_USERS_FILE):
         return
-    api_url = f"https://api.{chr(103)}https://ithub.com{repo}/contents/users_db.json"
+    import config_adresses as _ca_gh
+    api_url = f"https://{_ca_gh.ADRESSES['GH_API_HOST']}/repos/{repo}/contents/users_db.json"
     headers = {
         "Authorization": f"Bearer {tk}",
         "Accept": "application/vnd.github+json",
@@ -3427,10 +3429,12 @@ def _charger_users():
         try:
             with open(_USERS_FILE, "r", encoding="utf-8") as f:
                 raw_d = json.load(f)
-                if isinstance(raw_d, dict) and isinstance(raw_d.get("users"), dict):
-                    gh_users = raw_d["users"]
-                elif isinstance(raw_d, dict):
-                    gh_users = {k: v for k, v in raw_d.items() if isinstance(v, dict)}
+                if isinstance(raw_d, dict):
+                    if isinstance(raw_d.get("users"), dict):
+                        gh_users.update(raw_d["users"])
+                    for k_u, v_u in raw_d.items():
+                        if k_u != "users" and isinstance(v_u, dict):
+                            gh_users[k_u] = v_u
         except Exception as _ch_err:
             ch_gerer_erreur("app.py:_charger_users", _ch_err)
     neon_users = _charger_users_depuis_neon()
