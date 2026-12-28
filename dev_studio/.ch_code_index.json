@@ -6441,7 +6441,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-28 20:43:26",
+  "updated_at": "2026-12-28 20:48:03",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9468,8 +9468,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 159,
-      "last_seen": "2026-12-28 20:43:26",
+      "count": 161,
+      "last_seen": "2026-12-28 20:48:03",
       "hits": [
         "cible(py=True, html=False)"
       ]
@@ -12971,7 +12971,22 @@
       "hits": [
         "app.py"
       ]
+    },
+    "deploy:feat(CH-IA-QUANT-v5.0-MAX): vigie fondamental": {
+      "count": 1,
+      "last_seen": "2026-12-28 20:45:00",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "whitelist_http_api_ia_chat_app_py": {
+      "count": 1,
+      "last_seen": "2026-12-28 20:48:02",
+      "hits": [
+        "app.py"
+      ]
     }
   },
-  "last_deploy_ts": 1798485995.455318
+  "last_deploy_ts": 1798487165.2203386
 }

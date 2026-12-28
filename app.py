@@ -6830,7 +6830,7 @@ if __name__ == "__main__":
                     })
                     await send({"type": "http.response.body", "body": _body_rt})
                     return
-                if p_http in ("/api/seance_bulk", "/api/chandeliers_window", "/api/simu/referentiel_predictif", "/api/synthese_wal_all", "/api/ia_analyse", "/api/ia_scanner") and m_http == "GET":
+                if p_http in ("/api/seance_bulk", "/api/chandeliers_window", "/api/simu/referentiel_predictif", "/api/synthese_wal_all", "/api/ia_analyse", "/api/ia_scanner", "/api/ia_chat") and m_http == "GET":
                     import asyncio as _aio_q
                     import urllib.parse as _up_q
                     _qs_q = dict(_up_q.parse_qsl((scope.get("query_string") or b"").decode("utf-8", errors="ignore")))
