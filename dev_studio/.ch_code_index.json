@@ -6441,7 +6441,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-28 20:48:03",
+  "updated_at": "2026-12-28 21:02:41",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9468,10 +9468,10 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 161,
-      "last_seen": "2026-12-28 20:48:03",
+      "count": 163,
+      "last_seen": "2026-12-28 21:02:41",
       "hits": [
-        "cible(py=True, html=False)"
+        "verification_complete"
       ]
     },
     "deploy:feat(v3.93-HF): storage_partition_manager Col": {
@@ -12986,7 +12986,22 @@
       "hits": [
         "app.py"
       ]
+    },
+    "deploy:fix(api): autoriser /api/ia_chat sur passerel": {
+      "count": 1,
+      "last_seen": "2026-12-28 20:49:49",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "ch_ia_quant_panel_js_cartes_6_7_v5_max": {
+      "count": 1,
+      "last_seen": "2026-12-28 21:02:32",
+      "hits": [
+        "assets/js/ch_ia_quant_panel.js"
+      ]
     }
   },
-  "last_deploy_ts": 1798487165.2203386
+  "last_deploy_ts": 1798487454.51969
 }

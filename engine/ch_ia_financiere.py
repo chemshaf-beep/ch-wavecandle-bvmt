@@ -275,6 +275,59 @@ def analyser_valeur_ia_bvmt(
         except Exception as _ch_err:
             ch_gerer_erreur("ch_ia_financiere.py:analyser_valeur_ia_bvmt", _ch_err)
 
+    if not ticks:
+        try:
+            from storage_engine import get_pg_conn as _get_pg_ia
+            _c_pg = _get_pg_ia()
+            if _c_pg:
+                with _c_pg.cursor() as _cur_pg:
+                    _dt_pg = seance_iso
+                    if not _dt_pg:
+                        _cur_pg.execute("SELECT MAX(seance_iso)::text FROM ticks_intraday_pro WHERE UPPER(valeur) = %s", (ticker_clean,))
+                        _r_dtp = _cur_pg.fetchone()
+                        _dt_pg = str(_r_dtp[0] or "") if _r_dtp else ""
+                    if _dt_pg:
+                        seance_iso = _dt_pg
+                        _cur_pg.execute(
+                            "SELECT cours, qte, sens_lr, nature_op, bid_ref, ask_ref, isin FROM ticks_intraday_pro "
+                            "WHERE UPPER(valeur) = %s AND seance_iso = %s ORDER BY seq_idx ASC LIMIT 800",
+                            (ticker_clean, _dt_pg),
+                        )
+                        _pg_tks = _cur_pg.fetchall()
+                        if _pg_tks:
+                            _isin_live = str(_pg_tks[0][6] or "").strip()
+                            _px0 = float(_pg_tks[0][0] or 0.0)
+                            _px1 = float(_pg_tks[-1][0] or 0.0)
+                            if _px0 > 0:
+                                variation_pct = round((_px1 - _px0) / _px0 * 100.0, 2)
+                            _v_cur = None
+                            for _c_px, _c_qt, _c_sn, _c_nt, _c_br, _c_ar, _ in _pg_tks:
+                                _sn_u = "ACHAT" if str(_c_sn or "").upper() == "ACHAT" else "VENTE"
+                                ticks.append({
+                                    "cours": float(_c_px or 0.0), "delta_qte": float(_c_qt or 0.0),
+                                    "variation": variation_pct, "nature_operation": f"{_sn_u}_{_c_nt or 'DIRECT'}",
+                                    "t1_achat": float(_c_br or 0.0), "t1_vente": float(_c_ar or 0.0),
+                                    "t0_qt_a": 0.0, "t0_qt_v": 0.0,
+                                })
+                                if _v_cur is None or _v_cur["sens"] != _sn_u:
+                                    if _v_cur is not None:
+                                        vagues.append(_v_cur)
+                                    _v_cur = {"sens": _sn_u, "cumul_qte": float(_c_qt or 0.0), "cumul_vol": float(_c_px or 0.0) * float(_c_qt or 0.0), "nature_dominante": str(_c_nt or "DIRECT")}
+                                else:
+                                    _v_cur["cumul_qte"] += float(_c_qt or 0.0)
+                                    _v_cur["cumul_vol"] += float(_c_px or 0.0) * float(_c_qt or 0.0)
+                            if _v_cur is not None:
+                                vagues.append(_v_cur)
+                            if _isin_live and not carnet_rows:
+                                _cur_pg.execute(
+                                    "SELECT sens, rang, qte, prix FROM limites_carnet_live WHERE isin = %s ORDER BY rang ASC LIMIT 10",
+                                    (_isin_live,),
+                                )
+                                carnet_rows = [{"sens": r[0], "rang": r[1], "quantite": r[2], "prix": r[3]} for r in _cur_pg.fetchall()]
+                _c_pg.close()
+        except Exception as _e_pg_ia:
+            ch_gerer_erreur("ch_ia_financiere.py:neon_live_fallback", _e_pg_ia)
+
     ofi = calculer_ofi_multi_niveaux(carnet_rows, fallback_qt_a=fb_qt_a, fallback_qt_v=fb_qt_v)
     hawkes = calculer_intensite_hawkes(vagues)
     footprint = analyser_smart_money_footprint(ticks, vol_moy_20j, diff_vol_nette_syn=diff_vol_nette_syn)
@@ -366,6 +419,19 @@ def scanner_opportunites_ia_bvmt(db_path: Path, seance_iso: str = "", top_n: int
             (seance_iso,),
         ).fetchall()
         con.close()
+
+        if not rows:
+            from storage_engine import get_pg_conn as _get_pg_sc
+            _c_sc = _get_pg_sc()
+            if _c_sc:
+                with _c_sc.cursor() as _cur_sc:
+                    _cur_sc.execute(
+                        "SELECT UPPER(valeur), MAX(cours), 0.0, SUM(qte), SUM(capitaux) FROM ticks_intraday_pro "
+                        "WHERE seance_iso = %s GROUP BY UPPER(valeur) ORDER BY SUM(capitaux) DESC LIMIT 55",
+                        (seance_iso,),
+                    )
+                    rows = [{"valeur": r[0], "cloture": r[1], "variation": r[2], "volume": r[3], "capitaux": r[4]} for r in _cur_sc.fetchall()]
+                _c_sc.close()
 
         candidats: list[dict[str, Any]] = []
         for r in rows:
