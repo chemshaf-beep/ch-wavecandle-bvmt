@@ -6437,7 +6437,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-28 14:21:35",
+  "updated_at": "2026-12-28 15:32:56",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9464,10 +9464,10 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 150,
-      "last_seen": "2026-12-28 14:21:35",
+      "count": 151,
+      "last_seen": "2026-12-28 15:32:56",
       "hits": [
-        "cible(py=True, html=True)"
+        "verification_complete"
       ]
     },
     "deploy:feat(v3.93-HF): storage_partition_manager Col": {
@@ -12794,7 +12794,32 @@
         "quant_data_server.py",
         "index.html"
       ]
+    },
+    "deploy:fix(perf+radar+multi): Multi-Seances <5ms + f": {
+      "count": 1,
+      "last_seen": "2026-12-28 14:23:34",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "secrets_space_hf_mail_webhook_url_gas_oauth_et_inventaire_env": {
+      "count": 1,
+      "last_seen": "2026-12-28 14:57:23",
+      "hits": [
+        "app.py",
+        "storage_engine.py",
+        "config_adresses.py",
+        "gas_email_audit.py"
+      ]
+    },
+    "accel_gzip_middleware_et_cache_rbac_60s_app": {
+      "count": 1,
+      "last_seen": "2026-12-28 15:32:48",
+      "hits": [
+        "app.py"
+      ]
     }
   },
-  "last_deploy_ts": 1798463576.0148525
+  "last_deploy_ts": 1798464278.8292007
 }
