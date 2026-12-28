@@ -211,6 +211,7 @@ def cmd_deploy(commit_msg: str, auto_ok: str = ""):
         "dev_studio/audit_champion_bvmt.py",
         "dev_studio/test_integrite_totale.py",
         "dev_studio/test_playwright_hf_live.py",
+        "dev_studio/test_visuel_local_e2e.py",
         "dev_studio/.ch_code_index.json",
         "dev_studio/BRIEFING_MASTER_IA.md",
         "dev_studio/MEMOIRE_PASSATION_COMPLETE.md",

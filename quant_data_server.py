@@ -255,7 +255,9 @@ def servir_seance_bulk(b: dict, db_path: str = None) -> str:
 def servir_chandeliers_window(b: dict, db_path: str = None) -> str:
     t0 = time.perf_counter()
     filtre_blocs = str(b.get("filtre_blocs") or "TOUS").strip().upper()
-    cw_key = (str(b.get("valeur") or "").strip().upper(), str(b.get("ut") or "1J").strip(), str(b.get("seance_iso") or "").strip(), filtre_blocs)
+    _raw_iso0 = str(b.get("seance_iso") or "").strip()
+    _clean_iso0 = _raw_iso0 if (len(_raw_iso0) == 10 and _raw_iso0[4] == "-" and _raw_iso0[7] == "-") else ""
+    cw_key = (str(b.get("valeur") or "").strip().upper(), str(b.get("ut") or "1J").strip(), _clean_iso0, filtre_blocs)
     if cw_key in _CH_CW_SERVER_CACHE and (time.time() - _CH_CW_SERVER_CACHE[cw_key][0]) < 15.0:
         return _CH_CW_SERVER_CACHE[cw_key][1]
     db_fp = db_path or os.path.join(BASE_DIR, "Historique", "bvmt_live.db")
@@ -266,7 +268,8 @@ def servir_chandeliers_window(b: dict, db_path: str = None) -> str:
         lim = max(20, min(5000, int(b.get("limit") or 1500)))
         u_ut = str(b.get("ut") or "1J").strip()
         val_u = str(b.get("valeur") or "").strip().upper()
-        s_iso = str(b.get("seance_iso") or "").strip()
+        _raw_iso1 = str(b.get("seance_iso") or "").strip()
+        s_iso = _raw_iso1 if (len(_raw_iso1) == 10 and _raw_iso1[4] == "-" and _raw_iso1[7] == "-") else ""
         params, where = [u_ut], ["ut = ?"]
         if val_u:
             where.append("UPPER(valeur) = ?"); params.append(val_u)

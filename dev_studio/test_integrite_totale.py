@@ -168,6 +168,13 @@ def main():
     _has_unique_guard = ("window.__CH_MODE_STATION =" in "\n".join(_h_lines[:20]) and '"CONSTRUCTION"' in "\n".join(_h_lines[:20])) and ("__CH_REPORT_SILENT" not in "\n".join(_h_lines))
     log_test("Garde-fou Mode Construction (0 catch sans __CH_GUARD)", len(_no_guard) == 0 and _has_unique_guard, f"sans_guard={len(_no_guard)}, garde_unique={_has_unique_guard}")
 
+    try:
+        from test_visuel_local_e2e import executer_test_visuel_local
+        ok_loc, msg_loc = executer_test_visuel_local()
+        log_test("Audit visuel local E2E (Playwright)", ok_loc, msg_loc)
+    except Exception as _e_loc:
+        log_test("Audit visuel local E2E (Playwright)", False, str(_e_loc))
+
     total = len(resultats)
     reussis = sum(1 for _, ok, _ in resultats if ok)
     print(f"\n=== BILAN VALIDATION : {reussis}/{total} TESTS RÉUSSIS ===")
