@@ -201,7 +201,7 @@ def cmd_deploy(commit_msg: str, auto_ok: str = ""):
         "app.py", "quant_data_server.py", "frontal_services_server.py",
         "frontal_server_pro.py", "comm_live_server.py", "gas_email_audit.py", "circuit_securite_dataset.py", "quant_engine_pro.py", "storage_engine.py",
         "live_bus.py", "registre_urls_et_endpoints.py", "config_adresses.py",
-        "engine/__init__.py", "engine/ch_ia_financiere.py", "engine/ch_wavecandle_engine.py",
+        "engine/__init__.py", "engine/ch_ia_financiere.py", "engine/ch_wavecandle_engine.py", "engine/vigie_marche_bvmt.py", "engine/regles_marche_tunisie.json",
         "dev_studio/__init__.py",
         "dev_studio/station_dev_studio.py",
         "dev_studio/station_inspecteur_code.py",

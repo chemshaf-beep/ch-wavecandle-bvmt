@@ -280,29 +280,56 @@ def analyser_valeur_ia_bvmt(
     footprint = analyser_smart_money_footprint(ticks, vol_moy_20j, diff_vol_nette_syn=diff_vol_nette_syn)
     markov = detecter_regime_markov_bvmt(variation_pct, ofi, hawkes, footprint, seuil_max_pct=seuil_max_pct)
 
+    from engine.vigie_marche_bvmt import obtenir_contexte_vigie
+    vigie = obtenir_contexte_vigie(ticker_clean)
+    sc_sante = float(vigie.get("score_sante") or 60.0)
+    biais_fond = (sc_sante - 60.0) / 40.0
+
     score_brut = (
-        0.35 * ofi["ofi_norm"]
-        + 0.30 * hawkes["biais_hawkes"] * (0.4 + 0.6 * hawkes["ratio_excitation"])
-        + 0.35 * (1.0 if footprint["delta_net_tnd"] > 0 else (-1.0 if footprint["delta_net_tnd"] < 0 else 0.0)) * footprint["score_institutionnel"]
+        0.32 * ofi["ofi_norm"]
+        + 0.28 * hawkes["biais_hawkes"] * (0.4 + 0.6 * hawkes["ratio_excitation"])
+        + 0.30 * (1.0 if footprint["delta_net_tnd"] > 0 else (-1.0 if footprint["delta_net_tnd"] < 0 else 0.0)) * footprint["score_institutionnel"]
+        + 0.10 * biais_fond
     )
     score_directionnel = round(float(np.clip(score_brut * 100.0, -100.0, 100.0)), 1)
     sens_sig = 1 if score_directionnel >= 12.0 else (-1 if score_directionnel <= -12.0 else 0)
     wf = evaluer_memoire_walk_forward(db_path, ticker_clean, sens_sig)
 
+    mode_cot = str(vigie.get("mode_cotation") or "CONTINU")
     liquide_ok = (len(ticks) >= 3) or (len(vagues) >= 2) or (ofi["profondeur_bid"] + ofi["profondeur_ask"] > 0)
     if not liquide_ok:
         verdict = "LIQUIDITE_INSUFFISANTE"
         confiance_pct = 25.0
     else:
         verdict = "HAUSSIER_INSTITUTIONNEL" if score_directionnel >= 18.0 else ("BAISSIER_INSTITUTIONNEL" if score_directionnel <= -18.0 else "NEUTRE_OBSERVATION")
-        confiance_pct = round(min(95.0, 45.0 + 0.35 * abs(score_directionnel) + 0.20 * wf["win_rate_historique_pct"]), 1)
+        malus_fixing = 10.0 if mode_cot == "FIXING" else 0.0
+        confiance_pct = round(float(np.clip(45.0 + 0.35 * abs(score_directionnel) + 0.20 * wf["win_rate_historique_pct"] - malus_fixing, 20.0, 95.0)), 1)
+
+    dernier_px = float(ticks[-1]["cours"]) if ticks else 0.0
+    p_hausse = round(float(np.clip(33.0 + 0.42 * score_directionnel, 8.0, 84.0)), 1)
+    p_baisse = round(float(np.clip(33.0 - 0.42 * score_directionnel, 8.0, 84.0)), 1)
+    p_consol = round(max(5.0, 100.0 - p_hausse - p_baisse), 1)
+    pas_px = max(0.01, round(dernier_px * min(seuil_max_pct, 3.0) / 100.0, 3)) if dernier_px > 0 else 0.0
+    scenario_quant = {
+        "prob_hausse_pct": p_hausse,
+        "prob_baisse_pct": p_baisse,
+        "prob_consolidation_pct": p_consol,
+        "cours_reference": round(dernier_px, 3) if dernier_px > 0 else None,
+        "zone_entree": round(dernier_px, 3) if dernier_px > 0 else None,
+        "invalidation_stop": round(max(0.01, dernier_px - pas_px), 3) if dernier_px > 0 else None,
+        "objectif_t1": round(dernier_px + pas_px * 1.4, 3) if dernier_px > 0 else None,
+        "horizon_recommande": "Intrajour / 2-5 seances (Fixing)" if mode_cot == "FIXING" else "Intrajour & Swing 3-10 seances",
+    }
 
     lat_ms = round((time.perf_counter() - t0) * 1000.0, 2)
     return {
         "ok": True,
-        "moteur": "CH-IA-QUANT-v4.1",
-        "methode": "Chemsi Hafedh (Vagues Polygonales + Lee-Ready T-1 + Carnet 5L)",
+        "moteur": "CH-IA-QUANT-v5.0-MAX",
+        "methode": "Chemsi Hafedh (Vagues Polygonales + Lee-Ready T-1 + Carnet 5L + Vigie Fondamentale & OST)",
         "valeur": ticker_clean,
+        "isin": vigie.get("isin"),
+        "mode_cotation": mode_cot,
+        "secteur": vigie.get("secteur"),
         "seance_iso": seance_iso,
         "verdict": verdict,
         "score_directionnel": score_directionnel,
@@ -312,6 +339,8 @@ def analyser_valeur_ia_bvmt(
         "hawkes_hft": hawkes,
         "smart_money": footprint,
         "walk_forward_5ans": wf,
+        "vigie_fondamentale": vigie,
+        "scenario_quant": scenario_quant,
         "latence_ms": lat_ms,
     }
 
@@ -341,19 +370,23 @@ def scanner_opportunites_ia_bvmt(db_path: Path, seance_iso: str = "", top_n: int
         candidats: list[dict[str, Any]] = []
         for r in rows:
             tk = str(r["valeur"] or "").strip().upper()
-            if not tk:
+            if not tk or any(tag in tk for tag in (" DA", "(DA", " DS", "BTA ", "ENAT")):
                 continue
             diag = analyser_valeur_ia_bvmt(tk, db_path, seance_iso=seance_iso)
-            if diag.get("verdict") == "LIQUIDITE_INSUFFISANTE":
+            if diag.get("verdict") == "LIQUIDITE_INSUFFISANTE" or diag.get("mode_cotation") in ("DROITS_DA", "OBLIGATIONS"):
                 continue
+            vig = diag.get("vigie_fondamentale") or {}
             candidats.append({
                 "valeur": tk,
+                "isin": diag.get("isin"),
+                "mode_cotation": diag.get("mode_cotation", "CONTINU"),
                 "cloture": round(float(r["cloture"] or 0.0), 3),
                 "variation": round(float(r["variation"] or 0.0), 2),
                 "capitaux": round(float(r["capitaux"] or 0.0), 0),
                 "verdict": diag["verdict"],
                 "score": diag["score_directionnel"],
                 "confiance_pct": diag["confiance_pct"],
+                "score_sante": vig.get("score_sante", 60.0),
                 "regime": diag["regime_markov"]["regime_dominant"],
                 "cascade_hft": diag["hawkes_hft"]["cascade_active"],
             })

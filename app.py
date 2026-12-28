@@ -5550,6 +5550,9 @@ def _rpc_data(payload_json: str):
         if _cmd_d == "ia_scanner":
             import quant_data_server as qds
             return qds.servir_ia_scanner_rpc(b)
+        if _cmd_d == "ia_chat":
+            import quant_data_server as qds
+            return qds.servir_ia_assistant_chat(b)
         if _cmd_d == "partitions_manifest":
             _man_fp = os.path.join(_BASE_DIR, "Historique", "partitions", "manifest_partitions.json")
             if not os.path.isfile(_man_fp):
@@ -6090,6 +6093,9 @@ FROM carnet_ordres_audit;
         if cmd == "ia_scanner":
             import quant_data_server as qds
             return qds.servir_ia_scanner_rpc(b)
+        if cmd == "ia_chat":
+            import quant_data_server as qds
+            return qds.servir_ia_assistant_chat(b)
         if cmd == "seance_bulk":
             import quant_data_server as qds
             return qds.servir_seance_bulk(b)
@@ -6846,6 +6852,8 @@ if __name__ == "__main__":
                             return _qds.servir_ia_analyse_rpc({"valeur": _qs_q.get("valeur", ""), "seance_iso": _qs_q.get("seance_iso", "")}).encode("utf-8")
                         if p_http == "/api/ia_scanner":
                             return _qds.servir_ia_scanner_rpc({"seance_iso": _qs_q.get("seance_iso", ""), "top_n": int(_qs_q.get("top_n", "8") or 8)}).encode("utf-8")
+                        if p_http == "/api/ia_chat":
+                            return _qds.servir_ia_assistant_chat({"question": _qs_q.get("question", ""), "valeur": _qs_q.get("valeur", ""), "seance_iso": _qs_q.get("seance_iso", "")}).encode("utf-8")
                         return _qds.servir_referentiel_predictif_rpc({}).encode("utf-8")
                     _body_q = await _aio_q.to_thread(_compute_qds_asgi)
                     await send({

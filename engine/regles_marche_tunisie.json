@@ -1,0 +1,55 @@
+{
+  "version": "2026.12",
+  "seuils_bvmt": {
+    "standard_pct": 6.09,
+    "palier_1_pct": 3.0,
+    "gel_minutes": [
+      15,
+      10,
+      5
+    ]
+  },
+  "groupes_cotation": {
+    "11": "CONTINU",
+    "12": "FIXING",
+    "13": "FIXING"
+  },
+  "horaires_tunis": {
+    "pre_ouverture": "08:30-09:00",
+    "continu": "09:00-14:00",
+    "fixing_midi": "12:00-12:15",
+    "pre_cloture": "14:00-14:05",
+    "fixing_cloture": "14:05",
+    "tal_blocs": "14:15-14:45"
+  },
+  "fenetre_pre_ost_jours": 20,
+  "demie_vie_news_heures": 48.0,
+  "sources_whitelist": [
+    "bvmt.com.tn",
+    "cmf.tn",
+    "bct.gov.tn",
+    "ilboursa.com",
+    "tustex.com"
+  ],
+  "mots_cles_haussiers": [
+    "hausse",
+    "benefice",
+    "dividende",
+    "contrat",
+    "croissance",
+    "progression",
+    "approbation",
+    "pnb en hausse"
+  ],
+  "mots_cles_baissiers": [
+    "baisse",
+    "perte",
+    "deficit",
+    "suspension",
+    "retard",
+    "litige",
+    "recul",
+    "avertissement",
+    "provision"
+  ]
+}
