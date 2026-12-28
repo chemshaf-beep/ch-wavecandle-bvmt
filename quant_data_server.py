@@ -298,7 +298,7 @@ def servir_chandeliers_window(b: dict, db_path: str = None) -> str:
             params + [lim]
         ).fetchall()
         rows.reverse()
-        if val_u and (not s_iso or s_iso >= time.strftime("%Y-%m-%d")):
+        if val_u and u_ut != "1J" and (not s_iso or s_iso >= time.strftime("%Y-%m-%d")):
             _iso_n = s_iso or time.strftime("%Y-%m-%d")
             _agg_n = _agreger_chandeliers_neon(_iso_n, u_ut).get(val_u, [])
             if _agg_n:
