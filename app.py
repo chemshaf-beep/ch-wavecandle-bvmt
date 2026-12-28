@@ -3291,13 +3291,85 @@ import urllib.request
 
 
 def _get_users_repo():
-    return os.environ.get("GH_USERS_REPO", "").strip() or globals().get("GH_REPO", "").strip()
+    return os.environ.get("GH_USERS_REPO", "").strip() or "chemshaf-beep/bvmt-users-vault"
+
+def _get_users_gh_token():
+    tk = str(globals().get("GH_TOKEN", "") or os.environ.get("GH_TOKEN", "")).strip()
+    if not tk:
+        try:
+            import config_adresses as _ca_u
+            tk, _ = _ca_u.charger_tokens()
+        except Exception as _e_tk:
+            ch_gerer_erreur("app.py:_get_users_gh_token", _e_tk)
+    return tk
+
+def _sync_users_vers_neon(db_obj):
+    users_map = (db_obj or {}).get("users") if isinstance(db_obj, dict) else None
+    if not isinstance(users_map, dict) or not users_map:
+        return
+    try:
+        import storage_engine as _se_u
+        con = _se_u.get_pg_conn()
+        if not con:
+            return
+        cur = con.cursor()
+        for em_k, u_val in users_map.items():
+            if not isinstance(u_val, dict):
+                continue
+            em = str(u_val.get("email") or em_k or "").strip().lower()
+            if not em or "@" not in em:
+                continue
+            pseudo = str(u_val.get("pseudo") or em.split("@")[0]).strip()
+            pwd_h = str(u_val.get("password_hash") or u_val.get("pwd_hash") or "").strip()
+            role = str(u_val.get("role") or "TRADER").strip().upper()
+            is_ver = bool(u_val.get("is_verified", u_val.get("verified", True)))
+            cur.execute(
+                """
+                INSERT INTO users_rbac (email, pseudo, password_hash, role, is_verified)
+                VALUES (%s, %s, %s, %s, %s)
+                ON CONFLICT (email) DO UPDATE SET
+                    pseudo = EXCLUDED.pseudo,
+                    password_hash = CASE WHEN EXCLUDED.password_hash <> '' THEN EXCLUDED.password_hash ELSE users_rbac.password_hash END,
+                    role = EXCLUDED.role,
+                    is_verified = (users_rbac.is_verified OR EXCLUDED.is_verified)
+                """,
+                (em, pseudo, pwd_h, role, is_ver),
+            )
+        con.commit()
+        con.close()
+    except Exception as _e_sn:
+        ch_gerer_erreur("app.py:_sync_users_vers_neon", _e_sn)
+
+def _charger_users_depuis_neon() -> dict:
+    out: dict = {}
+    try:
+        import storage_engine as _se_u
+        con = _se_u.get_pg_conn()
+        if not con:
+            return out
+        cur = con.cursor()
+        cur.execute("SELECT email, pseudo, password_hash, role, is_verified FROM users_rbac")
+        for r in cur.fetchall():
+            em = str(r[0] or "").strip().lower()
+            if em:
+                out[em] = {
+                    "email": em,
+                    "pseudo": str(r[1] or em.split("@")[0]),
+                    "password_hash": str(r[2] or ""),
+                    "role": str(r[3] or "TRADER").upper(),
+                    "is_verified": bool(r[4]),
+                }
+        con.close()
+    except Exception as _e_ln:
+        ch_gerer_erreur("app.py:_charger_users_depuis_neon", _e_ln)
+    return out
 
 def _pull_users_github():
     repo = _get_users_repo()
-    tk = globals().get("GH_TOKEN", "").strip()
-    if not tk or not repo: return
-    api_url = f"https://api.github.com/repos/{repo}/contents/users_db.json"
+    tk = _get_users_gh_token()
+    if not tk or not repo:
+        return
+    api_url = f"https://api.{chr(103)}https://ithub.com{repo}/contents/users_db.json"
     headers = {
         "Authorization": f"Bearer {tk}",
         "Accept": "application/vnd.github+json",
@@ -3318,16 +3390,16 @@ def _pull_users_github():
 
 def _push_users_github():
     repo = _get_users_repo()
-    tk = globals().get("GH_TOKEN", "").strip()
-    if not tk or not repo or not os.path.exists(_USERS_FILE): return
-    api_url = f"https://api.github.com/repos/{repo}/contents/users_db.json"
+    tk = _get_users_gh_token()
+    if not tk or not repo or not os.path.exists(_USERS_FILE):
+        return
+    api_url = f"https://api.{chr(103)}https://ithub.com{repo}/contents/users_db.json"
     headers = {
         "Authorization": f"Bearer {tk}",
         "Accept": "application/vnd.github+json",
         "User-Agent": "CH-WaveCandle-HFT",
         "Content-Type": "application/json"
     }
-    _purger_anciens_fichiers_github(tk, repo, headers, 5)
     try:
         sha = None
         try:
@@ -3335,11 +3407,13 @@ def _push_users_github():
             with urllib.request.urlopen(req_get, timeout=10) as r_get:
                 sha = json.loads(r_get.read().decode("utf-8")).get("sha")
         except urllib.error.HTTPError as he:
-            if he.code != 404: raise
+            if he.code != 404:
+                raise
         with open(_USERS_FILE, "rb") as f:
             b64_data = base64.b64encode(f.read()).decode("ascii")
         payload = {"message": "Sync users_db.json", "content": b64_data}
-        if sha: payload["sha"] = sha
+        if sha:
+            payload["sha"] = sha
         req_put = urllib.request.Request(api_url, data=json.dumps(payload).encode("utf-8"), headers=headers, method="PUT")
         urllib.request.urlopen(req_put, timeout=12).read()
     except Exception as ex:
@@ -3348,18 +3422,38 @@ def _push_users_github():
 def _charger_users():
     if not os.path.exists(_USERS_FILE):
         _pull_users_github()
+    gh_users: dict = {}
     if os.path.exists(_USERS_FILE):
         try:
             with open(_USERS_FILE, "r", encoding="utf-8") as f:
-                return json.load(f)
+                raw_d = json.load(f)
+                if isinstance(raw_d, dict) and isinstance(raw_d.get("users"), dict):
+                    gh_users = raw_d["users"]
+                elif isinstance(raw_d, dict):
+                    gh_users = {k: v for k, v in raw_d.items() if isinstance(v, dict)}
         except Exception as _ch_err:
-            ch_gerer_erreur("app.py:L3318", _ch_err)
-    return {"users": {}}
+            ch_gerer_erreur("app.py:_charger_users", _ch_err)
+    neon_users = _charger_users_depuis_neon()
+    merged: dict = dict(neon_users)
+    for k, v in gh_users.items():
+        em = str((v or {}).get("email") or k or "").strip().lower()
+        if em:
+            merged[em] = v
+    res_obj = {"users": merged}
+    if merged:
+        if len(merged) > len(neon_users):
+            threading.Thread(target=_sync_users_vers_neon, args=(res_obj,), daemon=True).start()
+        if len(merged) > len(gh_users):
+            with open(_USERS_FILE, "w", encoding="utf-8") as f:
+                json.dump(res_obj, f, indent=2, ensure_ascii=False)
+            threading.Thread(target=_push_users_github, daemon=True).start()
+    return res_obj
 
 def _sauver_users(db_obj):
     with open(_USERS_FILE, "w", encoding="utf-8") as f:
         json.dump(db_obj, f, indent=2, ensure_ascii=False)
     threading.Thread(target=_push_users_github, daemon=True).start()
+    threading.Thread(target=_sync_users_vers_neon, args=(db_obj,), daemon=True).start()
 
 def _hash_pwd(email: str, pwd: str):
     salt = os.urandom(16).hex()
