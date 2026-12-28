@@ -3303,9 +3303,24 @@ def _get_users_gh_token():
             ch_gerer_erreur("app.py:_get_users_gh_token", _e_tk)
     return tk
 
+def _extraire_comptes_users(db_obj) -> dict:
+    out: dict = {}
+    if not isinstance(db_obj, dict):
+        return out
+    if isinstance(db_obj.get("users"), dict):
+        for k_u, v_u in db_obj["users"].items():
+            if isinstance(v_u, dict) and "@" in str(v_u.get("email") or k_u):
+                em = str(v_u.get("email") or k_u).strip().lower()
+                out[em] = dict(v_u)
+    for k_r, v_r in db_obj.items():
+        if k_r != "users" and isinstance(v_r, dict) and "@" in str(k_r):
+            em = str(k_r).strip().lower()
+            out[em] = dict(v_r)
+    return out
+
 def _sync_users_vers_neon(db_obj):
-    users_map = (db_obj or {}).get("users") if isinstance(db_obj, dict) else None
-    if not isinstance(users_map, dict) or not users_map:
+    users_map = _extraire_comptes_users(db_obj)
+    if not users_map:
         return
     try:
         import storage_engine as _se_u
@@ -3313,16 +3328,11 @@ def _sync_users_vers_neon(db_obj):
         if not con:
             return
         cur = con.cursor()
-        for em_k, u_val in users_map.items():
-            if not isinstance(u_val, dict):
-                continue
-            em = str(u_val.get("email") or em_k or "").strip().lower()
-            if not em or "@" not in em:
-                continue
-            pseudo = str(u_val.get("pseudo") or em.split("@")[0]).strip()
-            pwd_h = str(u_val.get("password_hash") or u_val.get("pwd_hash") or "").strip()
+        for em, u_val in users_map.items():
+            pseudo = str(u_val.get("nom") or u_val.get("pseudo") or em).strip()
+            pwd_h = str(u_val.get("hash") or u_val.get("password_hash") or u_val.get("pwd_hash") or "").strip()
             role = str(u_val.get("role") or "TRADER").strip().upper()
-            is_ver = bool(u_val.get("is_verified", u_val.get("verified", True)))
+            is_ver = bool(u_val.get("verified", u_val.get("is_verified", True)))
             cur.execute(
                 """
                 INSERT INTO users_rbac (email, pseudo, password_hash, role, is_verified)
@@ -3353,11 +3363,10 @@ def _charger_users_depuis_neon() -> dict:
             em = str(r[0] or "").strip().lower()
             if em:
                 out[em] = {
-                    "email": em,
-                    "pseudo": str(r[1] or em.split("@")[0]),
-                    "password_hash": str(r[2] or ""),
-                    "role": str(r[3] or "TRADER").upper(),
-                    "is_verified": bool(r[4]),
+                    "nom": str(r[1] or em),
+                    "hash": str(r[2] or ""),
+                    "role": str(r[3] or "TRADER").lower(),
+                    "verified": bool(r[4]),
                 }
         con.close()
     except Exception as _e_ln:
@@ -3429,21 +3438,15 @@ def _charger_users():
         try:
             with open(_USERS_FILE, "r", encoding="utf-8") as f:
                 raw_d = json.load(f)
-                if isinstance(raw_d, dict):
-                    if isinstance(raw_d.get("users"), dict):
-                        gh_users.update(raw_d["users"])
-                    for k_u, v_u in raw_d.items():
-                        if k_u != "users" and isinstance(v_u, dict):
-                            gh_users[k_u] = v_u
+                gh_users = _extraire_comptes_users(raw_d)
         except Exception as _ch_err:
             ch_gerer_erreur("app.py:_charger_users", _ch_err)
     neon_users = _charger_users_depuis_neon()
     merged: dict = dict(neon_users)
-    for k, v in gh_users.items():
-        em = str((v or {}).get("email") or k or "").strip().lower()
-        if em:
-            merged[em] = v
-    res_obj = {"users": merged}
+    for em, v in gh_users.items():
+        merged[em] = v
+    res_obj: dict = {"users": dict(merged)}
+    res_obj.update(merged)
     if merged:
         if len(merged) > len(neon_users):
             threading.Thread(target=_sync_users_vers_neon, args=(res_obj,), daemon=True).start()
@@ -3454,10 +3457,13 @@ def _charger_users():
     return res_obj
 
 def _sauver_users(db_obj):
+    comptes = _extraire_comptes_users(db_obj)
+    clean_obj: dict = {"users": dict(comptes)}
+    clean_obj.update(comptes)
     with open(_USERS_FILE, "w", encoding="utf-8") as f:
-        json.dump(db_obj, f, indent=2, ensure_ascii=False)
+        json.dump(clean_obj, f, indent=2, ensure_ascii=False)
     threading.Thread(target=_push_users_github, daemon=True).start()
-    threading.Thread(target=_sync_users_vers_neon, args=(db_obj,), daemon=True).start()
+    threading.Thread(target=_sync_users_vers_neon, args=(clean_obj,), daemon=True).start()
 
 def _hash_pwd(email: str, pwd: str):
     salt = os.urandom(16).hex()
