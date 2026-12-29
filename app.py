@@ -5556,6 +5556,9 @@ def _rpc_data(payload_json: str):
         if _cmd_d == "ia_journal":
             import quant_data_server as qds
             return qds.servir_ia_journal_rpc(b)
+        if _cmd_d == "ia_profil":
+            import quant_data_server as qds
+            return qds.servir_ia_profil_rpc(b)
         if _cmd_d == "partitions_manifest":
             _man_fp = os.path.join(_BASE_DIR, "Historique", "partitions", "manifest_partitions.json")
             if not os.path.isfile(_man_fp):
@@ -6102,6 +6105,9 @@ FROM carnet_ordres_audit;
         if cmd == "ia_journal":
             import quant_data_server as qds
             return qds.servir_ia_journal_rpc(b)
+        if cmd == "ia_profil":
+            import quant_data_server as qds
+            return qds.servir_ia_profil_rpc(b)
         if cmd == "seance_bulk":
             import quant_data_server as qds
             return qds.servir_seance_bulk(b)
@@ -6836,7 +6842,7 @@ if __name__ == "__main__":
                     })
                     await send({"type": "http.response.body", "body": _body_rt})
                     return
-                if p_http in ("/api/seance_bulk", "/api/chandeliers_window", "/api/simu/referentiel_predictif", "/api/synthese_wal_all", "/api/ia_analyse", "/api/ia_scanner", "/api/ia_chat") and m_http == "GET":
+                if p_http in ("/api/seance_bulk", "/api/chandeliers_window", "/api/simu/referentiel_predictif", "/api/synthese_wal_all", "/api/ia_analyse", "/api/ia_scanner", "/api/ia_chat", "/api/ia_journal", "/api/ia_profil") and m_http == "GET":
                     import asyncio as _aio_q
                     import urllib.parse as _up_q
                     _qs_q = dict(_up_q.parse_qsl((scope.get("query_string") or b"").decode("utf-8", errors="ignore")))
@@ -6862,6 +6868,15 @@ if __name__ == "__main__":
                             return _qds.servir_ia_assistant_chat({"question": _qs_q.get("question", ""), "valeur": _qs_q.get("valeur", ""), "seance_iso": _qs_q.get("seance_iso", ""), "mode": _qs_q.get("mode", "simple")}).encode("utf-8")
                         if p_http == "/api/ia_journal":
                             return _qds.servir_ia_journal_rpc({"limite": int(_qs_q.get("limite", "30") or 30)}).encode("utf-8")
+                        if p_http == "/api/ia_profil":
+                            return _qds.servir_ia_profil_rpc({
+                                "action": _qs_q.get("action", "lire"),
+                                "style_investisseur": _qs_q.get("style_investisseur", ""),
+                                "horizon_prefere": _qs_q.get("horizon_prefere", ""),
+                                "stop_max_pct": _qs_q.get("stop_max_pct", ""),
+                                "regles_perso": _qs_q.get("regles_perso", None),
+                                "valeurs_favorites_str": _qs_q.get("valeurs_favorites_str", ""),
+                            }).encode("utf-8")
                         return _qds.servir_referentiel_predictif_rpc({}).encode("utf-8")
                     _body_q = await _aio_q.to_thread(_compute_qds_asgi)
                     await send({

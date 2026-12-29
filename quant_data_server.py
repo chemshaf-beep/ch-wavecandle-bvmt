@@ -452,6 +452,16 @@ def servir_ia_analyse_rpc(b: dict, db_path: str = "Historique/bvmt_live.db") -> 
 
 _IA_SCAN_CACHE: dict[str, tuple[float, str]] = {}
 
+def servir_ia_profil_rpc(b: dict, db_path: str = "Historique/bvmt_live.db") -> str:
+    """Lit ou enregistre les preferences et regles personnelles de l'utilisateur."""
+    import json
+    from pathlib import Path
+
+    from engine.ch_alpha_bvmt_pro import gerer_profil_utilisateur
+
+    act = str(b.get("action") or "lire").strip().lower()
+    return json.dumps(gerer_profil_utilisateur(Path(db_path), action=act, payload=b), ensure_ascii=False)
+
 def servir_ia_journal_rpc(b: dict, db_path: str = "Historique/bvmt_live.db") -> str:
     """Retourne le journal d'auto-apprentissage CH-ALPHA-BVMT v2.0 PRO et le Score de Brier."""
     import json
@@ -592,6 +602,12 @@ def servir_ia_assistant_chat(b: dict, db_path: str = "Historique/bvmt_live.db") 
             )
         sections.append(bloc_v)
 
+    from engine.ch_alpha_bvmt_pro import gerer_profil_utilisateur
+    prof_u = gerer_profil_utilisateur(db_p, action="lire")
+    if prof_u.get("regles_perso") or prof_u.get("valeurs_favorites"):
+        fav_txt = ", ".join(prof_u.get("valeurs_favorites") or prof_u.get("top_consultees") or [])
+        r_txt = prof_u.get("regles_perso") or "Aucune règle spécifique"
+        sections.append(f"👤 **Adaptation à votre profil ({prof_u.get('style_investisseur')}, Stop max {prof_u.get('stop_max_pct')}%)** : Favoris [{fav_txt or 'Auto-appris'}] • Règle : *{r_txt}*")
     reponse_finale = "\n\n".join(sections) if sections else "Choisissez une valeur dans la liste en haut (ex: BIAT, SFBT, AMEN BANK) ou cliquez sur l'un des boutons rapides."
     return json.dumps({
         "ok": True,

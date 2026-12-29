@@ -489,6 +489,15 @@ def predire_alpha_bvmt_pro(
     audit_auto = journaliser_et_auto_evaluer(
         db_path, seance_iso, tk, sens_pred if "OBSERVATION" not in palier else 0, p_hausse, unanimite_5, dernier_cours
     )
+    profil_u = gerer_profil_utilisateur(db_path, action="lire", ticker_consulte=tk)
+    conseil_perso = ""
+    st_u = profil_u.get("style_investisseur", "EQUILIBRE")
+    if st_u == "PRUDENT" and (not unanimite_5 or float(vigie.get("score_sante") or 60) < 60):
+        conseil_perso = "Filtre Profil Prudent : attendre une unanimité 5/5 et une santé financière >= 60/100."
+    elif st_u == "DYNAMIQUE" and abs(variation_pct) >= 1.5:
+        conseil_perso = "Filtre Profil Dynamique : impulsion active détectée, surveiller le volume et le stop serré."
+    if profil_u.get("regles_perso"):
+        conseil_perso = (conseil_perso + " | " if conseil_perso else "") + f"Règle personnelle active : « {profil_u['regles_perso'][:120]} »"
 
     direction_txt = "HAUSSIER" if sens_pred > 0 else "BAISSIER"
     raisonnement = [
@@ -512,6 +521,8 @@ def predire_alpha_bvmt_pro(
         "precision_calibree_3j_pct": prec_est_3j,
         "raisonnement_5_etapes": raisonnement,
         "auto_apprentissage": audit_auto,
+        "profil_utilisateur": profil_u,
+        "conseil_personnalise": conseil_perso,
     }
 
 
@@ -559,4 +570,79 @@ def obtenir_journal_auto_apprentissage(db_path: Path, limite: int = 25) -> dict[
         "precision_reelle_pct": acc_pct,
         "brier_moyen": brier_moy,
         "historique": lignes,
+    }
+
+
+def _init_profil_utilisateur(db_path: Path) -> None:
+    if not db_path.is_file():
+        return
+    con = sqlite3.connect(str(db_path), timeout=3.0)
+    con.execute(
+        "CREATE TABLE IF NOT EXISTS ia_profil_utilisateur ("
+        "id INTEGER PRIMARY KEY CHECK (id = 1), "
+        "style_investisseur TEXT NOT NULL DEFAULT 'EQUILIBRE', "
+        "horizon_prefere TEXT NOT NULL DEFAULT 'SWING_3_10J', "
+        "stop_max_pct REAL NOT NULL DEFAULT 3.0, "
+        "regles_perso TEXT NOT NULL DEFAULT '', "
+        "valeurs_favorites_json TEXT NOT NULL DEFAULT '[]', "
+        "consultations_json TEXT NOT NULL DEFAULT '{}', "
+        "maj_le TEXT NOT NULL DEFAULT '')"
+    )
+    now_iso = datetime.now(ZoneInfo("Africa/Tunis")).isoformat(timespec="seconds")
+    con.execute("INSERT OR IGNORE INTO ia_profil_utilisateur (id, maj_le) VALUES (1, ?)", (now_iso,))
+    con.commit()
+    con.close()
+
+def gerer_profil_utilisateur(db_path: Path, action: str = "lire", payload: dict[str, Any] | None = None, ticker_consulte: str = "") -> dict[str, Any]:
+    """Lit, met a jour ou enrichit par apprentissage comportemental le profil personnel de l'utilisateur."""
+    _init_profil_utilisateur(db_path)
+    if not db_path.is_file():
+        return {"ok": True, "style_investisseur": "EQUILIBRE", "horizon_prefere": "SWING_3_10J", "stop_max_pct": 3.0, "regles_perso": "", "valeurs_favorites": [], "top_consultees": []}
+
+    con = sqlite3.connect(str(db_path), timeout=3.0)
+    row = con.execute(
+        "SELECT style_investisseur, horizon_prefere, stop_max_pct, regles_perso, valeurs_favorites_json, consultations_json, maj_le "
+        "FROM ia_profil_utilisateur WHERE id = 1"
+    ).fetchone()
+    style_inv, horizon_p, stop_m, regles_p, fav_js, cons_js, maj_le = row if row else ("EQUILIBRE", "SWING_3_10J", 3.0, "", "[]", "{}", "")
+    favs = json.loads(fav_js or "[]")
+    cons = json.loads(cons_js or "{}")
+
+    if ticker_consulte:
+        tk_u = ticker_consulte.strip().upper()
+        if tk_u:
+            cons[tk_u] = int(cons.get(tk_u, 0)) + 1
+            now_iso = datetime.now(ZoneInfo("Africa/Tunis")).isoformat(timespec="seconds")
+            con.execute("UPDATE ia_profil_utilisateur SET consultations_json = ?, maj_le = ? WHERE id = 1", (json.dumps(cons, ensure_ascii=False), now_iso))
+            con.commit()
+
+    if action == "enregistrer" and payload:
+        style_inv = str(payload.get("style_investisseur") or style_inv).strip().upper()
+        horizon_p = str(payload.get("horizon_prefere") or horizon_p).strip().upper()
+        stop_m = max(0.5, min(15.0, float(payload.get("stop_max_pct") or stop_m)))
+        regles_p = str(payload.get("regles_perso") if payload.get("regles_perso") is not None else regles_p).strip()
+        if isinstance(payload.get("valeurs_favorites"), list):
+            favs = [str(x).strip().upper() for x in payload["valeurs_favorites"] if str(x).strip()]
+        elif isinstance(payload.get("valeurs_favorites_str"), str):
+            favs = [x.strip().upper() for x in payload["valeurs_favorites_str"].split(",") if x.strip()]
+        now_iso = datetime.now(ZoneInfo("Africa/Tunis")).isoformat(timespec="seconds")
+        con.execute(
+            "UPDATE ia_profil_utilisateur SET style_investisseur=?, horizon_prefere=?, stop_max_pct=?, regles_perso=?, valeurs_favorites_json=?, maj_le=? WHERE id = 1",
+            (style_inv, horizon_p, stop_m, regles_p, json.dumps(favs, ensure_ascii=False), now_iso),
+        )
+        con.commit()
+        maj_le = now_iso
+
+    con.close()
+    top_cons = [k for k, _ in sorted(cons.items(), key=lambda kv: kv[1], reverse=True)[:6]]
+    return {
+        "ok": True,
+        "style_investisseur": style_inv,
+        "horizon_prefere": horizon_p,
+        "stop_max_pct": round(float(stop_m), 2),
+        "regles_perso": regles_p,
+        "valeurs_favorites": favs,
+        "top_consultees": top_cons,
+        "consultations": cons,
+        "maj_le": maj_le,
     }
