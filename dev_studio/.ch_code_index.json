@@ -6445,7 +6445,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-29 11:34:07",
+  "updated_at": "2026-12-29 12:13:35",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9472,8 +9472,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 190,
-      "last_seen": "2026-12-29 11:34:07",
+      "count": 191,
+      "last_seen": "2026-12-29 12:13:35",
       "hits": [
         "cible(py=False, html=True)"
       ]
@@ -13487,7 +13487,23 @@
         "index.html",
         "dev_studio/sonde_controle_ia.py"
       ]
+    },
+    "deploy:fix(gh-pages): routage public /api/index et /": {
+      "count": 1,
+      "last_seen": "2026-12-29 11:36:12",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "fix_selCadenceLive_et_verrou_anti_regression_barre_outils": {
+      "count": 1,
+      "last_seen": "2026-12-29 12:13:18",
+      "hits": [
+        "index.html",
+        "dev_studio/station_diag_dom_live.py"
+      ]
     }
   },
-  "last_deploy_ts": 1798539667.5849679
+  "last_deploy_ts": 1798540654.364809
 }

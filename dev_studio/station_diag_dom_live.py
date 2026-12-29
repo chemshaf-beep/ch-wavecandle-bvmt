@@ -1,7 +1,9 @@
-import os, sys
+import sys
+
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 from playwright.sync_api import sync_playwright
+
 
 def diag_live():
     with sync_playwright() as p:
@@ -50,6 +52,17 @@ def diag_live():
         print(f"  * Échelles actives : Pie={res['scalePie']} | Standard={res['scaleStd']} | Radar={res['scaleRad']}")
         for c in res["cards"]:
             print(f"    - {c['id']:<20} : {c['titre']} ({c['w']}x{c['h']}px)")
+        barre_ctrl = pg.evaluate("""() => {
+            const ids = ["selTicker", "selHorizon", "selCadenceLive", "btnOuvrirIaBvmt"];
+            return ids.map(id => {
+                const el = document.getElementById(id);
+                const st = el ? window.getComputedStyle(el) : null;
+                return { id, ok: Boolean(el && st && st.display !== "none" && st.visibility !== "hidden" && el.getBoundingClientRect().width > 0) };
+            });
+        }""")
+        manquants = [x["id"] for x in barre_ctrl if not x["ok"]]
+        print(f"  * Verrou Barre Outils : {[x['id'] for x in barre_ctrl if x['ok']]} | Manquants={manquants}")
+        assert not manquants, f"STOP ANTI-REGRESSION : Controles masques ou absents dans la barre : {manquants}"
         b.close()
 
 if __name__ == "__main__":
