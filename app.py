@@ -6722,6 +6722,12 @@ if __name__ == "__main__":
                 except Exception as _ex_bt_sec:
                     ch_gerer_erreur("app.py:boot_circuit_securite", _ex_bt_sec)
                 try:
+                    import quant_data_server as _qds_bt
+                    _ia_res_bt = _qds_bt.synchroniser_etat_ia_depuis_hf(_db_dst_b)
+                    print(f"[IA-BOOT-SYNC] Etat IA & Lexique restaures -> {_ia_res_bt}", flush=True)
+                except Exception as _ex_ia_bt:
+                    ch_gerer_erreur("app.py:boot_sync_ia", _ex_ia_bt)
+                try:
                     import sqlite3 as _sq_ds
                     from pathlib import Path as _P_ds
 

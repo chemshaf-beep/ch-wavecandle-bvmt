@@ -416,6 +416,117 @@ def servir_sql_explorer_rpc(b: dict, d: dict, host_globals: dict) -> str:
 
 
 _IA_CACHE_TTL: dict[tuple[str, str], tuple[float, str]] = {}
+_IA_HF_SYNC_TIMER = None
+_IA_HF_SYNC_LOCK = __import__("threading").Lock()
+
+_IA_PERSIST_TABLES = {
+    "ia_carnet_positions": ["id", "user_id", "valeur", "prix_entree", "objectif_t1", "stop_loss", "quantite", "date_ajout", "statut"],
+    "ia_profils_utilisateurs": ["user_id", "style_investisseur", "horizon_prefere", "stop_max_pct", "regles_perso", "valeurs_favorites_json", "consultations_json", "derniere_enquete_iso", "maj_le"],
+    "ia_consensus_communaute": ["valeur", "nb_consultations", "votes_approuve", "votes_rejette", "maj_le"],
+    "ia_enquetes_reponses": ["id", "question_id", "choix", "commentaire", "date_iso"],
+    "ia_veille_officielle": ["hash_id", "cercle", "source_id", "source_nom", "titre", "resume", "url", "valeurs_json", "impact", "date_collecte"],
+    "ia_veille_sources_perso": ["id", "user_id", "nom", "url", "cercle", "ajoute_le"],
+}
+
+def synchroniser_etat_ia_depuis_hf(db_path: str = "Historique/bvmt_live.db") -> dict:
+    """Restaure les tables IA et le lexique evolutif depuis HafDev/ch-wavecandle-data/ia_etat_persistant.json."""
+    import json
+    import os
+    import sqlite3
+    from pathlib import Path
+    tk = (os.environ.get("HF_TOKEN") or os.environ.get("HUGGINGFACEHUB_API_TOKEN") or "").strip()
+    repo = (os.environ.get("HF_DATA_REPO") or "HafDev/ch-wavecandle-data").strip()
+    if not tk or not repo:
+        return {"ok": False, "raison": "HF_TOKEN manquant"}
+    try:
+        from huggingface_hub import hf_hub_download
+        dl_fp = hf_hub_download(repo_id=repo, filename="ia_etat_persistant.json", repo_type="dataset", token=tk, force_download=True)
+        data = json.loads(Path(dl_fp).read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            return {"ok": False, "raison": "Format JSON invalide"}
+        lex_rem = data.get("lexique_bvmt")
+        if isinstance(lex_rem, dict) and isinstance(lex_rem.get("termes_appris"), dict):
+            lex_p = Path("engine/lexique_bvmt.json")
+            lex_loc = json.loads(lex_p.read_text(encoding="utf-8")) if lex_p.is_file() else {"version": "1.0", "correspondances": {}, "termes_appris": {}}
+            if not isinstance(lex_loc.get("termes_appris"), dict):
+                lex_loc["termes_appris"] = {}
+            lex_loc["termes_appris"].update(lex_rem["termes_appris"])
+            lex_p.write_text(json.dumps(lex_loc, ensure_ascii=False, indent=2), encoding="utf-8")
+        tables_data = data.get("tables") or {}
+        db_p = Path(db_path)
+        if db_p.is_file() and isinstance(tables_data, dict):
+            con = sqlite3.connect(str(db_p), timeout=15.0)
+            try:
+                for tbl, cols in _IA_PERSIST_TABLES.items():
+                    rows = tables_data.get(tbl) or []
+                    if not rows:
+                        continue
+                    existing = {r[1] for r in con.execute(f"PRAGMA table_info({tbl})").fetchall()}
+                    if not existing:
+                        continue
+                    valid_cols = [c for c in cols if c in existing]
+                    sql_ins = f"INSERT OR REPLACE INTO {tbl} ({','.join(valid_cols)}) VALUES ({','.join('?' for _ in valid_cols)})"
+                    for r in rows:
+                        if isinstance(r, dict):
+                            con.execute(sql_ins, [r.get(c) for c in valid_cols])
+                con.commit()
+            finally:
+                con.close()
+        return {"ok": True, "tables_restaurees": list(tables_data.keys())}
+    except Exception as ex:
+        return {"ok": False, "raison": f"{type(ex).__name__}: {ex}"}
+
+def planifier_sauvegarde_etat_ia_hf(db_path: str = "Historique/bvmt_live.db", motif: str = "MAJ_IA") -> None:
+    """Sauvegarde asynchrone (debounce 3s) des tables IA et du lexique vers HafDev/ch-wavecandle-data."""
+    import json
+    import os
+    import sqlite3
+    import threading
+    from pathlib import Path
+    global _IA_HF_SYNC_TIMER
+    tk = (os.environ.get("HF_TOKEN") or os.environ.get("HUGGINGFACEHUB_API_TOKEN") or "").strip()
+    repo = (os.environ.get("HF_DATA_REPO") or "HafDev/ch-wavecandle-data").strip()
+    if not tk or not repo:
+        return
+    def _push_worker():
+        try:
+            payload = {"motif": motif, "tables": {}, "lexique_bvmt": {}}
+            lex_p = Path("engine/lexique_bvmt.json")
+            if lex_p.is_file():
+                payload["lexique_bvmt"] = json.loads(lex_p.read_text(encoding="utf-8"))
+            db_p = Path(db_path)
+            if db_p.is_file():
+                con = sqlite3.connect(str(db_p), timeout=15.0)
+                try:
+                    for tbl, cols in _IA_PERSIST_TABLES.items():
+                        existing = {r[1] for r in con.execute(f"PRAGMA table_info({tbl})").fetchall()}
+                        if not existing:
+                            continue
+                        valid_cols = [c for c in cols if c in existing]
+                        lim_sql = " ORDER BY date_collecte DESC LIMIT 250" if tbl == "ia_veille_officielle" else ""
+                        cur = con.execute(f"SELECT {','.join(valid_cols)} FROM {tbl}{lim_sql}")
+                        payload["tables"][tbl] = [dict(zip(valid_cols, row)) for row in cur.fetchall()]
+                finally:
+                    con.close()
+            tmp_fp = Path("/tmp/ia_etat_persistant.json") if os.name != "nt" else Path("Cache_Live/ia_etat_persistant.json")
+            tmp_fp.parent.mkdir(parents=True, exist_ok=True)
+            tmp_fp.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+            from huggingface_hub import HfApi
+            HfApi(token=tk).upload_file(
+                path_or_fileobj=str(tmp_fp),
+                path_in_repo="ia_etat_persistant.json",
+                repo_id=repo,
+                repo_type="dataset",
+                commit_message=f"Sync Etat IA ({motif})",
+            )
+        except Exception as _ex_ia_hf:
+            print(f"[IA-HF-SYNC-WARN] ({motif}): {_ex_ia_hf}", flush=True)
+    with _IA_HF_SYNC_LOCK:
+        if _IA_HF_SYNC_TIMER is not None:
+            _IA_HF_SYNC_TIMER.cancel()
+        _IA_HF_SYNC_TIMER = threading.Timer(3.0, _push_worker)
+        _IA_HF_SYNC_TIMER.daemon = True
+        _IA_HF_SYNC_TIMER.start()
 
 def servir_ia_analyse_rpc(b: dict, db_path: str = "Historique/bvmt_live.db") -> str:
     """Sert le diagnostic quantitatif CH-IA-QUANT v4.0 avec cache TTL 2.0s pour le direct live."""
@@ -502,10 +613,12 @@ def servir_ia_veille_rpc(b: dict, db_path: str = "Historique/bvmt_live.db") -> s
     uid = str(b.get("user_id") or "default").strip() or "default"
     if act == "collecter":
         executer_collecte_veille(db_p, tks, user_id=uid)
+        planifier_sauvegarde_etat_ia_hf(db_path, "VEILLE_COLLECTE")
     elif act == "ajouter_source":
         res_add = ajouter_source_veille_perso(db_p, str(b.get("nom") or ""), str(b.get("url") or ""), str(b.get("cercle") or "CERCLE_3_PRESSE_ECO"), user_id=uid)
         if not res_add.get("ok"):
             return json.dumps(res_add, ensure_ascii=False)
+        planifier_sauvegarde_etat_ia_hf(db_path, "VEILLE_SOURCE_PERSO")
 
     val = str(b.get("valeur") or "").strip().upper()
     v_rat = float(b.get("volume_ratio") or 1.0)
@@ -520,7 +633,12 @@ def servir_ia_carnet_rpc(b: dict, db_path: str = "Historique/bvmt_live.db") -> s
     from engine.ch_alpha_bvmt_pro import gerer_carnet_positions_ia
     act = str(b.get("action") or "lire").strip().lower()
     uid = str(b.get("user_id") or "default").strip() or "default"
-    return json.dumps(gerer_carnet_positions_ia(Path(db_path), action=act, user_id=uid, payload=b), ensure_ascii=False)
+    res = gerer_carnet_positions_ia(Path(db_path), action=act, user_id=uid, payload=b)
+    if act != "lire" and res.get("ok"):
+        _IA_CACHE_TTL.clear()
+        planifier_sauvegarde_etat_ia_hf(db_path, f"CARNET_{act.upper()}")
+    return json.dumps(res, ensure_ascii=False)
+
 def servir_ia_vote_rpc(b: dict, db_path: str = "Historique/bvmt_live.db") -> str:
     """Enregistre de maniere anonyme un vote (Approuver / Rejeter) dans le cerveau collectif de la station."""
     import json
@@ -531,6 +649,10 @@ def servir_ia_vote_rpc(b: dict, db_path: str = "Historique/bvmt_live.db") -> str
     val = str(b.get("valeur") or "").strip().upper()
     app = str(b.get("approuve") or "1").strip().lower() in ("1", "true", "oui", "yes")
     res = enregistrer_vote_communaute(Path(db_path), val, app)
+    if res.get("ok"):
+        _IA_CACHE_TTL.clear()
+        _IA_SCAN_CACHE.clear()
+        planifier_sauvegarde_etat_ia_hf(db_path, f"VOTE_{val}")
     return json.dumps(res, ensure_ascii=False)
 
 def servir_ia_enquete_rpc(b: dict, db_path: str = "Historique/bvmt_live.db") -> str:
@@ -546,6 +668,8 @@ def servir_ia_enquete_rpc(b: dict, db_path: str = "Historique/bvmt_live.db") -> 
     choix = str(b.get("choix") or "")
     comm = str(b.get("commentaire") or "")
     res = gerer_enquete_centrale(Path(db_path), action=act, user_id=uid, question_id=qid, choix=choix, commentaire=comm)
+    if act != "lire" and res.get("ok"):
+        planifier_sauvegarde_etat_ia_hf(db_path, "ENQUETE_REPONSE")
     return json.dumps(res, ensure_ascii=False)
 
 def servir_ia_profil_rpc(b: dict, db_path: str = "Historique/bvmt_live.db") -> str:
@@ -557,7 +681,11 @@ def servir_ia_profil_rpc(b: dict, db_path: str = "Historique/bvmt_live.db") -> s
 
     act = str(b.get("action") or "lire").strip().lower()
     uid = str(b.get("user_id") or "default").strip() or "default"
-    return json.dumps(gerer_profil_utilisateur(Path(db_path), action=act, payload=b, user_id=uid), ensure_ascii=False)
+    res = gerer_profil_utilisateur(Path(db_path), action=act, payload=b, user_id=uid)
+    if act != "lire" and res.get("ok"):
+        _IA_CACHE_TTL.clear()
+        planifier_sauvegarde_etat_ia_hf(db_path, "PROFIL_MAJ")
+    return json.dumps(res, ensure_ascii=False)
 
 def servir_ia_journal_rpc(b: dict, db_path: str = "Historique/bvmt_live.db") -> str:
     """Retourne le journal d'auto-apprentissage CH-ALPHA-BVMT v2.0 PRO et le Score de Brier."""
@@ -623,8 +751,7 @@ def servir_ia_assistant_chat(b: dict, db_path: str = "Historique/bvmt_live.db") 
     from engine.ch_ia_financiere import analyser_valeur_ia_bvmt, scanner_opportunites_ia_bvmt
 
     question = str(b.get("question") or "").strip()
-    from engine.veille_bvmt_cmf import apprendre_terme_lexique, dechiffrer_texte_multilingue
-    _, notes_lang = dechiffrer_texte_multilingue(question)
+    uid_chat = str(b.get("user_id") or "default").strip() or "default"
     from engine.veille_bvmt_cmf import apprendre_terme_lexique, dechiffrer_texte_multilingue
     _, notes_lang = dechiffrer_texte_multilingue(question)
     q_up = question.upper()
@@ -671,6 +798,7 @@ def servir_ia_assistant_chat(b: dict, db_path: str = "Historique/bvmt_live.db") 
     """COMPARATEUR_DUEL_BVMT"""
     if "RETIENS" in q_up or "APPRENDS" in q_up:
         apprendre_terme_lexique(question[:42], question)
+        planifier_sauvegarde_etat_ia_hf(db_path, "LEXIQUE_APPRIS")
         sections.append("🧠 Règle Mémorisée : Votre consigne a été intégrée dans le lexique évolutif BVMT.")
     if notes_lang:
         sections.append("🌐 Déchiffrement Multilingue (FR / AR / Tunisien / EN) : " + " • ".join(notes_lang))
@@ -752,7 +880,7 @@ def servir_ia_assistant_chat(b: dict, db_path: str = "Historique/bvmt_live.db") 
             )
         sections.append(bloc_v)
 
-    prof_u = gerer_profil_utilisateur(db_p, action="lire")
+    prof_u = gerer_profil_utilisateur(db_p, action="lire", user_id=uid_chat)
     if prof_u.get("regles_perso"):
         sections.append(f"👤 **Votre Règle Personnelle Appliquée** : *{prof_u['regles_perso']}*")
 

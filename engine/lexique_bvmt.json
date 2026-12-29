@@ -1,0 +1,36 @@
+{
+  "version": "1.0",
+  "correspondances": {
+    "هيئة السوق المالية": "CMF (Conseil du Marché Financier)",
+    "البورصة": "BVMT (Bourse de Tunis)",
+    "توزيع أرباح": "Dividende",
+    "ترفيع في رأس المال": "Augmentation de capital",
+    "أسهم مجانية": "Attribution d'actions gratuites",
+    "اكتتاب": "Souscription / OPO",
+    "قرض رقاعي": "Emprunt obligataire",
+    "مؤشرات النشاط": "Indicateurs d'activité trimestriels",
+    "القوائم المالية": "États financiers",
+    "الحوكمة": "Gouvernance",
+    "العوامل البيئية والاجتماعية": "ESG & Durabilité",
+    "ميثاق التفقد": "Charte d'inspection CMF",
+    "chnowa rayek": "Analyse et avis sur",
+    "nchri": "Opportunité d'achat",
+    "nbi3": "Prise de bénéfice / Vente",
+    "flous": "Capital en TND",
+    "ribh": "Gain net",
+    "5sara": "Stop Loss",
+    "tier 2": "Dette subordonnée Tier 2",
+    "ebitda": "Excédent Brut d'Exploitation (EBITDA)"
+  },
+  "mots_a_ignorer_menu": [
+    "Présentation du CMF",
+    "Organisation du CMF",
+    "Facebook",
+    "Plan du site",
+    "Contact",
+    "FAQ",
+    "Actualités du marché",
+    "Palmarès de la bourse"
+  ],
+  "termes_appris": {}
+}

@@ -437,8 +437,8 @@ def analyser_valeur_ia_bvmt(
             "cours_reference": round(dernier_px, 3),
             "prob_hausse_pct": alpha_pro.get("prob_hausse_pct", 50.0),
             "prob_baisse_pct": alpha_pro.get("prob_baisse_pct", 50.0),
-            "objectif_t1": round(round(float(scenario_quant.get("objectif_t1") or dernier_px * 1.03) / (0.001 if dernier_px < 5.0 else (0.01 if dernier_px < 50.0 else 0.02))) * (0.001 if dernier_px < 5.0 else (0.01 if dernier_px < 50.0 else 0.02)), 3),
-            "invalidation_stop": round(round(float(scenario_quant.get("invalidation_stop") or dernier_px * 0.97) / (0.001 if dernier_px < 5.0 else (0.01 if dernier_px < 50.0 else 0.02))) * (0.001 if dernier_px < 5.0 else (0.01 if dernier_px < 50.0 else 0.02)), 3),
+            "objectif_t1": round(round(round(float(scenario_quant.get("objectif_t1") or dernier_px * 1.03) * 1000) / (1 if dernier_px < 5.0 else (10 if dernier_px < 50.0 else 20))) * (1 if dernier_px < 5.0 else (10 if dernier_px < 50.0 else 20)) / 1000.0, 3),
+            "invalidation_stop": round(round(round(float(scenario_quant.get("invalidation_stop") or dernier_px * 0.97) * 1000) / (1 if dernier_px < 5.0 else (10 if dernier_px < 50.0 else 20))) * (1 if dernier_px < 5.0 else (10 if dernier_px < 50.0 else 20)) / 1000.0, 3),
         },  # PAS_COTATION_BVMT_VERROU
         "latence_ms": lat_ms,
     }
