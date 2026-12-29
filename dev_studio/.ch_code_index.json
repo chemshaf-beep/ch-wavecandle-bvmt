@@ -6441,7 +6441,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-29 03:20:58",
+  "updated_at": "2026-12-29 03:38:16",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9468,8 +9468,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 173,
-      "last_seen": "2026-12-29 03:20:58",
+      "count": 174,
+      "last_seen": "2026-12-29 03:38:16",
       "hits": [
         "verification_complete"
       ]
@@ -13180,7 +13180,22 @@
         "HafDev/ch-wavecandle",
         "chemshaf-beep/ch-wavecandle-bvmt"
       ]
+    },
+    "deploy:fix(UI-IA): ajout fonction window.ouvrirProfi": {
+      "count": 1,
+      "last_seen": "2026-12-29 03:23:26",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "definition_effective_ouvrirProfilIaBvmt_dans_panneau_ia": {
+      "count": 1,
+      "last_seen": "2026-12-29 03:38:08",
+      "hits": [
+        "assets/js/ch_ia_quant_panel.js"
+      ]
     }
   },
-  "last_deploy_ts": 1798510394.653467
+  "last_deploy_ts": 1798511072.2873359
 }
