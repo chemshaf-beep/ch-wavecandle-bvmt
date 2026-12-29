@@ -468,15 +468,75 @@ def servir_ia_portefeuille_rpc(b: dict, db_path: str = "Historique/bvmt_live.db"
     res = optimiser_portefeuille_bvmt(Path(db_path), raw_vals, capital_tnd=cap, poids_max_pct=pmax, profil_risque=risque)
     return json.dumps(res, ensure_ascii=False)
 
+def servir_ia_veille_rpc(b: dict, db_path: str = "Historique/bvmt_live.db") -> str:
+    """Collecte ou lit la veille officielle BVMT / CMF / BCT & Presse Economique + demarre le worker 8 threads."""
+    import json
+    from pathlib import Path
+
+    from engine.ch_alpha_bvmt_pro import charger_modele_alpha
+    from engine.veille_bvmt_cmf import (
+        ajouter_source_veille_perso,
+        demarrer_worker_veille_asynchrone,
+        executer_collecte_veille,
+        lire_synthese_veille,
+    )
+
+    db_p = Path(db_path)
+    mod = charger_modele_alpha()
+    tks = sorted((mod.get("last_feats_by_val") or {}).keys())
+    demarrer_worker_veille_asynchrone(db_p, tks)
+
+    act = str(b.get("action") or "lire").strip().lower()
+    uid = str(b.get("user_id") or "default").strip() or "default"
+    if act == "collecter":
+        executer_collecte_veille(db_p, tks, user_id=uid)
+    elif act == "ajouter_source":
+        res_add = ajouter_source_veille_perso(db_p, str(b.get("nom") or ""), str(b.get("url") or ""), str(b.get("cercle") or "CERCLE_3_PRESSE_ECO"), user_id=uid)
+        if not res_add.get("ok"):
+            return json.dumps(res_add, ensure_ascii=False)
+
+    val = str(b.get("valeur") or "").strip().upper()
+    v_rat = float(b.get("volume_ratio") or 1.0)
+    syn = lire_synthese_veille(db_p, valeur=val, volume_ratio=v_rat)
+    return json.dumps(syn, ensure_ascii=False)
+
+def servir_ia_vote_rpc(b: dict, db_path: str = "Historique/bvmt_live.db") -> str:
+    """Enregistre de maniere anonyme un vote (Approuver / Rejeter) dans le cerveau collectif de la station."""
+    import json
+    from pathlib import Path
+
+    from engine.ch_alpha_bvmt_pro import enregistrer_vote_communaute
+
+    val = str(b.get("valeur") or "").strip().upper()
+    app = str(b.get("approuve") or "1").strip().lower() in ("1", "true", "oui", "yes")
+    res = enregistrer_vote_communaute(Path(db_path), val, app)
+    return json.dumps(res, ensure_ascii=False)
+
+def servir_ia_enquete_rpc(b: dict, db_path: str = "Historique/bvmt_live.db") -> str:
+    """Lit ou enregistre la reponse a la micro-enquete periodique de l'IA Centrale."""
+    import json
+    from pathlib import Path
+
+    from engine.ch_alpha_bvmt_pro import gerer_enquete_centrale
+
+    act = str(b.get("action") or "lire").strip().lower()
+    uid = str(b.get("user_id") or "default").strip() or "default"
+    qid = str(b.get("question_id") or "")
+    choix = str(b.get("choix") or "")
+    comm = str(b.get("commentaire") or "")
+    res = gerer_enquete_centrale(Path(db_path), action=act, user_id=uid, question_id=qid, choix=choix, commentaire=comm)
+    return json.dumps(res, ensure_ascii=False)
+
 def servir_ia_profil_rpc(b: dict, db_path: str = "Historique/bvmt_live.db") -> str:
-    """Lit ou enregistre les preferences et regles personnelles de l'utilisateur."""
+    """Lit ou enregistre les preferences et regles personnelles de l'utilisateur (isole par user_id)."""
     import json
     from pathlib import Path
 
     from engine.ch_alpha_bvmt_pro import gerer_profil_utilisateur
 
     act = str(b.get("action") or "lire").strip().lower()
-    return json.dumps(gerer_profil_utilisateur(Path(db_path), action=act, payload=b), ensure_ascii=False)
+    uid = str(b.get("user_id") or "default").strip() or "default"
+    return json.dumps(gerer_profil_utilisateur(Path(db_path), action=act, payload=b, user_id=uid), ensure_ascii=False)
 
 def servir_ia_journal_rpc(b: dict, db_path: str = "Historique/bvmt_live.db") -> str:
     """Retourne le journal d'auto-apprentissage CH-ALPHA-BVMT v2.0 PRO et le Score de Brier."""

@@ -647,31 +647,111 @@ def _init_profil_utilisateur(db_path: Path) -> None:
         return
     con = sqlite3.connect(str(db_path), timeout=3.0)
     con.execute(
-        "CREATE TABLE IF NOT EXISTS ia_profil_utilisateur ("
-        "id INTEGER PRIMARY KEY CHECK (id = 1), "
+        "CREATE TABLE IF NOT EXISTS ia_profils_utilisateurs ("
+        "user_id TEXT PRIMARY KEY, "
         "style_investisseur TEXT NOT NULL DEFAULT 'EQUILIBRE', "
         "horizon_prefere TEXT NOT NULL DEFAULT 'SWING_3_10J', "
         "stop_max_pct REAL NOT NULL DEFAULT 3.0, "
         "regles_perso TEXT NOT NULL DEFAULT '', "
         "valeurs_favorites_json TEXT NOT NULL DEFAULT '[]', "
         "consultations_json TEXT NOT NULL DEFAULT '{}', "
+        "derniere_enquete_iso TEXT NOT NULL DEFAULT '', "
         "maj_le TEXT NOT NULL DEFAULT '')"
     )
+    con.execute(
+        "CREATE TABLE IF NOT EXISTS ia_consensus_communaute ("
+        "valeur TEXT PRIMARY KEY, nb_consultations INTEGER NOT NULL DEFAULT 0, "
+        "votes_approuve INTEGER NOT NULL DEFAULT 0, votes_rejette INTEGER NOT NULL DEFAULT 0, maj_le TEXT NOT NULL DEFAULT '')"
+    )
+    con.execute(
+        "CREATE TABLE IF NOT EXISTS ia_enquetes_reponses ("
+        "id INTEGER PRIMARY KEY AUTOINCREMENT, question_id TEXT NOT NULL, "
+        "choix TEXT NOT NULL, commentaire TEXT NOT NULL DEFAULT '', date_iso TEXT NOT NULL)"
+    )
     now_iso = datetime.now(ZoneInfo("Africa/Tunis")).isoformat(timespec="seconds")
-    con.execute("INSERT OR IGNORE INTO ia_profil_utilisateur (id, maj_le) VALUES (1, ?)", (now_iso,))
+    con.execute("INSERT OR IGNORE INTO ia_profils_utilisateurs (user_id, maj_le) VALUES ('default', ?)", (now_iso,))
     con.commit()
     con.close()
 
-def gerer_profil_utilisateur(db_path: Path, action: str = "lire", payload: dict[str, Any] | None = None, ticker_consulte: str = "") -> dict[str, Any]:
-    """Lit, met a jour ou enrichit par apprentissage comportemental le profil personnel de l'utilisateur."""
+def gerer_enquete_centrale(db_path: Path, action: str = "lire", user_id: str = "default", question_id: str = "", choix: str = "", commentaire: str = "") -> dict[str, Any]:
+    """Micro-enquete periodique (max 1 fois tous les 5 jours) pour ameliorer l'IA Centrale et ajuster le profil utilisateur."""
     _init_profil_utilisateur(db_path)
+    uid = (user_id or "default").strip() or "default"
+    now_dt = datetime.now(ZoneInfo("Africa/Tunis"))
+    now_iso = now_dt.isoformat(timespec="seconds")
+    today_str = now_dt.strftime("%Y-%m-%d")
+    enquete_active = {
+        "question_id": "ENQ_PRIORITE_BVMT_2026",
+        "question": "Quel critère souhaitez-vous que l'IA Centrale privilégie en priorité dans vos analyses BVMT ?",
+        "options": [
+            {"id": "DIVIDENDES", "label": "Rendement Dividende & Solidité (Prudent)"},
+            {"id": "EQUILIBRE_SWING", "label": "Équilibre Gain / Risque sur 3 à 10 séances"},
+            {"id": "MOMENTUM_FLUX", "label": "Impulsions & Flux Acheteurs (Dynamique)"},
+        ],
+    }
     if not db_path.is_file():
-        return {"ok": True, "style_investisseur": "EQUILIBRE", "horizon_prefere": "SWING_3_10J", "stop_max_pct": 3.0, "regles_perso": "", "valeurs_favorites": [], "top_consultees": []}
+        return {"ok": True, "afficher": True, "enquete": enquete_active, "stats_pct": {}}
 
     con = sqlite3.connect(str(db_path), timeout=3.0)
+    con.execute("INSERT OR IGNORE INTO ia_profils_utilisateurs (user_id, maj_le) VALUES (?, ?)", (uid, now_iso))
+    if action == "repondre" and choix:
+        con.execute("INSERT INTO ia_enquetes_reponses (question_id, choix, commentaire, date_iso) VALUES (?, ?, ?, ?)", (question_id or enquete_active["question_id"], choix, commentaire.strip()[:240], now_iso))
+        con.execute("UPDATE ia_profils_utilisateurs SET derniere_enquete_iso = ?, maj_le = ? WHERE user_id = ?", (today_str, now_iso, uid))
+        if choix == "DIVIDENDES":
+            con.execute("UPDATE ia_profils_utilisateurs SET style_investisseur = 'PRUDENT' WHERE user_id = ?", (uid,))
+        elif choix == "MOMENTUM_FLUX":
+            con.execute("UPDATE ia_profils_utilisateurs SET style_investisseur = 'DYNAMIQUE' WHERE user_id = ?", (uid,))
+        con.commit()
+
+    row_u = con.execute("SELECT derniere_enquete_iso FROM ia_profils_utilisateurs WHERE user_id = ?", (uid,)).fetchone()
+    last_enq = (row_u[0] if row_u else "") or ""
+    afficher = True
+    if last_enq and len(last_enq) >= 10:
+        d_prev = datetime.strptime(last_enq[:10], "%Y-%m-%d").date()
+        if (now_dt.date() - d_prev).days < 5:
+            afficher = False
+
+    stats_rows = con.execute("SELECT choix, COUNT(*) FROM ia_enquetes_reponses WHERE question_id = ? GROUP BY choix", (enquete_active["question_id"],)).fetchall()
+    con.close()
+    tot_r = sum(int(r[1]) for r in stats_rows)
+    stats = {str(r[0]): round((int(r[1]) / tot_r) * 100.0, 1) for r in stats_rows} if tot_r > 0 else {}
+    return {"ok": True, "afficher": afficher, "enquete": enquete_active, "total_reponses": tot_r, "stats_pct": stats}
+
+def enregistrer_vote_communaute(db_path: Path, valeur: str, approuve: bool) -> dict[str, Any]:
+    """Enregistre de maniere 100% anonyme le retour utilisateur (Approuver / Rejeter) dans le cerveau collectif."""
+    _init_profil_utilisateur(db_path)
+    tk_u = valeur.strip().upper()
+    if not db_path.is_file() or not tk_u:
+        return {"ok": False}
+    now_iso = datetime.now(ZoneInfo("Africa/Tunis")).isoformat(timespec="seconds")
+    con = sqlite3.connect(str(db_path), timeout=3.0)
+    con.execute("INSERT OR IGNORE INTO ia_consensus_communaute (valeur, maj_le) VALUES (?, ?)", (tk_u, now_iso))
+    if approuve:
+        con.execute("UPDATE ia_consensus_communaute SET votes_approuve = votes_approuve + 1, maj_le = ? WHERE valeur = ?", (now_iso, tk_u))
+    else:
+        con.execute("UPDATE ia_consensus_communaute SET votes_rejette = votes_rejette + 1, maj_le = ? WHERE valeur = ?", (now_iso, tk_u))
+    row = con.execute("SELECT nb_consultations, votes_approuve, votes_rejette FROM ia_consensus_communaute WHERE valeur = ?", (tk_u,)).fetchone()
+    con.commit()
+    con.close()
+    nc, va, vr = row if row else (0, 0, 0)
+    tot_v = va + vr
+    taux_app = round((va / tot_v) * 100.0, 1) if tot_v > 0 else 0.0
+    return {"ok": True, "valeur": tk_u, "nb_consultations": nc, "votes_approuve": va, "votes_rejette": vr, "taux_approbation_pct": taux_app}
+
+def gerer_profil_utilisateur(db_path: Path, action: str = "lire", payload: dict[str, Any] | None = None, ticker_consulte: str = "", user_id: str = "default") -> dict[str, Any]:
+    """Lit, met a jour ou enrichit le profil prive d'un utilisateur (isole par user_id) et alimente le cerveau collectif anonymise."""
+    _init_profil_utilisateur(db_path)
+    uid = (user_id or (payload or {}).get("user_id") or "default").strip() or "default"
+    if not db_path.is_file():
+        return {"ok": True, "user_id": uid, "style_investisseur": "EQUILIBRE", "horizon_prefere": "SWING_3_10J", "stop_max_pct": 3.0, "regles_perso": "", "valeurs_favorites": [], "top_consultees": []}
+
+    now_iso = datetime.now(ZoneInfo("Africa/Tunis")).isoformat(timespec="seconds")
+    con = sqlite3.connect(str(db_path), timeout=3.0)
+    con.execute("INSERT OR IGNORE INTO ia_profils_utilisateurs (user_id, maj_le) VALUES (?, ?)", (uid, now_iso))
     row = con.execute(
         "SELECT style_investisseur, horizon_prefere, stop_max_pct, regles_perso, valeurs_favorites_json, consultations_json, maj_le "
-        "FROM ia_profil_utilisateur WHERE id = 1"
+        "FROM ia_profils_utilisateurs WHERE user_id = ?",
+        (uid,),
     ).fetchone()
     style_inv, horizon_p, stop_m, regles_p, fav_js, cons_js, maj_le = row if row else ("EQUILIBRE", "SWING_3_10J", 3.0, "", "[]", "{}", "")
     favs = json.loads(fav_js or "[]")
@@ -681,8 +761,9 @@ def gerer_profil_utilisateur(db_path: Path, action: str = "lire", payload: dict[
         tk_u = ticker_consulte.strip().upper()
         if tk_u:
             cons[tk_u] = int(cons.get(tk_u, 0)) + 1
-            now_iso = datetime.now(ZoneInfo("Africa/Tunis")).isoformat(timespec="seconds")
-            con.execute("UPDATE ia_profil_utilisateur SET consultations_json = ?, maj_le = ? WHERE id = 1", (json.dumps(cons, ensure_ascii=False), now_iso))
+            con.execute("UPDATE ia_profils_utilisateurs SET consultations_json = ?, maj_le = ? WHERE user_id = ?", (json.dumps(cons, ensure_ascii=False), now_iso, uid))
+            con.execute("INSERT OR IGNORE INTO ia_consensus_communaute (valeur, maj_le) VALUES (?, ?)", (tk_u, now_iso))
+            con.execute("UPDATE ia_consensus_communaute SET nb_consultations = nb_consultations + 1, maj_le = ? WHERE valeur = ?", (now_iso, tk_u))
             con.commit()
 
     if action == "enregistrer" and payload:
@@ -694,10 +775,9 @@ def gerer_profil_utilisateur(db_path: Path, action: str = "lire", payload: dict[
             favs = [str(x).strip().upper() for x in payload["valeurs_favorites"] if str(x).strip()]
         elif isinstance(payload.get("valeurs_favorites_str"), str):
             favs = [x.strip().upper() for x in payload["valeurs_favorites_str"].split(",") if x.strip()]
-        now_iso = datetime.now(ZoneInfo("Africa/Tunis")).isoformat(timespec="seconds")
         con.execute(
-            "UPDATE ia_profil_utilisateur SET style_investisseur=?, horizon_prefere=?, stop_max_pct=?, regles_perso=?, valeurs_favorites_json=?, maj_le=? WHERE id = 1",
-            (style_inv, horizon_p, stop_m, regles_p, json.dumps(favs, ensure_ascii=False), now_iso),
+            "UPDATE ia_profils_utilisateurs SET style_investisseur=?, horizon_prefere=?, stop_max_pct=?, regles_perso=?, valeurs_favorites_json=?, maj_le=? WHERE user_id = ?",
+            (style_inv, horizon_p, stop_m, regles_p, json.dumps(favs, ensure_ascii=False), now_iso, uid),
         )
         con.commit()
         maj_le = now_iso
@@ -706,6 +786,7 @@ def gerer_profil_utilisateur(db_path: Path, action: str = "lire", payload: dict[
     top_cons = [k for k, _ in sorted(cons.items(), key=lambda kv: kv[1], reverse=True)[:6]]
     return {
         "ok": True,
+        "user_id": uid,
         "style_investisseur": style_inv,
         "horizon_prefere": horizon_p,
         "stop_max_pct": round(float(stop_m), 2),
