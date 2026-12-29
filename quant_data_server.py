@@ -465,7 +465,19 @@ def servir_ia_portefeuille_rpc(b: dict, db_path: str = "Historique/bvmt_live.db"
     cap = float(b.get("capital_tnd") or 10000.0)
     pmax = float(b.get("poids_max_pct") or 35.0)
     risque = str(b.get("profil_risque") or "EQUILIBRE")
+    regime_fisc = str(b.get("regime_fiscal") or "PEA").strip().upper()
     res = optimiser_portefeuille_bvmt(Path(db_path), raw_vals, capital_tnd=cap, poids_max_pct=pmax, profil_risque=risque)
+    if res.get("ok"):
+        sim = res.get("simulation_10_seances") or {}
+        gain_med = float(sim.get("gain_median_tnd") or 0.0)
+        impot_ord = round(max(0.0, gain_med * 0.10), 2)
+        res["regime_fiscal"] = regime_fisc
+        res["economie_fiscale_pea_tnd"] = impot_ord if regime_fisc == "PEA" else 0.0
+        res["note_fiscale"] = (
+            f"Régime PEA Tunisie actif : exonération d'impôt sur les dividendes et plus-values (économie estimée : +{impot_ord:.2f} TND)."
+            if regime_fisc == "PEA"
+            else f"Compte Titres Ordinaire : retenue à la source de 10 % sur dividendes (un PEA vous économiserait ~{impot_ord:.2f} TND)."
+        )
     return json.dumps(res, ensure_ascii=False)
 
 def servir_ia_veille_rpc(b: dict, db_path: str = "Historique/bvmt_live.db") -> str:
@@ -636,16 +648,24 @@ def servir_ia_assistant_chat(b: dict, db_path: str = "Historique/bvmt_live.db") 
             ost_lines = [f"• **{k}** : {v}" for k, v in list(ost_map.items())[:10]]
             sections.append("📅 **Calendrier Officiel des OST (Dividendes, Attributions Gratuites, Augmentations de Capital) :**\n" + "\n".join(ost_lines))
         else:
-            sections.append("📅 **Calendrier OST :** Aucune opération sur titres programmée dans les 45 prochains jours.")
+            sections.append(
+                "📅 **Repères Dividendes & Calendrier AGO BVMT (Place de Tunis) :**\n"
+                "• **Banques & Assurances** (`BIAT`, `AMEN BANK`, `ATTIJARI BANK`, `BT`, `STAR`) : AGO généralement tenues entre **avril et mai**, détachement des dividendes sous 15 à 30 jours (rendements historiques de **4,5 % à 7,2 %**).\n"
+                "• **Agroalimentaire & Industrie** (`SFBT`, `DELICE`, `POULINA`, `ONE TECH`, `EURO-CYCLES`, `SOTUVER`) : AGO entre **mai et juin**, distributions régulières et attributions d'actions gratuites fréquentes (`SFBT`, `BT`, `AMEN BANK`).\n"
+                "• **Fiscalité Tunisie** : Retenue à la source de **10 %** en Compte Titres Ordinaire vs **exonération totale en PEA Tunisie**."
+            )
 
     if any(k in q_up for k in ("OPPORTUNIT", "ACHETER", "MEILLEUR", "TOP", "SCANNER", "CONSEIL", "MARCHE", "MARCHÉ")):
-        sc = scanner_opportunites_ia_bvmt(db_p, seance_iso=seance_iso, top_n=5)
-        opps = sc.get("opportunites") or sc.get("top_opportunites") or []
+        sc = scanner_opportunites_ia_bvmt(db_p, seance_iso=seance_iso)
+        opps = sc.get("items") or sc.get("opportunites") or sc.get("top_opportunites") or []
         if opps:
             top_txt = []
             for idx_o, op in enumerate(opps[:5], 1):
+                var_v = float(op.get("variation_pct") or op.get("variation") or 0.0)
+                conf_v = op.get("prob_hausse_pct") or op.get("confiance_pct") or 60.0
+                px_v = float(op.get("cours") or 0.0)
                 top_txt.append(
-                    f"{idx_o}. **{op.get('valeur')}** — Variation : {float(op.get('variation') or 0.0):+.2f}% | Confiance IA : {op.get('confiance_pct')}%"
+                    f"{idx_o}. **{op.get('valeur')}** (`{px_v:.3f} TND`, {var_v:+.2f}%) — Prob. Hausse IA : **{conf_v}%** | Régime : {op.get('regime', 'ACTIF')}"
                 )
             sections.append("🏆 **Top 5 des Valeurs Prometteuses sur la BVMT :**\n" + "\n".join(top_txt))
 

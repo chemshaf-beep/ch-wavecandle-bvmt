@@ -3,6 +3,7 @@ ch_ia_financiere.py — Moteur d'Intelligence Artificielle Financiere BVMT (CH-I
 Methode Chemsi Hafedh : Lee-Ready T-1, Vagues Polygonales Natives, Carnet 5 Limites + Repli Cloture,
 Processus de Hawkes HFT, 5 Regimes de Markov BVMT, Memoire Walk-Forward 5 ans & Scanner 77 Actions.
 """
+import json
 import math
 import sqlite3
 import time
@@ -394,6 +395,18 @@ def analyser_valeur_ia_bvmt(
     }
 
     from engine.ch_alpha_bvmt_pro import predire_alpha_bvmt_pro
+    # FALLBACK_CLOTURE_REELLE_ZERO : garantir dernier_px > 0 meme avant ouverture 09h00 ou au 2e passage
+    if dernier_px <= 0.0 and db_path.is_file():
+        con_fb = sqlite3.connect(str(db_path), timeout=3.0)
+        row_fb = con_fb.execute(
+            "SELECT seance_iso, cloture FROM synthese_cloture WHERE valeur = ? AND cloture > 0 ORDER BY seance_iso DESC LIMIT 1",
+            (ticker_clean,),
+        ).fetchone()
+        con_fb.close()
+        if row_fb and float(row_fb[1]) > 0.0:
+            seance_iso = str(row_fb[0])
+            dernier_px = float(row_fb[1])
+
     alpha_pro = predire_alpha_bvmt_pro(
         ticker_clean, db_path, seance_iso, dernier_px, variation_pct, ofi["ofi_norm"], hawkes["biais_hawkes"], vigie
     )
@@ -418,7 +431,15 @@ def analyser_valeur_ia_bvmt(
         "smart_money": footprint,
         "walk_forward_5ans": wf,
         "vigie_fondamentale": vigie,
-        "scenario_quant": scenario_quant,
+        "fiche_metier_bvmt": (json.loads(Path("engine/base_connaissance_bvmt.json").read_text(encoding="utf-8")).get("valeurs") or {}).get(ticker_clean, {}) if Path("engine/base_connaissance_bvmt.json").is_file() else {},
+        "scenario_quant": {
+            **scenario_quant,
+            "cours_reference": round(dernier_px, 3),
+            "prob_hausse_pct": alpha_pro.get("prob_hausse_pct", 50.0),
+            "prob_baisse_pct": alpha_pro.get("prob_baisse_pct", 50.0),
+            "objectif_t1": round(round(float(scenario_quant.get("objectif_t1") or dernier_px * 1.03) / (0.001 if dernier_px < 5.0 else (0.01 if dernier_px < 50.0 else 0.02))) * (0.001 if dernier_px < 5.0 else (0.01 if dernier_px < 50.0 else 0.02)), 3),
+            "invalidation_stop": round(round(float(scenario_quant.get("invalidation_stop") or dernier_px * 0.97) / (0.001 if dernier_px < 5.0 else (0.01 if dernier_px < 50.0 else 0.02))) * (0.001 if dernier_px < 5.0 else (0.01 if dernier_px < 50.0 else 0.02)), 3),
+        },  # PAS_COTATION_BVMT_VERROU
         "latence_ms": lat_ms,
     }
 

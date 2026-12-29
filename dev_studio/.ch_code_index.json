@@ -6441,7 +6441,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-29 05:46:51",
+  "updated_at": "2026-12-29 08:54:17",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9468,8 +9468,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 178,
-      "last_seen": "2026-12-29 05:46:51",
+      "count": 181,
+      "last_seen": "2026-12-29 08:54:17",
       "hits": [
         "cible(py=True, html=False)"
       ]
@@ -13296,7 +13296,48 @@
       "hits": [
         "assets/js/ch_ia_quant_panel.js"
       ]
+    },
+    "deploy:feat(CH-ALPHA-BVMT-v2.0-PRO): Veille legale p": {
+      "count": 1,
+      "last_seen": "2026-12-29 05:52:07",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "etape1_4_collecte_live_et_base_connaissance_bvmt": {
+      "count": 1,
+      "last_seen": "2026-12-29 08:17:38",
+      "hits": [
+        "engine/base_connaissance_bvmt.json",
+        "engine/veille_bvmt_cmf.py"
+      ]
+    },
+    "etape2_4_verrou_math_bvmt_unification_et_pea": {
+      "count": 1,
+      "last_seen": "2026-12-29 08:20:36",
+      "hits": [
+        "engine/ch_ia_financiere.py",
+        "quant_data_server.py"
+      ]
+    },
+    "etape3_4_cockpit_visuel_ia_utf8_pur_et_unifie": {
+      "count": 1,
+      "last_seen": "2026-12-29 08:28:02",
+      "hits": [
+        "assets/js/ch_ia_quant_panel.js"
+      ]
+    },
+    "etape4_4_lexique_multilingue_sonde_dev_et_passation": {
+      "count": 1,
+      "last_seen": "2026-12-29 08:54:16",
+      "hits": [
+        "engine/lexique_bvmt.json",
+        "engine/veille_bvmt_cmf.py",
+        "dev_studio/sonde_controle_ia.py",
+        "dev_studio/DOSSIER_PASSATION_IA.md"
+      ]
     }
   },
-  "last_deploy_ts": 1798518277.2678108
+  "last_deploy_ts": 1798519992.8202775
 }
