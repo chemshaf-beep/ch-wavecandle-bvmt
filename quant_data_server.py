@@ -452,6 +452,17 @@ def servir_ia_analyse_rpc(b: dict, db_path: str = "Historique/bvmt_live.db") -> 
 
 _IA_SCAN_CACHE: dict[str, tuple[float, str]] = {}
 
+def servir_ia_journal_rpc(b: dict, db_path: str = "Historique/bvmt_live.db") -> str:
+    """Retourne le journal d'auto-apprentissage CH-ALPHA-BVMT v2.0 PRO et le Score de Brier."""
+    import json
+    from pathlib import Path
+
+    from engine.ch_alpha_bvmt_pro import obtenir_journal_auto_apprentissage
+
+    lim = int(b.get("limite") or 30)
+    return json.dumps(obtenir_journal_auto_apprentissage(Path(db_path), limite=lim), ensure_ascii=False)
+
+
 def servir_ia_scanner_rpc(b: dict, db_path: str = "Historique/bvmt_live.db") -> str:
     """Sert le classement IA des opportunites BVMT (cache TTL 5s)."""
     import json
