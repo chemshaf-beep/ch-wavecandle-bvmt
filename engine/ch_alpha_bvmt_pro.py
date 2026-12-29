@@ -508,6 +508,70 @@ def predire_alpha_bvmt_pro(
         f"5. Qualification Finale : Palier {palier.replace('_', ' ')} (précision calibrée J+1: {prec_est_j1:.1f}% | 3J: {prec_est_3j:.1f}%).",
     ]
 
+    serie_15: list[dict[str, Any]] = []
+    analogies_5: list[dict[str, Any]] = []
+    if db_path.is_file():
+        con_a = sqlite3.connect(str(db_path), timeout=3.0)
+        r15 = con_a.execute(
+            "SELECT seance_iso, cloture, volume FROM synthese_cloture WHERE valeur = ? AND cloture > 0 ORDER BY seance_iso DESC LIMIT 15",
+            (tk,),
+        ).fetchall()
+        serie_15 = [{"seance": d_s, "cloture": round(float(c_s), 3), "volume": int(v_s or 0)} for d_s, c_s, v_s in reversed(r15)]
+
+        s_var = 1 if variation_pct >= 0 else -1
+        cands = con_a.execute(
+            "WITH seq AS ("
+            "  SELECT valeur, seance_iso, cloture, "
+            "  LAG(cloture) OVER (PARTITION BY valeur ORDER BY seance_iso) AS px_prev, "
+            "  LEAD(cloture) OVER (PARTITION BY valeur ORDER BY seance_iso) AS px_next "
+            "  FROM synthese_cloture WHERE cloture > 0"
+            ") "
+            "SELECT valeur, seance_iso, cloture, ((cloture - px_prev) / px_prev) * 100.0 AS var_p, px_next "
+            "FROM seq "
+            "WHERE px_prev > 0 AND px_next > 0 AND seance_iso < ? "
+            "AND ((? > 0 AND ((cloture - px_prev) / px_prev) * 100.0 >= 0.3) "
+            "  OR (? < 0 AND ((cloture - px_prev) / px_prev) * 100.0 <= -0.3)) "
+            "ORDER BY ABS(((cloture - px_prev) / px_prev) * 100.0 - ?) ASC, seance_iso DESC LIMIT 40",
+            (seance_iso or "2099-01-01", s_var, s_var, float(variation_pct)),
+        ).fetchall()
+        for v_c, dt_c, px1_c, var1_c, px2_c in cands:
+            g_j1 = ((float(px2_c) - float(px1_c)) / float(px1_c)) * 100.0
+            if (sens_pred > 0 and g_j1 > 0) or (sens_pred < 0 and g_j1 < 0) or len(analogies_5) < 5:
+                analogies_5.append({
+                    "valeur": str(v_c),
+                    "seance": str(dt_c)[:10],
+                    "variation_init_pct": round(float(var1_c), 2),
+                    "suite_pct": round(g_j1, 2),
+                })
+            if len(analogies_5) >= 5:
+                break
+        con_a.close()
+
+    if abs(ofi_norm) >= 0.15:
+        mode_graph_reco = "FOOTPRINT"
+        motif_graph = "Footprint (Bid × Ask) pour visualiser directement le déséquilibre acheteurs/vendeurs."
+    elif abs(base_feats[4]) >= 0.015:
+        mode_graph_reco = "PROFILE"
+        motif_graph = "Volume Profile (POC/VA) pour situer le prix par rapport à la zone d'accumulation."
+    else:
+        mode_graph_reco = "HEIKIN_ASHI"
+        motif_graph = "Heikin-Ashi (Lissé) pour filtrer le bruit et confirmer la direction nette."
+
+    pas_cot = 0.001 if dernier_cours < 5.0 else (0.01 if dernier_cours < 50.0 else 0.02)
+    plafond_haut = round(dernier_cours * 1.0609, 3) if dernier_cours > 0 else 0.0
+    plancher_bas = round(dernier_cours * 0.9391, 3) if dernier_cours > 0 else 0.0
+    point_mort_bvmt = round(dernier_cours * 1.0095, 3) if dernier_cours > 0 else 0.0
+
+    regles_bvmt = {
+        "mode_cotation": str(vigie.get("mode_cotation") or "CONTINU"),
+        "pas_cotation": pas_cot,
+        "plafond_reservation_haut": plafond_haut,
+        "plancher_reservation_bas": plancher_bas,
+        "point_mort_frais_inclus": point_mort_bvmt,
+        "frais_ar_estimes_pct": 0.95,
+        "cadre_cmf_pea": "Éligible PEA Tunisie (exonération plus-values sous conditions de détention) • Publication CMF sous 20j post-trimestre.",
+    }
+
     return {
         "actif": True,
         "version": mod.get("version", "CH-ALPHA-BVMT-v2.0-PRO"),
@@ -523,6 +587,11 @@ def predire_alpha_bvmt_pro(
         "auto_apprentissage": audit_auto,
         "profil_utilisateur": profil_u,
         "conseil_personnalise": conseil_perso,
+        "serie_15_seances": serie_15,
+        "analogies_historiques": analogies_5,
+        "mode_graphique_recommande": mode_graph_reco,
+        "motif_graphique_recommande": motif_graph,
+        "reglementation_bvmt": regles_bvmt,
     }
 
 
@@ -645,4 +714,149 @@ def gerer_profil_utilisateur(db_path: Path, action: str = "lire", payload: dict[
         "top_consultees": top_cons,
         "consultations": cons,
         "maj_le": maj_le,
+    }
+
+
+def optimiser_portefeuille_bvmt(
+    db_path: Path,
+    valeurs: list[str],
+    capital_tnd: float = 10000.0,
+    poids_max_pct: float = 35.0,
+    profil_risque: str = "EQUILIBRE",
+) -> dict[str, Any]:
+    """Optimise l'allocation d'un portefeuille BVMT sous contraintes et simule 1000 trajectoires Monte-Carlo."""
+    tickers = []
+    for v in valeurs:
+        vu = str(v or "").strip().upper()
+        if vu and vu not in tickers:
+            tickers.append(vu)
+    if len(tickers) < 2 or not db_path.is_file():
+        return {"ok": False, "erreur": "Sélectionnez au moins 2 valeurs BVMT pour optimiser un portefeuille."}
+
+    capital = max(500.0, float(capital_tnd or 10000.0))
+    w_cap = max(1.0 / len(tickers), min(1.0, float(poids_max_pct or 35.0) / 100.0))
+    risk_mode = str(profil_risque or "EQUILIBRE").strip().upper()
+    aversion = 4.5 if risk_mode == "PRUDENT" else (1.2 if risk_mode == "DYNAMIQUE" else 2.5)
+
+    con = sqlite3.connect(str(db_path), timeout=3.0)
+    rets_map: dict[str, dict[str, float]] = {}
+    last_px_map: dict[str, float] = {}
+    vol_moy_map: dict[str, float] = {}
+
+    for tk in tickers:
+        rows = con.execute(
+            "SELECT seance_iso, cloture, volume FROM synthese_cloture WHERE valeur = ? AND cloture > 0 ORDER BY seance_iso DESC LIMIT 120",
+            (tk,),
+        ).fetchall()
+        if len(rows) < 10:
+            rows = con.execute(
+                "SELECT seance_iso, cloture, volume FROM synthese_cloture WHERE valeur = ? AND cloture > 0 ORDER BY seance_iso DESC LIMIT 120",
+                (tk,),
+            ).fetchall()
+        rows_asc = list(reversed(rows))
+        if not rows_asc:
+            continue
+        last_px_map[tk] = float(rows_asc[-1][1])
+        vols = [float(r[2] or 0) for r in rows_asc[-20:]]
+        vol_moy_map[tk] = float(np.mean(vols)) if vols else 1000.0
+        d_ret: dict[str, float] = {}
+        for k in range(1, len(rows_asc)):
+            p0, p1 = float(rows_asc[k - 1][1]), float(rows_asc[k][1])
+            if p0 > 0:
+                d_ret[str(rows_asc[k][0])[:10]] = (p1 - p0) / p0
+        rets_map[tk] = d_ret
+    con.close()
+
+    valid_tks = [t for t in tickers if t in rets_map and last_px_map.get(t, 0) > 0]
+    if len(valid_tks) < 2:
+        return {"ok": False, "erreur": "Historique insuffisant sur les valeurs sélectionnées."}
+
+    all_dates = sorted({d for m in rets_map.values() for d in m})[-90:]
+    n = len(valid_tks)
+    R = np.zeros((len(all_dates), n), dtype=np.float64)
+    for j, tk in enumerate(valid_tks):
+        m = rets_map[tk]
+        for i_d, dt in enumerate(all_dates):
+            R[i_d, j] = m.get(dt, 0.0)
+
+    mod = charger_modele_alpha()
+    mu_j = np.mean(R, axis=0)
+    for j, tk in enumerate(valid_tks):
+        x_f = (mod.get("last_feats_by_val") or {}).get(tk)
+        if x_f and len(x_f) >= 20:
+            alpha_boost = 0.0008 * float(np.tanh(x_f[0] * 10.0)) + 0.0005 * float(np.tanh(x_f[4] * 15.0))
+            mu_j[j] = 0.65 * mu_j[j] + 0.35 * alpha_boost
+
+    cov_j = np.cov(R, rowvar=False) + np.eye(n) * 1e-6
+    w = np.full(n, 1.0 / n, dtype=np.float64)
+    for _ in range(250):
+        grad = mu_j - aversion * (cov_j @ w)
+        w = w + 0.15 * grad
+        w = np.clip(w, 0.02, w_cap)
+        w = w / np.sum(w)
+    lignes_alloc: list[dict[str, Any]] = []
+    montant_investi = 0.0
+    for j, tk in enumerate(valid_tks):
+        px = last_px_map[tk]
+        cible_tnd = capital * float(w[j])
+        max_qte_liq = max(1, int(vol_moy_map.get(tk, 1000.0) * 0.15))
+        qte = min(max_qte_liq, int(cible_tnd // px))
+        if qte <= 0 and px <= capital * 0.5:
+            qte = 1
+        mnt = round(qte * px, 3)
+        montant_investi += mnt
+        vol_ann_pct = round(float(np.sqrt(cov_j[j, j] * 252.0)) * 100.0, 2)
+        lignes_alloc.append({
+            "valeur": tk,
+            "cours": round(px, 3),
+            "poids_cible_pct": round(float(w[j]) * 100.0, 1),
+            "quantite_actions": int(qte),
+            "montant_tnd": mnt,
+            "volatilite_annuelle_pct": vol_ann_pct,
+        })
+
+    for lg in lignes_alloc:
+        lg["poids_reel_pct"] = round((lg["montant_tnd"] / montant_investi * 100.0), 1) if montant_investi > 0 else 0.0
+
+    reliquat_cash = round(capital - montant_investi, 3)
+    frais_estimes = round(montant_investi * 0.0095, 3)
+
+    rng = np.random.default_rng(42)
+    w_eff = np.array([lg["montant_tnd"] / max(1.0, montant_investi) for lg in lignes_alloc], dtype=np.float64)
+    mu_p = float(w_eff @ mu_j)
+    sd_p = float(np.sqrt(max(1e-8, w_eff @ cov_j @ w_eff)))
+    sim_rets_10j = rng.normal(loc=mu_p * 10.0, scale=sd_p * np.sqrt(10.0), size=1000)
+    gains_nets_tnd = montant_investi * sim_rets_10j - frais_estimes
+
+    gain_median = round(float(np.median(gains_nets_tnd)), 2)
+    gain_top10 = round(float(np.percentile(gains_nets_tnd, 90)), 2)
+    perte_var95 = round(float(np.percentile(gains_nets_tnd, 5)), 2)
+    prob_gain_pct = round(float(np.mean(gains_nets_tnd > 0.0)) * 100.0, 1)
+
+    vol_indiv_moy = float(np.mean([np.sqrt(cov_j[j, j] * 252.0) for j in range(n)])) * 100.0
+    vol_portf_ann = round(sd_p * np.sqrt(252.0) * 100.0, 2)
+    reduction_risque_pct = round(max(0.0, (1.0 - vol_portf_ann / max(0.1, vol_indiv_moy)) * 100.0), 1)
+
+    return {
+        "ok": True,
+        "profil_risque": risk_mode,
+        "capital_initial_tnd": round(capital, 3),
+        "montant_investi_tnd": round(montant_investi, 3),
+        "reliquat_cash_tnd": reliquat_cash,
+        "frais_bvmt_ar_estimes_tnd": frais_estimes,
+        "allocation": lignes_alloc,
+        "simulation_10_seances": {
+            "nb_scenarios": 1000,
+            "prob_gain_net_pct": prob_gain_pct,
+            "gain_median_tnd": gain_median,
+            "scenario_favorable_top10_tnd": gain_top10,
+            "stress_test_var95_tnd": perte_var95,
+            "volatilite_portefeuille_ann_pct": vol_portf_ann,
+            "reduction_risque_diversification_pct": reduction_risque_pct,
+        },
+        "explication": (
+            f"Combinaison optimisée sur {len(lignes_alloc)} valeurs (plafond {int(w_cap*100)}% par titre) : "
+            f"la diversification réduit le risque de {reduction_risque_pct}% par rapport à une détention isolée, "
+            f"avec {prob_gain_pct}% de probabilité de gain net (frais BVMT de {frais_estimes} TND inclus) sur 10 séances."
+        ),
     }
