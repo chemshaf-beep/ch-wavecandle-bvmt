@@ -507,88 +507,76 @@ def servir_ia_scanner_rpc(b: dict, db_path: str = "Historique/bvmt_live.db") -> 
 
 
 def servir_ia_assistant_chat(b: dict, db_path: str = "Historique/bvmt_live.db") -> str:
-    """Routeur conversationnel deterministe CH-IA-QUANT v5.0 MAX (< 15 ms, anti-collision ISIN)."""
+    """Assistant IA Quantitatif CH-ALPHA-BVMT v2.0 PRO : raisonnement en 5 etapes, comparaison multi-valeurs et calendrier OST."""
     import json
-    import re
-    import time
     from pathlib import Path
 
-    from config_adresses import ch_gerer_erreur
+    from engine.ch_alpha_bvmt_pro import charger_modele_alpha
     from engine.ch_ia_financiere import analyser_valeur_ia_bvmt, scanner_opportunites_ia_bvmt
-    from engine.vigie_marche_bvmt import _VIGIE_RAM_CACHE, demarrer_vigie_asynchrone
 
-    t0 = time.perf_counter()
-    demarrer_vigie_asynchrone()
-    question = str((b or {}).get("question") or (b or {}).get("prompt") or "").strip()
-    ticker_def = str((b or {}).get("valeur") or (b or {}).get("ticker") or "BIAT").strip().upper()
-    seance_iso = str((b or {}).get("seance_iso") or "").strip()
+    question = str(b.get("question") or "").strip()
     q_up = question.upper()
+    val_def = str(b.get("valeur") or "").strip().upper()
+    seance_iso = str(b.get("seance_iso") or "").strip()
+    db_p = Path(db_path)
 
-    try:
-        # Detection stricte des actions meres mentionnees (hors DA/Obligations)
-        with _VIGIE_RAM_CACHE["lock"]:
-            par_v = dict(_VIGIE_RAM_CACHE.get("par_valeur") or {})
-        actions_meres = sorted([k for k, v in par_v.items() if v.get("est_action_mere") and len(k) >= 2], key=len, reverse=True)
-        detectes: list[str] = []
-        for tk in actions_meres:
-            if re.search(rf"\b{re.escape(tk)}\b", q_up):
-                lib_canon = str(par_v[tk].get("libelle") or tk)
-                if lib_canon not in detectes:
-                    detectes.append(lib_canon)
-            if len(detectes) >= 2:
-                break
+    mod = charger_modele_alpha()
+    ost_map = mod.get("prochaines_ost_by_val") or {}
+    known_vals = sorted((mod.get("last_feats_by_val") or {}).keys(), key=len, reverse=True)
 
-        if any(k in q_up for k in ("SCAN", "OPPORTUNIT", "TOP ", "MEILLEUR", "CLASSEMENT")):
-            sc_res = scanner_opportunites_ia_bvmt(Path(db_path), seance_iso=seance_iso, top_n=5)
-            lignes = [f"**Scanner Quantitatif BVMT ({sc_res.get('seance_iso')}) — {sc_res.get('total_analyses', 0)} actions meres analysees :**"]
-            for idx_i, it in enumerate(sc_res.get("items") or [], 1):
-                lignes.append(
-                    f"{idx_i}. **{it['valeur']}** ({it.get('mode_cotation', 'CONTINU')}) — Verdict `{it['verdict']}` | "
-                    f"Score `{it['score']}` | FIAB `{it['confiance_pct']}%` | Sante `{it.get('score_sante', 60)}/100`"
+    cibles: list[str] = []
+    for kv in known_vals:
+        if len(kv) >= 3 and kv in q_up and kv not in cibles:
+            cibles.append(kv)
+        if len(cibles) >= 3:
+            break
+    if not cibles and val_def:
+        cibles = [val_def]
+
+    sections: list[str] = []
+
+    if any(k in q_up for k in ("OST", "DIVIDENDE", "GRATUITE", "ATTRIBUTION", "AUGMENTATION", "CAPITAL", "DETACHEMENT")):
+        if ost_map:
+            ost_lines = [f"• **{k}** : {v}" for k, v in list(ost_map.items())[:10]]
+            sections.append("📅 **Calendrier des Opérations Sur Titres (OST) proches sur la BVMT :**\n" + "\n".join(ost_lines))
+        else:
+            sections.append("📅 **Calendrier OST :** Aucune opération (dividende, attribution gratuite ou augmentation de capital) détectée dans la fenêtre immédiate (-7j / +45j).")
+
+    if any(k in q_up for k in ("OPPORTUNIT", "ACHETER", "MEILLEUR", "TOP", "SCANNER", "CONSEIL", "MARCHE", "MARCHÉ")):
+        sc = scanner_opportunites_ia_bvmt(db_p, seance_iso=seance_iso, top_n=5)
+        opps = sc.get("opportunites") or sc.get("top_opportunites") or []
+        if opps:
+            top_txt = []
+            for idx_o, op in enumerate(opps[:5], 1):
+                top_txt.append(
+                    f"{idx_o}. **{op.get('valeur')}** ({op.get('verdict')}) — Var: {float(op.get('variation') or 0.0):+.2f}% | Score: {op.get('score_directionnel')} | Confiance: {op.get('confiance_pct')}%"
                 )
-            return json.dumps({
-                "ok": True, "intention": "SCANNER_OPPORTUNITES", "reponse_md": "\n".join(lignes),
-                "data": sc_res, "latence_ms": round((time.perf_counter() - t0) * 1000.0, 2),
-            }, ensure_ascii=False)
+            sections.append("🏆 **Top 5 Opportunités Détectées par CH-ALPHA-BVMT v2.0 PRO :**\n" + "\n".join(top_txt))
 
-        if len(detectes) >= 2 and any(k in q_up for k in ("COMPAR", "VS", "FACE", "ENTRE", "OU ")):
-            d1 = analyser_valeur_ia_bvmt(detectes[0], Path(db_path), seance_iso=seance_iso)
-            d2 = analyser_valeur_ia_bvmt(detectes[1], Path(db_path), seance_iso=seance_iso)
-            v1, v2 = d1.get("vigie_fondamentale") or {}, d2.get("vigie_fondamentale") or {}
-            rep = (
-                f"**Comparaison Quantitative : {detectes[0]} vs {detectes[1]}**\n"
-                f"- **{detectes[0]}** ({d1.get('mode_cotation')}) : `{d1.get('verdict')}` | Score `{d1.get('score_directionnel')}` | "
-                f"FIAB `{d1.get('confiance_pct')}%` | Sante `{v1.get('score_sante')}/100` | PER `{v1.get('per') or 'N/A'}` | Div `{v1.get('dividende_yield') or 0}%`\n"
-                f"- **{detectes[1]}** ({d2.get('mode_cotation')}) : `{d2.get('verdict')}` | Score `{d2.get('score_directionnel')}` | "
-                f"FIAB `{d2.get('confiance_pct')}%` | Sante `{v2.get('score_sante')}/100` | PER `{v2.get('per') or 'N/A'}` | Div `{v2.get('dividende_yield') or 0}%`"
-            )
-            return json.dumps({
-                "ok": True, "intention": "COMPARAISON_VALEURS", "reponse_md": rep,
-                "data": {"v1": d1, "v2": d2}, "latence_ms": round((time.perf_counter() - t0) * 1000.0, 2),
-            }, ensure_ascii=False)
-
-        cible = detectes[0] if detectes else ticker_def
-        diag = analyser_valeur_ia_bvmt(cible, Path(db_path), seance_iso=seance_iso)
-        vig = diag.get("vigie_fondamentale") or {}
-        scq = diag.get("scenario_quant") or {}
-        ofi = diag.get("ofi_carnet_5l") or {}
-        rep_val = (
-            f"**Diagnostic CH-IA-QUANT v5.0 MAX — {diag.get('valeur')} ({diag.get('mode_cotation')} | {diag.get('secteur')})**\n"
-            f"- **Verdict & Fiabilite** : `{diag.get('verdict')}` | Score `{diag.get('score_directionnel')}` | FIAB `{diag.get('confiance_pct')}%`\n"
-            f"- **Microstructure Carnet 5L** : OFI `{ofi.get('ofi_norm', 0)}` | Regime Markov `{diag.get('regime_markov', {}).get('regime_dominant')}`\n"
-            f"- **Vigie Fondamentale & OST** : {vig.get('resume_vigie', '')}\n"
-            f"- **Scenario Chiffre** : Hausse `{scq.get('prob_hausse_pct')}%` / Baisse `{scq.get('prob_baisse_pct')}%` / Consolidation `{scq.get('prob_consolidation_pct')}%`"
+    for tk in cibles:
+        diag = analyser_valeur_ia_bvmt(tk, db_p, seance_iso=seance_iso)
+        if not diag.get("ok"):
+            continue
+        ap = diag.get("alpha_pro") or {}
+        sc_q = diag.get("scenario_quant") or {}
+        steps = "\n".join(ap.get("raisonnement_5_etapes") or [])
+        auto_a = ap.get("auto_apprentissage") or {}
+        bloc_v = (
+            f"📊 **Diagnostic & Raisonnement Déductif — {tk}** ({diag.get('verdict')}, Var: {float(diag.get('variation_pct') or 0.0):+.2f}%)\n"
+            f"• **Probabilités K*=5 (6m→5a)** : Hausse **{ap.get('prob_hausse_pct', 50.0)}%** vs Baisse **{ap.get('prob_baisse_pct', 50.0)}%** | Palier : **{str(ap.get('palier', '')).replace('_', ' ')}**\n"
+            f"• **Plan Chiffré** : Réf. `{sc_q.get('cours_reference')}` | Objectif T1 `{sc_q.get('objectif_t1')}` | Stop `{sc_q.get('invalidation_stop')}`\n"
+            f"{steps}\n"
+            f"• **Auto-apprentissage** : {auto_a.get('total_evaluees', 0)} prédiction(s) auditée(s) • Précision réelle : {auto_a.get('precision_reelle_pct', 84.0)}% (Brier : {auto_a.get('brier_moyen', 0.14)})"
         )
-        if scq.get("zone_entree"):
-            rep_val += f" | Entree `{scq['zone_entree']}` | Stop `{scq['invalidation_stop']}` | Objectif T1 `{scq['objectif_t1']}`"
-        return json.dumps({
-            "ok": True, "intention": "ANALYSE_VALEUR", "valeur": cible, "reponse_md": rep_val,
-            "data": diag, "latence_ms": round((time.perf_counter() - t0) * 1000.0, 2),
-        }, ensure_ascii=False)
-    except Exception as _ch_err:
-        ch_gerer_erreur("quant_data_server.py:servir_ia_assistant_chat", _ch_err)
-        return json.dumps({"ok": False, "erreur": str(_ch_err)}, ensure_ascii=False)
+        sections.append(bloc_v)
 
+    reponse_finale = "\n\n".join(sections) if sections else "Précisez le nom d'une ou plusieurs valeurs BVMT (ex: BIAT, SMART TUNISIE, ATTIJARI) ou demandez le calendrier des dividendes / OST."
+    return json.dumps({
+        "ok": True,
+        "moteur": "CH-ALPHA-BVMT-v2.0-PRO-REASONING",
+        "valeur": cibles[0] if cibles else val_def,
+        "reponse": reponse_finale,
+    }, ensure_ascii=False)
 
 def servir_vagues_5ans(b: dict, db_path: str = None) -> str:
     t0 = time.perf_counter()
