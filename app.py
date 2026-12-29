@@ -6859,7 +6859,7 @@ if __name__ == "__main__":
                         if p_http == "/api/ia_scanner":
                             return _qds.servir_ia_scanner_rpc({"seance_iso": _qs_q.get("seance_iso", ""), "top_n": int(_qs_q.get("top_n", "8") or 8)}).encode("utf-8")
                         if p_http == "/api/ia_chat":
-                            return _qds.servir_ia_assistant_chat({"question": _qs_q.get("question", ""), "valeur": _qs_q.get("valeur", ""), "seance_iso": _qs_q.get("seance_iso", "")}).encode("utf-8")
+                            return _qds.servir_ia_assistant_chat({"question": _qs_q.get("question", ""), "valeur": _qs_q.get("valeur", ""), "seance_iso": _qs_q.get("seance_iso", ""), "mode": _qs_q.get("mode", "simple")}).encode("utf-8")
                         if p_http == "/api/ia_journal":
                             return _qds.servir_ia_journal_rpc({"limite": int(_qs_q.get("limite", "30") or 30)}).encode("utf-8")
                         return _qds.servir_referentiel_predictif_rpc({}).encode("utf-8")

@@ -507,7 +507,7 @@ def servir_ia_scanner_rpc(b: dict, db_path: str = "Historique/bvmt_live.db") -> 
 
 
 def servir_ia_assistant_chat(b: dict, db_path: str = "Historique/bvmt_live.db") -> str:
-    """Assistant IA Quantitatif CH-ALPHA-BVMT v2.0 PRO : raisonnement en 5 etapes, comparaison multi-valeurs et calendrier OST."""
+    """Assistant IA BVMT avec double mode : 'simple' (pedagogique sans jargon) et 'expert' (quantitatif complet)."""
     import json
     from pathlib import Path
 
@@ -518,6 +518,7 @@ def servir_ia_assistant_chat(b: dict, db_path: str = "Historique/bvmt_live.db") 
     q_up = question.upper()
     val_def = str(b.get("valeur") or "").strip().upper()
     seance_iso = str(b.get("seance_iso") or "").strip()
+    mode_ia = str(b.get("mode") or "simple").strip().lower()
     db_p = Path(db_path)
 
     mod = charger_modele_alpha()
@@ -538,9 +539,9 @@ def servir_ia_assistant_chat(b: dict, db_path: str = "Historique/bvmt_live.db") 
     if any(k in q_up for k in ("OST", "DIVIDENDE", "GRATUITE", "ATTRIBUTION", "AUGMENTATION", "CAPITAL", "DETACHEMENT")):
         if ost_map:
             ost_lines = [f"• **{k}** : {v}" for k, v in list(ost_map.items())[:10]]
-            sections.append("📅 **Calendrier des Opérations Sur Titres (OST) proches sur la BVMT :**\n" + "\n".join(ost_lines))
+            sections.append("📅 **Prochains événements boursiers (Dividendes, Actions gratuites, Augmentations de capital) :**\n" + "\n".join(ost_lines))
         else:
-            sections.append("📅 **Calendrier OST :** Aucune opération (dividende, attribution gratuite ou augmentation de capital) détectée dans la fenêtre immédiate (-7j / +45j).")
+            sections.append("📅 **Événements & Dividendes :** Aucune opération sur titres (dividende ou attribution gratuite) programmée dans les 45 prochains jours.")
 
     if any(k in q_up for k in ("OPPORTUNIT", "ACHETER", "MEILLEUR", "TOP", "SCANNER", "CONSEIL", "MARCHE", "MARCHÉ")):
         sc = scanner_opportunites_ia_bvmt(db_p, seance_iso=seance_iso, top_n=5)
@@ -548,10 +549,16 @@ def servir_ia_assistant_chat(b: dict, db_path: str = "Historique/bvmt_live.db") 
         if opps:
             top_txt = []
             for idx_o, op in enumerate(opps[:5], 1):
-                top_txt.append(
-                    f"{idx_o}. **{op.get('valeur')}** ({op.get('verdict')}) — Var: {float(op.get('variation') or 0.0):+.2f}% | Score: {op.get('score_directionnel')} | Confiance: {op.get('confiance_pct')}%"
-                )
-            sections.append("🏆 **Top 5 Opportunités Détectées par CH-ALPHA-BVMT v2.0 PRO :**\n" + "\n".join(top_txt))
+                if mode_ia == "simple":
+                    sens_cl = "Acheteurs en force" if "HAUSS" in str(op.get("verdict") or "") else "Vendeurs dominants"
+                    top_txt.append(
+                        f"{idx_o}. **{op.get('valeur')}** — {sens_cl} (Variation du jour : {float(op.get('variation') or 0.0):+.2f}% | Fiabilité : {op.get('confiance_pct')}%)"
+                    )
+                else:
+                    top_txt.append(
+                        f"{idx_o}. **{op.get('valeur')}** ({op.get('verdict')}) — Var: {float(op.get('variation') or 0.0):+.2f}% | Score: {op.get('score_directionnel')} | Confiance: {op.get('confiance_pct')}%"
+                    )
+            sections.append("🏆 **Top 5 des valeurs les plus actives et intéressantes aujourd'hui :**\n" + "\n".join(top_txt))
 
     for tk in cibles:
         diag = analyser_valeur_ia_bvmt(tk, db_p, seance_iso=seance_iso)
@@ -559,21 +566,36 @@ def servir_ia_assistant_chat(b: dict, db_path: str = "Historique/bvmt_live.db") 
             continue
         ap = diag.get("alpha_pro") or {}
         sc_q = diag.get("scenario_quant") or {}
-        steps = "\n".join(ap.get("raisonnement_5_etapes") or [])
-        auto_a = ap.get("auto_apprentissage") or {}
-        bloc_v = (
-            f"📊 **Diagnostic & Raisonnement Déductif — {tk}** ({diag.get('verdict')}, Var: {float(diag.get('variation_pct') or 0.0):+.2f}%)\n"
-            f"• **Probabilités K*=5 (6m→5a)** : Hausse **{ap.get('prob_hausse_pct', 50.0)}%** vs Baisse **{ap.get('prob_baisse_pct', 50.0)}%** | Palier : **{str(ap.get('palier', '')).replace('_', ' ')}**\n"
-            f"• **Plan Chiffré** : Réf. `{sc_q.get('cours_reference')}` | Objectif T1 `{sc_q.get('objectif_t1')}` | Stop `{sc_q.get('invalidation_stop')}`\n"
-            f"{steps}\n"
-            f"• **Auto-apprentissage** : {auto_a.get('total_evaluees', 0)} prédiction(s) auditée(s) • Précision réelle : {auto_a.get('precision_reelle_pct', 84.0)}% (Brier : {auto_a.get('brier_moyen', 0.14)})"
-        )
+        vig = diag.get("vigie_fondamentale") or {}
+        if mode_ia == "simple":
+            p_h = float(ap.get("prob_hausse_pct") or 50.0)
+            p_b = float(ap.get("prob_baisse_pct") or 50.0)
+            tendance_cl = "Plutôt orientée à la hausse" if p_h >= 54.0 else ("Plutôt orientée à la baisse" if p_b >= 54.0 else "En phase d'attente / équilibre")
+            flux_cl = "Les acheteurs sont présents sur le titre." if float((diag.get("ofi_carnet_5l") or {}).get("ofi_norm") or 0.0) >= 0 else "Les vendeurs exercent une légère pression."
+            ost_cl = ost_map.get(tk) or "Aucun dividende ou action gratuite imminent."
+            bloc_v = (
+                f"💡 **Résumé clair pour {tk}** (Variation : {float(diag.get('variation_pct') or 0.0):+.2f}%)\n"
+                f"• **Tendance prévue par l'IA** : **{tendance_cl}** (Chances de hausse : **{p_h:.1f}%** vs baisse : **{p_b:.1f}%**).\n"
+                f"• **Ce que font les investisseurs** : {flux_cl} Santé financière de l'entreprise : **{vig.get('score_sante', 60)}/100**.\n"
+                f"• **Dividendes & Opérations** : {ost_cl}\n"
+                f"• **Plan d'action chiffré** : Cours actuel **`{sc_q.get('cours_reference')} TND`** → Objectif visé **`{sc_q.get('objectif_t1')} TND`** | Seuil de sécurité (Stop) **`{sc_q.get('invalidation_stop')} TND`**."
+            )
+        else:
+            steps = "\n".join(ap.get("raisonnement_5_etapes") or [])
+            auto_a = ap.get("auto_apprentissage") or {}
+            bloc_v = (
+                f"📊 **Diagnostic & Raisonnement Déductif — {tk}** ({diag.get('verdict')}, Var: {float(diag.get('variation_pct') or 0.0):+.2f}%)\n"
+                f"• **Probabilités K*=5 (6m→5a)** : Hausse **{ap.get('prob_hausse_pct', 50.0)}%** vs Baisse **{ap.get('prob_baisse_pct', 50.0)}%** | Palier : **{str(ap.get('palier', '')).replace('_', ' ')}**\n"
+                f"• **Plan Chiffré** : Réf. `{sc_q.get('cours_reference')}` | Objectif T1 `{sc_q.get('objectif_t1')}` | Stop `{sc_q.get('invalidation_stop')}`\n"
+                f"{steps}\n"
+                f"• **Auto-apprentissage** : {auto_a.get('total_evaluees', 0)} prédiction(s) auditée(s) • Précision réelle : {auto_a.get('precision_reelle_pct', 84.0)}% (Brier : {auto_a.get('brier_moyen', 0.14)})"
+            )
         sections.append(bloc_v)
 
-    reponse_finale = "\n\n".join(sections) if sections else "Précisez le nom d'une ou plusieurs valeurs BVMT (ex: BIAT, SMART TUNISIE, ATTIJARI) ou demandez le calendrier des dividendes / OST."
+    reponse_finale = "\n\n".join(sections) if sections else "Choisissez une valeur dans la liste en haut (ex: BIAT, SFBT, AMEN BANK) ou cliquez sur l'un des boutons rapides."
     return json.dumps({
         "ok": True,
-        "moteur": "CH-ALPHA-BVMT-v2.0-PRO-REASONING",
+        "moteur": f"CH-ALPHA-BVMT-v2.0-PRO ({mode_ia.upper()})",
         "valeur": cibles[0] if cibles else val_def,
         "reponse": reponse_finale,
     }, ensure_ascii=False)
