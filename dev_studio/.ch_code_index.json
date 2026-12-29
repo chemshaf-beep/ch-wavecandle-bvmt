@@ -6441,7 +6441,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-29 02:54:35",
+  "updated_at": "2026-12-29 03:20:58",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9468,10 +9468,10 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 172,
-      "last_seen": "2026-12-29 02:54:35",
+      "count": 173,
+      "last_seen": "2026-12-29 03:20:58",
       "hits": [
-        "cible(py=True, html=False)"
+        "verification_complete"
       ]
     },
     "deploy:feat(v3.93-HF): storage_partition_manager Col": {
@@ -13167,12 +13167,20 @@
       ]
     },
     "ui_onglet_mon_profil_et_regles_personnelles_ia": {
-      "count": 1,
-      "last_seen": "2026-12-29 02:54:34",
+      "count": 2,
+      "last_seen": "2026-12-29 03:20:50",
       "hits": [
         "assets/js/ch_ia_quant_panel.js"
       ]
+    },
+    "deploy:feat(IA-PRO): fix HTTP 404 ia_journal + Profi": {
+      "count": 1,
+      "last_seen": "2026-12-29 03:12:06",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
     }
   },
-  "last_deploy_ts": 1798508657.9222765
+  "last_deploy_ts": 1798510394.653467
 }
