@@ -6441,7 +6441,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-29 04:35:04",
+  "updated_at": "2026-12-29 04:46:17",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9468,8 +9468,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 175,
-      "last_seen": "2026-12-29 04:35:04",
+      "count": 176,
+      "last_seen": "2026-12-29 04:46:17",
       "hits": [
         "cible(py=False, html=True)"
       ]
@@ -13210,7 +13210,22 @@
       "hits": [
         "index.html"
       ]
+    },
+    "deploy:feat(chart): activation et rendu pro des 10 m": {
+      "count": 1,
+      "last_seen": "2026-12-29 04:37:55",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "activation_8_modes_graphiques_en_seance_unique_l18629_l18732": {
+      "count": 1,
+      "last_seen": "2026-12-29 04:46:06",
+      "hits": [
+        "index.html"
+      ]
     }
   },
-  "last_deploy_ts": 1798512191.0617537
+  "last_deploy_ts": 1798515542.2129416
 }
