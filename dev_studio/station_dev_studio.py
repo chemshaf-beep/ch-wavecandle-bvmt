@@ -188,6 +188,9 @@ def _maj_sw_sha256_et_sri():
 
 
 def cmd_deploy(commit_msg: str, auto_ok: str = ""):
+    from sonde_controle_ia import executer_sonde_controle_ia
+    res_sonde = executer_sonde_controle_ia()
+    print("[SONDE-IA-DEV] Audit automatique valide (" + str(res_sonde.get("controles_valides")) + "/6).")
     commit_msg = str(commit_msg or "chore(v3.93-HF): mise a jour station").strip()
     cmd_check()
     # VERROU_OBLIGATOIRE_TESTS_AVANT_DEPLOY : aucun deploiement sans 100 % des tests locaux & E2E

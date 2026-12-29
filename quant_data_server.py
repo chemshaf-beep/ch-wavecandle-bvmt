@@ -623,9 +623,9 @@ def servir_ia_assistant_chat(b: dict, db_path: str = "Historique/bvmt_live.db") 
     from engine.ch_ia_financiere import analyser_valeur_ia_bvmt, scanner_opportunites_ia_bvmt
 
     question = str(b.get("question") or "").strip()
-    from engine.veille_bvmt_cmf import dechiffrer_texte_multilingue
+    from engine.veille_bvmt_cmf import apprendre_terme_lexique, dechiffrer_texte_multilingue
     _, notes_lang = dechiffrer_texte_multilingue(question)
-    from engine.veille_bvmt_cmf import dechiffrer_texte_multilingue
+    from engine.veille_bvmt_cmf import apprendre_terme_lexique, dechiffrer_texte_multilingue
     _, notes_lang = dechiffrer_texte_multilingue(question)
     q_up = question.upper()
     val_def = str(b.get("valeur") or "").strip().upper()
@@ -669,6 +669,9 @@ def servir_ia_assistant_chat(b: dict, db_path: str = "Historique/bvmt_live.db") 
             )
 
     """COMPARATEUR_DUEL_BVMT"""
+    if "RETIENS" in q_up or "APPRENDS" in q_up:
+        apprendre_terme_lexique(question[:42], question)
+        sections.append("🧠 Règle Mémorisée : Votre consigne a été intégrée dans le lexique évolutif BVMT.")
     if notes_lang:
         sections.append("🌐 Déchiffrement Multilingue (FR / AR / Tunisien / EN) : " + " • ".join(notes_lang))
     if any(k in q_up for k in ("COMPAR", "DUEL", "FACE", "CONTRE", " VS ")):

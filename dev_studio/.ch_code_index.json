@@ -6441,7 +6441,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-29 09:14:44",
+  "updated_at": "2026-12-29 09:23:45",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9468,8 +9468,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 182,
-      "last_seen": "2026-12-29 09:14:44",
+      "count": 183,
+      "last_seen": "2026-12-29 09:23:45",
       "hits": [
         "cible(py=True, html=False)"
       ]
@@ -13354,7 +13354,26 @@
         "dev_studio/sonde_controle_ia.py",
         "dev_studio/DOSSIER_PASSATION_IA.md"
       ]
+    },
+    "deploy:feat(CH-ALPHA-BVMT-v2.0-PRO): Programme compl": {
+      "count": 1,
+      "last_seen": "2026-12-29 09:17:21",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "ultime_100_pourcent_complet_sonde_auto_deploy": {
+      "count": 1,
+      "last_seen": "2026-12-29 09:23:41",
+      "hits": [
+        "engine/veille_bvmt_cmf.py",
+        "quant_data_server.py",
+        "assets/js/ch_ia_quant_panel.js",
+        "dev_studio/station_dev_studio.py",
+        "dev_studio/DOSSIER_PASSATION_IA.md"
+      ]
     }
   },
-  "last_deploy_ts": 1798531072.7024245
+  "last_deploy_ts": 1798532313.8659124
 }
