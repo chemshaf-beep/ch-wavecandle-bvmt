@@ -6441,7 +6441,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-29 00:15:33",
+  "updated_at": "2026-12-29 01:48:22",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9468,8 +9468,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 164,
-      "last_seen": "2026-12-29 00:15:33",
+      "count": 167,
+      "last_seen": "2026-12-29 01:48:22",
       "hits": [
         "cible(py=True, html=False)"
       ]
@@ -13018,7 +13018,47 @@
         "quant_data_server.py",
         "assets/js/ch_ia_quant_panel.js"
       ]
+    },
+    "deploy:feat+perf(CH-IA-QUANT-v5.0-MAX): selecteur va": {
+      "count": 1,
+      "last_seen": "2026-12-29 00:19:50",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "creation_et_calibration_ch_alpha_bvmt_pro_k5_auto_apprentissage": {
+      "count": 1,
+      "last_seen": "2026-12-29 00:32:29",
+      "hits": [
+        "engine/ch_alpha_bvmt_pro.py",
+        "engine/ch_alpha_weights.json"
+      ]
+    },
+    "affichage_raisonnement_5_etapes_et_auto_apprentissage_alpha_pro": {
+      "count": 1,
+      "last_seen": "2026-12-29 01:37:00",
+      "hits": [
+        "assets/js/ch_ia_quant_panel.js"
+      ]
+    },
+    "deploiement_final_ch_alpha_bvmt_v2_pro_raisonnement_et_auto_apprentissage": {
+      "count": 1,
+      "last_seen": "2026-12-29 00:42:21",
+      "hits": [
+        "engine/ch_alpha_bvmt_pro.py",
+        "engine/ch_ia_financiere.py",
+        "quant_data_server.py",
+        "assets/js/ch_ia_quant_panel.js"
+      ]
+    },
+    "suppression_try_except_ch_alpha_bvmt_pro_et_verification_integrale": {
+      "count": 1,
+      "last_seen": "2026-12-29 01:47:18",
+      "hits": [
+        "engine/ch_alpha_bvmt_pro.py"
+      ]
     }
   },
-  "last_deploy_ts": 1798488374.2875736
+  "last_deploy_ts": 1798500055.982837
 }

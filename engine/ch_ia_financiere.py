@@ -393,10 +393,15 @@ def analyser_valeur_ia_bvmt(
         "horizon_recommande": "Intrajour / 2-5 seances (Fixing)" if mode_cot == "FIXING" else "Intrajour & Swing 3-10 seances",
     }
 
+    from engine.ch_alpha_bvmt_pro import predire_alpha_bvmt_pro
+    alpha_pro = predire_alpha_bvmt_pro(
+        ticker_clean, db_path, seance_iso, dernier_px, variation_pct, ofi["ofi_norm"], hawkes["biais_hawkes"], vigie
+    )
     lat_ms = round((time.perf_counter() - t0) * 1000.0, 2)
     return {
         "ok": True,
-        "moteur": "CH-IA-QUANT-v5.0-MAX",
+        "moteur": "CH-IA-QUANT-v5.0-MAX + CH-ALPHA-BVMT-v2.0-PRO",
+        "alpha_pro": alpha_pro,
         "methode": "Chemsi Hafedh (Vagues Polygonales + Lee-Ready T-1 + Carnet 5L + Vigie Fondamentale & OST)",
         "valeur": ticker_clean,
         "isin": vigie.get("isin"),

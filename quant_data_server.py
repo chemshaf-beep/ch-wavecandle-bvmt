@@ -471,6 +471,17 @@ def servir_ia_scanner_rpc(b: dict, db_path: str = "Historique/bvmt_live.db") -> 
     _now_tn = datetime.now(ZoneInfo("Africa/Tunis"))
     _hm_tn = _now_tn.hour * 100 + _now_tn.minute
     _en_seance_ia = (_now_tn.weekday() < 5) and (830 <= _hm_tn <= 1505)
+    if not _en_seance_ia:
+        import threading
+        if not getattr(quant_data_server_auto_learn := globals(), "_alpha_recal_running", False):
+            globals()["_alpha_recal_running"] = True
+            def _bg_recal_alpha() -> None:
+                try:
+                    from engine.ch_alpha_bvmt_pro import entrainer_et_sauvegarder_alpha
+                    entrainer_et_sauvegarder_alpha(force=False)
+                finally:
+                    globals()["_alpha_recal_running"] = False
+            threading.Thread(target=_bg_recal_alpha, daemon=True).start()
     _ttl_partage = 5.0 if _en_seance_ia else 600.0
     if hit and (now - hit[0]) < _ttl_partage:
         return hit[1]
