@@ -512,6 +512,15 @@ def servir_ia_veille_rpc(b: dict, db_path: str = "Historique/bvmt_live.db") -> s
     syn = lire_synthese_veille(db_p, valeur=val, volume_ratio=v_rat)
     return json.dumps(syn, ensure_ascii=False)
 
+def servir_ia_carnet_rpc(b: dict, db_path: str = "Historique/bvmt_live.db") -> str:
+    """Gere le carnet de suivi de positions en TND de l'utilisateur."""
+    import json
+    from pathlib import Path
+
+    from engine.ch_alpha_bvmt_pro import gerer_carnet_positions_ia
+    act = str(b.get("action") or "lire").strip().lower()
+    uid = str(b.get("user_id") or "default").strip() or "default"
+    return json.dumps(gerer_carnet_positions_ia(Path(db_path), action=act, user_id=uid, payload=b), ensure_ascii=False)
 def servir_ia_vote_rpc(b: dict, db_path: str = "Historique/bvmt_live.db") -> str:
     """Enregistre de maniere anonyme un vote (Approuver / Rejeter) dans le cerveau collectif de la station."""
     import json
@@ -614,6 +623,10 @@ def servir_ia_assistant_chat(b: dict, db_path: str = "Historique/bvmt_live.db") 
     from engine.ch_ia_financiere import analyser_valeur_ia_bvmt, scanner_opportunites_ia_bvmt
 
     question = str(b.get("question") or "").strip()
+    from engine.veille_bvmt_cmf import dechiffrer_texte_multilingue
+    _, notes_lang = dechiffrer_texte_multilingue(question)
+    from engine.veille_bvmt_cmf import dechiffrer_texte_multilingue
+    _, notes_lang = dechiffrer_texte_multilingue(question)
     q_up = question.upper()
     val_def = str(b.get("valeur") or "").strip().upper()
     seance_iso = str(b.get("seance_iso") or "").strip()
@@ -655,6 +668,21 @@ def servir_ia_assistant_chat(b: dict, db_path: str = "Historique/bvmt_live.db") 
                 "• **Fiscalité Tunisie** : Retenue à la source de **10 %** en Compte Titres Ordinaire vs **exonération totale en PEA Tunisie**."
             )
 
+    """COMPARATEUR_DUEL_BVMT"""
+    if notes_lang:
+        sections.append("🌐 Déchiffrement Multilingue (FR / AR / Tunisien / EN) : " + " • ".join(notes_lang))
+    if any(k in q_up for k in ("COMPAR", "DUEL", "FACE", "CONTRE", " VS ")):
+        tks_duel = [tk_c for tk_c in sorted((json.loads(Path("engine/base_connaissance_bvmt.json").read_text(encoding="utf-8")).get("valeurs") or {}).keys(), key=len, reverse=True) if len(tk_c) >= 2 and tk_c in q_up][:2]
+        if len(tks_duel) >= 2:
+            d_tk = dict(enumerate(tks_duel))
+            tk_a, tk_b = d_tk.get(0, ""), d_tk.get(1, "")
+            a1 = analyser_valeur_ia_bvmt(tk_a, db_p, seance_iso=seance_iso)
+            a2 = analyser_valeur_ia_bvmt(tk_b, db_p, seance_iso=seance_iso)
+            p1, p2 = (a1.get("alpha_pro") or {}).get("prob_hausse_pct", 50.0), (a2.get("alpha_pro") or {}).get("prob_hausse_pct", 50.0)
+            s1, s2 = (a1.get("vigie_fondamentale") or {}).get("score_sante", 60), (a2.get("vigie_fondamentale") or {}).get("score_sante", 60)
+            gagnant = tk_a if (p1 + s1 * 0.1) >= (p2 + s2 * 0.1) else tk_b
+            nl = chr(10)
+            sections.append(f"⚖️ Comparateur Duel : {tk_a} vs {tk_b}{nl}• {tk_a} : Cours {a1['scenario_quant']['cours_reference']:.3f} TND | Prob. Hausse {p1}% | Santé {s1}/100 | Obj {a1['scenario_quant']['objectif_t1']:.3f} TND{nl}• {tk_b} : Cours {a2['scenario_quant']['cours_reference']:.3f} TND | Prob. Hausse {p2}% | Santé {s2}/100 | Obj {a2['scenario_quant']['objectif_t1']:.3f} TND{nl}🏆 Avantage IA : {gagnant} présente le meilleur couple probabilité / solidité sur la séance.")
     if any(k in q_up for k in ("OPPORTUNIT", "ACHETER", "MEILLEUR", "TOP", "SCANNER", "CONSEIL", "MARCHE", "MARCHÉ")):
         sc = scanner_opportunites_ia_bvmt(db_p, seance_iso=seance_iso)
         opps = sc.get("items") or sc.get("opportunites") or sc.get("top_opportunites") or []

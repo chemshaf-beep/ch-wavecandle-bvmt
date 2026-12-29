@@ -5522,7 +5522,7 @@
       ]
     },
     "app.py": {
-      "lines": 7369,
+      "lines": 7385,
       "symbols": [
         {
           "name": "_filtered_stdout_write",
@@ -6010,135 +6010,135 @@
         },
         {
           "name": "_bkt_rt",
-          "line": 5845
+          "line": 5848
         },
         {
           "name": "_hf_reconstruire_memoire_depuis_csv",
-          "line": 6280
+          "line": 6286
         },
         {
           "name": "_hf_verifier_avant_push_github",
-          "line": 6308
+          "line": 6314
         },
         {
           "name": "_hf_executer_reprise_froid_github",
-          "line": 6324
+          "line": 6330
         },
         {
           "name": "_hf_collecteur_leger_cycle",
-          "line": 6343
+          "line": 6349
         },
         {
           "name": "_hf_fastapi_internal_rpc",
-          "line": 6416
+          "line": 6422
         },
         {
           "name": "_hf_fastapi_api_delta",
-          "line": 6424
+          "line": 6430
         },
         {
           "name": "_hf_fastapi_api_microstructure",
-          "line": 6434
-        },
-        {
-          "name": "_hf_fastapi_ingest_delta",
           "line": 6440
         },
         {
+          "name": "_hf_fastapi_ingest_delta",
+          "line": 6446
+        },
+        {
           "name": "_rattraper_agressivite_3d_1j",
-          "line": 6465
+          "line": 6471
         },
         {
           "name": "_get_wal_master_path",
-          "line": 6484
+          "line": 6490
         },
         {
           "name": "_enregistrer_lifecycle_serveur",
-          "line": 6488
+          "line": 6494
         },
         {
           "name": "_consolider_bougies_et_camembert_seance",
-          "line": 6531
+          "line": 6537
         },
         {
           "name": "_bucket_ut",
-          "line": 6559
+          "line": 6565
         },
         {
           "name": "_sauvegarder_wal_vers_dataset_atomique",
-          "line": 6617
+          "line": 6623
         },
         {
           "name": "_worker_sauvegarde_periodique_wal",
-          "line": 6695
+          "line": 6701
         },
         {
           "name": "__init__",
-          "line": 6767
+          "line": 6773
         },
         {
           "name": "__getattr__",
-          "line": 6769
+          "line": 6775
         },
         {
           "name": "__call__",
-          "line": 6771
+          "line": 6777
         },
         {
           "name": "send",
-          "line": 6789
+          "line": 6795
         },
         {
           "name": "_compute_rt",
-          "line": 6835
+          "line": 6841
         },
         {
           "name": "_compute_qds_asgi",
-          "line": 6873
+          "line": 6879
         },
         {
           "name": "_wrapped_create_app",
-          "line": 7017
+          "line": 7033
         },
         {
           "name": "_api_comm_fast",
-          "line": 7064
+          "line": 7080
         },
         {
           "name": "_ws_comm_live_endpoint",
-          "line": 7072
+          "line": 7088
         },
         {
           "name": "_wal_exec_atomique",
-          "line": 7105
+          "line": 7121
         },
         {
           "name": "_importer_csv_vers_sqlite_wal",
-          "line": 7135
+          "line": 7151
         },
         {
           "name": "_flt",
-          "line": 7185
+          "line": 7201
         },
         {
           "name": "_score_synth",
-          "line": 7236
+          "line": 7252
         },
         {
           "name": "_tx_s",
-          "line": 7260
+          "line": 7276
         },
         {
           "name": "_quality",
-          "line": 7293
+          "line": 7309
         },
         {
           "name": "_bkt",
-          "line": 7329
+          "line": 7345
         },
         {
           "name": "_tx_i",
-          "line": 7355
+          "line": 7371
         }
       ]
     },
@@ -6441,7 +6441,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-29 08:54:17",
+  "updated_at": "2026-12-29 09:14:44",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9468,8 +9468,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 181,
-      "last_seen": "2026-12-29 08:54:17",
+      "count": 182,
+      "last_seen": "2026-12-29 09:14:44",
       "hits": [
         "cible(py=True, html=False)"
       ]
@@ -13337,7 +13337,24 @@
         "dev_studio/sonde_controle_ia.py",
         "dev_studio/DOSSIER_PASSATION_IA.md"
       ]
+    },
+    "deploy:feat(CH-ALPHA-BVMT-v2.0-PRO): Base 143 valeur": {
+      "count": 1,
+      "last_seen": "2026-12-29 08:56:50",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "final_programme_complet_duel_carnet_tnd_et_sonde_6_6": {
+      "count": 1,
+      "last_seen": "2026-12-29 09:12:05",
+      "hits": [
+        "quant_data_server.py",
+        "dev_studio/sonde_controle_ia.py",
+        "dev_studio/DOSSIER_PASSATION_IA.md"
+      ]
     }
   },
-  "last_deploy_ts": 1798519992.8202775
+  "last_deploy_ts": 1798531072.7024245
 }

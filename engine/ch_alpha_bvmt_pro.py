@@ -941,3 +941,60 @@ def optimiser_portefeuille_bvmt(
             f"avec {prob_gain_pct}% de probabilité de gain net (frais BVMT de {frais_estimes} TND inclus) sur 10 séances."
         ),
     }
+
+def gerer_carnet_positions_ia(db_path: Path, action: str = "lire", user_id: str = "default", payload: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Gere le carnet de bord prive des plans suivis par l'utilisateur et calcule le gain/perte latent en TND."""
+    if not db_path.is_file():
+        return {"ok": False, "positions": list()}
+    uid = (user_id or "default").strip() or "default"
+    con = sqlite3.connect(str(db_path), timeout=3.0)
+    con.execute(
+        "CREATE TABLE IF NOT EXISTS ia_carnet_positions ("
+        "id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL, valeur TEXT NOT NULL, "
+        "prix_entree REAL NOT NULL, objectif_t1 REAL NOT NULL, stop_loss REAL NOT NULL, "
+        "quantite INTEGER NOT NULL, date_ajout TEXT NOT NULL, statut TEXT NOT NULL DEFAULT 'OUVERT')"
+    )
+    now_iso = datetime.now(ZoneInfo("Africa/Tunis")).isoformat(timespec="seconds")
+    p = payload or dict()
+    if action == "ajouter":
+        tk = str(p.get("valeur") or "").strip().upper()
+        pe = float(p.get("prix_entree") or 0.0)
+        ob = float(p.get("objectif_t1") or 0.0)
+        st = float(p.get("stop_loss") or 0.0)
+        cap = float(p.get("capital_tnd") or 5000.0)
+        qte = max(1, int(cap // pe)) if pe > 0 else 0
+        if tk and pe > 0 and qte > 0:
+            con.execute(
+                "INSERT INTO ia_carnet_positions (user_id, valeur, prix_entree, objectif_t1, stop_loss, quantite, date_ajout) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (uid, tk, round(pe, 3), round(ob, 3), round(st, 3), qte, now_iso),
+            )
+            con.commit()
+    elif action == "fermer":
+        pid = int(p.get("id") or 0)
+        if pid > 0:
+            con.execute("UPDATE ia_carnet_positions SET statut = 'CLOTURE' WHERE id = ? AND user_id = ?", (pid, uid))
+            con.commit()
+    rows = con.execute(
+        "SELECT id, valeur, prix_entree, objectif_t1, stop_loss, quantite, date_ajout FROM ia_carnet_positions WHERE user_id = ? AND statut = 'OUVERT' ORDER BY id DESC",
+        (uid,),
+    ).fetchall()
+    positions = list()
+    tot_pnl = 0.0
+    for pid, tk, pe, ob, st, qte, dt_a in rows:
+        r_px = con.execute("SELECT cloture FROM synthese_cloture WHERE valeur = ? AND cloture > 0 ORDER BY seance_iso DESC LIMIT 1", (tk,)).fetchone()
+        px_act = float(r_px) if r_px else float(pe)
+        pnl_tnd = round((px_act - float(pe)) * int(qte), 3)
+        pnl_pct = round(((px_act - float(pe)) / float(pe)) * 100.0, 2) if pe > 0 else 0.0
+        tot_pnl += pnl_tnd
+        alerte = "EN_COURS"
+        if ob > 0 and px_act >= ob:
+            alerte = "OBJECTIF_ATTEINT"
+        elif st > 0 and px_act <= st:
+            alerte = "STOP_TOUCHE"
+        positions.append({
+            "id": pid, "valeur": tk, "prix_entree": pe, "prix_actuel": round(px_act, 3),
+            "objectif_t1": ob, "stop_loss": st, "quantite": qte,
+            "pnl_tnd": pnl_tnd, "pnl_pct": pnl_pct, "alerte": alerte, "date_ajout": str(dt_a)[:16].replace("T", " "),
+        })
+    con.close()
+    return {"ok": True, "user_id": uid, "positions": positions, "pnl_total_tnd": round(tot_pnl, 3)}
