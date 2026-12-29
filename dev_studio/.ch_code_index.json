@@ -6445,7 +6445,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-29 11:12:02",
+  "updated_at": "2026-12-29 11:18:02",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9472,10 +9472,10 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 188,
-      "last_seen": "2026-12-29 11:12:02",
+      "count": 189,
+      "last_seen": "2026-12-29 11:18:02",
       "hits": [
-        "cible(py=False, html=True)"
+        "verification_complete"
       ]
     },
     "deploy:feat(v3.93-HF): storage_partition_manager Col": {
@@ -13456,7 +13456,22 @@
         "index.html",
         "assets/js/ch_ia_quant_panel.js"
       ]
+    },
+    "deploy:fix(ui): restaurer bouton IA Quant + persista": {
+      "count": 1,
+      "last_seen": "2026-12-29 11:14:05",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "suppression_doublon_bouton_ia_quant_source_unique_html": {
+      "count": 1,
+      "last_seen": "2026-12-29 11:17:49",
+      "hits": [
+        "assets/js/ch_ia_quant_panel.js"
+      ]
     }
   },
-  "last_deploy_ts": 1798538783.7030466
+  "last_deploy_ts": 1798539314.9305613
 }
