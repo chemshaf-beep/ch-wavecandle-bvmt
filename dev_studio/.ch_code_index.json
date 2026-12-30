@@ -3321,7 +3321,7 @@
   },
   "files": {
     "index.html": {
-      "lines": 24738,
+      "lines": 24764,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -3377,2151 +3377,2151 @@
         },
         {
           "name": "ch-amorce-offline-db",
-          "line": 499
+          "line": 512
         },
         {
           "name": "ch-github-pages-static-guard",
-          "line": 650
+          "line": 663
         },
         {
           "name": "ch-palier1-event-driven-sleep",
-          "line": 689
+          "line": 702
         },
         {
           "name": "majIndicateurVeille",
-          "line": 699
+          "line": 712
         },
         {
           "name": "basculerEnVeille",
-          "line": 713
+          "line": 726
         },
         {
           "name": "reveillerStation",
-          "line": 720
+          "line": 733
         },
         {
           "name": "ch-real-60fps-engine-optimizer",
-          "line": 759
+          "line": 772
         },
         {
           "name": "ch-eco-cpu-governor",
-          "line": 823
+          "line": 836
         },
         {
           "name": "estHorsSeanceTunis",
-          "line": 831
+          "line": 844
         },
         {
           "name": "ch-never-show-script",
-          "line": 901
-        },
-        {
-          "name": "ch-decoupled-backend-bridge",
           "line": 914
         },
         {
+          "name": "ch-decoupled-backend-bridge",
+          "line": 927
+        },
+        {
           "name": "rewriteBackendUrl",
-          "line": 920
+          "line": 933
         },
         {
           "name": "ch-anti-crash-live",
-          "line": 951
+          "line": 964
         },
         {
           "name": "isBefore0830Tunis",
-          "line": 956
+          "line": 969
         },
         {
           "name": "makeSilentSseResponse",
-          "line": 961
+          "line": 974
         },
         {
           "name": "majBadge",
-          "line": 1023
+          "line": 1036
         },
         {
           "name": "idbHandle",
-          "line": 1029
+          "line": 1042
         },
         {
           "name": "idbCsv",
-          "line": 1048
+          "line": 1061
         },
         {
           "name": "getOpfs",
-          "line": 1070
+          "line": 1083
         },
         {
           "name": "sauverManifeste",
-          "line": 1095
-        },
-        {
-          "name": "toSafeName",
           "line": 1108
         },
         {
-          "name": "enregistrerIndexMeta",
-          "line": 1112
-        },
-        {
-          "name": "lire",
+          "name": "toSafeName",
           "line": 1121
         },
         {
+          "name": "enregistrerIndexMeta",
+          "line": 1125
+        },
+        {
+          "name": "lire",
+          "line": 1134
+        },
+        {
           "name": "sauver",
-          "line": 1154
+          "line": 1167
         },
         {
           "name": "listerFichiersLocaux",
-          "line": 1325
+          "line": 1338
         },
         {
           "name": "verifierConcordanceArrierePlan",
-          "line": 1330
+          "line": 1343
         },
         {
           "name": "hydraterDepuisBaseSQLiteWAL",
-          "line": 1365
+          "line": 1378
         },
         {
           "name": "nettoyerInterfaceWeb",
-          "line": 1429
+          "line": 1442
         },
         {
           "name": "ch-sync-zoom-and-logos",
-          "line": 1480
+          "line": 1493
         },
         {
           "name": "ch-safe-coord-guard",
-          "line": 1536
+          "line": 1549
         },
         {
           "name": "wrapChartCoordMethods",
-          "line": 1538
+          "line": 1551
         },
         {
           "name": "ch-topbar-zero-jump",
-          "line": 1572
+          "line": 1585
         },
         {
           "name": "hideTransientTopbarItems",
-          "line": 1576
+          "line": 1589
         },
         {
           "name": "ch-hide-center-ticker-js",
-          "line": 1601
+          "line": 1614
         },
         {
           "name": "ch-theme-helper-global",
-          "line": 1624
+          "line": 1637
         },
         {
           "name": "ch-wal-idb-reset-once",
-          "line": 1641
+          "line": 1654
         },
         {
           "name": "ch-sqlite-offline-bridge",
-          "line": 1709
+          "line": 1722
         },
         {
           "name": "ch-simu-safe-json",
-          "line": 1738
+          "line": 1751
         },
         {
           "name": "tracerDiag",
-          "line": 1841
+          "line": 1854
         },
         {
           "name": "appelerGradioApi",
-          "line": 1859
+          "line": 1872
         },
         {
           "name": "setMsg",
-          "line": 2212
+          "line": 2225
         },
         {
           "name": "estThemeClair",
-          "line": 2684
+          "line": 2697
         },
         {
           "name": "appliquerThemeGraphique",
-          "line": 2688
-        },
-        {
-          "name": "initialiserTheme",
           "line": 2701
         },
         {
+          "name": "initialiserTheme",
+          "line": 2714
+        },
+        {
           "name": "secDepuisHeure",
-          "line": 2724
+          "line": 2737
         },
         {
           "name": "heureDepuisSec",
-          "line": 2732
+          "line": 2745
         },
         {
           "name": "validerEtConvertirDateFr",
-          "line": 2739
+          "line": 2752
         },
         {
           "name": "bornesAxeYActuelles",
-          "line": 2750
+          "line": 2763
         },
         {
           "name": "detecterCentreCamembert",
-          "line": 2761
+          "line": 2774
         },
         {
           "name": "calculerGapCamembert",
-          "line": 2843
-        },
-        {
-          "name": "_parseCoordPx",
-          "line": 2850
-        },
-        {
-          "name": "_getUnifiedPieRadiusPx",
           "line": 2856
         },
         {
+          "name": "_parseCoordPx",
+          "line": 2863
+        },
+        {
+          "name": "_getUnifiedPieRadiusPx",
+          "line": 2869
+        },
+        {
           "name": "creerElementAgressivite",
-          "line": 2861
+          "line": 2874
         },
         {
           "name": "placerLabelAgressivite",
-          "line": 2867
+          "line": 2880
         },
         {
           "name": "infoAgressivite",
-          "line": 2875
+          "line": 2888
         },
         {
           "name": "genererDataCamembert",
-          "line": 2887
+          "line": 2900
         },
         {
           "name": "creerSerieCamembertUnique",
-          "line": 2909
+          "line": 2922
         },
         {
           "name": "outilActif",
-          "line": 2920
+          "line": 2933
         },
         {
           "name": "lisserPointsCrayon",
-          "line": 2931
+          "line": 2944
         },
         {
           "name": "construireElementsDessin",
-          "line": 2949
+          "line": 2962
         },
         {
           "name": "rafraichirDessinsGraphique",
-          "line": 3182
+          "line": 3195
         },
         {
           "name": "rafraichirDessinsGraphique_orig",
-          "line": 3183
+          "line": 3196
         },
         {
           "name": "dessinerMarqueursMoisAxe",
-          "line": 3200
+          "line": 3213
         },
         {
           "name": "ouvrirDialogueDateAbsente",
-          "line": 3236
+          "line": 3249
         },
         {
           "name": "calculerStatsPlage",
-          "line": 3256
+          "line": 3269
         },
         {
           "name": "appliquerStatsBandeau",
-          "line": 3282
+          "line": 3295
         },
         {
           "name": "calculerStatsMultiPlage",
-          "line": 3313
+          "line": 3326
         },
         {
           "name": "restaurerStatsGlobales",
-          "line": 3345
+          "line": 3358
         },
         {
           "name": "dessinerChandeliersMulti",
-          "line": 3362
+          "line": 3375
         },
         {
           "name": "dessinerChandeliersIntraday",
-          "line": 3545
+          "line": 3558
         },
         {
           "name": "dessinerGraphique",
-          "line": 3654
+          "line": 3667
         },
         {
           "name": "parserLignesCsv",
-          "line": 3676
+          "line": 3689
         },
         {
           "name": "_parserLignesCsvImpl",
-          "line": 3687
+          "line": 3700
         },
         {
           "name": "trouverDerniereOpChrono",
-          "line": 3726
+          "line": 3739
         },
         {
           "name": "calculerSeuilGrosBloc",
-          "line": 3738
+          "line": 3751
         },
         {
           "name": "construireObjetSeance",
-          "line": 3749
+          "line": 3762
         },
         {
           "name": "chargerDonnees",
-          "line": 3839
+          "line": 3852
         },
         {
           "name": "chargerMultiSeances",
-          "line": 4184
+          "line": 4197
         },
         {
           "name": "rafraichirFluxSimulation",
-          "line": 4271
+          "line": 4284
         },
         {
           "name": "rafraichirFluxLive",
-          "line": 4355
+          "line": 4368
         },
         {
           "name": "arreterModeLive",
-          "line": 4469
+          "line": 4482
         },
         {
           "name": "demarrerModeLive",
-          "line": 4475
+          "line": 4488
         },
         {
           "name": "convPixToDataGrid",
-          "line": 4936
+          "line": 4949
         },
         {
           "name": "convDataToPixGrid",
-          "line": 4946
+          "line": 4959
         },
         {
           "name": "detecterGridIndexAuPoint",
-          "line": 4956
+          "line": 4969
         },
         {
           "name": "estEditionOuSelectionDessin",
-          "line": 5019
+          "line": 5032
         },
         {
           "name": "syncDrawZoomLock",
-          "line": 5025
+          "line": 5038
         },
         {
           "name": "arreterSimulationLive",
-          "line": 5066
+          "line": 5079
         },
         {
           "name": "encoderPsBase64",
-          "line": 5167
+          "line": 5180
         },
         {
           "name": "activerDragCamembert",
-          "line": 5213
+          "line": 5226
         },
         {
           "name": "demarrageAutomatiqueHttp",
-          "line": 5281
+          "line": 5294
         },
         {
           "name": "monterBadgeDiag",
-          "line": 5476
+          "line": 5489
         },
         {
           "name": "reinitialiserControlesInitiaux",
-          "line": 5526
+          "line": 5539
         },
         {
           "name": "idbBoot",
-          "line": 5552
+          "line": 5565
         },
         {
           "name": "amorcerAffichageLocalImmediat",
-          "line": 5575
+          "line": 5588
         },
         {
           "name": "brancherCaptureRenduInitial",
-          "line": 5598
+          "line": 5611
         },
         {
           "name": "initBtnTouteSeance",
-          "line": 5641
+          "line": 5654
         },
         {
           "name": "monterLogoStation",
-          "line": 5695
+          "line": 5708
         },
         {
           "name": "initChatEvents",
-          "line": 5916
+          "line": 5929
         },
         {
           "name": "initIndUI",
-          "line": 6559
+          "line": 6572
         },
         {
           "name": "patchLiveFallback",
-          "line": 6625
+          "line": 6638
         },
         {
           "name": "patchMultiExact",
-          "line": 6665
+          "line": 6678
         },
         {
           "name": "appliquerEtatPleinEcran",
-          "line": 6725
+          "line": 6738
         },
         {
           "name": "brancherPleinEcranUniversel",
-          "line": 6775
+          "line": 6788
         },
         {
           "name": "compresserImageLegere",
-          "line": 6810
+          "line": 6823
         },
         {
           "name": "_idbChatMedia",
-          "line": 6914
+          "line": 6927
         },
         {
           "name": "hookChatOptimise",
-          "line": 6953
+          "line": 6966
         },
         {
           "name": "ch-scroll-guard",
-          "line": 7286
-        },
-        {
-          "name": "ch-img-lightbox-fix",
           "line": 7299
         },
         {
+          "name": "ch-img-lightbox-fix",
+          "line": 7312
+        },
+        {
           "name": "ch-mob-toolbar-js",
-          "line": 7301
+          "line": 7314
         },
         {
           "name": "fixMobTools",
-          "line": 7303
+          "line": 7316
         },
         {
           "name": "ch-step1-ind",
-          "line": 7327
+          "line": 7340
         },
         {
           "name": "getModeSelect",
-          "line": 7331
+          "line": 7344
         },
         {
           "name": "isCandleOrCh3D",
-          "line": 7336
+          "line": 7349
         },
         {
           "name": "switchModeAndApply",
-          "line": 7338
+          "line": 7351
         },
         {
           "name": "askModeModal",
-          "line": 7346
+          "line": 7359
         },
         {
           "name": "filterTextNodes",
-          "line": 7394
+          "line": 7407
         },
         {
           "name": "wrapSeriesItem",
-          "line": 7400
+          "line": 7413
         },
         {
           "name": "refreshCharts",
-          "line": 7411
+          "line": 7424
         },
         {
           "name": "patchInst",
-          "line": 7431
+          "line": 7444
         },
         {
           "name": "hookEcharts",
-          "line": 7441
+          "line": 7454
         },
         {
           "name": "injectTopBarItems",
-          "line": 7451
+          "line": 7464
         },
         {
           "name": "ch-step2b-tuto",
-          "line": 7476
+          "line": 7489
         },
         {
           "name": "isLoggedIn",
-          "line": 7508
+          "line": 7521
         },
         {
           "name": "ui",
-          "line": 7513
+          "line": 7526
         },
         {
           "name": "renderLex",
-          "line": 7535
+          "line": 7548
         },
         {
           "name": "openLex",
-          "line": 7539
+          "line": 7552
         },
         {
           "name": "showStep",
-          "line": 7540
+          "line": 7553
         },
         {
           "name": "injectHelp",
-          "line": 7560
+          "line": 7573
         },
         {
           "name": "check",
-          "line": 7569
+          "line": 7582
         },
         {
           "name": "ch-step2a-presets",
-          "line": 7579
+          "line": 7592
         },
         {
           "name": "getActiveTicker",
-          "line": 7583
+          "line": 7596
         },
         {
           "name": "getModeSelect",
-          "line": 7591
+          "line": 7604
         },
         {
           "name": "getCheckedIndicators",
-          "line": 7597
+          "line": 7610
         },
         {
           "name": "captureNativeChartDrawings",
-          "line": 7608
+          "line": 7621
         },
         {
           "name": "restoreNativeChartDrawings",
-          "line": 7642
+          "line": 7655
         },
         {
           "name": "rpc",
-          "line": 7665
+          "line": 7678
         },
         {
           "name": "getLocal",
-          "line": 7666
+          "line": 7679
         },
         {
           "name": "setLocal",
-          "line": 7667
+          "line": 7680
         },
         {
           "name": "loadPresets",
-          "line": 7669
+          "line": 7682
         },
         {
           "name": "savePreset",
-          "line": 7674
+          "line": 7687
         },
         {
           "name": "delPreset",
-          "line": 7681
+          "line": 7694
         },
         {
           "name": "setSelectIfChanged",
-          "line": 7689
-        },
-        {
-          "name": "applyPreset",
           "line": 7702
         },
         {
+          "name": "applyPreset",
+          "line": 7715
+        },
+        {
           "name": "renderList",
-          "line": 7750
+          "line": 7763
         },
         {
           "name": "openModal",
-          "line": 7779
+          "line": 7792
         },
         {
           "name": "inject",
-          "line": 7822
+          "line": 7835
         },
         {
           "name": "ch-cursor-horizon-fix",
-          "line": 7839
+          "line": 7852
         },
         {
           "name": "getCursorSelect",
-          "line": 7848
+          "line": 7861
         },
         {
           "name": "getHorizonSelect",
-          "line": 7853
-        },
-        {
-          "name": "applyCanvasCursor",
-          "line": 7858
-        },
-        {
-          "name": "syncToolState",
           "line": 7866
         },
         {
+          "name": "applyCanvasCursor",
+          "line": 7871
+        },
+        {
+          "name": "syncToolState",
+          "line": 7879
+        },
+        {
           "name": "ensureFreeHandOption",
-          "line": 7889
+          "line": 7902
         },
         {
           "name": "returnToFreeHand",
-          "line": 7908
-        },
-        {
-          "name": "onDown",
           "line": 7921
         },
         {
-          "name": "onMove",
-          "line": 7930
-        },
-        {
-          "name": "onRelease",
+          "name": "onDown",
           "line": 7934
         },
         {
+          "name": "onMove",
+          "line": 7943
+        },
+        {
+          "name": "onRelease",
+          "line": 7947
+        },
+        {
           "name": "hookModeSelectHorizonLock",
-          "line": 7955
+          "line": 7968
         },
         {
           "name": "boot",
-          "line": 7977
+          "line": 7990
         },
         {
           "name": "ch-date-lock-fix",
-          "line": 7988
+          "line": 8001
         },
         {
           "name": "ensureFloatingPencil",
-          "line": 7991
+          "line": 8004
         },
         {
           "name": "getLastExecutedDates",
-          "line": 8026
+          "line": 8039
         },
         {
           "name": "getTodayDates",
-          "line": 8044
+          "line": 8057
         },
         {
           "name": "findDateInputNearCharger",
-          "line": 8055
+          "line": 8068
         },
         {
           "name": "installValueGuard",
-          "line": 8066
+          "line": 8079
         },
         {
           "name": "checkAndLoadLatestSession",
-          "line": 8097
+          "line": 8110
         },
         {
           "name": "ch-native-draw-manager",
-          "line": 8137
+          "line": 8150
         },
         {
           "name": "redrawNative",
-          "line": 8144
+          "line": 8157
         },
         {
           "name": "hideEditBar",
-          "line": 8153
+          "line": 8166
         },
         {
           "name": "ensureEditBar",
-          "line": 8161
+          "line": 8174
         },
         {
           "name": "deleteSelected",
-          "line": 8178
+          "line": 8191
         },
         {
           "name": "ptSegDist",
-          "line": 8241
+          "line": 8254
         },
         {
           "name": "findHitNative",
-          "line": 8248
+          "line": 8261
         },
         {
           "name": "hookNativeEdit",
-          "line": 8266
+          "line": 8279
         },
         {
           "name": "ch-premarket-and-ticker-reset",
-          "line": 8361
-        },
-        {
-          "name": "getTunisNow",
-          "line": 8365
-        },
-        {
-          "name": "isBeforeMarketOpen",
-          "line": 8369
-        },
-        {
-          "name": "getTodayStrings",
           "line": 8374
         },
         {
-          "name": "getLastTradingStrings",
+          "name": "getTunisNow",
+          "line": 8378
+        },
+        {
+          "name": "isBeforeMarketOpen",
           "line": 8382
         },
         {
-          "name": "enforcePreMarketBlock",
+          "name": "getTodayStrings",
+          "line": 8387
+        },
+        {
+          "name": "getLastTradingStrings",
           "line": 8395
         },
         {
+          "name": "enforcePreMarketBlock",
+          "line": 8408
+        },
+        {
           "name": "resetWorkspaceOnTickerChange",
-          "line": 8422
+          "line": 8435
         },
         {
           "name": "watchTickerChanges",
-          "line": 8458
+          "line": 8471
         },
         {
           "name": "ch-replay-in-single-session",
-          "line": 8489
+          "line": 8502
         },
         {
           "name": "getTunisNow",
-          "line": 8491
+          "line": 8504
         },
         {
           "name": "isBefore0830",
-          "line": 8494
+          "line": 8507
         },
         {
           "name": "getTodayFr",
-          "line": 8498
+          "line": 8511
         },
         {
           "name": "keepReplayControlsVisibleInSingleSession",
-          "line": 8503
+          "line": 8516
         },
         {
           "name": "ch-etiquettes-canvas-filter",
-          "line": 8550
+          "line": 8563
         },
         {
           "name": "triggerInstantRedraw",
-          "line": 8567
+          "line": 8580
         },
         {
           "name": "bindEtiquettesCheckbox",
-          "line": 8577
+          "line": 8590
         },
         {
           "name": "ch-force-fresh-charger",
-          "line": 8597
+          "line": 8610
         },
         {
           "name": "fetchFreshCsvViaRpc",
-          "line": 8599
+          "line": 8612
         },
         {
           "name": "hookBtnChargerDate",
-          "line": 8625
+          "line": 8638
         },
         {
           "name": "ch-axis-expand-future",
-          "line": 8673
+          "line": 8686
         },
         {
           "name": "redrawNative",
-          "line": 8678
+          "line": 8691
         },
         {
           "name": "nextBusinessDay",
-          "line": 8688
+          "line": 8701
         },
         {
           "name": "generateFutureCategoryLabels",
-          "line": 8694
+          "line": 8707
         },
         {
           "name": "applyAxisExpansion",
-          "line": 8739
+          "line": 8752
         },
         {
           "name": "injectAxisExpandControl",
-          "line": 8826
+          "line": 8839
         },
         {
           "name": "bindNativeRedrawHooks",
-          "line": 8850
+          "line": 8863
         },
         {
           "name": "forceEtiquettesCheckedOnBoot",
-          "line": 8867
+          "line": 8880
         },
         {
           "name": "ch-adjust-handles-interact",
-          "line": 8888
+          "line": 8901
         },
         {
           "name": "distToSegment",
-          "line": 8892
+          "line": 8905
         },
         {
           "name": "getDrawEndPixels",
-          "line": 8900
+          "line": 8913
         },
         {
           "name": "hitTestDrawing",
-          "line": 8911
+          "line": 8924
         },
         {
           "name": "bindHandleDragging",
-          "line": 9003
+          "line": 9016
         },
         {
           "name": "ch-live-first-tick-fix",
-          "line": 9129
+          "line": 9142
         },
         {
           "name": "clearStaleChartOnSwitch",
-          "line": 9132
+          "line": 9145
         },
         {
           "name": "hookSingleTickWaveRender",
-          "line": 9143
+          "line": 9156
         },
         {
           "name": "ch-institutional-ui-refactor",
-          "line": 9180
+          "line": 9193
         },
         {
           "name": "applyInstitutionalRefactor",
-          "line": 9203
+          "line": 9216
         },
         {
           "name": "ch-hud-drag-and-clean-footer",
-          "line": 9416
+          "line": 9429
         },
         {
           "name": "enhanceHudAndFooter",
-          "line": 9537
+          "line": 9550
         },
         {
           "name": "ch-master-ui-orchestrator",
-          "line": 9709
+          "line": 9722
         },
         {
           "name": "getDateEtHeureTunis",
-          "line": 9714
+          "line": 9727
         },
         {
           "name": "extraireHeureConfigSystem",
-          "line": 9736
+          "line": 9749
         },
         {
           "name": "getSessionToken",
-          "line": 9752
-        },
-        {
-          "name": "lireFichierViaGradio",
           "line": 9765
         },
         {
+          "name": "lireFichierViaGradio",
+          "line": 9778
+        },
+        {
           "name": "lireHeureConfigSystem",
-          "line": 9789
+          "line": 9802
         },
         {
           "name": "organiserBarreSuperieureUneFois",
-          "line": 9834
+          "line": 9847
         },
         {
           "name": "integrerOutilsDansPalette",
-          "line": 9980
+          "line": 9993
         },
         {
           "name": "initAutoHideInfoBourse",
-          "line": 10016
+          "line": 10029
         },
         {
           "name": "tickMaintenance",
-          "line": 10120
+          "line": 10133
         },
         {
           "name": "ch-live-sticker-sync",
-          "line": 10182
+          "line": 10195
         },
         {
           "name": "syncLiveSticker",
-          "line": 10184
+          "line": 10197
         },
         {
           "name": "ch-exact-xaxis0-zoom",
-          "line": 10210
+          "line": 10223
         },
         {
           "name": "showZPill",
-          "line": 10212
+          "line": 10225
         },
         {
           "name": "initExactZoom",
-          "line": 10231
+          "line": 10244
         },
         {
           "name": "ch-drawings-time-anchor",
-          "line": 10333
+          "line": 10346
         },
         {
           "name": "parseBougieMs",
-          "line": 10337
+          "line": 10350
         },
         {
           "name": "getTimelineBougies",
-          "line": 10363
+          "line": 10376
         },
         {
           "name": "syncDessinsTimestamps",
-          "line": 10411
+          "line": 10424
         },
         {
           "name": "installDrawingAnchorHooks",
-          "line": 10439
+          "line": 10452
         },
         {
           "name": "ch-period-bar-script",
-          "line": 10487
+          "line": 10500
         },
         {
           "name": "syncPeriodBarUI",
-          "line": 10503
+          "line": 10516
         },
         {
           "name": "applyPeriodSelection",
-          "line": 10528
+          "line": 10541
         },
         {
           "name": "initPeriodBar",
-          "line": 10551
+          "line": 10564
         },
         {
           "name": "ch-hud-width-lock",
-          "line": 10643
+          "line": 10656
         },
         {
           "name": "syncHudFrame",
-          "line": 10646
+          "line": 10659
         },
         {
           "name": "attachHudObserver",
-          "line": 10684
-        },
-        {
-          "name": "ch-closed-market-clock-sync",
           "line": 10697
         },
         {
+          "name": "ch-closed-market-clock-sync",
+          "line": 10710
+        },
+        {
           "name": "getTargetClosedDateCode",
-          "line": 10699
+          "line": 10712
         },
         {
           "name": "syncClosedMarketClockFromSynthese",
-          "line": 10720
+          "line": 10733
         },
         {
           "name": "ch-bvmt-logos-script",
-          "line": 10763
+          "line": 10776
         },
         {
           "name": "makeHdBadgePng",
-          "line": 10787
+          "line": 10800
         },
         {
           "name": "getBvmtLogoUrls",
-          "line": 10788
+          "line": 10801
         },
         {
           "name": "__estModeClairStation",
-          "line": 10789
+          "line": 10802
         },
         {
           "name": "setImgWithFallback",
-          "line": 10803
+          "line": 10816
         },
         {
           "name": "syncTickerLogos",
-          "line": 10870
+          "line": 10883
         },
         {
           "name": "initVisualLogoDropdown",
-          "line": 10880
+          "line": 10893
         },
         {
           "name": "renderItems",
-          "line": 10882
+          "line": 10895
         },
         {
           "name": "bootLogos",
-          "line": 10930
+          "line": 10943
         },
         {
           "name": "ch-yaxis-hover-zoom",
-          "line": 10933
+          "line": 10946
         },
         {
           "name": "bindYAxisExclusiveZoom",
-          "line": 10935
+          "line": 10948
         },
         {
           "name": "isOverYAxis",
-          "line": 10941
+          "line": 10954
         },
         {
           "name": "getYZoomRange",
-          "line": 10942
+          "line": 10955
         },
         {
           "name": "applyYZoom",
-          "line": 10949
+          "line": 10962
         },
         {
           "name": "ch-yaxis-guard-detector",
-          "line": 11004
+          "line": 11017
         },
         {
           "name": "logAxisDiag",
-          "line": 11006
-        },
-        {
-          "name": "installYAxisDetector",
-          "line": 11014
-        },
-        {
-          "name": "auditYAxis",
           "line": 11019
         },
         {
+          "name": "installYAxisDetector",
+          "line": 11027
+        },
+        {
+          "name": "auditYAxis",
+          "line": 11032
+        },
+        {
           "name": "ch-preserve-period-zoom",
-          "line": 11068
+          "line": 11081
         },
         {
           "name": "getGridHeightPx",
-          "line": 11072
+          "line": 11085
         },
         {
           "name": "recordUserZoom",
-          "line": 11077
+          "line": 11090
         },
         {
           "name": "hookContinuousZoom",
-          "line": 11192
+          "line": 11205
         },
         {
           "name": "ch-live-closed-guard",
-          "line": 11209
+          "line": 11222
         },
         {
           "name": "getBvmtSessionSchedule",
-          "line": 11211
+          "line": 11224
         },
         {
           "name": "getTunisMarketState",
-          "line": 11228
+          "line": 11241
         },
         {
           "name": "showLiveMarketClosedCard",
-          "line": 11245
+          "line": 11258
         },
         {
           "name": "hideLiveMarketClosedCard",
-          "line": 11291
+          "line": 11304
         },
         {
           "name": "_verifierFichierReelAujourdhui",
-          "line": 11297
+          "line": 11310
         },
         {
           "name": "checkLiveGuard",
-          "line": 11317
+          "line": 11330
         },
         {
           "name": "ch-sync-pie-and-exact-time",
-          "line": 11358
+          "line": 11371
         },
         {
           "name": "syncPieTitlesToCenter",
-          "line": 11361
+          "line": 11374
         },
         {
           "name": "ch-zoom-telemetry-hud",
-          "line": 11405
+          "line": 11418
         },
         {
           "name": "ensureTelemetryHudBox",
-          "line": 11409
+          "line": 11422
         },
         {
           "name": "injectHudMenuItemInAutres",
-          "line": 11476
+          "line": 11489
         },
         {
           "name": "updateTelemetryHud",
-          "line": 11492
+          "line": 11505
         },
         {
           "name": "ch-smart-ticker-watermark",
-          "line": 11567
+          "line": 11580
         },
         {
           "name": "updateSmartTickerWatermark",
-          "line": 11569
+          "line": 11582
         },
         {
           "name": "ch-per-ticker-zoom-memory",
-          "line": 11663
+          "line": 11676
         },
         {
           "name": "getCurrentTickerKey",
-          "line": 11668
+          "line": 11681
         },
         {
           "name": "handleTickerSwitch",
-          "line": 11673
+          "line": 11686
         },
         {
           "name": "monitorTickerAndSaveZoom",
-          "line": 11698
+          "line": 11711
         },
         {
           "name": "hideDuplicateCenterTitleOnDesktop",
-          "line": 11710
+          "line": 11723
         },
         {
           "name": "ch-autoheal-and-horizon-rendu",
-          "line": 11758
+          "line": 11771
         },
         {
           "name": "loadRenduMap",
-          "line": 11762
+          "line": 11775
         },
         {
           "name": "saveRenduMap",
-          "line": 11766
+          "line": 11779
         },
         {
           "name": "applySavedRenduForCurrentHorizon",
-          "line": 11774
+          "line": 11787
         },
         {
           "name": "syncRenduPerHorizon",
-          "line": 11789
+          "line": 11802
         },
         {
           "name": "watchEmptyCanvasAndAutoRedraw",
-          "line": 11822
+          "line": 11835
         },
         {
           "name": "ch-unified-pie-and-live-trim",
-          "line": 11879
+          "line": 11892
         },
         {
           "name": "bindManualPiePositionLock",
-          "line": 11882
+          "line": 11895
         },
         {
           "name": "enforceUnifiedPieGeometry",
-          "line": 11907
+          "line": 11920
         },
         {
           "name": "trimLiveCandlesticksToLastPeriod",
-          "line": 11965
+          "line": 11978
         },
         {
           "name": "ch-indicator-curve-labels",
-          "line": 12026
+          "line": 12039
         },
         {
           "name": "enrichIndicatorCurveLabelsAndLegend",
-          "line": 12028
+          "line": 12041
         },
         {
           "name": "ch-hud-active-indicators-list",
-          "line": 12184
+          "line": 12197
         },
         {
           "name": "updateHudActiveIndicatorsList",
-          "line": 12186
+          "line": 12199
         },
         {
           "name": "ch-pie-interactive-resizer",
-          "line": 12238
+          "line": 12251
         },
         {
           "name": "ensurePieWindowFrame",
-          "line": 12292
+          "line": 12305
         },
         {
           "name": "ch-keep-zoom-sliders-visible",
-          "line": 12298
+          "line": 12311
         },
         {
           "name": "enforceZoomSlidersAlwaysVisible",
-          "line": 12300
+          "line": 12313
         },
         {
           "name": "ch-smart-xzoom-and-multi-replay",
-          "line": 12331
+          "line": 12344
         },
         {
           "name": "bindUniversalWheelXZoomAndMultiReplay",
-          "line": 12336
+          "line": 12349
         },
         {
           "name": "ch-closed-date-and-dark-modal",
-          "line": 12447
+          "line": 12460
         },
         {
           "name": "getNextBvmtOpenText",
-          "line": 12449
+          "line": 12462
         },
         {
           "name": "enhanceClosedCardAndDarkModal",
-          "line": 12466
+          "line": 12479
         },
         {
           "name": "ch-superposed-transparent-sliders",
-          "line": 12499
+          "line": 12512
         },
         {
           "name": "syncSuperposedSliders",
-          "line": 12501
+          "line": 12514
         },
         {
           "name": "ch-strict-xaxis-sync-lock",
-          "line": 12561
+          "line": 12574
         },
         {
           "name": "bindStrictXSync",
-          "line": 12564
+          "line": 12577
         },
         {
           "name": "ch-vertical-pan-fix",
-          "line": 12598
+          "line": 12611
         },
         {
           "name": "bindUnifiedXYInteractions",
-          "line": 12600
+          "line": 12613
         },
         {
           "name": "ch-dblclick-and-apply-reset",
-          "line": 12753
+          "line": 12766
         },
         {
           "name": "bindDblClickAndApplyReset",
-          "line": 12768
+          "line": 12781
         },
         {
           "name": "ch-bulk-history-downloader",
-          "line": 12794
+          "line": 12807
         },
         {
           "name": "ensureBulkProgressBanner",
-          "line": 12798
-        },
-        {
-          "name": "askTargetFolderModal",
           "line": 12811
         },
         {
+          "name": "askTargetFolderModal",
+          "line": 12824
+        },
+        {
           "name": "worker",
-          "line": 12858
+          "line": 12871
         },
         {
           "name": "ch-startup-folder-integrity-check",
-          "line": 12897
+          "line": 12910
         },
         {
           "name": "verifyAndHealLocalFolderOnBoot",
-          "line": 12934
+          "line": 12947
         },
         {
           "name": "healWorker",
-          "line": 12983
+          "line": 12996
         },
         {
           "name": "ch-performance-profiler-hud",
-          "line": 13013
+          "line": 13026
         },
         {
           "name": "loadHistory",
-          "line": 13021
+          "line": 13034
         },
         {
           "name": "saveHistory",
-          "line": 13025
+          "line": 13038
         },
         {
           "name": "logEventAuto",
-          "line": 13052
+          "line": 13065
         },
         {
           "name": "rafLoop",
-          "line": 13088
+          "line": 13101
         },
         {
           "name": "hookChartAndModules",
-          "line": 13111
+          "line": 13124
         },
         {
           "name": "getContextDetails",
-          "line": 13141
+          "line": 13154
         },
         {
           "name": "getStats",
-          "line": 13158
+          "line": 13171
         },
         {
           "name": "writePerfReportFile",
-          "line": 13176
+          "line": 13189
         },
         {
           "name": "copyReportToClipboard",
-          "line": 13208
+          "line": 13221
         },
         {
           "name": "updateProfilerDisplay",
-          "line": 13224
+          "line": 13237
         },
         {
           "name": "bindAutoActionListeners",
-          "line": 13239
+          "line": 13252
         },
         {
           "name": "ch-pie-single-detect-lock",
-          "line": 13316
+          "line": 13329
         },
         {
           "name": "bindPieLockTriggers",
-          "line": 13318
+          "line": 13331
         },
         {
           "name": "ch-mode-rendu-guard",
-          "line": 13351
+          "line": 13364
         },
         {
           "name": "syncModeRenduAndPause",
-          "line": 13353
+          "line": 13366
         },
         {
           "name": "ch-hw-gpu-accelerator",
-          "line": 13411
+          "line": 13424
         },
         {
           "name": "detectHardwareProfile",
-          "line": 13413
+          "line": 13426
         },
         {
           "name": "applyGpuDprToChart",
-          "line": 13478
+          "line": 13491
         },
         {
           "name": "injectGpuBadgeInPerfBox",
-          "line": 13490
+          "line": 13503
         },
         {
           "name": "showStartupGpuPrompt",
-          "line": 13547
+          "line": 13560
         },
         {
           "name": "ch-never-show-script",
-          "line": 13688
+          "line": 13701
         },
         {
           "name": "ch-unified-pie-widget",
-          "line": 13752
+          "line": 13765
         },
         {
           "name": "ensurePieWidgetBox",
-          "line": 13758
+          "line": 13771
         },
         {
           "name": "ch-unified-pie-render",
-          "line": 13844
+          "line": 13857
         },
         {
           "name": "renderUnifiedPieWidget",
-          "line": 13847
+          "line": 13860
         },
         {
           "name": "ch-pie-kpi-yscale-patch",
-          "line": 14008
+          "line": 14021
         },
         {
           "name": "updatePieAndTopKpis",
-          "line": 14010
+          "line": 14023
         },
         {
           "name": "ch-cockpit-gauge-script",
-          "line": 14235
+          "line": 14248
         },
         {
           "name": "mountCockpitGauge",
-          "line": 14237
+          "line": 14250
         },
         {
           "name": "extraireDerniereOpPourValeur",
-          "line": 14308
+          "line": 14321
         },
         {
           "name": "pollLiveOpPourUnique",
-          "line": 14317
+          "line": 14330
         },
         {
           "name": "syncCockpitGauge",
-          "line": 14398
+          "line": 14411
         },
         {
           "name": "syncRadarBoxAnchor",
-          "line": 14481
+          "line": 14494
         },
         {
           "name": "mountDedicatedRadarCockpit",
-          "line": 14492
+          "line": 14505
         },
         {
           "name": "updateRadarVisorStable",
-          "line": 14545
+          "line": 14558
         },
         {
           "name": "ch-replay-speed-and-hud-pos",
-          "line": 14693
+          "line": 14706
         },
         {
           "name": "placeHudOptimal",
-          "line": 14696
+          "line": 14709
         },
         {
           "name": "ch-time-scrubber-ui",
-          "line": 14729
+          "line": 14742
         },
         {
           "name": "ch-time-scrubber-sync",
-          "line": 14896
+          "line": 14909
         },
         {
           "name": "applyGauge",
-          "line": 14933
+          "line": 14946
         },
         {
           "name": "ch-boom-loop-detector",
-          "line": 15136
+          "line": 15149
         },
         {
           "name": "getVersionId",
-          "line": 15140
+          "line": 15153
         },
         {
           "name": "record",
-          "line": 15152
+          "line": 15165
         },
         {
           "name": "updateHud",
-          "line": 15224
+          "line": 15237
         },
         {
           "name": "initWheelSurSelecteurs",
-          "line": 15236
+          "line": 15249
         },
         {
           "name": "initCalendrierBvmtPro",
-          "line": 15266
+          "line": 15279
         },
         {
           "name": "validerDate",
-          "line": 15274
+          "line": 15287
         },
         {
           "name": "renderCal",
-          "line": 15314
+          "line": 15340
         },
         {
           "name": "ch-strict-mouse-down-pan-guard-v02_12_1900",
-          "line": 15540
+          "line": 15566
         },
         {
           "name": "isAnyDrawActive",
-          "line": 15546
+          "line": 15572
         },
         {
           "name": "toggleChartMove",
-          "line": 15559
+          "line": 15585
         },
         {
           "name": "ch-active-handle-keyboard-nudge-v02_12_1828",
-          "line": 15592
+          "line": 15618
         },
         {
           "name": "ch-local-dev-spy",
-          "line": 15624
+          "line": 15650
         },
         {
           "name": "lancerAuditStationModal",
-          "line": 15668
+          "line": 15694
         },
         {
           "name": "ch-pc-fullscreen-btn",
-          "line": 15812
+          "line": 15838
         },
         {
           "name": "initPcFullscreen",
-          "line": 15816
+          "line": 15842
         },
         {
           "name": "ch-mobile-v30-js",
-          "line": 15855
+          "line": 15881
         },
         {
           "name": "logMobErr",
-          "line": 15861
+          "line": 15887
         },
         {
           "name": "isMob",
-          "line": 15877
+          "line": 15903
         },
         {
           "name": "verrouillerAncetresGraphique",
-          "line": 15879
-        },
-        {
-          "name": "rafraichirChartMobile",
           "line": 15905
         },
         {
-          "name": "toggleMenuV30",
-          "line": 15922
-        },
-        {
-          "name": "majBadgeCoursMobile",
+          "name": "rafraichirChartMobile",
           "line": 15931
         },
         {
+          "name": "toggleMenuV30",
+          "line": 15948
+        },
+        {
+          "name": "majBadgeCoursMobile",
+          "line": 15957
+        },
+        {
           "name": "ouvrirOngletMobile",
-          "line": 15944
+          "line": 15970
         },
         {
           "name": "ouvrirModaleCaptureV30",
-          "line": 16026
+          "line": 16052
         },
         {
           "name": "initUI_V30",
-          "line": 16061
+          "line": 16087
         },
         {
           "name": "ch-dir-hash-watcher",
-          "line": 16145
+          "line": 16171
         },
         {
           "name": "ch-wal-delta-engine",
-          "line": 16206
+          "line": 16232
         },
         {
           "name": "trouverSelecteurTitre",
-          "line": 16218
-        },
-        {
-          "name": "majLibellesSelecteur",
-          "line": 16228
-        },
-        {
-          "name": "afficherFicheTempsReelWAL",
           "line": 16244
         },
         {
+          "name": "majLibellesSelecteur",
+          "line": 16254
+        },
+        {
+          "name": "afficherFicheTempsReelWAL",
+          "line": 16270
+        },
+        {
           "name": "peuplerSelecteursValeurs",
-          "line": 16264
+          "line": 16290
         },
         {
           "name": "pullDelta",
-          "line": 16360
+          "line": 16386
         },
         {
           "name": "chargerMicrostructure",
-          "line": 16405
+          "line": 16431
         },
         {
           "name": "chargerCatalogueComplet580",
-          "line": 16416
+          "line": 16442
         },
         {
           "name": "ch-journal-drag-close-mod",
-          "line": 16511
+          "line": 16537
         },
         {
           "name": "estClair",
-          "line": 16516
+          "line": 16542
         },
         {
           "name": "trouverMenuAutres",
-          "line": 16523
+          "line": 16549
         },
         {
           "name": "trouverCadranJournalUniquement",
-          "line": 16535
+          "line": 16561
         },
         {
           "name": "trouverBarreSpy",
-          "line": 16550
+          "line": 16576
         },
         {
           "name": "styliserToutSelonTheme",
-          "line": 16565
+          "line": 16591
         },
         {
           "name": "rendreDeplacable",
-          "line": 16568
+          "line": 16594
         },
         {
           "name": "basculerJournal",
-          "line": 16608
+          "line": 16634
         },
         {
           "name": "basculerSpy",
-          "line": 16632
+          "line": 16658
         },
         {
           "name": "injecterBoutonsDansAutres",
-          "line": 16651
+          "line": 16677
         },
         {
           "name": "initialiserControles",
-          "line": 16714
+          "line": 16740
         },
         {
           "name": "ch-sync-77-actions-ref",
-          "line": 16765
+          "line": 16791
         },
         {
           "name": "completerReferentiel77Actions",
-          "line": 16770
+          "line": 16796
         },
         {
           "name": "ch-sqlite-wal-perf-badge",
-          "line": 16813
+          "line": 16839
         },
         {
           "name": "ch-restore-clean-defaults",
-          "line": 16845
+          "line": 16871
         },
         {
           "name": "restaurerDispositionPropre",
-          "line": 16850
+          "line": 16876
         },
         {
           "name": "ch-wal-top-logo-sync",
-          "line": 16883
+          "line": 16909
         },
         {
           "name": "majTopLogoDepuisWAL",
-          "line": 16885
+          "line": 16911
         },
         {
           "name": "ch-live-date-et-wal-sync",
-          "line": 16901
+          "line": 16927
         },
         {
           "name": "dateDuJourTunisFormatee",
-          "line": 16906
+          "line": 16932
         },
         {
           "name": "enrichirCartonMarcheFermeLive",
-          "line": 16917
+          "line": 16943
         },
         {
           "name": "nettoyerTickFantomeSiAbsent",
-          "line": 16937
+          "line": 16963
         },
         {
           "name": "forcerRafraichissementMultiseancesWAL",
-          "line": 16951
+          "line": 16977
         },
         {
           "name": "ch-bvmt-motif-fermeture",
-          "line": 16987
+          "line": 17013
         },
         {
           "name": "determinerMotifFermetureBVMT",
-          "line": 16999
+          "line": 17025
         },
         {
           "name": "ch-user-dev-mode-switch",
-          "line": 17051
+          "line": 17077
         },
         {
           "name": "marquerElementsDev",
-          "line": 17073
+          "line": 17099
         },
         {
           "name": "appliquerModeStation",
-          "line": 17119
+          "line": 17145
         },
         {
           "name": "ch-palier2-data-windowing",
-          "line": 17144
+          "line": 17170
         },
         {
           "name": "chargerFenetreBougies",
-          "line": 17151
+          "line": 17177
         },
         {
           "name": "ch-palier3-indicators-webworker",
-          "line": 17192
-        },
-        {
-          "name": "calcSMA",
-          "line": 17198
-        },
-        {
-          "name": "calcEMA",
-          "line": 17208
-        },
-        {
-          "name": "calcRSI",
           "line": 17218
         },
         {
+          "name": "calcSMA",
+          "line": 17224
+        },
+        {
+          "name": "calcEMA",
+          "line": 17234
+        },
+        {
+          "name": "calcRSI",
+          "line": 17244
+        },
+        {
           "name": "calcATR",
-          "line": 17237
+          "line": 17263
         },
         {
           "name": "calculerIndicateursWorker",
-          "line": 17280
+          "line": 17306
         },
         {
           "name": "ch-native-prebaked-module1",
-          "line": 17299
+          "line": 17325
         },
         {
           "name": "lireConfigIndicateurs",
-          "line": 17307
+          "line": 17333
         },
         {
           "name": "clampYBounds",
-          "line": 17665
+          "line": 17691
         },
         {
           "name": "ensureMainPreBakedStage",
-          "line": 17690
+          "line": 17716
         },
         {
           "name": "redimensionnerStagePreBaked",
-          "line": 18279
-        },
-        {
-          "name": "tracerCourbe",
-          "line": 18289
-        },
-        {
-          "name": "dessinerQuatreModesChemsi",
-          "line": 18299
-        },
-        {
-          "name": "hToSec",
           "line": 18305
         },
         {
+          "name": "tracerCourbe",
+          "line": 18315
+        },
+        {
+          "name": "dessinerQuatreModesChemsi",
+          "line": 18325
+        },
+        {
+          "name": "hToSec",
+          "line": 18331
+        },
+        {
           "name": "dessinerProjectionIaSurPreBaked",
-          "line": 19324
+          "line": 19350
         },
         {
           "name": "dessinerElementsDessinSurPreBaked",
-          "line": 19366
+          "line": 19392
         },
         {
           "name": "drawNode",
-          "line": 19374
+          "line": 19400
         },
         {
           "name": "dessinerStagePreBaked",
-          "line": 19439
+          "line": 19465
         },
         {
           "name": "agregerBougiesPeriode",
-          "line": 20165
+          "line": 20191
         },
         {
           "name": "__chBuildVaguesFromFilteredTicks",
-          "line": 20199
+          "line": 20225
         },
         {
           "name": "__chSyncAllWidgetsFromPreBaked",
-          "line": 20242
+          "line": 20268
         },
         {
           "name": "chargerDonneesStagePreBaked",
-          "line": 20328
+          "line": 20354
         },
         {
           "name": "basculerMoteurGraphique",
-          "line": 20707
+          "line": 20733
         },
         {
           "name": "injecterSelecteurMoteurDansAutres",
-          "line": 20786
+          "line": 20812
         },
         {
           "name": "viderStagePreBaked",
-          "line": 20921
+          "line": 20947
         },
         {
           "name": "chargerVaguesLiveDirect",
-          "line": 20929
+          "line": 20955
         },
         {
           "name": "ch-prebaked-period-bridge",
-          "line": 21015
+          "line": 21041
         },
         {
           "name": "syncUtFromNative",
-          "line": 21026
+          "line": 21052
         },
         {
           "name": "ch-prebaked-seance-guard",
-          "line": 21061
+          "line": 21087
         },
         {
           "name": "execSqlWal",
-          "line": 21067
+          "line": 21093
         },
         {
           "name": "cellVal",
-          "line": 21090
+          "line": 21116
         },
         {
           "name": "construireVaguesDepuisTicksSQL",
-          "line": 21099
+          "line": 21125
         },
         {
           "name": "verifierEtChargerSeancePreBaked",
-          "line": 21123
+          "line": 21149
         },
         {
           "name": "ch-modal-seance-capture-fix",
-          "line": 21261
+          "line": 21287
         },
         {
           "name": "ch-sqlite-seances-locales-bridge",
-          "line": 21301
+          "line": 21327
         },
         {
           "name": "sqlGet",
-          "line": 21307
+          "line": 21333
         },
         {
           "name": "cVal",
-          "line": 21316
+          "line": 21342
         },
         {
           "name": "creerHandleSqlite",
-          "line": 21322
+          "line": 21348
         },
         {
           "name": "hydraterSeancesLocalesDepuisSqlite",
-          "line": 21375
+          "line": 21401
         },
         {
           "name": "ch-period-bar-mode-sync",
-          "line": 21422
+          "line": 21448
         },
         {
           "name": "syncPeriodBarVisibility",
-          "line": 21428
+          "line": 21454
         },
         {
           "name": "ch-bvmt-y-bounds-609",
-          "line": 21450
+          "line": 21476
         },
         {
           "name": "ch-live-preouverture-guard",
-          "line": 21529
+          "line": 21555
         },
         {
           "name": "todayIsoTunis",
-          "line": 21536
+          "line": 21562
         },
         {
           "name": "todayFrTunis",
-          "line": 21540
+          "line": 21566
         },
         {
           "name": "buildVaguesFromSqlRows",
-          "line": 21544
+          "line": 21570
         },
         {
           "name": "chRpcSqliteWal",
-          "line": 21573
-        },
-        {
-          "name": "syncLiveFromSqliteWal",
           "line": 21599
         },
         {
+          "name": "syncLiveFromSqliteWal",
+          "line": 21625
+        },
+        {
           "name": "ch-multiseances-sqlite-fast",
-          "line": 21913
+          "line": 21939
         },
         {
           "name": "mapGranToUt",
-          "line": 21921
+          "line": 21947
         },
         {
           "name": "chargerMultiSeancesRapideWal",
-          "line": 21936
+          "line": 21962
         },
         {
           "name": "ch-outils-drag-and-guard-clean",
-          "line": 22318
+          "line": 22344
         },
         {
           "name": "stabilizeBootTraceBox",
-          "line": 22338
+          "line": 22364
         },
         {
           "name": "ch-orderflow-ribbon-js",
-          "line": 22451
+          "line": 22477
         },
         {
           "name": "setRibbonOpen",
-          "line": 22462
+          "line": 22488
         },
         {
           "name": "fmtN",
-          "line": 22476
+          "line": 22502
         },
         {
           "name": "escHtml",
-          "line": 22481
+          "line": 22507
         },
         {
           "name": "renderFluxStatus",
-          "line": 22485
+          "line": 22511
         },
         {
           "name": "renderMicrostructure",
-          "line": 22512
+          "line": 22538
         },
         {
           "name": "pollOrderFlow",
-          "line": 22608
+          "line": 22634
         },
         {
           "name": "ch-sse-realtime-client",
-          "line": 22656
+          "line": 22682
         },
         {
           "name": "connectSse",
-          "line": 22666
+          "line": 22692
         },
         {
           "name": "ch-indexeddb-persistent-calc-cache",
-          "line": 22743
+          "line": 22769
         },
         {
           "name": "openCalcDb",
-          "line": 22751
+          "line": 22777
         },
         {
           "name": "ch-conditional-offline-loader",
-          "line": 22791
+          "line": 22817
         },
         {
           "name": "ch-direct-offline-db-loader",
-          "line": 22802
+          "line": 22828
         },
         {
           "name": "ch-native-live-dev-probe",
-          "line": 22803
+          "line": 22829
         },
         {
           "name": "ch-rbac-admin-ui",
-          "line": 22906
+          "line": 22932
         },
         {
           "name": "_getToken",
-          "line": 22912
+          "line": 22938
         },
         {
           "name": "_rpcCall",
-          "line": 22922
+          "line": 22948
         },
         {
           "name": "_appliquerVisibiliteRBAC",
-          "line": 22968
+          "line": 22994
         },
         {
           "name": "_rafraichirRoleServeur",
-          "line": 23002
+          "line": 23028
         },
         {
           "name": "ch-rbac-admin-modal",
-          "line": 23029
+          "line": 23055
         },
         {
           "name": "_filtrerEtAfficherUsers",
-          "line": 23034
+          "line": 23060
         },
         {
           "name": "_chargerListeUsersAdmin",
-          "line": 23110
+          "line": 23136
         },
         {
           "name": "ch-hf-rbac-and-logos",
-          "line": 23233
+          "line": 23259
         },
         {
           "name": "_verifierRoleDepuisSession",
-          "line": 23343
+          "line": 23369
         },
         {
           "name": "_syncVisRBAC",
-          "line": 23359
+          "line": 23385
         },
         {
           "name": "ch-move-live-to-autres-v332",
-          "line": 23563
+          "line": 23589
         },
         {
           "name": "monterEmpreinteAdminEtLiveSousTitre",
-          "line": 23565
+          "line": 23591
         },
         {
           "name": "ch-pb-market-status-js",
-          "line": 23622
+          "line": 23648
         },
         {
           "name": "majCarteEtatMarchePreBaked",
-          "line": 23624
+          "line": 23650
         },
         {
           "name": "ch-compteurs-zoom-stretch-v334",
-          "line": 23661
+          "line": 23687
         },
         {
           "name": "appliquerEchellesCompteursCockpit",
-          "line": 23694
+          "line": 23720
         },
         {
           "name": "obtenirElementSelectionne",
-          "line": 23711
+          "line": 23737
         },
         {
           "name": "obtenirEchelleSelection",
-          "line": 23726
+          "line": 23752
         },
         {
           "name": "definirEchelleSelection",
-          "line": 23734
+          "line": 23760
         },
         {
           "name": "nettoyerCadresSelection",
-          "line": 23758
+          "line": 23784
         },
         {
           "name": "positionnerPoigneeEtirement",
-          "line": 23772
+          "line": 23798
         },
         {
           "name": "afficherSelectionObjet",
-          "line": 23814
+          "line": 23840
         },
         {
           "name": "ch-autres-subgroups-organizer-v334",
-          "line": 23936
+          "line": 23962
         },
         {
           "name": "setDrawerOpen",
-          "line": 23940
+          "line": 23966
         },
         {
           "name": "majCompteurTiroir",
-          "line": 23947
+          "line": 23973
         },
         {
           "name": "classerDansTiroirStatique",
-          "line": 23956
+          "line": 23982
         },
         {
           "name": "ch-station-tiroirs-natifs-exact",
-          "line": 24277
+          "line": 24303
         },
         {
           "name": "mkBtn",
-          "line": 24282
+          "line": 24308
         },
         {
           "name": "corrigerPastilleEtFenetreBoom",
-          "line": 24298
+          "line": 24324
         },
         {
           "name": "synchroniserTiroirsNatifs",
-          "line": 24314
+          "line": 24340
         },
         {
           "name": "ch-detector-date-hist-drift",
-          "line": 24444
+          "line": 24470
         },
         {
           "name": "ch-opfs-hybrid-partitions-v1",
-          "line": 24491
+          "line": 24517
         },
         {
           "name": "sha256Hex",
-          "line": 24495
+          "line": 24521
         },
         {
           "name": "hydraterTrancheStreaming",
-          "line": 24501
+          "line": 24527
         },
         {
           "name": "hydraterJalonHotSilencieux",
-          "line": 24548
+          "line": 24574
         },
         {
           "name": "ch-salon-audio-video-module-v1",
-          "line": 24590
+          "line": 24616
         },
         {
           "name": "stopVoiceRecording",
-          "line": 24600
+          "line": 24626
         },
         {
           "name": "ch-comm-webrtc-deferred-loader",
-          "line": 24693
-        },
-        {
-          "name": "ch-gas-admin-live-ui",
           "line": 24719
         },
         {
+          "name": "ch-gas-admin-live-ui",
+          "line": 24745
+        },
+        {
           "name": "ch-quant-widgets-ext-js",
-          "line": 24735
+          "line": 24761
         }
       ]
     },
@@ -6473,7 +6473,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-30 21:26:41",
+  "updated_at": "2026-12-30 21:43:15",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9500,8 +9500,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 196,
-      "last_seen": "2026-12-30 21:26:41",
+      "count": 199,
+      "last_seen": "2026-12-30 21:43:15",
       "hits": [
         "cible(py=True, html=True)"
       ]
@@ -13541,8 +13541,8 @@
       ]
     },
     "deploy:feat(v3.93-HF): architecture hybride 5 pilier": {
-      "count": 2,
-      "last_seen": "2026-12-30 19:24:35",
+      "count": 3,
+      "last_seen": "2026-12-30 21:31:09",
       "hits": [
         "HafDev/ch-wavecandle",
         "chemshaf-beep/ch-wavecandle-bvmt"

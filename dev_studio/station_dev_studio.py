@@ -191,6 +191,34 @@ def _maj_sw_sha256_et_sri():
     print(f"[SW+SRI-OK] Cache SHA256={short_sha} | {len(assets_urls)-2} module(s) signes SRI-384.")
 
 
+
+def _afficher_logs_console_hf_direct(hf_token: str, duree_sec: int = 18):
+    """Lit en direct le flux SSE des logs runtime du Space Hugging Face (retour console live)."""
+    import urllib.request
+    repo = ca.ADRESSES["HF_SPACE_FRONTAL"]
+    url = f"https://huggingface.co{repo}/logs/run"
+    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {hf_token}", "Accept": "text/event-stream"})
+    print(f"\n>>> [CONSOLE-HF-LIVE] Ecoute directe des logs {repo} ({duree_sec}s)...", flush=True)
+    t_end = time.time() + duree_sec
+    try:
+        with urllib.request.urlopen(req, timeout=duree_sec + 5) as resp:
+            while time.time() < t_end:
+                raw = resp.readline()
+                if not raw:
+                    break
+                line = raw.decode("utf-8", errors="replace").strip()
+                if line.startswith("data:"):
+                    payload = line[5:].strip()
+                    try:
+                        obj = json.loads(payload)
+                        msg = obj.get("data") or obj.get("message") or payload
+                    except Exception:
+                        msg = payload
+                    if msg:
+                        print(f"  [HF-RUN] {str(msg).rstrip()}", flush=True)
+    except Exception as _e_log:
+        print(f"  [HF-RUN-INFO] Fin flux console ({_e_log})", flush=True)
+
 def cmd_deploy(commit_msg: str, auto_ok: str = ""):
     from sonde_controle_ia import executer_sonde_controle_ia
     res_sonde = executer_sonde_controle_ia()
@@ -262,8 +290,9 @@ def cmd_deploy(commit_msg: str, auto_ok: str = ""):
     sic.memoriser_experience(f"deploy:{commit_msg[:45]}", [ca.ADRESSES["HF_SPACE_FRONTAL"], ca.ADRESSES["GH_REPO_CODE_BACKUP"]])
     sic.construire_index()
     _run_step([sys.executable, str(STUDIO_DIR / "station_memoire_cache.py")], "Memoire Post-Deploy", timeout=20)
-    print("\n>>> Attente 45s redemarrage Space HF Frontal...")
-    time.sleep(45)
+    print("\n>>> Attente 30s + Retour Console Live Hugging Face (18s)...")
+    time.sleep(30)
+    _afficher_logs_console_hf_direct(hf_tok, duree_sec=18)
     _run_step([sys.executable, str(STUDIO_DIR / "test_playwright_hf_live.py")], "Verification Playwright HF Live", timeout=90)
     _run_step([sys.executable, str(STUDIO_DIR / "audit_champion_bvmt.py")], "Verification Audit Champion BVMT", timeout=90)
     idx_d = sic.charger_index()
