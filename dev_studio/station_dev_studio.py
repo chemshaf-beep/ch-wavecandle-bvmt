@@ -9,8 +9,12 @@ import sys
 import time
 from pathlib import Path
 
+os.environ["PYTHONUTF8"] = "1"
+os.environ["PYTHONIOENCODING"] = "utf-8"
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = Path(r"C:\Bourse\Station_CH_Wavecandle")
 BACKUP_ROOT = Path(r"C:\Bourse\Sauvegardes_Station")

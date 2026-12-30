@@ -1,10 +1,37 @@
-import os, sys
+import functools, http.server, os, socketserver, sys, threading
 from playwright.sync_api import sync_playwright
 
+os.environ["PYTHONUTF8"] = "1"
+os.environ["PYTHONIOENCODING"] = "utf-8"
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
-URL_LOCAL = "file:///C:/Bourse/Station_CH_Wavecandle/index.html"
+class _QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, format, *args):
+        pass
+    def _reply_ok_json(self):
+        body = b'{"ok":true,"rows":[],"ticks":[],"vagues":[],"data":{}}'
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+    def do_GET(self):
+        if self.path.startswith(("/api/", "/gradio_api/")):
+            return self._reply_ok_json()
+        return super().do_GET()
+    def do_POST(self):
+        return self._reply_ok_json()
+
+def _start_local_http():
+    handler = functools.partial(_QuietHandler, directory=r"C:\Bourse\Station_CH_Wavecandle")
+    srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), handler)
+    port = srv.server_address[1]
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    return srv, f"http://127.0.0.1:{port}/index.html"
 
 def run_audit():
     page_errs = []
@@ -22,7 +49,8 @@ def run_audit():
         ))
 
         t0 = pg.evaluate("performance.now()")
-        pg.goto(URL_LOCAL, wait_until="domcontentloaded", timeout=25000)
+        _srv_http, _url_http = _start_local_http()
+        pg.goto(_url_http, wait_until="domcontentloaded", timeout=25000)
         pg.wait_for_timeout(2500)
         boot_ms = pg.evaluate("performance.now()") - t0
 
@@ -153,6 +181,7 @@ def run_audit():
         verdict = "100% VALIDE" if (len(page_errs) == 0 and len(console_errs) == 0 and len(guard_logs) == 0 and not overflow) else "ANOMALIE DETECTEE"
         print(f"=== VERDICT AUDITEUR CHAMPION : {verdict} ===")
         br.close()
+        _srv_http.shutdown()
         if verdict != "100% VALIDE":
             sys.exit(1)
     import subprocess, time
