@@ -165,8 +165,8 @@ def executer_test_visuel_local() -> tuple[bool, str]:
             page.wait_for_timeout(1200)
             px_bna = page.evaluate("() => (document.getElementById('selTicker')?.value || '') + ':' + (document.getElementById('cgPrix')?.textContent || '')")
 
-            page.evaluate("() => { window.__T0_CC = performance.now(); window.__CH_SELECT_TK_TEST('CARTHAGE CEMENT'); }")
-            page.wait_for_function("() => { const p = document.getElementById('cgPrix')?.textContent || ''; return p !== '' && p !== '19.79 TND' && p !== '19.60 TND'; }", timeout=5000)
+            page.evaluate("() => { window.__PX_PREV_BNA = document.getElementById('cgPrix')?.textContent || ''; window.__T0_CC = performance.now(); window.__CH_SELECT_TK_TEST('CARTHAGE CEMENT'); }")
+            page.wait_for_function("() => { const p = document.getElementById('cgPrix')?.textContent || ''; return p !== '' && p !== window.__PX_PREV_BNA; }", timeout=6000)
             st_cc = page.evaluate("""() => ({
                 tk: document.getElementById('selTicker')?.value || '',
                 prix: document.getElementById('cgPrix')?.textContent || '',

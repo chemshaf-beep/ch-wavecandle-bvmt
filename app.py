@@ -2650,6 +2650,23 @@ class HandlerStationCloud(BaseHTTPRequestHandler):
                 except Exception:
                     return
                 return
+            if _u_hf.path in ('/api/seance_instantanee', '/api/health_keepalive', '/api/cron_cloture_bvmt'):
+                _qs_fc = _up_hf.parse_qs(_u_hf.query)
+                if _u_hf.path == '/api/health_keepalive':
+                    _res_fc = {'ok': True, 'status': 'AWAKE', 'ts': time.time()}
+                elif _u_hf.path == '/api/cron_cloture_bvmt':
+                    from engine.ch_fast_cache import executer_cloture_bvmt as _ecb_fn
+                    _res_fc = _ecb_fn((_qs_fc.get('seance_iso') or [''])[0], (_qs_fc.get('token') or [''])[0])
+                else:
+                    from engine.ch_fast_cache import servir_seance_instantanee as _ssi_fn
+                    _res_fc = _ssi_fn((_qs_fc.get('valeur') or ['AMEN BANK'])[0], (_qs_fc.get('seance_iso') or [''])[0])
+                _body_fc = json.dumps(_res_fc, ensure_ascii=False).encode('utf-8')
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json; charset=utf-8')
+                self.send_header('Content-Length', str(len(_body_fc)))
+                self.end_headers()
+                self.wfile.write(_body_fc)
+                return
             if _u_hf.path in ('/bvmt_api/delta', '/bvmt_api/marche_580', '/api/delta', '/api/marche_580', '/api/chandeliers_window', '/api/seance_bulk', '/api/microstructure', '/api/synthese_wal_all', '/api/sql_explorer'):
                 _qs = _up_hf.parse_qs(_u_hf.query)
                 _sc = _qs.get('scope', ['actions'])[0]
@@ -3705,6 +3722,27 @@ def _sha256_fichier_rapide(fp, sz, mt_ms):
     return digest
 
 def _construire_index():
+    try:
+        from engine.ch_turso_sync import TursoClientKA, _charger_env_turso
+        _ut, _tt = _charger_env_turso()
+        if _ut and _tt:
+            _cli_i = TursoClientKA()
+            try:
+                _ri = _cli_i.exec_batch([("SELECT DISTINCT seance_iso FROM vagues_polygonales ORDER BY seance_iso DESC LIMIT 120", [])])
+                _hist_t = []
+                for _row in _ri[0].get("rows", []):
+                    _iso = str(_row[0].get("value") or "").strip()
+                    if len(_iso) == 10 and _iso[4] == "-":
+                        _p = _iso.split("-")
+                        _hist_t.append(f"bourse_historique_reel_{_p[2]}{_p[1]}{_p[0]}.csv")
+                if _hist_t:
+                    return {"hist": _hist_t, "live": [_hist_t[0]], "source": "TURSO_EDGE"}
+            finally:
+                _cli_i.close()
+    except Exception as _e_idx:
+        ch_gerer_erreur("app.py:_construire_index_turso", _e_idx)
+
+def _construire_index_legacy():
     hf, hmeta = [], {}
     try:
         import glob
@@ -4670,6 +4708,16 @@ def _wal_ticks_seance_hf(valeur: str, seance_iso: str = ""):
         }
         if len(_WAL_TICKS_SEANCE_CACHE) > 256:
             _WAL_TICKS_SEANCE_CACHE.pop(next(iter(_WAL_TICKS_SEANCE_CACHE)))
+        if not _res_neon_w.get("vagues_precalc") or not _res_neon_w.get("camembert_precalc"):
+            try:
+                from engine.ch_fast_cache import servir_seance_instantanee as _ssi_live
+                _inst_d = _ssi_live(val_q, _res_neon_w.get("seance_iso") or iso_q)
+                if _inst_d.get("vagues"):
+                    _res_neon_w["vagues_precalc"] = _inst_d["vagues"]
+                if _inst_d.get("camembert"):
+                    _res_neon_w["camembert_precalc"] = _inst_d["camembert"]
+            except Exception as _ch_err_ast:
+                ch_gerer_erreur("app.py:L4719", _ch_err_ast)
         _WAL_TICKS_SEANCE_CACHE[_ck_w] = (_t_cache_w.time(), _res_neon_w)
         return _res_neon_w
     import sqlite3
@@ -7117,6 +7165,20 @@ if __name__ == "__main__":
             ch_gerer_erreur("app.py:ws_comm_loop", _e_ws)
             if em and room.get(em) is websocket:
                 room.pop(em, None)
+
+    @_fast_app.get("/api/health_keepalive")
+    def _api_health_keepalive_hf():
+        return {"ok": True, "status": "AWAKE", "ts": time.time()}
+
+    @_fast_app.get("/api/seance_instantanee")
+    def _api_seance_instantanee_hf(valeur: str = "AMEN BANK", seance_iso: str = ""):
+        from engine.ch_fast_cache import servir_seance_instantanee
+        return servir_seance_instantanee(valeur=valeur, seance_iso=seance_iso)
+
+    @_fast_app.api_route("/api/cron_cloture_bvmt", methods=["GET", "POST"])
+    def _api_cron_cloture_bvmt_hf(seance_iso: str = "", token: str = ""):
+        from engine.ch_fast_cache import executer_cloture_bvmt
+        return executer_cloture_bvmt(seance_iso=seance_iso, token=token)
 
     _fast_app = gr.mount_gradio_app(_fast_app, demo, path="/", allowed_paths=[_BASE_DIR], ssr_mode=False)
     uvicorn.run(_fast_app, host="0.0.0.0", port=int(os.environ.get("PORT", "7860")), log_level="warning")

@@ -207,6 +207,21 @@ def _open_ro_sqlite(db_fp: str):
     con.execute("PRAGMA busy_timeout = 3000;")
     return con
 
+
+def _turso_query_rows(sql: str, params: list) -> list[list]:
+    from engine.ch_turso_sync import TursoClientKA
+    cli = TursoClientKA()
+    try:
+        res = cli.exec_batch([(sql, params)])
+        def _v(c):
+            if c.get("type") == "null": return None
+            if c.get("type") == "integer": return int(c["value"])
+            if c.get("type") == "float": return float(c["value"])
+            return c.get("value")
+        return [[_v(cell) for cell in row] for row in res[0].get("rows", [])]
+    finally:
+        cli.close()
+
 def servir_seance_bulk(b: dict, db_path: str = None) -> str:
     t0 = time.perf_counter()
     u_ut = str(b.get("ut") or "5m").strip()
@@ -217,7 +232,22 @@ def servir_seance_bulk(b: dict, db_path: str = None) -> str:
         return _CH_SEANCE_BULK_CACHE[bk][1]
     db_fp = db_path or os.path.join(BASE_DIR, "Historique", "bvmt_live.db")
     if not os.path.isfile(db_fp):
-        return json.dumps({"ok": False, "error": "Base bvmt_live.db introuvable"})
+        try:
+            if not s_iso:
+                r_mx = _turso_query_rows("SELECT MAX(seance_iso) FROM chandeliers_multi_ut WHERE ut = ?", [u_ut])
+                s_iso = str(r_mx[0][0] or "") if r_mx else ""
+            rows_t = _turso_query_rows(
+                "SELECT valeur, bucket_heure, ouverture, plus_haut, plus_bas, cloture, volume, capitaux, qte_ach, qte_ven, qte_neu, ticks_ach, ticks_ven, ticks_neu, CASE WHEN volume > 0 THEN ROUND(capitaux / volume, 3) ELSE cloture END AS cmp FROM chandeliers_multi_ut WHERE ut = ? AND seance_iso = ? ORDER BY valeur ASC, bucket_heure ASC",
+                [u_ut, s_iso],
+            )
+            by_val = {}
+            for r in rows_t:
+                by_val.setdefault(str(r[0] or "").upper(), []).append(list(r[1:]))
+            out_sb = json.dumps({"ok": True, "source": "TURSO_EDGE", "ut": u_ut, "seance_iso": s_iso, "data": by_val, "ms": round((time.perf_counter() - t0) * 1000, 2)}, ensure_ascii=False)
+            _CH_SEANCE_BULK_CACHE[bk] = (time.time(), out_sb)
+            return out_sb
+        except Exception as _e_sbt:
+            return json.dumps({"ok": False, "error": str(_e_sbt)})
     con = _open_ro_sqlite(db_fp)
     try:
         if not s_iso:
@@ -275,7 +305,26 @@ def servir_chandeliers_window(b: dict, db_path: str = None) -> str:
         return _CH_CW_SERVER_CACHE[cw_key][1]
     db_fp = db_path or os.path.join(BASE_DIR, "Historique", "bvmt_live.db")
     if not os.path.isfile(db_fp):
-        return json.dumps({"ok": False, "error": "Base bvmt_live.db introuvable"})
+        try:
+            lim = max(20, min(5000, int(b.get("limit") or 1500)))
+            u_ut = str(b.get("ut") or "1J").strip()
+            val_u = str(b.get("valeur") or "").strip().upper()
+            _raw_iso1 = str(b.get("seance_iso") or "").strip()
+            s_iso = _raw_iso1 if (len(_raw_iso1) == 10 and _raw_iso1[4] == "-" and _raw_iso1[7] == "-") else ""
+            params, where = [u_ut], ["ut = ?"]
+            if val_u:
+                where.append("UPPER(valeur) = ?"); params.append(val_u)
+            if s_iso:
+                where.append("seance_iso = ?"); params.append(s_iso)
+            sql_t = f"SELECT seance_iso, bucket_heure, ouverture, plus_haut, plus_bas, cloture, volume, capitaux, qte_ach, qte_ven, qte_neu, ticks_ach, ticks_ven, ticks_neu, CASE WHEN volume > 0 THEN ROUND(capitaux / volume, 3) ELSE cloture END AS cmp, valeur FROM chandeliers_multi_ut WHERE {' AND '.join(where)} ORDER BY seance_iso DESC, bucket_heure DESC LIMIT ?"
+            params.append(lim)
+            rows_cw = list(reversed(_turso_query_rows(sql_t, params)))
+            cols_cw = ["seance_iso", "bucket_heure", "ouverture", "plus_haut", "plus_bas", "cloture", "volume", "capitaux", "qte_ach", "qte_ven", "qte_neu", "ticks_ach", "ticks_ven", "ticks_neu", "cmp", "valeur"]
+            out_cw = json.dumps({"ok": True, "source": "TURSO_EDGE", "ut": u_ut, "rows": [dict(zip(cols_cw, r)) for r in rows_cw], "ms": round((time.perf_counter() - t0) * 1000, 2)}, ensure_ascii=False)
+            _CH_CW_SERVER_CACHE[cw_key] = (time.time(), out_cw)
+            return out_cw
+        except Exception as _e_cwt:
+            return json.dumps({"ok": False, "error": str(_e_cwt)})
     con = _open_ro_sqlite(db_fp)
     try:
         lim = max(20, min(5000, int(b.get("limit") or 1500)))

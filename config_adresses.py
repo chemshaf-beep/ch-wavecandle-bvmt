@@ -43,9 +43,20 @@ ADRESSES = {
     "HTML_GITHUB_PAGES": "index.html",
     "HTML_LOCAL_WINDOWS": "index.html",
 
-    # 5. Base de données & Miroir offline
-    "DB_SQLITE_REL": "Historique/bvmt_live.db",
-    "DB_OFFLINE_JS_REL": "Historique/bvmt_offline_db.js",
+"DB_OFFLINE_JS_REL": "Historique/bvmt_offline_db.js",
+    "RAM_LIVE_TRUTH_LINUX": "/dev/shm/ch_live_truth.json",
+    "RAM_LIVE_TRUTH_WIN": "Historique/ch_live_truth.json",
+
+    # 6. Bases Cloud Hybrides (Neon Chaude + Turso Tiede + TiDB Froide) & Cron
+    "NEON_PG_ENV_KEYS": ("NEON_DATABASE_URL", "DATABASE_URL"),
+    "TURSO_EDGE_URL_DEFAULT": "libsql://ch-wavecandle-graph-chems-haf.aws-eu-central-1.turso.io",
+    "TURSO_ENV_KEYS": ("TURSO_DATABASE_URL", "TURSO_AUTH_TOKEN"),
+    "TIDB_CLOUD_HOST": "https://tidbcloud.com",
+    "TIDB_CLOUD_PORT": 4000,
+    "TIDB_ENV_KEYS": ("TIDB_DATABASE_URL", "TIDB_HOST", "TIDB_PORT", "TIDB_USER", "TIDB_PASSWORD"),
+    "CRON_JOB_PORTAL": "https://cron-job.org",
+    "CRON_ENV_KEYS": ("CRON_SECRET",),
+    "SECRETS_LOCATIONS": (".env (racine Windows)", ".env_win (tokens GitHub/HF)", "Secrets Hugging Face Space (HafDev/ch-wavecandle)"),
 }
 
 
@@ -181,3 +192,29 @@ def ch_gerer_erreur(contexte: str, err: Exception, rethrow: bool = False):
         if rethrow:
             raise err
     return None
+
+
+def charger_tous_secrets_plateformes() -> dict:
+    """Charge et verifie la presence des tokens/DSN (HF, GitHub, Neon, Turso, TiDB, Cron) depuis .env/.env_win/env."""
+    env_acc = dict(os.environ)
+    for fn in (".env", ".env_win"):
+        fp = os.path.join(ROOT, fn)
+        if os.path.isfile(fp):
+            with open(fp, "r", encoding="utf-8", errors="ignore") as f:
+                for line in f:
+                    s = line.strip()
+                    if s and not s.startswith("#") and "=" in s:
+                        k, v = s.split("=", 1)
+                        val = v.strip().strip('"').strip("'")
+                        if val and not env_acc.get(k.strip()):
+                            env_acc[k.strip()] = val
+    gh_tok, hf_tok = charger_tokens()
+    return {
+        "HF_TOKEN": hf_tok,
+        "GH_TOKEN": gh_tok,
+        "NEON_DSN": env_acc.get("NEON_DATABASE_URL") or env_acc.get("DATABASE_URL") or "",
+        "TURSO_URL": env_acc.get("TURSO_DATABASE_URL") or ADRESSES["TURSO_EDGE_URL_DEFAULT"],
+        "TURSO_TOKEN": env_acc.get("TURSO_AUTH_TOKEN") or "",
+        "TIDB_DSN": env_acc.get("TIDB_DATABASE_URL") or "",
+        "CRON_SECRET": env_acc.get("CRON_SECRET") or "",
+    }

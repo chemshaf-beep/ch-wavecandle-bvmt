@@ -204,7 +204,7 @@ def cmd_deploy(commit_msg: str, auto_ok: str = ""):
         "app.py", "quant_data_server.py", "frontal_services_server.py",
         "frontal_server_pro.py", "comm_live_server.py", "gas_email_audit.py", "circuit_securite_dataset.py", "quant_engine_pro.py", "storage_engine.py",
         "live_bus.py", "registre_urls_et_endpoints.py", "config_adresses.py",
-        "engine/__init__.py", "engine/ch_alpha_bvmt_pro.py", "engine/ch_alpha_weights.json", "engine/ch_ia_financiere.py", "engine/ch_wavecandle_engine.py", "engine/vigie_marche_bvmt.py", "engine/veille_bvmt_cmf.py", "engine/base_connaissance_bvmt.json", "engine/lexique_bvmt.json", "engine/regles_marche_tunisie.json",
+        "engine/__init__.py", "engine/ch_alpha_bvmt_pro.py", "engine/ch_alpha_weights.json", "engine/ch_ia_financiere.py", "engine/ch_wavecandle_engine.py", "engine/ch_turso_sync.py", "engine/ch_tidb_archive.py", "engine/ch_fast_cache.py", "engine/ch_blocs_intelligence.py", "engine/vigie_marche_bvmt.py", "engine/veille_bvmt_cmf.py", "engine/base_connaissance_bvmt.json", "engine/lexique_bvmt.json", "engine/regles_marche_tunisie.json",
         "dev_studio/__init__.py",
         "dev_studio/station_dev_studio.py",
         "dev_studio/station_inspecteur_code.py",
@@ -261,6 +261,7 @@ def cmd_deploy(commit_msg: str, auto_ok: str = ""):
     print("\n>>> Attente 45s redemarrage Space HF Frontal...")
     time.sleep(45)
     _run_step([sys.executable, str(STUDIO_DIR / "test_playwright_hf_live.py")], "Verification Playwright HF Live", timeout=90)
+    _run_step([sys.executable, str(STUDIO_DIR / "audit_champion_bvmt.py")], "Verification Audit Champion BVMT", timeout=90)
     idx_d = sic.charger_index()
     idx_d["last_deploy_ts"] = time.time()
     sic.sauver_index(idx_d)

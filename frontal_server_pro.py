@@ -228,6 +228,21 @@ def api_chandeliers_window_pro(valeur: str = "", ut: str = "1J", seance_iso: str
     import quant_data_server as qds
     return HTMLResponse(content=qds.servir_chandeliers_window({"valeur": valeur, "ut": ut, "seance_iso": seance_iso, "filtre_blocs": filtre_blocs, "limit": limit}), media_type="application/json")
 
+@app.get("/api/health_keepalive")
+def api_health_keepalive_pro():
+    import time
+    return JSONResponse({"ok": True, "status": "AWAKE", "ts": time.time()})
+
+@app.get("/api/seance_instantanee")
+def api_seance_instantanee_pro(valeur: str = "AMEN BANK", seance_iso: str = ""):
+    from engine.ch_fast_cache import servir_seance_instantanee
+    return JSONResponse(servir_seance_instantanee(valeur=valeur, seance_iso=seance_iso))
+
+@app.api_route("/api/cron_cloture_bvmt", methods=["GET", "POST"])
+def api_cron_cloture_bvmt_pro(seance_iso: str = "", token: str = ""):
+    from engine.ch_fast_cache import executer_cloture_bvmt
+    return JSONResponse(executer_cloture_bvmt(seance_iso=seance_iso, token=token))
+
 @app.post("/bvmt_api")
 async def api_bvmt_rpc_pro(request: Request):
     b = await request.json()

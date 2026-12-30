@@ -24,3 +24,24 @@
   - Jauge quota journalier GAS (`X / 100 emails/24h`) avec bascule automatique vers secours à `85 %`.
 - **Cockpit Admin Live (`index.html` -> `👑 Administrateur` -> `📩 Emails & Inscriptions GAS`)** :
   - KPI temps réel (`Quota 24h`, `Taux de conversion %`, `Latence GAS ms`, `OTP actifs`), journal chronologique live et bouton **🧪 Tester GAS**.
+
+---
+
+## MISE A JOUR ARCHITECTURE HYBRIDE 5 PILIERS & MOTEUR DUAL-LAYER (30/12/2026)
+
+### 1. Bases & Services Cloud Enregistrés dans `config_adresses.py`
+* **Hugging Face Spaces (`16 Go RAM`)** : `HafDev/ch-wavecandle` (`https://hf.space`), `HafDev/ch-wavecandle-frontal` (`https://hf.space`), `HafDev/ch-wavecandle-collector`.
+* **Neon PostgreSQL (`0,5 Go` — Couche Chaude)** : `ticks_intraday_pro`, `limites_carnet_live`, `indices_bvmt_live` (rétention glissante `15` séances ouvrées). Variables `.env` / HF Secrets : `NEON_DATABASE_URL`, `DATABASE_URL`.
+* **Turso SQLite Edge (`9 Go` Francfort — Couche Tiède)** : `libsql://ch-wavecandle-graph-chems-haf.aws-eu-central-1.turso.io` (`vagues_polygonales`, `stats_camembert_seance`, `synthese_cloture`, `chandeliers_multi_ut`, `marche_580`, `actionnariat_bvmt`, `operations_titres_ost`, `ratios_financiers_ib`, `profils_blocs_historiques`, `portefeuilles_etats_financiers`, `blocs_intelligence_log`). Variables : `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`.
+* **TiDB Cloud Starter (`50 Go` — Couche Froide)** : `https://tidbcloud.com` (`carnet_ordres_audit`, `carnet_variations`, `orderflow_alertes`). Variables : `TIDB_DATABASE_URL`, `TIDB_HOST`, `TIDB_PORT`, `TIDB_USER`, `TIDB_PASSWORD`.
+* **Cron-job.org (`Africa/Tunis`, Lun–Ven)** : Keep-alive `*/10 8-15 * * 1-5` (`/api/health_keepalive`) + Clôture `5 15 * * 1-5` (`/api/cron_cloture_bvmt?token=$CRON_SECRET`).
+
+### 2. Nouveaux Modules Moteur & Mécanismes
+* `engine/ch_turso_sync.py` : Client HTTP Turso (`TursoClientKA`), création des index couvrants et purge glissante Neon > 15j.
+* `engine/ch_tidb_archive.py` : Connecteur PostgreSQL/TLS vers TiDB Cloud Starter (`50 Go`).
+* `engine/ch_fast_cache.py` : Cache RAM LRU (`256 Mo`), boucle incrémentale `350 ms` (`/dev/shm/ch_live_truth.json`), dédoublonnage strict `(heure, cours, qte)` et endpoints `/api/seance_instantanee` + `/api/cron_cloture_bvmt`.
+* `engine/ch_blocs_intelligence.py` : Référentiel capitalistique RAM (`~180 Ko`), algorithme **Lee-Ready Dual-Layer** séparant le carnet central pur des blocs négociés (`BLOC_PRIME`, `BLOC_DECOTE`, `BLOC_GRE_A_GRE`, `BLOC_OBLIGATAIRE_TAUX`, `ARBITRAGE_DROITS_OST`), calcul `% capital`, `% flottant`, seuils légaux CMF (`2% / 5% / 10% / 20% / 33,3% / 40%`) et analogues historiques 5 ans (`47` profils calibrés et ajustés des OST).
+* `quant_data_server.py` : Branchement de `/api/chandeliers_window` et `/api/seance_bulk` sur **Turso Edge** lorsque `bvmt_live.db` n'est pas en local.
+
+### 3. Procédure Officielle Unique de Déploiement
+* Toujours passer par **`python dev_studio\station_dev_studio.py deploy "<message>" ok`** (exécute Sonde `6/6` -> `cmd_check` + `audit_champion_bvmt.py` -> `test_integrite_totale.py` `26/26` -> `_maj_sw_sha256_et_sri()` -> push HF Frontal + HF Static + GitHub Backup + GitHub Pages -> Mémoire & Index -> attente `45 s` -> `test_playwright_hf_live.py` -> `audit_champion_bvmt.py`).
