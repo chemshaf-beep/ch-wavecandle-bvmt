@@ -11,7 +11,17 @@ if hasattr(sys.stderr, "reconfigure"):
 class _QuietHandler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, format, *args):
         pass
+    def _reply_sse(self):
+        body = b'event: complete\ndata: [{"ok":true}]\n\n'
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream")
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
     def _reply_ok_json(self):
+        if "text/event-stream" in str(self.headers.get("Accept", "")) or "/gradio_api/call/" in self.path:
+            return self._reply_sse()
         body = b'{"ok":true,"rows":[],"ticks":[],"vagues":[],"data":{}}'
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
@@ -26,6 +36,11 @@ class _QuietHandler(http.server.SimpleHTTPRequestHandler):
             return
         if p_clean.startswith(("/api/", "/gradio_api/")):
             return self._reply_ok_json()
+        local_f = os.path.join(r"C:\Bourse\Station_CH_Wavecandle", p_clean.lstrip("/").replace("/", os.sep))
+        if not os.path.exists(local_f):
+            self.send_response(204)
+            self.end_headers()
+            return
         return super().do_GET()
     def do_POST(self):
         return self._reply_ok_json()
@@ -194,7 +209,7 @@ def run_audit():
     env_s["PYTHONIOENCODING"] = "utf-8"
     env_s["CH_NO_BROWSER"] = "1"
     env_s["CH_SIMU_HEURE_DEPART"] = "09:05:00"
-    pr_s = subprocess.Popen([sys.executable, "app_windows.py", "simu"], cwd=os.getcwd(), env=env_s)
+    pr_s = subprocess.Popen([sys.executable, "app.py"], cwd=os.getcwd(), env=env_s)
     try:
         time.sleep(6.0)
         with sync_playwright() as pw_s:
