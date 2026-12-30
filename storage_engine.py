@@ -54,18 +54,20 @@ def get_pg_conn():
     if conn_cached is not None:
         try:
             if not bool(getattr(conn_cached, "closed", False)):
+                with conn_cached.cursor() as _c_ping:
+                    _c_ping.execute("SELECT 1")
                 return conn_cached
         except Exception as _e_chk:
-            import logging as _lg_c; _lg_c.getLogger("CH-PRO").warning("Etat conn Neon: %s", _e_chk)
+            import logging as _lg_c; _lg_c.getLogger("CH-PRO").warning("Renouvellement conn SSL Neon: %s", _e_chk)
         _PG_TLS.conn = None
     try:
         import psycopg
-        c_new = psycopg.connect(url, autocommit=True, prepare_threshold=None, connect_timeout=4)
+        c_new = psycopg.connect(url, autocommit=True, prepare_threshold=None, connect_timeout=6, keepalives=1, keepalives_idle=30, keepalives_interval=10, keepalives_count=5)
         _PG_TLS.conn = c_new
         return c_new
     except ImportError:
         import psycopg2
-        c_new = psycopg2.connect(url, connect_timeout=4)
+        c_new = psycopg2.connect(url, connect_timeout=6, keepalives=1, keepalives_idle=30, keepalives_interval=10, keepalives_count=5)
         c_new.autocommit = True
         _PG_TLS.conn = c_new
         return c_new

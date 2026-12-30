@@ -19,7 +19,12 @@ class _QuietHandler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
     def do_GET(self):
-        if self.path.startswith(("/api/", "/gradio_api/")):
+        p_clean = self.path.split("?", 1)[0]
+        if p_clean == "/favicon.ico":
+            self.send_response(204)
+            self.end_headers()
+            return
+        if p_clean.startswith(("/api/", "/gradio_api/")):
             return self._reply_ok_json()
         return super().do_GET()
     def do_POST(self):
