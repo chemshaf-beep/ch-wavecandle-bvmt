@@ -1,3 +1,11 @@
+
+def _ch_log_exc(loc: str, err: Exception):
+    import os as _os_e
+    import sys as _sys_e
+    _sys_e.stderr.write(f"[CH-ERR:{loc}] {type(err).__name__}: {err}\n")
+    if _os_e.environ.get("CH_MODE_STATION", "CONSTRUCTION").strip().upper() == "CONSTRUCTION":
+        raise
+
 """Archive Froide TiDB Cloud (50 Go) : Transfert Rapide & Reprise Automatique Audit Carnet."""
 import csv
 import io
@@ -71,7 +79,8 @@ def archiver_audit_vers_tidb(db_path: str = "Historique/bvmt_live.db", chunk_siz
                         w.writerows(batch)
                         buf.seek(0)
                         p_cur.copy_expert(f'COPY "{tbl}" ({sel_cols}) FROM STDIN WITH (FORMAT CSV)', buf)
-                    except Exception:
+                    except Exception as _ch_e_74:
+                        _ch_log_exc("engine/ch_tidb_archive.py:L74", _ch_e_74)
                         execute_values(p_cur, ins_sql, batch, page_size=5000)
                     envoye += len(batch)
                     if envoye % 100000 < chunk_size or envoye >= total_local:

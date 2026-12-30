@@ -1,3 +1,11 @@
+
+def _ch_log_exc(loc: str, err: Exception):
+    import os as _os_e
+    import sys as _sys_e
+    _sys_e.stderr.write(f"[CH-ERR:{loc}] {type(err).__name__}: {err}\n")
+    if _os_e.environ.get("CH_MODE_STATION", "CONSTRUCTION").strip().upper() == "CONSTRUCTION":
+        raise
+
 """Connecteur Turso SQLite Edge Optimal (Initialisation Intelligente + Sync Incrementale 40 ms)."""
 import http.client
 import json
@@ -49,7 +57,8 @@ class TursoClientKA:
         try:
             self.conn.request("POST", "/v2/pipeline", body=body, headers=hdrs)
             raw = self.conn.getresponse().read().decode("utf-8")
-        except Exception:
+        except Exception as _ch_e_52:
+            _ch_log_exc("engine/ch_turso_sync.py:L52", _ch_e_52)
             self.conn.close()
             self.conn = http.client.HTTPSConnection(self.host, timeout=60)
             self.conn.request("POST", "/v2/pipeline", body=body, headers=hdrs)

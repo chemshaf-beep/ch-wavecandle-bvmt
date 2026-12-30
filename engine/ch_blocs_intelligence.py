@@ -1,6 +1,14 @@
+from __future__ import annotations
+
+def _ch_log_exc(loc: str, err: Exception):
+    import os as _os_e
+    import sys as _sys_e
+    _sys_e.stderr.write(f"[CH-ERR:{loc}] {type(err).__name__}: {err}\n")
+    if _os_e.environ.get("CH_MODE_STATION", "CONSTRUCTION").strip().upper() == "CONSTRUCTION":
+        raise
+
 # -*- coding: utf-8 -*-
 """Moteur Quantitatif Dual-Layer : Lee-Ready Carnet Pur + Intelligence Blocs & Capital BVMT."""
-from __future__ import annotations
 import json, os, sqlite3, statistics, threading, time
 from pathlib import Path
 
@@ -61,7 +69,8 @@ def charger_referentiel_capital_ram(db_path: str = "Historique/bvmt_live.db", fo
                 try:
                     pj = json.loads(payload or "{}")
                     rec["cloture_ref"] = float(pj.get("Clôture préc.") or pj.get("Cloture prec.") or cours or 0.0)
-                except Exception:
+                except Exception as _ch_e_64:
+                    _ch_log_exc("engine/ch_blocs_intelligence.py:L64", _ch_e_64)
                     rec["cloture_ref"] = float(cours or 0.0)
             for isin, denom, pct, nbr in con.execute("SELECT isin, denomination, part_pct, nbr_actions FROM actionnariat_bvmt").fetchall():
                 iu = str(isin or "").strip().upper()
@@ -106,7 +115,8 @@ def charger_referentiel_capital_ram(db_path: str = "Historique/bvmt_live.db", fo
                             try:
                                 pj = json.loads(pj_s)
                                 rec["cloture_ref"] = float(pj.get("Clôture préc.") or pj.get("Cloture prec.") or crs or 0.0)
-                            except Exception:
+                            except Exception as _ch_e_109:
+                                _ch_log_exc("engine/ch_blocs_intelligence.py:L109", _ch_e_109)
                                 rec["cloture_ref"] = float(crs or 0.0)
                         for r in res_b[2].get("rows", []):
                             iu, dn, pf, nf = str(_v(r[0]) or "").upper(), str(_v(r[1]) or ""), float(_v(r[2]) or 0.0), float(_v(r[3]) or 0.0)
@@ -151,7 +161,8 @@ def charger_referentiel_capital_ram(db_path: str = "Historique/bvmt_live.db", fo
                         }
                 finally:
                     cli.close()
-        except Exception:
+        except Exception as _ch_e_154:
+            _ch_log_exc("engine/ch_blocs_intelligence.py:L154", _ch_e_154)
             pass
 
         _REF_RAM["by_isin"] = by_isin

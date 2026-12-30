@@ -1,3 +1,11 @@
+
+def _ch_log_exc(loc: str, err: Exception):
+    import os as _os_e
+    import sys as _sys_e
+    _sys_e.stderr.write(f"[CH-ERR:{loc}] {type(err).__name__}: {err}\n")
+    if _os_e.environ.get("CH_MODE_STATION", "CONSTRUCTION").strip().upper() == "CONSTRUCTION":
+        raise
+
 """
 frontal_services_server.py — Serveur 2 Spécialisé : RBAC, Administration, Préférences, Chat & Médias
 Extrait d'app.py selon l'architecture modulaire Strangler Fig (Phase 3.2).
@@ -306,7 +314,8 @@ def executer_service_frontal(cmd: str, b: dict, tk: str, handler_self, host_glob
             try:
                 with open(fp_u, "r", encoding="utf-8") as rf:
                     presets = json.load(rf)
-            except Exception:
+            except Exception as _ch_e_309:
+                _ch_log_exc("frontal_services_server.py:L309", _ch_e_309)
                 presets = []
         if cmd == "save_user_preset":
             item = b.get("preset") or {}
@@ -384,7 +393,8 @@ def executer_service_frontal(cmd: str, b: dict, tk: str, handler_self, host_glob
                 try:
                     try:
                         import pymupdf as _mupdf
-                    except ImportError:
+                    except Exception as _ch_e_387:
+                        _ch_log_exc("frontal_services_server.py:L387", _ch_e_387)
                         import fitz as _mupdf
                     _doc_p = _mupdf.open(fp_m)
                     for _pno in range(min(len(_doc_p), 30)):

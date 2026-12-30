@@ -6751,7 +6751,10 @@ if __name__ == "__main__":
         try:
             os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
             _hf_tk_b = os.environ.get("HF_TOKEN") or os.environ.get("HUGGINGFACE_HUB_TOKEN") or ""
-            if _hf_tk_b:
+            _turso_actif_b = bool((os.environ.get("TURSO_DATABASE_URL") or "").strip())
+            if _turso_actif_b:
+                print("[CLOUD-HYBRIDE-BOOT] Mode Turso Edge + Neon + TiDB actif (economie 850 Mo disque/RAM au demarrage).", flush=True)
+            if _hf_tk_b and not _turso_actif_b:
                 import shutil as _sh_b
 
                 from huggingface_hub import hf_hub_download as _dl_b

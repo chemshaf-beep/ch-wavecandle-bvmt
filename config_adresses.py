@@ -1,3 +1,11 @@
+
+def _ch_log_exc(loc: str, err: Exception):
+    import os as _os_e
+    import sys as _sys_e
+    _sys_e.stderr.write(f"[CH-ERR:{loc}] {type(err).__name__}: {err}\n")
+    if _os_e.environ.get("CH_MODE_STATION", "CONSTRUCTION").strip().upper() == "CONSTRUCTION":
+        raise
+
 import sys
 import traceback
 from datetime import datetime
@@ -90,7 +98,8 @@ def charger_tokens():
             if info.get("permissions", {}).get("push"):
                 gh_ok = tok
                 break
-        except Exception:
+        except Exception as _ch_e_93:
+            _ch_log_exc("config_adresses.py:L93", _ch_e_93)
             continue
     return gh_ok, hf_tok
 
@@ -112,7 +121,8 @@ def gh_req(method, path, payload=None, gh_token=None):
             req = urllib.request.Request(url, data=data, headers=headers, method=method)
             with urllib.request.urlopen(req, timeout=90) as resp:
                 return json.loads(resp.read().decode("utf-8"))
-        except Exception:
+        except Exception as _ch_e_115:
+            _ch_log_exc("config_adresses.py:L115", _ch_e_115)
             if essai == 4:
                 raise
             time.sleep(2.5 * essai)
@@ -135,7 +145,8 @@ def hf_upload(local_rel, remote_rel, repo_key="HF_SPACE_FRONTAL", repo_type="spa
             )
             print(f"[HF-OK] {remote_rel} -> {repo_id}")
             return
-        except Exception:
+        except Exception as _ch_e_138:
+            _ch_log_exc("config_adresses.py:L138", _ch_e_138)
             if essai == 4:
                 raise
             time.sleep(3.0 * essai)

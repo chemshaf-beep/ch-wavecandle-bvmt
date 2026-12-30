@@ -1,3 +1,11 @@
+
+def _ch_log_exc(loc: str, err: Exception):
+    import os as _os_e
+    import sys as _sys_e
+    _sys_e.stderr.write(f"[CH-ERR:{loc}] {type(err).__name__}: {err}\n")
+    if _os_e.environ.get("CH_MODE_STATION", "CONSTRUCTION").strip().upper() == "CONSTRUCTION":
+        raise
+
 """
 storage_engine.py — Moteur de Stockage Intelligent 3-Tiers & Bus Live (CH-WaveCandle Pro)
 Tier 1 : Neon PostgreSQL (Chaud / Live / Fondamentaux / RBAC) + SQLite WAL Local
@@ -65,7 +73,8 @@ def get_pg_conn():
         c_new = psycopg.connect(url, autocommit=True, prepare_threshold=None, connect_timeout=6, keepalives=1, keepalives_idle=30, keepalives_interval=10, keepalives_count=5)
         _PG_TLS.conn = c_new
         return c_new
-    except ImportError:
+    except Exception as _ch_e_68:
+        _ch_log_exc("storage_engine.py:L68", _ch_e_68)
         import psycopg2
         c_new = psycopg2.connect(url, connect_timeout=6, keepalives=1, keepalives_idle=30, keepalives_interval=10, keepalives_count=5)
         c_new.autocommit = True
@@ -444,7 +453,8 @@ def exporter_datalake_parquet_local():
     """Compresse la base locale SQLite en fichiers Apache Parquet ultra-légers pour Hugging Face Dataset."""
     try:
         import pandas as pd
-    except ImportError:
+    except Exception as _ch_e_447:
+        _ch_log_exc("storage_engine.py:L447", _ch_e_447)
         import subprocess
         subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "pandas", "pyarrow"])
         import pandas as pd

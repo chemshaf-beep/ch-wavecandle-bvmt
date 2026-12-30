@@ -1,3 +1,11 @@
+
+def _ch_log_exc(loc: str, err: Exception):
+    import os as _os_e
+    import sys as _sys_e
+    _sys_e.stderr.write(f"[CH-ERR:{loc}] {type(err).__name__}: {err}\n")
+    if _os_e.environ.get("CH_MODE_STATION", "CONSTRUCTION").strip().upper() == "CONSTRUCTION":
+        raise
+
 """Moteur Optimal Phase 1 (0 Faute, Auto-Init HF & Local) : Sync Direct Neon, Pre-Calcul & Cache RAM LRU."""
 from collections import OrderedDict
 from datetime import datetime, timedelta, timezone
@@ -63,7 +71,8 @@ def _bucket_5m(heure_str: str) -> str:
     parts = str(heure_str or "09:00:00").strip().split(":")
     try:
         return f"{int(parts[0]):02d}:{(int(parts[1]) // 5) * 5:02d}:00"
-    except Exception:
+    except Exception as _ch_e_66:
+        _ch_log_exc("engine/ch_fast_cache.py:L66", _ch_e_66)
         return "09:00:00"
 
 def synchroniser_et_calculer_direct(db_path: str = "Historique/bvmt_live.db") -> dict:
@@ -183,7 +192,8 @@ def _lire_seance_via_turso_http(val_u: str, iso_in: str, today_iso: str) -> dict
                 for _vg in vagues:
                     try:
                         _sms = json.loads(_vg.get("sommets_json") or "[]")
-                    except Exception:
+                    except Exception as _ch_e_186:
+                        _ch_log_exc("engine/ch_fast_cache.py:L186", _ch_e_186)
                         _sms = []
                     for _s in _sms:
                         _tks_syn.append({"heure": _s[0], "cours": _s[1], "delta_qte": _s[2], "statut": _vg.get("sens", "ACHAT"), "nature_operation": _vg.get("nature_dominante", "COTATION")})
@@ -194,11 +204,13 @@ def _lire_seance_via_turso_http(val_u: str, iso_in: str, today_iso: str) -> dict
                     camembert.update({k: v for k, v in _bi_out["camembert"].items() if k not in ("h_deb", "h_fin") or v})
                 _intel_turso = _bi_out["intelligence_blocs"]
             except Exception as _e_tbi:
+                _ch_log_exc("engine/ch_fast_cache.py:L196", _e_tbi)
                 _intel_turso = {"erreur_intel": str(_e_tbi)}
             return {"ok": True, "valeur": val_u, "seance_iso": iso_q, "prev_iso": prev_iso, "next_iso": next_iso, "vagues": vagues, "camembert": camembert, "bougies_5m": bougies_5m, "intelligence_blocs": _intel_turso, "cache": "TURSO_EDGE"}
         finally:
             cli.close()
-    except Exception:
+    except Exception as _ch_e_201:
+        _ch_log_exc("engine/ch_fast_cache.py:L201", _ch_e_201)
         return None
 
 
@@ -338,7 +350,8 @@ def _rafraichir_json_live_truth_neon() -> dict:
             "ticks": by_val, "vagues": vagues_map, "camembert": cam_map
         }, ensure_ascii=False), encoding="utf-8")
         os.replace(tmp_f, _LIVE_TRUTH_PATH)
-    except Exception:
+    except Exception as _ch_e_341:
+        _ch_log_exc("engine/ch_fast_cache.py:L341", _ch_e_341)
         pass
     return _LIVE_TRUTH_STATE
 
@@ -357,6 +370,7 @@ def lire_json_live_truth(val_u: str) -> dict | None:
                     _LIVE_TRUTH_STATE.setdefault("cam_by_val", {})[val_u] = _r_bi["camembert"]
                     _LIVE_TRUTH_STATE.setdefault("intel_by_val", {})[val_u] = _r_bi["intelligence_blocs"]
                 except Exception as _e_bi:
+                    _ch_log_exc("engine/ch_fast_cache.py:L359", _e_bi)
                     _LIVE_TRUTH_STATE.setdefault("intel_by_val", {})[val_u] = {"erreur_intel": str(_e_bi)}
             return {"ok": True, "valeur": val_u, "seance_iso": today_iso, "ticks": tks, "vagues": _LIVE_TRUTH_STATE.get("vagues_by_val", {}).get(val_u, []), "camembert": _LIVE_TRUTH_STATE.get("cam_by_val", {}).get(val_u, {}), "intelligence_blocs": _LIVE_TRUTH_STATE.get("intel_by_val", {}).get(val_u, {}), "bougies_5m": [], "cache": "JSON_RAM_LIVE_TRUTH"}
     if _LIVE_TRUTH_PATH.is_file():
@@ -366,7 +380,8 @@ def lire_json_live_truth(val_u: str) -> dict | None:
                 tks = d["ticks"][val_u]
                 if tks:
                     return {"ok": True, "valeur": val_u, "seance_iso": today_iso, "ticks": tks, "vagues": d.get("vagues", {}).get(val_u, []), "camembert": d.get("camembert", {}).get(val_u, {}), "bougies_5m": [], "cache": "JSON_RAM_FILE"}
-        except Exception:
+        except Exception as _ch_e_369:
+            _ch_log_exc("engine/ch_fast_cache.py:L369", _ch_e_369)
             pass
     return None
 
@@ -376,7 +391,8 @@ def _ouvrir_lecture(db_path: str):
         try:
             import libsql_experimental as libsql
             return libsql.connect(database=t_url, auth_token=t_tok), "TURSO_EDGE"
-        except Exception:
+        except Exception as _ch_e_379:
+            _ch_log_exc("engine/ch_fast_cache.py:L379", _ch_e_379)
             pass
     return sqlite3.connect(f"file:{Path(db_path).as_posix()}?mode=ro", uri=True, timeout=15.0), "SQLITE_COVER"
 
@@ -461,7 +477,8 @@ def executer_cloture_bvmt(seance_iso: str = "", token: str = "", db_path: str = 
     if n_tks_loc == 0 and not _WRITE_LOCK.locked():
         try:
             synchroniser_et_calculer_direct(str(db_p))
-        except Exception:
+        except Exception as _ch_e_464:
+            _ch_log_exc("engine/ch_fast_cache.py:L464", _ch_e_464)
             pass
     res_vc = calculer_vagues_et_camembert_seance(db_p, iso_cible)
     con = sqlite3.connect(str(db_p), timeout=30.0)
@@ -483,6 +500,7 @@ def executer_cloture_bvmt(seance_iso: str = "", token: str = "", db_path: str = 
         _sst_fn(iso_cible, db_path=str(db_p))
         turso_sync_st = "ok"
     except Exception as _ex_ts:
+        _ch_log_exc("engine/ch_fast_cache.py:L485", _ex_ts)
         turso_sync_st = f"warn:{_ex_ts}"
 
     neon_purge_st = "skip"
@@ -497,5 +515,6 @@ def executer_cloture_bvmt(seance_iso: str = "", token: str = "", db_path: str = 
             _pg_p.close()
             neon_purge_st = f"purged:{_del_n}"
         except Exception as _ex_np:
+            _ch_log_exc("engine/ch_fast_cache.py:L499", _ex_np)
             neon_purge_st = f"warn:{_ex_np}"
     return {"ok": True, "seance_iso": iso_cible, "vagues_camembert": res_vc, "bougies_1j": ins_1j, "turso": turso_sync_st, "neon_purge": neon_purge_st}

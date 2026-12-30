@@ -1,3 +1,11 @@
+
+def _ch_log_exc(loc: str, err: Exception):
+    import os as _os_e
+    import sys as _sys_e
+    _sys_e.stderr.write(f"[CH-ERR:{loc}] {type(err).__name__}: {err}\n")
+    if _os_e.environ.get("CH_MODE_STATION", "CONSTRUCTION").strip().upper() == "CONSTRUCTION":
+        raise
+
 import sys
 
 # -*- coding: utf-8 -*-
@@ -264,6 +272,7 @@ def servir_seance_bulk(b: dict, db_path: str = None) -> str:
                         if _rn_sb and _rn_sb[0] and str(_rn_sb[0]) > s_iso:
                             s_iso = str(_rn_sb[0])
             except Exception as _e_sb:
+                _ch_log_exc("quant_data_server.py:L266", _e_sb)
                 _cge_sb("quant_data_server.py:servir_seance_bulk", _e_sb)
         rows = con.execute(
             "SELECT UPPER(valeur), seance, seance_iso, bucket_heure, ouverture, plus_haut, plus_bas, cloture, volume, capitaux, nb_ticks, "
@@ -523,6 +532,7 @@ def synchroniser_etat_ia_depuis_hf(db_path: str = "Historique/bvmt_live.db") -> 
                 con.close()
         return {"ok": True, "tables_restaurees": list(tables_data.keys())}
     except Exception as ex:
+        _ch_log_exc("quant_data_server.py:L525", ex)
         return {"ok": False, "raison": f"{type(ex).__name__}: {ex}"}
 
 def planifier_sauvegarde_etat_ia_hf(db_path: str = "Historique/bvmt_live.db", motif: str = "MAJ_IA") -> None:
