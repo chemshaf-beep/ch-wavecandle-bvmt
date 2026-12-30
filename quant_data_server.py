@@ -313,7 +313,7 @@ def servir_chandeliers_window(b: dict, db_path: str = None) -> str:
     if cw_key in _CH_CW_SERVER_CACHE and (time.time() - _CH_CW_SERVER_CACHE[cw_key][0]) < 15.0:
         return _CH_CW_SERVER_CACHE[cw_key][1]
     db_fp = db_path or os.path.join(BASE_DIR, "Historique", "bvmt_live.db")
-    if not os.path.isfile(db_fp):
+    if not os.path.isfile(db_fp) or bool((os.environ.get("TURSO_DATABASE_URL") or "").strip()):
         try:
             lim = max(20, min(5000, int(b.get("limit") or 1500)))
             u_ut = str(b.get("ut") or "1J").strip()

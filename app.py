@@ -7185,6 +7185,11 @@ if __name__ == "__main__":
         import asyncio as _aio_idx
         return await _aio_idx.to_thread(_construire_index)
 
+    @_fast_app.get("/api/ticks_seance")
+    async def _api_ticks_seance_get(valeur: str = "AMEN BANK", seance_iso: str = ""):
+        import asyncio as _aio_ts
+        return await _aio_ts.to_thread(_wal_ticks_seance_hf, valeur, seance_iso)
+
     @_fast_app.get("/api/seance_instantanee")
     def _api_seance_instantanee_hf(valeur: str = "AMEN BANK", seance_iso: str = ""):
         from engine.ch_fast_cache import servir_seance_instantanee

@@ -5530,7 +5530,7 @@
       ]
     },
     "app.py": {
-      "lines": 7468,
+      "lines": 7473,
       "symbols": [
         {
           "name": "_filtered_stdout_write",
@@ -6129,44 +6129,48 @@
           "line": 7184
         },
         {
-          "name": "_api_seance_instantanee_hf",
+          "name": "_api_ticks_seance_get",
           "line": 7189
         },
         {
-          "name": "_api_cron_cloture_bvmt_hf",
+          "name": "_api_seance_instantanee_hf",
           "line": 7194
         },
         {
+          "name": "_api_cron_cloture_bvmt_hf",
+          "line": 7199
+        },
+        {
           "name": "_wal_exec_atomique",
-          "line": 7204
+          "line": 7209
         },
         {
           "name": "_importer_csv_vers_sqlite_wal",
-          "line": 7234
+          "line": 7239
         },
         {
           "name": "_flt",
-          "line": 7284
+          "line": 7289
         },
         {
           "name": "_score_synth",
-          "line": 7335
+          "line": 7340
         },
         {
           "name": "_tx_s",
-          "line": 7359
+          "line": 7364
         },
         {
           "name": "_quality",
-          "line": 7392
+          "line": 7397
         },
         {
           "name": "_bkt",
-          "line": 7428
+          "line": 7433
         },
         {
           "name": "_tx_i",
-          "line": 7454
+          "line": 7459
         }
       ]
     },
@@ -6485,7 +6489,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-31 00:29:24",
+  "updated_at": "2026-12-31 00:37:29",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9512,8 +9516,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 208,
-      "last_seen": "2026-12-31 00:29:24",
+      "count": 209,
+      "last_seen": "2026-12-31 00:37:29",
       "hits": [
         "cible(py=True, html=True)"
       ]
@@ -13587,6 +13591,14 @@
     "deploy:perf(v3.93-HF): mode CONSTRUCTION strict + RE": {
       "count": 1,
       "last_seen": "2026-12-31 00:19:35",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "deploy:feat(v3.93-HF): 100% cloud Turso Edge + Neon ": {
+      "count": 1,
+      "last_seen": "2026-12-31 00:32:59",
       "hits": [
         "HafDev/ch-wavecandle",
         "chemshaf-beep/ch-wavecandle-bvmt"
