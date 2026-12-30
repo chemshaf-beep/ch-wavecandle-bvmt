@@ -6473,7 +6473,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-30 22:01:46",
+  "updated_at": "2026-12-30 22:24:54",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9500,8 +9500,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 200,
-      "last_seen": "2026-12-30 22:01:46",
+      "count": 201,
+      "last_seen": "2026-12-30 22:24:54",
       "hits": [
         "cible(py=True, html=True)"
       ]
@@ -13541,8 +13541,8 @@
       ]
     },
     "deploy:feat(v3.93-HF): architecture hybride 5 pilier": {
-      "count": 3,
-      "last_seen": "2026-12-30 21:31:09",
+      "count": 4,
+      "last_seen": "2026-12-30 22:08:06",
       "hits": [
         "HafDev/ch-wavecandle",
         "chemshaf-beep/ch-wavecandle-bvmt"

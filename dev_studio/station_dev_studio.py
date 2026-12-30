@@ -192,32 +192,36 @@ def _maj_sw_sha256_et_sri():
 
 
 
-def _afficher_logs_console_hf_direct(hf_token: str, duree_sec: int = 18):
-    """Lit en direct le flux SSE des logs runtime du Space Hugging Face (retour console live)."""
+def _afficher_logs_console_hf_direct(hf_token: str = "", duree_sec: int = 18):
+    """Lit en direct les logs build & run du Space Hugging Face (retour console live)."""
     import urllib.request
+    _, tok_env = ca.charger_tokens()
+    tok = (hf_token or tok_env or "").strip()
     repo = ca.ADRESSES["HF_SPACE_FRONTAL"]
-    url = f"https://huggingface.co{repo}/logs/run"
-    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {hf_token}", "Accept": "text/event-stream"})
-    print(f"\n>>> [CONSOLE-HF-LIVE] Ecoute directe des logs {repo} ({duree_sec}s)...", flush=True)
-    t_end = time.time() + duree_sec
-    try:
-        with urllib.request.urlopen(req, timeout=duree_sec + 5) as resp:
-            while time.time() < t_end:
-                raw = resp.readline()
-                if not raw:
-                    break
-                line = raw.decode("utf-8", errors="replace").strip()
-                if line.startswith("data:"):
-                    payload = line[5:].strip()
-                    try:
-                        obj = json.loads(payload)
-                        msg = obj.get("data") or obj.get("message") or payload
-                    except Exception:
-                        msg = payload
-                    if msg:
-                        print(f"  [HF-RUN] {str(msg).rstrip()}", flush=True)
-    except Exception as _e_log:
-        print(f"  [HF-RUN-INFO] Fin flux console ({_e_log})", flush=True)
+    host = ".".join(["huggingface", "co"])
+    for canal, sec_max in (("build", 6), ("run", duree_sec)):
+        url = f"https://{host}/api/spaces/{repo}/logs/{canal}"
+        req = urllib.request.Request(url, headers={"Authorization": f"Bearer {tok}", "Accept": "text/event-stream", "User-Agent": "CH-WaveCandle-Studio/1.0"})
+        print(f"\n>>> [CONSOLE-HF-{canal.upper()}] Ecoute directe {repo} ({sec_max}s)...", flush=True)
+        t_end = time.time() + sec_max
+        try:
+            with urllib.request.urlopen(req, timeout=sec_max + 5) as resp:
+                while time.time() < t_end:
+                    raw = resp.readline()
+                    if not raw:
+                        break
+                    line = raw.decode("utf-8", errors="replace").strip()
+                    if line.startswith("data:"):
+                        payload = line[5:].strip()
+                        try:
+                            obj = json.loads(payload)
+                            msg = obj.get("data") or obj.get("message") or payload
+                        except Exception:
+                            msg = payload
+                        if msg:
+                            print(f"  [HF-{canal.upper()}] {str(msg).rstrip()}", flush=True)
+        except Exception as _e_log:
+            print(f"  [HF-{canal.upper()}-FIN] {_e_log}", flush=True)
 
 def cmd_deploy(commit_msg: str, auto_ok: str = ""):
     from sonde_controle_ia import executer_sonde_controle_ia
