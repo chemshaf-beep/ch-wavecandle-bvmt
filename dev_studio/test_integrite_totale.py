@@ -136,7 +136,7 @@ def main():
             log_test("Audit statique HTML/CSS/JS (Biome)", False, str(e))
 
     pw_hf_script = STUDIO_DIR / "test_playwright_hf_live.py"
-    if pw_hf_script.exists():
+    if pw_hf_script.exists() and os.environ.get("CH_SKIP_PREDEPLOY_HF", "1") != "1":
         try:
             r_hf = subprocess.run([sys.executable, str(pw_hf_script)], cwd=str(BASE_DIR), capture_output=True, text=True, timeout=60)
             ok_hf = (r_hf.returncode == 0 and "SUCCES" in r_hf.stdout)

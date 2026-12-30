@@ -4722,7 +4722,14 @@ def _wal_ticks_seance_hf(valeur: str, seance_iso: str = ""):
         return _res_neon_w
     import sqlite3
     db_fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Historique", "bvmt_live.db")
-    if not os.path.isfile(db_fp):
+    if not os.path.isfile(db_fp) or bool((os.environ.get("TURSO_DATABASE_URL") or "").strip()):
+        try:
+            import quant_data_server as _qds_t
+            _d_inst = json.loads(_qds_t.servir_seance_instantanee({"valeur": valeur, "seance_iso": seance_iso}, db_path=db_fp))
+            if _d_inst.get("ok"):
+                return {"ok": True, "source": _d_inst.get("cache", "TURSO_NEON"), "valeur": _d_inst.get("valeur"), "seance_iso": _d_inst.get("seance_iso"), "ticks": _d_inst.get("ticks", []), "vagues_precalc": _d_inst.get("vagues", []), "camembert_precalc": _d_inst.get("camembert")}
+        except Exception as _ex_ti:
+            ch_gerer_erreur("app.py:_wal_ticks_seance_hf_cloud", _ex_ti)
         return {"ok": False, "ticks": []}
     val_q = str(valeur or "AMEN BANK").split("[")[0].strip().upper()
     iso_q = str(seance_iso or "").strip()
@@ -7172,6 +7179,11 @@ if __name__ == "__main__":
     @_fast_app.get("/api/health_keepalive")
     def _api_health_keepalive_hf():
         return {"ok": True, "status": "AWAKE", "ts": time.time()}
+
+    @_fast_app.get("/api/index")
+    async def _api_index_get(live: str = "0"):
+        import asyncio as _aio_idx
+        return await _aio_idx.to_thread(_construire_index)
 
     @_fast_app.get("/api/seance_instantanee")
     def _api_seance_instantanee_hf(valeur: str = "AMEN BANK", seance_iso: str = ""):

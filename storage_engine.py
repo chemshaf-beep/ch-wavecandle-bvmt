@@ -73,8 +73,7 @@ def get_pg_conn():
         c_new = psycopg.connect(url, autocommit=True, prepare_threshold=None, connect_timeout=6, keepalives=1, keepalives_idle=30, keepalives_interval=10, keepalives_count=5)
         _PG_TLS.conn = c_new
         return c_new
-    except Exception as _ch_e_68:
-        _ch_log_exc("storage_engine.py:L68", _ch_e_68)
+    except ImportError:
         import psycopg2
         c_new = psycopg2.connect(url, connect_timeout=6, keepalives=1, keepalives_idle=30, keepalives_interval=10, keepalives_count=5)
         c_new.autocommit = True

@@ -239,7 +239,7 @@ def servir_seance_bulk(b: dict, db_path: str = None) -> str:
     if bk in _CH_SEANCE_BULK_CACHE and (time.time() - _CH_SEANCE_BULK_CACHE[bk][0]) < _ttl_bk:
         return _CH_SEANCE_BULK_CACHE[bk][1]
     db_fp = db_path or os.path.join(BASE_DIR, "Historique", "bvmt_live.db")
-    if not os.path.isfile(db_fp):
+    if not os.path.isfile(db_fp) or bool((os.environ.get("TURSO_DATABASE_URL") or "").strip()):
         try:
             if not s_iso:
                 r_mx = _turso_query_rows("SELECT MAX(seance_iso) FROM chandeliers_multi_ut WHERE ut = ?", [u_ut])
