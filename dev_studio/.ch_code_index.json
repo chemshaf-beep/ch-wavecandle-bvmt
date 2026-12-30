@@ -6473,7 +6473,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-30 22:58:50",
+  "updated_at": "2026-12-30 23:10:54",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9500,8 +9500,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 203,
-      "last_seen": "2026-12-30 22:58:50",
+      "count": 204,
+      "last_seen": "2026-12-30 23:10:54",
       "hits": [
         "cible(py=True, html=True)"
       ]
@@ -13559,6 +13559,14 @@
     "deploy:feat(v3.93-HF): hydratation Turso Edge seance": {
       "count": 1,
       "last_seen": "2026-12-30 22:39:25",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "deploy:fix(v3.93-HF): priorite absolue vagues_precal": {
+      "count": 1,
+      "last_seen": "2026-12-30 23:04:06",
       "hits": [
         "HafDev/ch-wavecandle",
         "chemshaf-beep/ch-wavecandle-bvmt"

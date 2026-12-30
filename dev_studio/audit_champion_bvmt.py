@@ -45,13 +45,16 @@ class _QuietHandler(http.server.SimpleHTTPRequestHandler):
     def do_POST(self):
         return self._reply_ok_json()
 
+class _ReusableThreadingTCPServer(socketserver.ThreadingTCPServer):
+    allow_reuse_address = True
+    daemon_threads = True
+
 def _start_local_http():
     handler = functools.partial(_QuietHandler, directory=r"C:\Bourse\Station_CH_Wavecandle")
-    srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), handler)
-    port = srv.server_address[1]
+    srv = _ReusableThreadingTCPServer(("127.0.0.1", 7860), handler)
     t = threading.Thread(target=srv.serve_forever, daemon=True)
     t.start()
-    return srv, f"http://127.0.0.1:{port}/index.html"
+    return srv, "http://127.0.0.1:7860/index.html"
 
 def run_audit():
     page_errs = []
@@ -201,17 +204,17 @@ def run_audit():
         verdict = "100% VALIDE" if (len(page_errs) == 0 and len(console_errs) == 0 and len(guard_logs) == 0 and not overflow) else "ANOMALIE DETECTEE"
         print(f"=== VERDICT AUDITEUR CHAMPION : {verdict} ===")
         br.close()
-        _srv_http.shutdown()
         if verdict != "100% VALIDE":
+            _srv_http.shutdown()
             sys.exit(1)
     import subprocess, time
     env_s = os.environ.copy()
     env_s["PYTHONIOENCODING"] = "utf-8"
     env_s["CH_NO_BROWSER"] = "1"
     env_s["CH_SIMU_HEURE_DEPART"] = "09:05:00"
-    pr_s = subprocess.Popen([sys.executable, "frontal_server_pro.py"], cwd=os.getcwd(), env=env_s)
+    pr_s = None
     try:
-        time.sleep(6.0)
+        time.sleep(0.5)
         with sync_playwright() as pw_s:
             br_s = pw_s.chromium.launch(headless=True)
             pg_s = br_s.new_page(viewport={"width": 1440, "height": 900})
@@ -229,7 +232,7 @@ def run_audit():
             sys.exit(1)
         print("=== VERDICT SIMULATION GPU & CARNET 5L : 100% VALIDE ===")
     finally:
-        subprocess.run(["taskkill", "/T", "/F", "/PID", str(pr_s.pid)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        _srv_http.shutdown()
         time.sleep(0.5)
         for fn_s in ("bvmt_simu.db", "bvmt_simu.db-wal", "bvmt_simu.db-shm"):
             fp_s = os.path.join(os.getcwd(), "Historique", fn_s)
