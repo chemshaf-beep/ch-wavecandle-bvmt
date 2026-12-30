@@ -219,7 +219,9 @@ def _afficher_logs_console_hf_direct(hf_token: str = "", duree_sec: int = 18):
                         except Exception:
                             msg = payload
                         if msg:
-                            print(f"  [HF-{canal.upper()}] {str(msg).rstrip()}", flush=True)
+                            s_msg = str(msg).rstrip()
+                            print(f"  [HF-{canal.upper()}] {s_msg}", flush=True)
+                            if any(tok_e in s_msg for tok_e in ("[CONSTRUCTION-ERR]", "[CH-ERR:", "Traceback (most recent call last)", "ERROR:    Exception")): raise RuntimeError(f"[ARRET IMMEDIAT CONSOLE HF-{canal.upper()}] {s_msg}")
         except Exception as _e_log:
             print(f"  [HF-{canal.upper()}-FIN] {_e_log}", flush=True)
 

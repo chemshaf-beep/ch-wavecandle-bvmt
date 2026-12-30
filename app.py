@@ -4724,8 +4724,8 @@ def _wal_ticks_seance_hf(valeur: str, seance_iso: str = ""):
     db_fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Historique", "bvmt_live.db")
     if not os.path.isfile(db_fp) or bool((os.environ.get("TURSO_DATABASE_URL") or "").strip()):
         try:
-            import quant_data_server as _qds_t
-            _d_inst = json.loads(_qds_t.servir_seance_instantanee({"valeur": valeur, "seance_iso": seance_iso}, db_path=db_fp))
+            from engine.ch_fast_cache import servir_seance_instantanee as _ssi_t
+            _d_inst = _ssi_t(valeur=valeur, seance_iso=seance_iso)
             if _d_inst.get("ok"):
                 return {"ok": True, "source": _d_inst.get("cache", "TURSO_NEON"), "valeur": _d_inst.get("valeur"), "seance_iso": _d_inst.get("seance_iso"), "ticks": _d_inst.get("ticks", []), "vagues_precalc": _d_inst.get("vagues", []), "camembert_precalc": _d_inst.get("camembert")}
         except Exception as _ex_ti:
