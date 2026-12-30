@@ -209,7 +209,7 @@ def run_audit():
     env_s["PYTHONIOENCODING"] = "utf-8"
     env_s["CH_NO_BROWSER"] = "1"
     env_s["CH_SIMU_HEURE_DEPART"] = "09:05:00"
-    pr_s = subprocess.Popen([sys.executable, "app.py"], cwd=os.getcwd(), env=env_s)
+    pr_s = subprocess.Popen([sys.executable, "frontal_server_pro.py"], cwd=os.getcwd(), env=env_s)
     try:
         time.sleep(6.0)
         with sync_playwright() as pw_s:
