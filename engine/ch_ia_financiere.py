@@ -459,7 +459,7 @@ def scanner_opportunites_ia_bvmt(db_path: Path, seance_iso: str = "", top_n: int
             """
             SELECT s.valeur, s.cloture, s.variation, s.volume, s.capitaux
             FROM synthese_cloture s
-            WHERE s.seance_iso = ? AND s.volume > 0 AND COALESCE(s.est_sys_config, 0) = 0
+            WHERE s.seance_iso = ? AND s.volume > 0 
             ORDER BY s.capitaux DESC LIMIT 45
             """,
             (seance_iso,),

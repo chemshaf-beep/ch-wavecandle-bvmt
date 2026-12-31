@@ -6489,7 +6489,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-31 01:51:40",
+  "updated_at": "2026-12-31 02:08:24",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9516,8 +9516,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 222,
-      "last_seen": "2026-12-31 01:51:40",
+      "count": 223,
+      "last_seen": "2026-12-31 02:08:24",
       "hits": [
         "cible(py=True, html=True)"
       ]
@@ -13631,6 +13631,14 @@
     "deploy:fix(v3.93-HF): nettoyage seance_iso [object O": {
       "count": 1,
       "last_seen": "2026-12-31 01:44:32",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "deploy:fix(v3.93-HF): garde len(res_b) > 2 dans ch_b": {
+      "count": 1,
+      "last_seen": "2026-12-31 01:56:55",
       "hits": [
         "HafDev/ch-wavecandle",
         "chemshaf-beep/ch-wavecandle-bvmt"

@@ -29,6 +29,12 @@ class _QuietHandler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
     def do_GET(self):
+        if "/api/carnet_5l" in self.path:
+            body = json.dumps({"ok": True, "source": "SIMU_GPU_AUDIT", "valeur": "AMEN BANK", "bids": [{"px": 92.4, "qte": 500, "ord": 2}], "asks": [{"px": 92.5, "qte": 450, "ord": 1}]}).encode("utf-8")
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body); return
+        if "/api/simu/referentiel_predictif" in self.path:
+            body = json.dumps({"ok": True, "items": [{"valeur": "AMEN BANK", "ref": 92.5, "sh": 98.13, "sb": 86.87, "pas": 0.01, "grp": 11, "sc_pred": 0.42}]}).encode("utf-8")
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body); return
         p_clean = self.path.split("?", 1)[0]
         if p_clean == "/favicon.ico":
             self.send_response(204)
