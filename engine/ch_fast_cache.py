@@ -1,4 +1,6 @@
 
+import json
+
 def _ch_log_exc(loc: str, err: Exception):
     import os as _os_e
     import sys as _sys_e
@@ -196,7 +198,7 @@ def _lire_seance_via_turso_http(val_u: str, iso_in: str, today_iso: str) -> dict
                         _ch_log_exc("engine/ch_fast_cache.py:L186", _ch_e_186)
                         _sms = []
                     for _s in _sms:
-                        _tks_syn.append({"heure": _s[0], "cours": _s[1], "delta_qte": _s[2], "statut": _vg.get("sens", "ACHAT"), "nature_operation": _vg.get("nature_dominante", "COTATION")})
+                        _tks_syn.append({"heure": (_s[0] if isinstance(_s, (list, tuple)) else _s.get("heure", "")), "cours": (_s[1] if isinstance(_s, (list, tuple)) else (_s.get("prix") or _s.get("cours") or 0)), "delta_qte": (_s[2] if isinstance(_s, (list, tuple)) else (_s.get("qte") or _s.get("delta_qte") or 0)), "statut": _vg.get("sens", "ACHAT"), "nature_operation": _vg.get("nature_dominante", "COTATION")})
                 _bi_out = analyser_flux_et_blocs_seance(val_u, _tks_syn, iso_q)
                 if _bi_out["vagues"]:
                     vagues = _bi_out["vagues"]

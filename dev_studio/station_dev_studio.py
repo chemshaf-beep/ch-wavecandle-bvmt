@@ -146,7 +146,9 @@ def cmd_check(force_all=False):
     sic.memoriser_experience("check:banc_essai_intelligent_ok", [scopes["reason"]])
     sic.construire_index()
     import quant_data_server as _qds_chk
-    from engine.ch_fast_cache import servir_seance_instantanee as _chk_ssi
+    from engine.ch_fast_cache import _lire_seance_via_turso_http as _chk_thttp, servir_seance_instantanee as _chk_ssi
+    _r_chk_th = _chk_thttp("AMEN BANK", "2026-12-30", "2026-12-30")
+    assert _r_chk_th and _r_chk_th.get("ok"), f"Echec _lire_seance_via_turso_http: {_r_chk_th}"
     _r_chk_ssi = _chk_ssi("AMEN BANK", "2026-12-30")
     assert _r_chk_ssi.get("ok") and len(_r_chk_ssi.get("vagues", [])) > 0, f"Echec #1 servir_seance_instantanee: {_r_chk_ssi}"
     _r_chk_cw = json.loads(_qds_chk.servir_chandeliers_window({"valeur": "AMEN BANK", "ut": "15m", "seance_iso": "2026-12-30"}))

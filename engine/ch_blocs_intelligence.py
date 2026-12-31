@@ -118,6 +118,7 @@ def charger_referentiel_capital_ram(db_path: str = "Historique/bvmt_live.db", fo
                             except Exception as _ch_e_109:
                                 _ch_log_exc("engine/ch_blocs_intelligence.py:L109", _ch_e_109)
                                 rec["cloture_ref"] = float(crs or 0.0)
+                    if len(res_b) > 2:
                         for r in res_b[2].get("rows", []):
                             iu, dn, pf, nf = str(_v(r[0]) or "").upper(), str(_v(r[1]) or ""), float(_v(r[2]) or 0.0), float(_v(r[3]) or 0.0)
                             if not iu:
