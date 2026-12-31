@@ -385,15 +385,49 @@ def lire_json_live_truth(val_u: str) -> dict | None:
             pass
     return None
 
+class _TursoHttpCursor:
+    def __init__(self, cli):
+        self._cli = cli
+        self._rows = []
+    def execute(self, sql: str, params=()):
+        res = self._cli.exec_batch([(sql, list(params or []))])
+        out = []
+        for r in (res[0].get("rows", []) if res else []):
+            vals = []
+            for c in r:
+                v = c.get("value")
+                tp = c.get("type")
+                if v is None or tp == "null":
+                    vals.append(None)
+                elif tp == "integer":
+                    vals.append(int(v))
+                elif tp == "float":
+                    vals.append(float(v))
+                else:
+                    vals.append(v)
+            out.append(tuple(vals))
+        self._rows = out
+        return self
+    def fetchall(self):
+        return list(self._rows)
+    def fetchone(self):
+        return self._rows[0] if self._rows else None
+
+class _TursoHttpConn:
+    def __init__(self, t_url: str, t_tok: str):
+        from engine.ch_turso_sync import TursoClientKA
+        self._cli = TursoClientKA(url=t_url, token=t_tok)
+    def cursor(self):
+        return _TursoHttpCursor(self._cli)
+    def execute(self, sql: str, params=()):
+        return _TursoHttpCursor(self._cli).execute(sql, params)
+    def close(self):
+        self._cli.close()
+
 def _ouvrir_lecture(db_path: str):
     t_url, t_tok = (os.environ.get("TURSO_DATABASE_URL") or "").strip(), (os.environ.get("TURSO_AUTH_TOKEN") or "").strip()
     if t_url and t_tok:
-        try:
-            import libsql_experimental as libsql
-            return libsql.connect(database=t_url, auth_token=t_tok), "TURSO_EDGE"
-        except Exception as _ch_e_379:
-            _ch_log_exc("engine/ch_fast_cache.py:L379", _ch_e_379)
-            pass
+        return _TursoHttpConn(t_url, t_tok), "TURSO_EDGE"
     return sqlite3.connect(f"file:{Path(db_path).as_posix()}?mode=ro", uri=True, timeout=15.0), "SQLITE_COVER"
 
 def servir_seance_instantanee(valeur: str, seance_iso: str = "", db_path: str = "Historique/bvmt_live.db") -> dict:

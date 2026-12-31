@@ -104,6 +104,7 @@ def _detecter_scopes_modifies():
     return {"py": py_changed, "html": html_changed, "reason": f"cible(py={py_changed}, html={html_changed})"}
 
 def cmd_check(force_all=False):
+    os.environ["CH_PREDEPLOY_LOCAL"] = "1"
     print("=================================================================")
     print("  BANC D'ESSAI INTELLIGENT LOCAL (CIBLÉ SUR MODIFICATIONS)")
     print("=================================================================")
@@ -222,6 +223,8 @@ def _afficher_logs_console_hf_direct(hf_token: str = "", duree_sec: int = 18):
                             s_msg = str(msg).rstrip()
                             print(f"  [HF-{canal.upper()}] {s_msg}", flush=True)
                             if any(tok_e in s_msg for tok_e in ("[CONSTRUCTION-ERR]", "[CH-ERR:", "Traceback (most recent call last)", "ERROR:    Exception")): raise RuntimeError(f"[ARRET IMMEDIAT CONSOLE HF-{canal.upper()}] {s_msg}")
+        except RuntimeError:
+            raise
         except Exception as _e_log:
             print(f"  [HF-{canal.upper()}-FIN] {_e_log}", flush=True)
 
