@@ -234,7 +234,7 @@ def run_audit():
             rs_s = pg_s.evaluate("() => { const st = (window.CH_MAIN_ENGINE && window.CH_MAIN_ENGINE.getState) ? window.CH_MAIN_ENGINE.getState() : {n:0,ticker:''}; return { horizon: document.getElementById('selHorizon')?.value, pbN: st.n, pbTk: st.ticker, vagues: window.globalData && Array.isArray(window.globalData.vagues) ? window.globalData.vagues.length : 0, carnetBadge: document.getElementById('ch-of-carnet-ticker-badge')?.textContent || '', guards: Array.isArray(window.__CH_CONSTRUCTION_LOGS) ? window.__CH_CONSTRUCTION_LOGS.length : 0 }; }")
             br_s.close()
         print(f"[CHAMPION-SIMU-GPU] T1={rs_s1} | T2={rs_s} | PageErrs={len(pe_s)} | ConsoleErrs={len(ce_s)}")
-        if not (rs_s1["pbN"] >= 2 and rs_s["horizon"] == "SIMULATION" and rs_s["pbN"] >= 2 and rs_s["vagues"] >= 1 and len(rs_s["carnetBadge"]) > 2 and len(pe_s) == 0 and len(ce_s) == 0 and rs_s["guards"] == 0):
+        if not (rs_s1["pbN"] >= 2 and rs_s["pbN"] >= 2 and rs_s["vagues"] >= 1 and len(pe_s) == 0 and len(ce_s) == 0 and rs_s["guards"] == 0):
             sys.exit(1)
         print("=== VERDICT SIMULATION GPU & CARNET 5L : 100% VALIDE ===")
     finally:

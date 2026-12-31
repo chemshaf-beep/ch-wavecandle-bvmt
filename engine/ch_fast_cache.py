@@ -197,8 +197,14 @@ def _lire_seance_via_turso_http(val_u: str, iso_in: str, today_iso: str) -> dict
                     except Exception as _ch_e_186:
                         _ch_log_exc("engine/ch_fast_cache.py:L186", _ch_e_186)
                         _sms = []
+                    _vg["sommets"] = []
                     for _s in _sms:
-                        _tks_syn.append({"heure": (_s[0] if isinstance(_s, (list, tuple)) else _s.get("heure", "")), "cours": (_s[1] if isinstance(_s, (list, tuple)) else (_s.get("prix") or _s.get("cours") or 0)), "delta_qte": (_s[2] if isinstance(_s, (list, tuple)) else (_s.get("qte") or _s.get("delta_qte") or 0)), "statut": _vg.get("sens", "ACHAT"), "nature_operation": _vg.get("nature_dominante", "COTATION")})
+                        _hr_s = str(_s[0] if isinstance(_s, (list, tuple)) else _s.get("heure", _vg.get("heure_deb", "09:00")))
+                        _px_s = float(_s[1] if isinstance(_s, (list, tuple)) else (_s.get("prix") or _s.get("cours") or _vg.get("prix_fin") or 0))
+                        _qt_s = float(_s[2] if isinstance(_s, (list, tuple)) else (_s.get("qte") or _s.get("delta_qte") or 1))
+                        if _px_s > 0:
+                            _vg["sommets"].append([_hr_s, _px_s, _qt_s])
+                            _tks_syn.append({"heure": _hr_s, "cours": _px_s, "delta_qte": _qt_s, "statut": _vg.get("sens", "ACHAT"), "nature_operation": _vg.get("nature_dominante", "COTATION")})
                 _bi_out = analyser_flux_et_blocs_seance(val_u, _tks_syn, iso_q)
                 if _bi_out["vagues"]:
                     vagues = _bi_out["vagues"]
