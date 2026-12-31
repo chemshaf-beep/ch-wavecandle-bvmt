@@ -6489,7 +6489,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-31 00:57:38",
+  "updated_at": "2026-12-31 01:06:10",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9516,8 +9516,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 212,
-      "last_seen": "2026-12-31 00:57:38",
+      "count": 213,
+      "last_seen": "2026-12-31 01:06:10",
       "hits": [
         "cible(py=True, html=True)"
       ]
@@ -13599,6 +13599,14 @@
     "deploy:feat(v3.93-HF): 100% cloud Turso Edge + Neon ": {
       "count": 3,
       "last_seen": "2026-12-31 00:49:53",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "deploy:feat(v3.93-HF): adaptateur HTTP Turso Edge pu": {
+      "count": 1,
+      "last_seen": "2026-12-31 01:01:55",
       "hits": [
         "HafDev/ch-wavecandle",
         "chemshaf-beep/ch-wavecandle-bvmt"

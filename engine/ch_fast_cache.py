@@ -414,9 +414,9 @@ class _TursoHttpCursor:
         return self._rows[0] if self._rows else None
 
 class _TursoHttpConn:
-    def __init__(self, t_url: str, t_tok: str):
+    def __init__(self, t_url: str = "", t_tok: str = ""):
         from engine.ch_turso_sync import TursoClientKA
-        self._cli = TursoClientKA(url=t_url, token=t_tok)
+        self._cli = TursoClientKA()
     def cursor(self):
         return _TursoHttpCursor(self._cli)
     def execute(self, sql: str, params=()):

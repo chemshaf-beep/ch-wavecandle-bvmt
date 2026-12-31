@@ -145,6 +145,10 @@ def cmd_check(force_all=False):
 
     sic.memoriser_experience("check:banc_essai_intelligent_ok", [scopes["reason"]])
     sic.construire_index()
+    from engine.ch_fast_cache import servir_seance_instantanee as _chk_ssi
+    _r_chk_ssi = _chk_ssi("AMEN BANK", "2026-12-30")
+    assert _r_chk_ssi.get("ok") and len(_r_chk_ssi.get("vagues", [])) > 0, f"Echec test cloud local servir_seance_instantanee: {_r_chk_ssi}"
+    print(f"  [CLOUD-SMOKE-OK] servir_seance_instantanee(AMEN BANK, 2026-12-30) -> {len(_r_chk_ssi.get('vagues', []))} vagues en local avant push.")
     print("\n[CHECK 100% VERT] Tous les controles concernes sont valides.")
 
 def _maj_sw_sha256_et_sri():
