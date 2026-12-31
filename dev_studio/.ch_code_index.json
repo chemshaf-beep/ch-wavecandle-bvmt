@@ -6497,7 +6497,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-31 09:53:40",
+  "updated_at": "2026-12-31 10:01:00",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9524,10 +9524,10 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 250,
-      "last_seen": "2026-12-31 09:53:40",
+      "count": 251,
+      "last_seen": "2026-12-31 10:01:00",
       "hits": [
-        "cible(py=False, html=True)"
+        "cible(py=True, html=False)"
       ]
     },
     "deploy:feat(v3.93-HF): storage_partition_manager Col": {
@@ -13787,7 +13787,15 @@
         "HafDev/ch-wavecandle",
         "chemshaf-beep/ch-wavecandle-bvmt"
       ]
+    },
+    "deploy:feat(v3.93-HF): 76/76 logos immediats + Radar": {
+      "count": 1,
+      "last_seen": "2026-12-31 09:55:15",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
     }
   },
-  "last_deploy_ts": 1798706819.7926497
+  "last_deploy_ts": 1798707402.8194308
 }

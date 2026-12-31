@@ -320,7 +320,8 @@ def servir_chandeliers_window(b: dict, db_path: str = None) -> str:
     filtre_blocs = str(b.get("filtre_blocs") or "TOUS").strip().upper()
     _raw_iso0 = str(b.get("seance_iso") or "").strip()
     _clean_iso0 = _raw_iso0 if (len(_raw_iso0) == 10 and _raw_iso0[4] == "-" and _raw_iso0[7] == "-") else ""
-    cw_key = (str(b.get("valeur") or "").strip().upper(), str(b.get("ut") or "1J").strip(), _clean_iso0, filtre_blocs)
+    _lim_k = max(20, min(5000, int(b.get("limit") or 1500)))
+    cw_key = (str(b.get("valeur") or "").strip().upper(), str(b.get("ut") or "1J").strip(), _clean_iso0, filtre_blocs, _lim_k)
     if cw_key in _CH_CW_SERVER_CACHE and (time.time() - _CH_CW_SERVER_CACHE[cw_key][0]) < 15.0:
         return _CH_CW_SERVER_CACHE[cw_key][1]
     db_fp = db_path or os.path.join(BASE_DIR, "Historique", "bvmt_live.db")
