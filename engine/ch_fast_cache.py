@@ -210,6 +210,12 @@ def _lire_seance_via_turso_http(val_u: str, iso_in: str, today_iso: str) -> dict
                     vagues = _bi_out["vagues"]
                 if _bi_out["camembert"].get("vol_total", 0) > 0:
                     camembert.update({k: v for k, v in _bi_out["camembert"].items() if k not in ("h_deb", "h_fin") or v})
+                if float(camembert.get("qte_ach") or 0) <= 0 and float(camembert.get("vol_ach") or 0) > 0:
+                    camembert["qte_ach"] = float(camembert["vol_ach"])
+                if float(camembert.get("qte_ven") or 0) <= 0 and float(camembert.get("vol_ven") or 0) > 0:
+                    camembert["qte_ven"] = float(camembert["vol_ven"])
+                if float(camembert.get("qte_neu") or 0) <= 0 and float(camembert.get("vol_neu") or 0) > 0:
+                    camembert["qte_neu"] = float(camembert["vol_neu"])
                 _intel_turso = _bi_out["intelligence_blocs"]
             except Exception as _e_tbi:
                 _ch_log_exc("engine/ch_fast_cache.py:L196", _e_tbi)

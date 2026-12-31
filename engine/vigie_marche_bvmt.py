@@ -1,3 +1,7 @@
+import logging as _lg_vm
+def _log_rss_warn(src, err):
+    _lg_vm.getLogger('CH-VIGIE').warning('[%s] %s', src, err)
+
 """
 vigie_marche_bvmt.py — Vigie Fondamentale, Reglementaire, OST & Presse Web Securisee (CH-IA-QUANT v5.0 MAX).
 """
@@ -23,7 +27,7 @@ def charger_regles_marche() -> dict[str, Any]:
         try:
             return json.loads(_REGLES_FP.read_text(encoding="utf-8"))
         except Exception as _e:
-            ch_gerer_erreur("vigie_marche_bvmt.py:charger_regles", _e)
+            _log_rss_warn("vigie_marche_bvmt.py:charger_regles", _e)
     return {"fenetre_pre_ost_jours": 20, "demie_vie_news_heures": 48.0, "sources_whitelist": []}
 
 
@@ -106,7 +110,7 @@ def _charger_donnees_neon_vigie(grp_map: dict[str, str]) -> dict[str, dict[str, 
                     par_val[tk]["perf_1a"] = round(float(p1a_r), 2) if p1a_r is not None else None
                     par_val[tk]["capitalisation"] = round(float(cap_r), 0) if cap_r else None
         except Exception as _e_ib:
-            ch_gerer_erreur("vigie_marche_bvmt.py:ratios_hist", _e_ib)
+            _log_rss_warn("vigie_marche_bvmt.py:ratios_hist", _e_ib)
 
         try:
             cur.execute("SELECT isin, SUM(part_pct), MAX(denomination) FROM actionnariat_bvmt GROUP BY isin")
@@ -118,7 +122,7 @@ def _charger_donnees_neon_vigie(grp_map: dict[str, str]) -> dict[str, dict[str, 
                     if top_act:
                         par_val[tk]["actionnaire_principal"] = _nettoyer_texte_web(str(top_act), 90)
         except Exception as _e_act:
-            ch_gerer_erreur("vigie_marche_bvmt.py:actionnariat", _e_act)
+            _log_rss_warn("vigie_marche_bvmt.py:actionnariat", _e_act)
 
         try:
             cur.execute(
@@ -136,7 +140,7 @@ def _charger_donnees_neon_vigie(grp_map: dict[str, str]) -> dict[str, dict[str, 
                         "resume": _nettoyer_texte_web(str(res_o or ""), 140),
                     }
         except Exception as _e_ost:
-            ch_gerer_erreur("vigie_marche_bvmt.py:ost", _e_ost)
+            _log_rss_warn("vigie_marche_bvmt.py:ost", _e_ost)
     conn.close()
     return par_val
 
@@ -173,14 +177,14 @@ def _synchroniser_vigie_neon_et_web() -> None:
                             par_val[tk]["news"].append(entree)
                             break
             except Exception as _e_rss:
-                ch_gerer_erreur(f"vigie_marche_bvmt.py:rss_{src_nom}", _e_rss)
+                _log_rss_warn(f"vigie_marche_bvmt.py:rss_{src_nom}", _e_rss)
 
         with _VIGIE_RAM_CACHE["lock"]:
             _VIGIE_RAM_CACHE["ts"] = time.time()
             _VIGIE_RAM_CACHE["par_valeur"] = par_val
             _VIGIE_RAM_CACHE["news_globales"] = news_glob[:20]
     except Exception as _err:
-        ch_gerer_erreur("vigie_marche_bvmt.py:sync", _err)
+        _log_rss_warn("vigie_marche_bvmt.py:sync", _err)
 
 
 def _boucle_vigie_daemon() -> None:

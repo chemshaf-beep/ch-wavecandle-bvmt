@@ -3321,7 +3321,7 @@
   },
   "files": {
     "index.html": {
-      "lines": 27882,
+      "lines": 27884,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5301,231 +5301,231 @@
         },
         {
           "name": "ch-outils-drag-and-guard-clean",
-          "line": 25461
+          "line": 25463
         },
         {
           "name": "stabilizeBootTraceBox",
-          "line": 25481
+          "line": 25483
         },
         {
           "name": "ch-orderflow-ribbon-js",
-          "line": 25594
+          "line": 25596
         },
         {
           "name": "setRibbonOpen",
-          "line": 25605
+          "line": 25607
         },
         {
           "name": "fmtN",
-          "line": 25619
+          "line": 25621
         },
         {
           "name": "escHtml",
-          "line": 25624
+          "line": 25626
         },
         {
           "name": "renderFluxStatus",
-          "line": 25628
+          "line": 25630
         },
         {
           "name": "renderMicrostructure",
-          "line": 25655
+          "line": 25657
         },
         {
           "name": "pollOrderFlow",
-          "line": 25751
+          "line": 25753
         },
         {
           "name": "ch-sse-realtime-client",
-          "line": 25799
+          "line": 25801
         },
         {
           "name": "connectSse",
-          "line": 25809
+          "line": 25811
         },
         {
           "name": "ch-indexeddb-persistent-calc-cache",
-          "line": 25886
+          "line": 25888
         },
         {
           "name": "openCalcDb",
-          "line": 25894
+          "line": 25896
         },
         {
           "name": "ch-conditional-offline-loader",
-          "line": 25934
+          "line": 25936
         },
         {
           "name": "ch-direct-offline-db-loader",
-          "line": 25945
+          "line": 25947
         },
         {
           "name": "ch-native-live-dev-probe",
-          "line": 25946
+          "line": 25948
         },
         {
           "name": "ch-rbac-admin-ui",
-          "line": 26049
+          "line": 26051
         },
         {
           "name": "_getToken",
-          "line": 26055
+          "line": 26057
         },
         {
           "name": "_rpcCall",
-          "line": 26065
+          "line": 26067
         },
         {
           "name": "_appliquerVisibiliteRBAC",
-          "line": 26111
+          "line": 26113
         },
         {
           "name": "_rafraichirRoleServeur",
-          "line": 26145
+          "line": 26147
         },
         {
           "name": "ch-rbac-admin-modal",
-          "line": 26172
+          "line": 26174
         },
         {
           "name": "_filtrerEtAfficherUsers",
-          "line": 26177
+          "line": 26179
         },
         {
           "name": "_chargerListeUsersAdmin",
-          "line": 26253
+          "line": 26255
         },
         {
           "name": "ch-hf-rbac-and-logos",
-          "line": 26376
+          "line": 26378
         },
         {
           "name": "_verifierRoleDepuisSession",
-          "line": 26486
+          "line": 26488
         },
         {
           "name": "_syncVisRBAC",
-          "line": 26502
+          "line": 26504
         },
         {
           "name": "ch-move-live-to-autres-v332",
-          "line": 26706
-        },
-        {
-          "name": "monterEmpreinteAdminEtLiveSousTitre",
           "line": 26708
         },
         {
-          "name": "ch-pb-market-status-js",
-          "line": 26765
+          "name": "monterEmpreinteAdminEtLiveSousTitre",
+          "line": 26710
         },
         {
-          "name": "majCarteEtatMarchePreBaked",
+          "name": "ch-pb-market-status-js",
           "line": 26767
         },
         {
+          "name": "majCarteEtatMarchePreBaked",
+          "line": 26769
+        },
+        {
           "name": "ch-compteurs-zoom-stretch-v334",
-          "line": 26804
+          "line": 26806
         },
         {
           "name": "appliquerEchellesCompteursCockpit",
-          "line": 26837
+          "line": 26839
         },
         {
           "name": "obtenirElementSelectionne",
-          "line": 26854
+          "line": 26856
         },
         {
           "name": "obtenirEchelleSelection",
-          "line": 26869
+          "line": 26871
         },
         {
           "name": "definirEchelleSelection",
-          "line": 26877
+          "line": 26879
         },
         {
           "name": "nettoyerCadresSelection",
-          "line": 26901
+          "line": 26903
         },
         {
           "name": "positionnerPoigneeEtirement",
-          "line": 26915
+          "line": 26917
         },
         {
           "name": "afficherSelectionObjet",
-          "line": 26957
+          "line": 26959
         },
         {
           "name": "ch-autres-subgroups-organizer-v334",
-          "line": 27079
+          "line": 27081
         },
         {
           "name": "setDrawerOpen",
-          "line": 27083
+          "line": 27085
         },
         {
           "name": "majCompteurTiroir",
-          "line": 27090
+          "line": 27092
         },
         {
           "name": "classerDansTiroirStatique",
-          "line": 27099
+          "line": 27101
         },
         {
           "name": "ch-station-tiroirs-natifs-exact",
-          "line": 27420
+          "line": 27422
         },
         {
           "name": "mkBtn",
-          "line": 27425
+          "line": 27427
         },
         {
           "name": "corrigerPastilleEtFenetreBoom",
-          "line": 27441
+          "line": 27443
         },
         {
           "name": "synchroniserTiroirsNatifs",
-          "line": 27457
+          "line": 27459
         },
         {
           "name": "ch-detector-date-hist-drift",
-          "line": 27587
+          "line": 27589
         },
         {
           "name": "ch-opfs-hybrid-partitions-v1",
-          "line": 27635
+          "line": 27637
         },
         {
           "name": "sha256Hex",
-          "line": 27639
+          "line": 27641
         },
         {
           "name": "hydraterTrancheStreaming",
-          "line": 27645
+          "line": 27647
         },
         {
           "name": "hydraterJalonHotSilencieux",
-          "line": 27692
+          "line": 27694
         },
         {
           "name": "ch-salon-audio-video-module-v1",
-          "line": 27734
+          "line": 27736
         },
         {
           "name": "stopVoiceRecording",
-          "line": 27744
+          "line": 27746
         },
         {
           "name": "ch-comm-webrtc-deferred-loader",
-          "line": 27837
+          "line": 27839
         },
         {
           "name": "ch-gas-admin-live-ui",
-          "line": 27863
+          "line": 27865
         },
         {
           "name": "ch-quant-widgets-ext-js",
-          "line": 27879
+          "line": 27881
         }
       ]
     },
@@ -6497,7 +6497,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-31 06:58:09",
+  "updated_at": "2026-12-31 08:34:49",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9524,10 +9524,10 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 238,
-      "last_seen": "2026-12-31 06:58:09",
+      "count": 240,
+      "last_seen": "2026-12-31 08:34:49",
       "hits": [
-        "cible(py=True, html=True)"
+        "cible(py=False, html=True)"
       ]
     },
     "deploy:feat(v3.93-HF): storage_partition_manager Col": {
@@ -13733,8 +13733,8 @@
       ]
     },
     "deploy:feat(v3.93-HF): selecteur periode Multiseance": {
-      "count": 2,
-      "last_seen": "2026-12-31 06:22:34",
+      "count": 3,
+      "last_seen": "2026-12-31 07:00:48",
       "hits": [
         "HafDev/ch-wavecandle",
         "chemshaf-beep/ch-wavecandle-bvmt"
@@ -13749,5 +13749,5 @@
       ]
     }
   },
-  "last_deploy_ts": 1798694644.0863302
+  "last_deploy_ts": 1798696937.85857
 }
