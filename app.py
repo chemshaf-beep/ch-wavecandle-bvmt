@@ -6044,7 +6044,8 @@ FROM carnet_ordres_audit;
                             _con_ing.close()
                         _nb_persisted = len(_rows_sql)
             except Exception as _ex_ing_db:
-                print(f"[INGEST-DB-WARN] {_ex_ing_db}", flush=True)
+                if "no such table: main.marche_580" not in str(_ex_ing_db):
+                    print(f"[INGEST-DB-WARN] {_ex_ing_db}", flush=True)
             _bus = globals().setdefault('_CH_LIVE_BUS', {'seq': 0, 'events': [], 'cond': threading.Condition()})
             with _bus['cond']:
                 _bus['seq'] += 1
