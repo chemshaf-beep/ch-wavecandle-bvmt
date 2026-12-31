@@ -281,7 +281,7 @@ def cmd_deploy(commit_msg: str, auto_ok: str = ""):
     ]
     _maj_sw_sha256_et_sri()
     assets_rel = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "assets").rglob("*") if p.is_file() and p.suffix.lower() in (".js", ".css", ".json")) if (ROOT / "assets").exists() else []
-    logos_rel = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "logos").rglob("*") if p.is_file() and p.suffix.lower() in (".png", ".jpg", ".jpeg", ".svg", ".webp")) if (ROOT / "logos").exists() else []
+    logos_rel = sorted(p.relative_to(ROOT).as_posix() for d_lg in ("logos", "badges_indices") if (ROOT / d_lg).exists() for p in (ROOT / d_lg).rglob("*") if p.is_file() and p.suffix.lower() in (".png", ".jpg", ".jpeg", ".svg", ".webp"))
     api = ca.HfApi(token=hf_tok)
     ops_hf = [CommitOperationAdd(path_in_repo=f, path_or_fileobj=str(ROOT / f)) for f in (files_hf_data + assets_rel + logos_rel) if (ROOT / f).is_file()]
     try:

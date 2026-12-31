@@ -6277,7 +6277,7 @@ FROM carnet_ordres_audit;
                     try:
                         _iso_t_csv = f"{_sc_code[4:8]}-{_sc_code[2:4]}-{_sc_code[0:2]}"
                         _rows_t_csv = _con_t_csv.execute(
-                            "SELECT ?,valeur,rowid,heure_fin,prix_fin,0,qte_vague,qte_vague,cap_vague,prix_deb,prix_haut,prix_bas,prix_deb,sens,nature_dominante,COALESCE(nature_dominante,'COTATION'),'CONTINUATION','Normal','AAAAAH' FROM vagues_polygonales WHERE seance_iso=? ORDER BY rowid ASC",
+                            "SELECT ?,valeur,vague_idx,heure_fin,prix_fin,0,cumul_qte,cumul_qte,cumul_vol,prix_deb,prix_haut,prix_bas,prix_deb,sens,nature_dominante,COALESCE(nature_dominante,'COTATION'),'CONTINUATION','Normal','AAAAAH' FROM vagues_polygonales WHERE seance_iso=? ORDER BY vague_idx ASC",
                             (_sc_code, _iso_t_csv)
                         ).fetchall()
                         if _rows_t_csv:
