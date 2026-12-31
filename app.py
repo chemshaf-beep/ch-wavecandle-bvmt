@@ -4471,12 +4471,7 @@ def _lire_neon_live_ticks(valeur: str = "", seance_iso: str = "", since_seq: int
             return res
         with conn.cursor() as cur:
             if not iso_q:
-                if val_q:
-                    cur.execute("SELECT MAX(seance_iso)::text FROM ticks_intraday_pro WHERE UPPER(valeur)=%s", (val_q,))
-                else:
-                    cur.execute("SELECT MAX(seance_iso)::text FROM ticks_intraday_pro")
-                r_iso = cur.fetchone()
-                iso_q = (r_iso[0] if r_iso and r_iso[0] else "")
+                iso_q = _ch_dt_mod.datetime.now(_ch_dt_mod.timezone(_ch_dt_mod.timedelta(hours=1))).strftime("%Y-%m-%d")
             if iso_q:
                 if val_q:
                     cur.execute("""

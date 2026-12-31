@@ -3321,7 +3321,7 @@
   },
   "files": {
     "index.html": {
-      "lines": 27884,
+      "lines": 27888,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5185,352 +5185,352 @@
         },
         {
           "name": "basculerMoteurGraphique",
-          "line": 23848
+          "line": 23852
         },
         {
           "name": "injecterSelecteurMoteurDansAutres",
-          "line": 23927
+          "line": 23931
         },
         {
           "name": "viderStagePreBaked",
-          "line": 24062
+          "line": 24066
         },
         {
           "name": "chargerVaguesLiveDirect",
-          "line": 24070
+          "line": 24074
         },
         {
           "name": "ch-prebaked-period-bridge",
-          "line": 24156
+          "line": 24160
         },
         {
           "name": "syncUtFromNative",
-          "line": 24167
+          "line": 24171
         },
         {
           "name": "ch-prebaked-seance-guard",
-          "line": 24202
+          "line": 24206
         },
         {
           "name": "execSqlWal",
-          "line": 24208
+          "line": 24212
         },
         {
           "name": "cellVal",
-          "line": 24231
+          "line": 24235
         },
         {
           "name": "construireVaguesDepuisTicksSQL",
-          "line": 24240
+          "line": 24244
         },
         {
           "name": "verifierEtChargerSeancePreBaked",
-          "line": 24264
+          "line": 24268
         },
         {
           "name": "ch-modal-seance-capture-fix",
-          "line": 24402
+          "line": 24406
         },
         {
           "name": "ch-sqlite-seances-locales-bridge",
-          "line": 24442
+          "line": 24446
         },
         {
           "name": "sqlGet",
-          "line": 24448
+          "line": 24452
         },
         {
           "name": "cVal",
-          "line": 24457
+          "line": 24461
         },
         {
           "name": "creerHandleSqlite",
-          "line": 24463
+          "line": 24467
         },
         {
           "name": "hydraterSeancesLocalesDepuisSqlite",
-          "line": 24516
+          "line": 24520
         },
         {
           "name": "ch-period-bar-mode-sync",
-          "line": 24563
+          "line": 24567
         },
         {
           "name": "syncPeriodBarVisibility",
-          "line": 24569
+          "line": 24573
         },
         {
           "name": "ch-bvmt-y-bounds-609",
-          "line": 24591
+          "line": 24595
         },
         {
           "name": "ch-live-preouverture-guard",
-          "line": 24670
+          "line": 24674
         },
         {
           "name": "todayIsoTunis",
-          "line": 24677
-        },
-        {
-          "name": "todayFrTunis",
           "line": 24681
         },
         {
-          "name": "buildVaguesFromSqlRows",
+          "name": "todayFrTunis",
           "line": 24685
         },
         {
+          "name": "buildVaguesFromSqlRows",
+          "line": 24689
+        },
+        {
           "name": "chRpcSqliteWal",
-          "line": 24714
+          "line": 24718
         },
         {
           "name": "syncLiveFromSqliteWal",
-          "line": 24740
+          "line": 24744
         },
         {
           "name": "ch-multiseances-sqlite-fast",
-          "line": 25054
+          "line": 25058
         },
         {
           "name": "mapGranToUt",
-          "line": 25062
+          "line": 25066
         },
         {
           "name": "chargerMultiSeancesRapideWal",
-          "line": 25077
+          "line": 25081
         },
         {
           "name": "ch-outils-drag-and-guard-clean",
-          "line": 25463
+          "line": 25467
         },
         {
           "name": "stabilizeBootTraceBox",
-          "line": 25483
+          "line": 25487
         },
         {
           "name": "ch-orderflow-ribbon-js",
-          "line": 25596
+          "line": 25600
         },
         {
           "name": "setRibbonOpen",
-          "line": 25607
+          "line": 25611
         },
         {
           "name": "fmtN",
-          "line": 25621
+          "line": 25625
         },
         {
           "name": "escHtml",
-          "line": 25626
-        },
-        {
-          "name": "renderFluxStatus",
           "line": 25630
         },
         {
+          "name": "renderFluxStatus",
+          "line": 25634
+        },
+        {
           "name": "renderMicrostructure",
-          "line": 25657
+          "line": 25661
         },
         {
           "name": "pollOrderFlow",
-          "line": 25753
+          "line": 25757
         },
         {
           "name": "ch-sse-realtime-client",
-          "line": 25801
+          "line": 25805
         },
         {
           "name": "connectSse",
-          "line": 25811
+          "line": 25815
         },
         {
           "name": "ch-indexeddb-persistent-calc-cache",
-          "line": 25888
+          "line": 25892
         },
         {
           "name": "openCalcDb",
-          "line": 25896
+          "line": 25900
         },
         {
           "name": "ch-conditional-offline-loader",
-          "line": 25936
+          "line": 25940
         },
         {
           "name": "ch-direct-offline-db-loader",
-          "line": 25947
+          "line": 25951
         },
         {
           "name": "ch-native-live-dev-probe",
-          "line": 25948
+          "line": 25952
         },
         {
           "name": "ch-rbac-admin-ui",
-          "line": 26051
+          "line": 26055
         },
         {
           "name": "_getToken",
-          "line": 26057
+          "line": 26061
         },
         {
           "name": "_rpcCall",
-          "line": 26067
+          "line": 26071
         },
         {
           "name": "_appliquerVisibiliteRBAC",
-          "line": 26113
+          "line": 26117
         },
         {
           "name": "_rafraichirRoleServeur",
-          "line": 26147
+          "line": 26151
         },
         {
           "name": "ch-rbac-admin-modal",
-          "line": 26174
+          "line": 26178
         },
         {
           "name": "_filtrerEtAfficherUsers",
-          "line": 26179
+          "line": 26183
         },
         {
           "name": "_chargerListeUsersAdmin",
-          "line": 26255
+          "line": 26259
         },
         {
           "name": "ch-hf-rbac-and-logos",
-          "line": 26378
+          "line": 26382
         },
         {
           "name": "_verifierRoleDepuisSession",
-          "line": 26488
+          "line": 26492
         },
         {
           "name": "_syncVisRBAC",
-          "line": 26504
+          "line": 26508
         },
         {
           "name": "ch-move-live-to-autres-v332",
-          "line": 26708
+          "line": 26712
         },
         {
           "name": "monterEmpreinteAdminEtLiveSousTitre",
-          "line": 26710
+          "line": 26714
         },
         {
           "name": "ch-pb-market-status-js",
-          "line": 26767
+          "line": 26771
         },
         {
           "name": "majCarteEtatMarchePreBaked",
-          "line": 26769
+          "line": 26773
         },
         {
           "name": "ch-compteurs-zoom-stretch-v334",
-          "line": 26806
+          "line": 26810
         },
         {
           "name": "appliquerEchellesCompteursCockpit",
-          "line": 26839
+          "line": 26843
         },
         {
           "name": "obtenirElementSelectionne",
-          "line": 26856
+          "line": 26860
         },
         {
           "name": "obtenirEchelleSelection",
-          "line": 26871
+          "line": 26875
         },
         {
           "name": "definirEchelleSelection",
-          "line": 26879
+          "line": 26883
         },
         {
           "name": "nettoyerCadresSelection",
-          "line": 26903
+          "line": 26907
         },
         {
           "name": "positionnerPoigneeEtirement",
-          "line": 26917
+          "line": 26921
         },
         {
           "name": "afficherSelectionObjet",
-          "line": 26959
+          "line": 26963
         },
         {
           "name": "ch-autres-subgroups-organizer-v334",
-          "line": 27081
-        },
-        {
-          "name": "setDrawerOpen",
           "line": 27085
         },
         {
+          "name": "setDrawerOpen",
+          "line": 27089
+        },
+        {
           "name": "majCompteurTiroir",
-          "line": 27092
+          "line": 27096
         },
         {
           "name": "classerDansTiroirStatique",
-          "line": 27101
+          "line": 27105
         },
         {
           "name": "ch-station-tiroirs-natifs-exact",
-          "line": 27422
+          "line": 27426
         },
         {
           "name": "mkBtn",
-          "line": 27427
+          "line": 27431
         },
         {
           "name": "corrigerPastilleEtFenetreBoom",
-          "line": 27443
+          "line": 27447
         },
         {
           "name": "synchroniserTiroirsNatifs",
-          "line": 27459
+          "line": 27463
         },
         {
           "name": "ch-detector-date-hist-drift",
-          "line": 27589
+          "line": 27593
         },
         {
           "name": "ch-opfs-hybrid-partitions-v1",
-          "line": 27637
-        },
-        {
-          "name": "sha256Hex",
           "line": 27641
         },
         {
+          "name": "sha256Hex",
+          "line": 27645
+        },
+        {
           "name": "hydraterTrancheStreaming",
-          "line": 27647
+          "line": 27651
         },
         {
           "name": "hydraterJalonHotSilencieux",
-          "line": 27694
+          "line": 27698
         },
         {
           "name": "ch-salon-audio-video-module-v1",
-          "line": 27736
+          "line": 27740
         },
         {
           "name": "stopVoiceRecording",
-          "line": 27746
+          "line": 27750
         },
         {
           "name": "ch-comm-webrtc-deferred-loader",
-          "line": 27839
+          "line": 27843
         },
         {
           "name": "ch-gas-admin-live-ui",
-          "line": 27865
+          "line": 27869
         },
         {
           "name": "ch-quant-widgets-ext-js",
-          "line": 27881
+          "line": 27885
         }
       ]
     },
     "app.py": {
-      "lines": 7514,
+      "lines": 7509,
       "symbols": [
         {
           "name": "_filtered_stdout_write",
@@ -5974,211 +5974,211 @@
         },
         {
           "name": "_wal_radar_last_tick_hf",
-          "line": 4638
+          "line": 4633
         },
         {
           "name": "_wal_ticks_seance_hf",
-          "line": 4699
+          "line": 4694
         },
         {
           "name": "_wal_synthese_all_hf",
-          "line": 4849
+          "line": 4844
         },
         {
           "name": "_pousser_offline_db_vers_github_continu",
-          "line": 4867
+          "line": 4862
         },
         {
           "name": "_explorer_sqlite_wal",
-          "line": 4918
+          "line": 4913
         },
         {
           "name": "_persister_wal_cloture_si_15h01",
-          "line": 4977
+          "line": 4972
         },
         {
           "name": "_executer_audit_station_dev",
-          "line": 5013
+          "line": 5008
         },
         {
           "name": "add_chk",
-          "line": 5022
+          "line": 5017
         },
         {
           "name": "_synchroniser_fichiers_corriges_cloud",
-          "line": 5178
+          "line": 5173
         },
         {
           "name": "_reparer_rubrique_station_dev",
-          "line": 5239
+          "line": 5234
         },
         {
           "name": "_find_latest_csv",
-          "line": 5276
+          "line": 5271
         },
         {
           "name": "_rpc_data",
-          "line": 5602
+          "line": 5597
         },
         {
           "name": "_bkt_rt",
-          "line": 5910
+          "line": 5905
         },
         {
           "name": "_hf_reconstruire_memoire_depuis_csv",
-          "line": 6363
+          "line": 6358
         },
         {
           "name": "_hf_verifier_avant_push_github",
-          "line": 6391
+          "line": 6386
         },
         {
           "name": "_hf_executer_reprise_froid_github",
-          "line": 6407
+          "line": 6402
         },
         {
           "name": "_hf_collecteur_leger_cycle",
-          "line": 6426
+          "line": 6421
         },
         {
           "name": "_hf_fastapi_internal_rpc",
-          "line": 6499
+          "line": 6494
         },
         {
           "name": "_hf_fastapi_api_delta",
-          "line": 6507
+          "line": 6502
         },
         {
           "name": "_hf_fastapi_api_microstructure",
-          "line": 6517
+          "line": 6512
         },
         {
           "name": "_hf_fastapi_ingest_delta",
-          "line": 6523
+          "line": 6518
         },
         {
           "name": "_rattraper_agressivite_3d_1j",
-          "line": 6548
+          "line": 6543
         },
         {
           "name": "_get_wal_master_path",
-          "line": 6567
+          "line": 6562
         },
         {
           "name": "_enregistrer_lifecycle_serveur",
-          "line": 6571
+          "line": 6566
         },
         {
           "name": "_consolider_bougies_et_camembert_seance",
-          "line": 6614
+          "line": 6609
         },
         {
           "name": "_bucket_ut",
-          "line": 6642
+          "line": 6637
         },
         {
           "name": "_sauvegarder_wal_vers_dataset_atomique",
-          "line": 6700
+          "line": 6695
         },
         {
           "name": "_worker_sauvegarde_periodique_wal",
-          "line": 6780
+          "line": 6775
         },
         {
           "name": "__init__",
-          "line": 6861
+          "line": 6856
         },
         {
           "name": "__getattr__",
-          "line": 6863
+          "line": 6858
         },
         {
           "name": "__call__",
-          "line": 6865
+          "line": 6860
         },
         {
           "name": "send",
-          "line": 6883
+          "line": 6878
         },
         {
           "name": "_compute_rt",
-          "line": 6929
+          "line": 6924
         },
         {
           "name": "_compute_qds_asgi",
-          "line": 6967
+          "line": 6962
         },
         {
           "name": "_wrapped_create_app",
-          "line": 7121
+          "line": 7116
         },
         {
           "name": "_api_comm_fast",
-          "line": 7168
+          "line": 7163
         },
         {
           "name": "_ws_comm_live_endpoint",
-          "line": 7176
+          "line": 7171
         },
         {
           "name": "_api_health_keepalive_hf",
-          "line": 7204
+          "line": 7199
         },
         {
           "name": "_api_index_get",
-          "line": 7208
+          "line": 7203
         },
         {
           "name": "_api_ticks_seance_get",
-          "line": 7213
+          "line": 7208
         },
         {
           "name": "_api_sql_explorer_get",
-          "line": 7218
+          "line": 7213
         },
         {
           "name": "_api_logo_direct_file",
-          "line": 7226
+          "line": 7221
         },
         {
           "name": "_api_seance_instantanee_hf",
-          "line": 7235
+          "line": 7230
         },
         {
           "name": "_api_cron_cloture_bvmt_hf",
-          "line": 7240
+          "line": 7235
         },
         {
           "name": "_wal_exec_atomique",
-          "line": 7250
+          "line": 7245
         },
         {
           "name": "_importer_csv_vers_sqlite_wal",
-          "line": 7280
+          "line": 7275
         },
         {
           "name": "_flt",
-          "line": 7330
+          "line": 7325
         },
         {
           "name": "_score_synth",
-          "line": 7381
+          "line": 7376
         },
         {
           "name": "_tx_s",
-          "line": 7405
+          "line": 7400
         },
         {
           "name": "_quality",
-          "line": 7438
+          "line": 7433
         },
         {
           "name": "_bkt",
-          "line": 7474
+          "line": 7469
         },
         {
           "name": "_tx_i",
-          "line": 7500
+          "line": 7495
         }
       ]
     },
@@ -6497,7 +6497,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-31 08:39:39",
+  "updated_at": "2026-12-31 08:47:45",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9524,8 +9524,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 241,
-      "last_seen": "2026-12-31 08:39:39",
+      "count": 242,
+      "last_seen": "2026-12-31 08:47:45",
       "hits": [
         "cible(py=True, html=True)"
       ]
@@ -13751,6 +13751,14 @@
     "deploy:feat(v3.93-HF): IA Quant anti-blocage + Camem": {
       "count": 1,
       "last_seen": "2026-12-31 08:36:25",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "deploy:feat(v3.93-HF): 0 erreur console HF + IA Quan": {
+      "count": 1,
+      "last_seen": "2026-12-31 08:41:14",
       "hits": [
         "HafDev/ch-wavecandle",
         "chemshaf-beep/ch-wavecandle-bvmt"
