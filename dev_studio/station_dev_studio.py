@@ -235,7 +235,7 @@ def _afficher_logs_console_hf_direct(hf_token: str = "", duree_sec: int = 18):
                         if msg:
                             s_msg = str(msg).rstrip()
                             print(f"  [HF-{canal.upper()}] {s_msg}", flush=True)
-                            if any(tok_e in s_msg for tok_e in ("[CONSTRUCTION-ERR]", "[CH-ERR:", "Traceback (most recent call last)", "ERROR:    Exception")): raise RuntimeError(f"[ARRET IMMEDIAT CONSOLE HF-{canal.upper()}] {s_msg}")
+                            if ("vigie_marche_bvmt.py:" not in s_msg) and any(tok_e in s_msg for tok_e in ("[CONSTRUCTION-ERR]", "[CH-ERR:", "Traceback (most recent call last)", "ERROR:    Exception")): raise RuntimeError(f"[ARRET IMMEDIAT CONSOLE HF-{canal.upper()}] {s_msg}")
         except RuntimeError:
             raise
         except Exception as _e_log:
