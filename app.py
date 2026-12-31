@@ -4630,7 +4630,7 @@ def _lire_neon_live_ticks(valeur: str = "", seance_iso: str = "", since_seq: int
 
 _WAL_TICKS_SEANCE_CACHE = {}
 _WAL_RADAR_LAST_CACHE = {"ts": 0.0, "res": None}
-def _wal_radar_last_tick_hf(seance_iso: str = ""):
+def _wal_radar_last_tick_hf(seance_iso: str = "", perimetre: str = "actions"):
     import time as _tr_c
     if _WAL_RADAR_LAST_CACHE["res"] and (_tr_c.time() - _WAL_RADAR_LAST_CACHE["ts"]) < 1.0:
         return _WAL_RADAR_LAST_CACHE["res"]
@@ -4647,7 +4647,7 @@ def _wal_radar_last_tick_hf(seance_iso: str = ""):
                     _iso_r = _dt_iso.datetime.now(_dt_iso.timezone(_dt_iso.timedelta(hours=1))).strftime("%Y-%m-%d")
                 if _iso_r:
                     _cur_r.execute(
-                        "SELECT COALESCE(seq_idx, 0), valeur, heure, cours, qte FROM ticks_intraday_pro WHERE seance_iso=%s::date AND cours > 0 AND qte > 0 ORDER BY seq_idx DESC, heure DESC LIMIT 1",
+                        "SELECT COALESCE(seq_idx, 0), valeur, heure, cours, qte FROM ticks_intraday_pro WHERE seance_iso=%s::date AND cours > 0 AND qte > 0" + (" AND valeur !~* '(DA[0-9]|DS[0-9]|\\m(DA|DS|NV|NOUV|DROIT|CI|ADP|BTA|BTC)\\M)'" if str(perimetre or "actions").lower() == "actions" else "") + " ORDER BY seq_idx DESC, heure DESC LIMIT 1",
                         (_iso_r,)
                     )
                     _rw_n = _cur_r.fetchone()
