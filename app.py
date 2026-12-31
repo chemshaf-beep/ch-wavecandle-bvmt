@@ -4504,10 +4504,17 @@ def _lire_neon_live_ticks(valeur: str = "", seance_iso: str = "", since_seq: int
                     try:
                         import sqlite3 as _sq_v
                         _db_v = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Historique", "bvmt_live.db")
-                        if os.path.isfile(_db_v):
+                        if bool((os.environ.get("TURSO_DATABASE_URL") or "").strip()):
+                            from engine.ch_fast_cache import _ouvrir_lecture as _ouv_v_t
+                            _cv_con, _ = _ouv_v_t(_db_v)
+                            _rv_row = _cv_con.execute("SELECT cloture FROM synthese_cloture WHERE UPPER(valeur)=? AND cloture > 0 ORDER BY seance_iso DESC LIMIT 1", (val_q,)).fetchone()
+                            _cv_con.close()
+                        elif os.path.isfile(_db_v):
                             _cv_con = _sq_v.connect(f"file:{_db_v.replace(chr(92), '/')}?mode=ro", uri=True, timeout=1.0)
                             _rv_row = _cv_con.execute("SELECT cloture FROM synthese_cloture WHERE UPPER(valeur)=? AND cloture > 0 ORDER BY seance_iso DESC LIMIT 1", (val_q,)).fetchone()
                             _cv_con.close()
+                        else:
+                            _rv_row = None
                             if _rv_row and _rv_row[0]:
                                 veille_ref = float(_rv_row[0])
                     except Exception as _ev_ref:
