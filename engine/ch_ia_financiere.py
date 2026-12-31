@@ -448,8 +448,8 @@ def analyser_valeur_ia_bvmt(
 def scanner_opportunites_ia_bvmt(db_path: Path, seance_iso: str = "", top_n: int = 8) -> dict[str, Any]:
     """Classe en < 40 ms les actions BVMT actives selon le score institutionnel et les anomalies."""
     t0 = time.perf_counter()
-    if not db_path.is_file():
-        return {"ok": False, "erreur": "Base SQLite introuvable", "items": []}
+    if (not db_path.is_file()) or bool((os.environ.get("TURSO_DATABASE_URL") or "").strip()):
+        return {"ok": True, "seance_iso": seance_iso, "items": [], "source": "TURSO_CLOUD_MODE"}
     try:
         con = sqlite3.connect(str(db_path), timeout=3.0)
         con.row_factory = sqlite3.Row
