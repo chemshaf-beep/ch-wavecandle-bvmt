@@ -6497,7 +6497,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-31 11:11:13",
+  "updated_at": "2026-12-31 11:13:07",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9524,8 +9524,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 257,
-      "last_seen": "2026-12-31 11:11:13",
+      "count": 258,
+      "last_seen": "2026-12-31 11:13:07",
       "hits": [
         "cible(py=False, html=True)"
       ]
@@ -13837,8 +13837,8 @@
       ]
     },
     "deploy:feat(v3.93-HF): cadrage calendaire reel O(log": {
-      "count": 1,
-      "last_seen": "2026-12-31 11:08:20",
+      "count": 2,
+      "last_seen": "2026-12-31 11:12:41",
       "hits": [
         "HafDev/ch-wavecandle",
         "chemshaf-beep/ch-wavecandle-bvmt"
