@@ -6497,7 +6497,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-31 11:33:30",
+  "updated_at": "2026-12-31 12:29:01",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9524,8 +9524,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 261,
-      "last_seen": "2026-12-31 11:33:30",
+      "count": 263,
+      "last_seen": "2026-12-31 12:29:01",
       "hits": [
         "cible(py=True, html=False)"
       ]
@@ -13855,6 +13855,14 @@
     "deploy:fix(v3.93-HF): suppression troncature L23712 ": {
       "count": 1,
       "last_seen": "2026-12-31 11:28:24",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "deploy:chore(v3.93-HF): console HF 100% propre (0 wa": {
+      "count": 1,
+      "last_seen": "2026-12-31 11:38:36",
       "hits": [
         "HafDev/ch-wavecandle",
         "chemshaf-beep/ch-wavecandle-bvmt"

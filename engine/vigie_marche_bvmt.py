@@ -158,9 +158,12 @@ def _synchroniser_vigie_neon_et_web() -> None:
 
         for src_nom, u_rss in flux_urls:
             try:
-                req = urllib.request.Request(u_rss, headers={"User-Agent": "CH-WaveCandle-Vigie/1.0"})
-                raw_xml = urllib.request.urlopen(req, timeout=4.0).read().decode("utf-8", errors="ignore")
-                for it in re.findall(r"<item>(.*?)</item>", raw_xml, flags=re.S)[:25]:
+                req = urllib.request.Request(u_rss, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"})
+                raw_xml = urllib.request.urlopen(req, timeout=5.0).read().decode("utf-8", errors="ignore")
+                _items_rss = re.findall(r"<item>(.*?)</item>", raw_xml, flags=re.S)[:25]
+                if not _items_rss:
+                    _items_rss = [f"<title>{m_a}</title>" for m_a in re.findall(r'''<a[^>]+href=["'][^"']*(?:marches|bourse|economie|node|actualite)[^"']*["'][^>]*>([^<]{22,160})</a>''', raw_xml, flags=re.I)[:25]]
+                for it in _items_rss:
                     m_t = re.search(r"<title>(.*?)</title>", it, flags=re.S)
                     m_d = re.search(r"<pubDate>(.*?)</pubDate>", it, flags=re.S)
                     titre_c = _nettoyer_texte_web(m_t.group(1) if m_t else "", 180)
