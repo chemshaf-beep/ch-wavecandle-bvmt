@@ -5855,7 +5855,7 @@ FROM carnet_ordres_audit;
                                 _val_n, _s_fr, _s_iso, _idx_t, _h_t, _px_t, _q_t,
                                 _sens_lr, str(_tk.get("nature") or _tk.get("nature_operation") or "COTATION"), "COTATION", _cum_q, _cum_c, _clot_v, _ouv_v, _isin, 1
                             ))
-                    if _lr_list_in:
+                    if _lr_list_in and not bool((os.environ.get("TURSO_DATABASE_URL") or "").strip()):
                         try:
                             _con_lr2 = _ch_sq3.connect(_db_ing, timeout=15)
                             _cols_tr = {r_c[1] for r_c in _con_lr2.execute("PRAGMA table_info(ticks_reels)").fetchall()}
