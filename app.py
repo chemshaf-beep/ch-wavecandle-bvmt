@@ -6264,11 +6264,25 @@ FROM carnet_ordres_audit;
             _m_sc = _re_w.search(r"(\d{8})\.csv$", _bname)
             if _m_sc:
                 _sc_code = _m_sc.group(1)
+                if bool((os.environ.get("TURSO_DATABASE_URL") or "").strip()) and _bname.startswith("bourse_historique_reel_"):
+                    from engine.ch_fast_cache import _ouvrir_lecture as _ouv_t_csv
+                    _con_t_csv, _ = _ouv_t_csv(_db_wal)
+                    try:
+                        _rows_t_csv = _con_t_csv.execute(
+                            "SELECT seance,valeur,idx,heure,cours,variation,qte_seance,delta_qte,capitaux,ouverture,plus_haut,plus_bas,cloture_veille,statut,nature_operation,COALESCE(nature_operation,'COTATION'),'CONTINUATION','Normal','AAAAAH' FROM ticks_live WHERE seance=? ORDER BY idx ASC, heure ASC",
+                            (_sc_code,)
+                        ).fetchall()
+                        if _rows_t_csv:
+                            _hdr = "Seance;Valeur;Idx;Heure;Cours;Variation;Qte_Seance;Delta_Qte;Capitaux;Ouverture;Plus_Haut;Plus_Bas;Cloture_Veille;Statut;Nature_Operation;Phase_Reglementaire;Alerte_Volatilis;Alerte_Seuil;Graph_Flash"
+                            _out = [_hdr] + [";".join("" if v is None else str(v) for v in r) for r in _rows_t_csv]
+                            return json.dumps({"status": 200, "text": "\n".join(_out)})
+                    finally:
+                        _con_t_csv.close()
                 _con_w = sqlite3.connect(f"file:{_db_wal.replace(chr(92), '/')}?mode=ro", uri=True, timeout=2.0)
                 try:
                     if _bname.startswith("bourse_historique_reel_"):
                         _rows_w = _con_w.execute(
-                            "SELECT seance,valeur,idx,heure,cours,variation,qte_seance,delta_qte,capitaux,ouverture,plus_haut,plus_bas,cloture_veille,statut,nature_operation,phase_reglementaire,alerte_volatilis,alerte_seuil,graph_flash FROM ticks_live WHERE seance=? ORDER BY idx ASC, heure ASC, rowid ASC",
+                            "SELECT seance,valeur,idx,heure,cours,variation,qte_seance,delta_qte,capitaux,ouverture,plus_haut,plus_bas,cloture_veille,statut,nature_operation,COALESCE(nature_operation,'COTATION'),'CONTINUATION','Normal','AAAAAH' FROM ticks_live WHERE seance=? ORDER BY idx ASC, heure ASC, rowid ASC",
                             (_sc_code,)
                         ).fetchall()
                         if _rows_w:

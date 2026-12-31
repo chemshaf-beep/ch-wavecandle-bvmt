@@ -5530,7 +5530,7 @@
       ]
     },
     "app.py": {
-      "lines": 7473,
+      "lines": 7487,
       "symbols": [
         {
           "name": "_filtered_stdout_write",
@@ -6026,151 +6026,151 @@
         },
         {
           "name": "_hf_reconstruire_memoire_depuis_csv",
-          "line": 6341
+          "line": 6355
         },
         {
           "name": "_hf_verifier_avant_push_github",
-          "line": 6369
+          "line": 6383
         },
         {
           "name": "_hf_executer_reprise_froid_github",
-          "line": 6385
+          "line": 6399
         },
         {
           "name": "_hf_collecteur_leger_cycle",
-          "line": 6404
+          "line": 6418
         },
         {
           "name": "_hf_fastapi_internal_rpc",
-          "line": 6477
+          "line": 6491
         },
         {
           "name": "_hf_fastapi_api_delta",
-          "line": 6485
+          "line": 6499
         },
         {
           "name": "_hf_fastapi_api_microstructure",
-          "line": 6495
+          "line": 6509
         },
         {
           "name": "_hf_fastapi_ingest_delta",
-          "line": 6501
+          "line": 6515
         },
         {
           "name": "_rattraper_agressivite_3d_1j",
-          "line": 6526
+          "line": 6540
         },
         {
           "name": "_get_wal_master_path",
-          "line": 6545
+          "line": 6559
         },
         {
           "name": "_enregistrer_lifecycle_serveur",
-          "line": 6549
+          "line": 6563
         },
         {
           "name": "_consolider_bougies_et_camembert_seance",
-          "line": 6592
+          "line": 6606
         },
         {
           "name": "_bucket_ut",
-          "line": 6620
+          "line": 6634
         },
         {
           "name": "_sauvegarder_wal_vers_dataset_atomique",
-          "line": 6678
+          "line": 6692
         },
         {
           "name": "_worker_sauvegarde_periodique_wal",
-          "line": 6756
+          "line": 6770
         },
         {
           "name": "__init__",
-          "line": 6837
+          "line": 6851
         },
         {
           "name": "__getattr__",
-          "line": 6839
+          "line": 6853
         },
         {
           "name": "__call__",
-          "line": 6841
+          "line": 6855
         },
         {
           "name": "send",
-          "line": 6859
+          "line": 6873
         },
         {
           "name": "_compute_rt",
-          "line": 6905
+          "line": 6919
         },
         {
           "name": "_compute_qds_asgi",
-          "line": 6943
+          "line": 6957
         },
         {
           "name": "_wrapped_create_app",
-          "line": 7097
+          "line": 7111
         },
         {
           "name": "_api_comm_fast",
-          "line": 7144
+          "line": 7158
         },
         {
           "name": "_ws_comm_live_endpoint",
-          "line": 7152
+          "line": 7166
         },
         {
           "name": "_api_health_keepalive_hf",
-          "line": 7180
-        },
-        {
-          "name": "_api_index_get",
-          "line": 7184
-        },
-        {
-          "name": "_api_ticks_seance_get",
-          "line": 7189
-        },
-        {
-          "name": "_api_seance_instantanee_hf",
           "line": 7194
         },
         {
+          "name": "_api_index_get",
+          "line": 7198
+        },
+        {
+          "name": "_api_ticks_seance_get",
+          "line": 7203
+        },
+        {
+          "name": "_api_seance_instantanee_hf",
+          "line": 7208
+        },
+        {
           "name": "_api_cron_cloture_bvmt_hf",
-          "line": 7199
+          "line": 7213
         },
         {
           "name": "_wal_exec_atomique",
-          "line": 7209
+          "line": 7223
         },
         {
           "name": "_importer_csv_vers_sqlite_wal",
-          "line": 7239
+          "line": 7253
         },
         {
           "name": "_flt",
-          "line": 7289
+          "line": 7303
         },
         {
           "name": "_score_synth",
-          "line": 7340
+          "line": 7354
         },
         {
           "name": "_tx_s",
-          "line": 7364
+          "line": 7378
         },
         {
           "name": "_quality",
-          "line": 7397
+          "line": 7411
         },
         {
           "name": "_bkt",
-          "line": 7433
+          "line": 7447
         },
         {
           "name": "_tx_i",
-          "line": 7459
+          "line": 7473
         }
       ]
     },
@@ -6489,7 +6489,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-31 01:30:55",
+  "updated_at": "2026-12-31 01:40:56",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9516,8 +9516,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 218,
-      "last_seen": "2026-12-31 01:30:55",
+      "count": 219,
+      "last_seen": "2026-12-31 01:40:56",
       "hits": [
         "cible(py=True, html=True)"
       ]
@@ -13615,6 +13615,14 @@
     "deploy:feat(v3.93-HF): TursoClientKA() + test smoke ": {
       "count": 1,
       "last_seen": "2026-12-31 01:10:52",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "deploy:feat(v3.93-HF): push force engine/ch_fast_cac": {
+      "count": 1,
+      "last_seen": "2026-12-31 01:34:59",
       "hits": [
         "HafDev/ch-wavecandle",
         "chemshaf-beep/ch-wavecandle-bvmt"

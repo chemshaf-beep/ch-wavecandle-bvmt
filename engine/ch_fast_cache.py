@@ -432,6 +432,7 @@ def _ouvrir_lecture(db_path: str):
 
 def servir_seance_instantanee(valeur: str, seance_iso: str = "", db_path: str = "Historique/bvmt_live.db") -> dict:
     global _LAST_LIVE_CALC_TS
+    seance_iso = str(seance_iso or "").split(",")[0].strip()[:10]
     t0 = time.perf_counter()
     assurer_index_couvrants(db_path)
     val_u = str(valeur or "AMEN BANK").split("[")[0].strip().upper()
