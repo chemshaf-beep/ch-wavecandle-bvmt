@@ -7205,6 +7205,23 @@ if __name__ == "__main__":
         import asyncio as _aio_ts
         return await _aio_ts.to_thread(_wal_ticks_seance_hf, valeur, seance_iso)
 
+    @_fast_app.get("/api/sql_explorer")
+    async def _api_sql_explorer_get(table: str = "synthese_cloture", q: str = "", sql: str = "", limit: int = 150, token: str = ""):
+        import asyncio as _aio_sq
+
+        import quant_data_server as _qds_sq
+        raw_sq = await _aio_sq.to_thread(_qds_sq.servir_sql_explorer_rpc, {}, {"table": table, "q": q, "sql": sql, "limit": limit, "token": token}, globals())
+        return json.loads(raw_sq)
+
+    @_fast_app.get("/logos/{fname}")
+    def _api_logo_direct_file(fname: str):
+        from fastapi.responses import FileResponse, Response
+        _fn_clean = os.path.basename(str(fname or "").strip())
+        _p_logo = os.path.join(_BASE_DIR, "logos", _fn_clean)
+        if os.path.isfile(_p_logo):
+            return FileResponse(_p_logo, headers={"Cache-Control": "public, max-age=86400"})
+        return Response(status_code=404)
+
     @_fast_app.get("/api/seance_instantanee")
     def _api_seance_instantanee_hf(valeur: str = "AMEN BANK", seance_iso: str = ""):
         from engine.ch_fast_cache import servir_seance_instantanee

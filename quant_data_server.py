@@ -15,6 +15,7 @@ Utilisé à l'identique par app_windows.py (local) et app.py (HF Space Frontal).
 """
 import json
 import os
+import re
 import sqlite3
 import sys
 import time
@@ -249,9 +250,19 @@ def servir_seance_bulk(b: dict, db_path: str = None) -> str:
                 [u_ut, s_iso],
             )
             by_val = {}
+            p_ds = s_iso.split("-")
+            d_frs = f"{p_ds[2]}/{p_ds[1]}/{p_ds[0]}" if len(p_ds) == 3 else s_iso
             for r in rows_t:
-                by_val.setdefault(str(r[0] or "").upper(), []).append(list(r[1:]))
-            out_sb = json.dumps({"ok": True, "source": "TURSO_EDGE", "ut": u_ut, "seance_iso": s_iso, "data": by_val, "ms": round((time.perf_counter() - t0) * 1000, 2)}, ensure_ascii=False)
+                nt_b = int((r[11] or 0) + (r[12] or 0) + (r[13] or 0)) or 1
+                by_val.setdefault(str(r[0] or "").upper(), []).append({
+                    "seance": d_frs, "date_iso": s_iso, "heure": str(r[1] or "14:59"),
+                    "open": float(r[2] or 0), "high": float(r[3] or 0), "low": float(r[4] or 0), "close": float(r[5] or 0),
+                    "volume": float(r[6] or 0), "capitaux": float(r[7] or 0), "nb_ticks": nt_b,
+                    "qte_ach": float(r[8] or 0), "qte_ven": float(r[9] or 0), "qte_neu": float(r[10] or 0),
+                    "ticks_ach": int(r[11] or 0), "ticks_ven": int(r[12] or 0), "ticks_neu": int(r[13] or 0),
+                    "verrou": 0, "cmp": float(r[14] or r[5] or 0)
+                })
+            out_sb = json.dumps({"ok": True, "source": "TURSO_EDGE", "ut": u_ut, "seance_iso": s_iso, "nb_valeurs": len(by_val), "by_valeur": by_val, "data": by_val, "ms": round((time.perf_counter() - t0) * 1000, 2)}, ensure_ascii=False)
             _CH_SEANCE_BULK_CACHE[bk] = (time.time(), out_sb)
             return out_sb
         except Exception as _e_sbt:
@@ -328,8 +339,21 @@ def servir_chandeliers_window(b: dict, db_path: str = None) -> str:
             sql_t = f"SELECT seance_iso, bucket_heure, ouverture, plus_haut, plus_bas, cloture, volume, capitaux, qte_ach, qte_ven, qte_neu, ticks_ach, ticks_ven, ticks_neu, CASE WHEN volume > 0 THEN ROUND(capitaux / volume, 3) ELSE cloture END AS cmp, valeur FROM chandeliers_multi_ut WHERE {' AND '.join(where)} ORDER BY seance_iso DESC, bucket_heure DESC LIMIT ?"
             params.append(lim)
             rows_cw = list(reversed(_turso_query_rows(sql_t, params)))
-            cols_cw = ["seance_iso", "bucket_heure", "ouverture", "plus_haut", "plus_bas", "cloture", "volume", "capitaux", "qte_ach", "qte_ven", "qte_neu", "ticks_ach", "ticks_ven", "ticks_neu", "cmp", "valeur"]
-            out_cw = json.dumps({"ok": True, "source": "TURSO_EDGE", "ut": u_ut, "rows": [dict(zip(cols_cw, r)) for r in rows_cw], "ms": round((time.perf_counter() - t0) * 1000, 2)}, ensure_ascii=False)
+            bougies_t = []
+            for r in rows_cw:
+                d_iso = str(r[0] or "")
+                p_d = d_iso.split("-")
+                d_fr = f"{p_d[2]}/{p_d[1]}/{p_d[0]}" if len(p_d) == 3 else d_iso
+                nt = int((r[11] or 0) + (r[12] or 0) + (r[13] or 0)) or 1
+                bougies_t.append({
+                    "seance": d_fr, "date_iso": d_iso, "heure": str(r[1] or "14:59"),
+                    "open": float(r[2] or 0), "high": float(r[3] or 0), "low": float(r[4] or 0), "close": float(r[5] or 0),
+                    "volume": float(r[6] or 0), "capitaux": float(r[7] or 0), "nb_ticks": nt,
+                    "qte_ach": float(r[8] or 0), "qte_ven": float(r[9] or 0), "qte_neu": float(r[10] or 0),
+                    "ticks_ach": int(r[11] or 0), "ticks_ven": int(r[12] or 0), "ticks_neu": int(r[13] or 0),
+                    "verrou": 0, "cmp": float(r[14] or r[5] or 0), "valeur": str(r[15] or val_u)
+                })
+            out_cw = json.dumps({"ok": True, "source": "TURSO_EDGE", "ut": u_ut, "bougies": bougies_t, "rows": bougies_t, "ms": round((time.perf_counter() - t0) * 1000, 2)}, ensure_ascii=False)
             _CH_CW_SERVER_CACHE[cw_key] = (time.time(), out_cw)
             return out_cw
         except Exception as _e_cwt:
@@ -459,13 +483,34 @@ def servir_sql_explorer_rpc(b: dict, d: dict, host_globals: dict) -> str:
     _auth_fn = host_globals.get("_auth_check_role")
     if (not _is_read_only) and callable(_auth_fn) and (not _auth_fn(d.get("token"), ("admin", "dev"))):
         return json.dumps({"status": 401, "err": "Authentification Admin requise pour modification"}, ensure_ascii=False)
-    _exp_fn = host_globals.get("_wal_sql_explorer_hf")
-    _res_sql = _exp_fn(
-        table=str(d.get("table") or "ticks_live"),
-        q=str(d.get("q") or ""),
-        sql=str(d.get("sql") or ""),
-        limit=int(d.get("limit") or 150)
-    ) if callable(_exp_fn) else {"ok": False, "err": "sql_explorer indisponible"}
+    if bool((os.environ.get("TURSO_DATABASE_URL") or "").strip()) and _is_read_only:
+        from engine.ch_fast_cache import _ouvrir_lecture as _ouv_sql_t
+        _con_st, _ = _ouv_sql_t("Historique/bvmt_live.db")
+        try:
+            _tbl_req = re.sub(r"[^A-Za-z0-9_]", "", str(d.get("table") or "synthese_cloture")) or "synthese_cloture"
+            _lim_req = max(1, min(500, int(d.get("limit") or 150)))
+            _tbls_all = [r[0] for r in _con_st.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").fetchall()]
+            if _sql_q_chk:
+                _sql_exec = str(d.get("sql") or "").strip().rstrip(";")
+                if "LIMIT " not in _sql_q_chk:
+                    _sql_exec += f" LIMIT {_lim_req}"
+            else:
+                _sql_exec = f"SELECT * FROM {_tbl_req} LIMIT {_lim_req}"
+            _rows_st = _con_st.execute(_sql_exec).fetchall()
+            _pragma_c = [r[1] for r in _con_st.execute(f"PRAGMA table_info({_tbl_req})").fetchall()] if not _sql_q_chk else []
+            _cols_st = _pragma_c if (_pragma_c and _rows_st and len(_pragma_c) == len(_rows_st[0])) else ([f"col_{i}" for i in range(len(_rows_st[0]))] if _rows_st else [])
+            _items_st = [dict(zip(_cols_st, r)) for r in _rows_st]
+            _res_sql = {"ok": True, "source": "TURSO_EDGE", "tables": _tbls_all, "table": _tbl_req, "columns": _cols_st, "rows": _items_st, "items": _items_st, "count": len(_items_st)}
+        finally:
+            _con_st.close()
+    else:
+        _exp_fn = host_globals.get("_wal_sql_explorer_hf")
+        _res_sql = _exp_fn(
+            table=str(d.get("table") or "ticks_live"),
+            q=str(d.get("q") or ""),
+            sql=str(d.get("sql") or ""),
+            limit=int(d.get("limit") or 150)
+        ) if callable(_exp_fn) else {"ok": False, "err": "sql_explorer indisponible"}
     if isinstance(_res_sql, dict):
         if "rows" not in _res_sql and "items" in _res_sql:
             _res_sql["rows"] = _res_sql["items"]

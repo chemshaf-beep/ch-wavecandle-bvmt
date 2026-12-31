@@ -3321,7 +3321,7 @@
   },
   "files": {
     "index.html": {
-      "lines": 27865,
+      "lines": 27864,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5401,136 +5401,136 @@
         },
         {
           "name": "_verifierRoleDepuisSession",
-          "line": 26469
+          "line": 26468
         },
         {
           "name": "_syncVisRBAC",
-          "line": 26485
+          "line": 26484
         },
         {
           "name": "ch-move-live-to-autres-v332",
-          "line": 26689
+          "line": 26688
         },
         {
           "name": "monterEmpreinteAdminEtLiveSousTitre",
-          "line": 26691
+          "line": 26690
         },
         {
           "name": "ch-pb-market-status-js",
-          "line": 26748
+          "line": 26747
         },
         {
           "name": "majCarteEtatMarchePreBaked",
-          "line": 26750
+          "line": 26749
         },
         {
           "name": "ch-compteurs-zoom-stretch-v334",
-          "line": 26787
+          "line": 26786
         },
         {
           "name": "appliquerEchellesCompteursCockpit",
-          "line": 26820
+          "line": 26819
         },
         {
           "name": "obtenirElementSelectionne",
-          "line": 26837
+          "line": 26836
         },
         {
           "name": "obtenirEchelleSelection",
-          "line": 26852
+          "line": 26851
         },
         {
           "name": "definirEchelleSelection",
-          "line": 26860
+          "line": 26859
         },
         {
           "name": "nettoyerCadresSelection",
-          "line": 26884
+          "line": 26883
         },
         {
           "name": "positionnerPoigneeEtirement",
-          "line": 26898
+          "line": 26897
         },
         {
           "name": "afficherSelectionObjet",
-          "line": 26940
+          "line": 26939
         },
         {
           "name": "ch-autres-subgroups-organizer-v334",
-          "line": 27062
+          "line": 27061
         },
         {
           "name": "setDrawerOpen",
-          "line": 27066
+          "line": 27065
         },
         {
           "name": "majCompteurTiroir",
-          "line": 27073
+          "line": 27072
         },
         {
           "name": "classerDansTiroirStatique",
-          "line": 27082
+          "line": 27081
         },
         {
           "name": "ch-station-tiroirs-natifs-exact",
-          "line": 27403
+          "line": 27402
         },
         {
           "name": "mkBtn",
-          "line": 27408
+          "line": 27407
         },
         {
           "name": "corrigerPastilleEtFenetreBoom",
-          "line": 27424
+          "line": 27423
         },
         {
           "name": "synchroniserTiroirsNatifs",
-          "line": 27440
+          "line": 27439
         },
         {
           "name": "ch-detector-date-hist-drift",
-          "line": 27570
+          "line": 27569
         },
         {
           "name": "ch-opfs-hybrid-partitions-v1",
-          "line": 27618
+          "line": 27617
         },
         {
           "name": "sha256Hex",
-          "line": 27622
+          "line": 27621
         },
         {
           "name": "hydraterTrancheStreaming",
-          "line": 27628
+          "line": 27627
         },
         {
           "name": "hydraterJalonHotSilencieux",
-          "line": 27675
+          "line": 27674
         },
         {
           "name": "ch-salon-audio-video-module-v1",
-          "line": 27717
+          "line": 27716
         },
         {
           "name": "stopVoiceRecording",
-          "line": 27727
+          "line": 27726
         },
         {
           "name": "ch-comm-webrtc-deferred-loader",
-          "line": 27820
+          "line": 27819
         },
         {
           "name": "ch-gas-admin-live-ui",
-          "line": 27846
+          "line": 27845
         },
         {
           "name": "ch-quant-widgets-ext-js",
-          "line": 27862
+          "line": 27861
         }
       ]
     },
     "app.py": {
-      "lines": 7488,
+      "lines": 7505,
       "symbols": [
         {
           "name": "_filtered_stdout_write",
@@ -6133,44 +6133,52 @@
           "line": 7204
         },
         {
-          "name": "_api_seance_instantanee_hf",
+          "name": "_api_sql_explorer_get",
           "line": 7209
         },
         {
+          "name": "_api_logo_direct_file",
+          "line": 7217
+        },
+        {
+          "name": "_api_seance_instantanee_hf",
+          "line": 7226
+        },
+        {
           "name": "_api_cron_cloture_bvmt_hf",
-          "line": 7214
+          "line": 7231
         },
         {
           "name": "_wal_exec_atomique",
-          "line": 7224
+          "line": 7241
         },
         {
           "name": "_importer_csv_vers_sqlite_wal",
-          "line": 7254
+          "line": 7271
         },
         {
           "name": "_flt",
-          "line": 7304
+          "line": 7321
         },
         {
           "name": "_score_synth",
-          "line": 7355
+          "line": 7372
         },
         {
           "name": "_tx_s",
-          "line": 7379
+          "line": 7396
         },
         {
           "name": "_quality",
-          "line": 7412
+          "line": 7429
         },
         {
           "name": "_bkt",
-          "line": 7448
+          "line": 7465
         },
         {
           "name": "_tx_i",
-          "line": 7474
+          "line": 7491
         }
       ]
     },
@@ -6489,7 +6497,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-31 02:17:25",
+  "updated_at": "2026-12-31 02:46:17",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9516,8 +9524,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 224,
-      "last_seen": "2026-12-31 02:17:25",
+      "count": 226,
+      "last_seen": "2026-12-31 02:46:17",
       "hits": [
         "cible(py=True, html=True)"
       ]
@@ -13647,6 +13655,14 @@
     "deploy:chore(v3.93-HF): finition 0 erreur IA SQL + A": {
       "count": 1,
       "last_seen": "2026-12-31 02:12:25",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "deploy:fix(v3.93-HF): import os dans ch_ia_financier": {
+      "count": 1,
+      "last_seen": "2026-12-31 02:20:17",
       "hits": [
         "HafDev/ch-wavecandle",
         "chemshaf-beep/ch-wavecandle-bvmt"
