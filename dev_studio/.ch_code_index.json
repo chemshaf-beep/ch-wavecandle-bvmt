@@ -6497,7 +6497,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-31 05:28:46",
+  "updated_at": "2026-12-31 05:40:13",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9524,10 +9524,10 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 235,
-      "last_seen": "2026-12-31 05:28:45",
+      "count": 236,
+      "last_seen": "2026-12-31 05:40:13",
       "hits": [
-        "cible(py=True, html=True)"
+        "verification_complete"
       ]
     },
     "deploy:feat(v3.93-HF): storage_partition_manager Col": {
@@ -13731,7 +13731,15 @@
         "HafDev/ch-wavecandle",
         "chemshaf-beep/ch-wavecandle-bvmt"
       ]
+    },
+    "deploy:feat(v3.93-HF): selecteur periode Multiseance": {
+      "count": 1,
+      "last_seen": "2026-12-31 05:32:03",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
     }
   },
-  "last_deploy_ts": 1798688320.2509987
+  "last_deploy_ts": 1798691611.0676894
 }

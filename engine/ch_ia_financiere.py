@@ -448,23 +448,36 @@ def analyser_valeur_ia_bvmt(
 def scanner_opportunites_ia_bvmt(db_path: Path, seance_iso: str = "", top_n: int = 8) -> dict[str, Any]:
     """Classe en < 40 ms les actions BVMT actives selon le score institutionnel et les anomalies."""
     t0 = time.perf_counter()
-    if (not db_path.is_file()) or bool((os.environ.get("TURSO_DATABASE_URL") or "").strip()):
-        return {"ok": True, "seance_iso": seance_iso, "items": [], "source": "TURSO_CLOUD_MODE"}
+    _use_turso = bool((os.environ.get("TURSO_DATABASE_URL") or "").strip())
+    if (not db_path.is_file()) and (not _use_turso):
+        return {"ok": False, "erreur": "Base SQLite introuvable", "items": []}
     try:
-        con = sqlite3.connect(str(db_path), timeout=3.0)
-        con.row_factory = sqlite3.Row
-        if not seance_iso:
-            r_d = con.execute("SELECT MAX(seance_iso) AS d FROM synthese_cloture").fetchone()
-            seance_iso = str(r_d["d"] or "") if r_d else ""
-        rows = con.execute(
-            """
-            SELECT s.valeur, s.cloture, s.variation, s.volume, s.capitaux
-            FROM synthese_cloture s
-            WHERE s.seance_iso = ? AND s.volume > 0 
-            ORDER BY s.capitaux DESC LIMIT 45
-            """,
-            (seance_iso,),
-        ).fetchall()
+        if _use_turso:
+            from engine.ch_fast_cache import _ouvrir_lecture as _ouv_ia_t
+            con, _ = _ouv_ia_t(str(db_path))
+            if not seance_iso:
+                r_d = con.execute("SELECT MAX(seance_iso) FROM synthese_cloture").fetchone()
+                seance_iso = str((r_d[0] if r_d else "") or "")
+            raw_r = con.execute(
+                "SELECT s.valeur, s.cloture, s.variation, s.volume, s.capitaux FROM synthese_cloture s WHERE s.seance_iso = ? AND s.volume > 0 ORDER BY s.capitaux DESC LIMIT 45",
+                (seance_iso,),
+            ).fetchall()
+            rows = [{"valeur": r[0], "cloture": r[1], "variation": r[2], "volume": r[3], "capitaux": r[4]} for r in raw_r]
+        else:
+            con = sqlite3.connect(str(db_path), timeout=3.0)
+            con.row_factory = sqlite3.Row
+            if not seance_iso:
+                r_d = con.execute("SELECT MAX(seance_iso) AS d FROM synthese_cloture").fetchone()
+                seance_iso = str(r_d["d"] or "") if r_d else ""
+            rows = con.execute(
+                """
+                SELECT s.valeur, s.cloture, s.variation, s.volume, s.capitaux
+                FROM synthese_cloture s
+                WHERE s.seance_iso = ? AND s.volume > 0 
+                ORDER BY s.capitaux DESC LIMIT 45
+                """,
+                (seance_iso,),
+            ).fetchall()
         con.close()
 
         preload_neon: dict[str, Any] | None = None
