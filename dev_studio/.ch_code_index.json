@@ -6497,7 +6497,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-31 09:40:03",
+  "updated_at": "2026-12-31 09:44:04",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9524,8 +9524,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 248,
-      "last_seen": "2026-12-31 09:40:03",
+      "count": 249,
+      "last_seen": "2026-12-31 09:44:04",
       "hits": [
         "cible(py=True, html=True)"
       ]
@@ -13775,6 +13775,14 @@
     "deploy:feat(v3.93-HF): 76/76 vrais logos + Radar str": {
       "count": 2,
       "last_seen": "2026-12-31 09:22:54",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "deploy:feat(v3.93-HF): 0 exception Thread HF + selec": {
+      "count": 1,
+      "last_seen": "2026-12-31 09:41:30",
       "hits": [
         "HafDev/ch-wavecandle",
         "chemshaf-beep/ch-wavecandle-bvmt"
