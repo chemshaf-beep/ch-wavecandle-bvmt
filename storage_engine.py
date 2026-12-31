@@ -66,7 +66,7 @@ def get_pg_conn():
                     _c_ping.execute("SELECT 1")
                 return conn_cached
         except Exception as _e_chk:
-            import logging as _lg_c; _lg_c.getLogger("CH-PRO").warning("Renouvellement conn SSL Neon: %s", _e_chk)
+            import logging as _lg_c; _lg_c.getLogger("CH-PRO").debug("Renouvellement conn SSL Neon: %s", _e_chk)
         _PG_TLS.conn = None
     try:
         import psycopg
