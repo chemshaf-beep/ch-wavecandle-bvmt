@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
 import time
 from datetime import date, datetime
@@ -510,8 +511,12 @@ def predire_alpha_bvmt_pro(
 
     serie_15: list[dict[str, Any]] = []
     analogies_5: list[dict[str, Any]] = []
-    if db_path.is_file():
-        con_a = sqlite3.connect(str(db_path), timeout=3.0)
+    if db_path.is_file() or bool((os.environ.get("TURSO_DATABASE_URL") or "").strip()):
+        if bool((os.environ.get("TURSO_DATABASE_URL") or "").strip()):
+            from engine.ch_fast_cache import _ouvrir_lecture as _ouv_al_t
+            con_a, _ = _ouv_al_t(str(db_path))
+        else:
+            con_a = sqlite3.connect(str(db_path), timeout=3.0)
         r15 = con_a.execute(
             "SELECT seance_iso, cloture, volume FROM synthese_cloture WHERE valeur = ? AND cloture > 0 ORDER BY seance_iso DESC LIMIT 15",
             (tk,),

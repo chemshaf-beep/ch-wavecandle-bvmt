@@ -171,10 +171,15 @@ def detecter_regime_markov_bvmt(
 
 def evaluer_memoire_walk_forward(db_path: Path, ticker: str, sens_signal: int) -> dict[str, Any]:
     """Interroge l'historique SQLite WAL pour mesurer le taux de reussite historique reel de la valeur."""
-    if not db_path.is_file():
+    _use_t_wf = bool((os.environ.get("TURSO_DATABASE_URL") or "").strip())
+    if (not db_path.is_file()) and (not _use_t_wf):
         return {"echantillons": 0, "win_rate_historique_pct": 50.0, "gain_moyen_j1_pct": 0.0}
     try:
-        con = sqlite3.connect(str(db_path), timeout=3.0)
+        if _use_t_wf:
+            from engine.ch_fast_cache import _ouvrir_lecture as _ouv_wf_t
+            con, _ = _ouv_wf_t(str(db_path))
+        else:
+            con = sqlite3.connect(str(db_path), timeout=3.0)
         rows = con.execute(
             "SELECT cloture FROM synthese_cloture WHERE valeur = ? ORDER BY seance_iso ASC LIMIT 600",
             (ticker,),
@@ -397,8 +402,12 @@ def analyser_valeur_ia_bvmt(
 
     from engine.ch_alpha_bvmt_pro import predire_alpha_bvmt_pro
     # FALLBACK_CLOTURE_REELLE_ZERO : garantir dernier_px > 0 meme avant ouverture 09h00 ou au 2e passage
-    if dernier_px <= 0.0 and db_path.is_file():
-        con_fb = sqlite3.connect(str(db_path), timeout=3.0)
+    if dernier_px <= 0.0 and (db_path.is_file() or bool((os.environ.get("TURSO_DATABASE_URL") or "").strip())):
+        if bool((os.environ.get("TURSO_DATABASE_URL") or "").strip()):
+            from engine.ch_fast_cache import _ouvrir_lecture as _ouv_fb_t
+            con_fb, _ = _ouv_fb_t(str(db_path))
+        else:
+            con_fb = sqlite3.connect(str(db_path), timeout=3.0)
         row_fb = con_fb.execute(
             "SELECT seance_iso, cloture FROM synthese_cloture WHERE valeur = ? AND cloture > 0 ORDER BY seance_iso DESC LIMIT 1",
             (ticker_clean,),
