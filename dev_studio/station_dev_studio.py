@@ -145,10 +145,17 @@ def cmd_check(force_all=False):
 
     sic.memoriser_experience("check:banc_essai_intelligent_ok", [scopes["reason"]])
     sic.construire_index()
+    import quant_data_server as _qds_chk
     from engine.ch_fast_cache import servir_seance_instantanee as _chk_ssi
     _r_chk_ssi = _chk_ssi("AMEN BANK", "2026-12-30")
-    assert _r_chk_ssi.get("ok") and len(_r_chk_ssi.get("vagues", [])) > 0, f"Echec test cloud local servir_seance_instantanee: {_r_chk_ssi}"
-    print(f"  [CLOUD-SMOKE-OK] servir_seance_instantanee(AMEN BANK, 2026-12-30) -> {len(_r_chk_ssi.get('vagues', []))} vagues en local avant push.")
+    assert _r_chk_ssi.get("ok") and len(_r_chk_ssi.get("vagues", [])) > 0, f"Echec #1 servir_seance_instantanee: {_r_chk_ssi}"
+    _r_chk_cw = json.loads(_qds_chk.servir_chandeliers_window({"valeur": "AMEN BANK", "ut": "15m", "seance_iso": "2026-12-30"}))
+    _cw_list = _r_chk_cw.get("bougies") or _r_chk_cw.get("rows") or []
+    assert _r_chk_cw.get("ok") and len(_cw_list) > 0, f"Echec #2 servir_chandeliers_window: {_r_chk_cw}"
+    _r_chk_sb = json.loads(_qds_chk.servir_seance_bulk({"ut": "15m", "seance_iso": "2026-12-30"}))
+    _sb_map = _r_chk_sb.get("by_valeur") or _r_chk_sb.get("data") or {}
+    assert _r_chk_sb.get("ok") and len(_sb_map) > 0, f"Echec #3 servir_seance_bulk: {_r_chk_sb}"
+    print(f"  [CLOUD-SMOKE-OK] inst={len(_r_chk_ssi.get('vagues', []))}v | cw={len(_cw_list)}b | bulk={len(_sb_map)}val en local avant push.")
     print("\n[CHECK 100% VERT] Tous les controles concernes sont valides.")
 
 def _maj_sw_sha256_et_sri():
