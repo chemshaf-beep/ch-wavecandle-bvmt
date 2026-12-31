@@ -60,3 +60,5 @@
 
 ### 3. Procédure Officielle Unique de Déploiement
 * Toujours passer par **`python dev_studio\station_dev_studio.py deploy "<message>" ok`** (exécute Sonde `6/6` -> `cmd_check` + `audit_champion_bvmt.py` -> `test_integrite_totale.py` `26/26` -> `_maj_sw_sha256_et_sri()` -> push HF Frontal + HF Static + GitHub Backup + GitHub Pages -> Mémoire & Index -> attente `45 s` -> `test_playwright_hf_live.py` -> `audit_champion_bvmt.py`).
+
+- **Plan d'Optimisation Zero-Latency enregistré** : `dev_studio/PLAN_OPTIMISATION_ZERO_LATENCY.md` (Phases 0 à 4 : Banc Miroir Cloud -> Packs Statiques CDN < 1,5 Mo -> Service Worker Zero-Latency -> FastAPI Pur sans Gradio).
