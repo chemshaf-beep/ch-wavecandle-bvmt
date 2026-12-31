@@ -6213,7 +6213,7 @@ FROM carnet_ordres_audit;
             return json.dumps(_reparer_rubrique_station_dev(json.dumps(payload)), ensure_ascii=False)
         if cmd == "live_radar_tick":
             _iso_lr = str(b.get("seance_iso") or "")
-            _rad_lr = _wal_radar_last_tick_hf(_iso_lr)
+            _rad_lr = _wal_radar_last_tick_hf(_iso_lr, str(b.get("perimetre") or "actions"))
             _val_lr = str(b.get("valeur") or "AMEN BANK").split("[")[0].strip().upper()
             _sw_lr = False
             if str(b.get("radar_on", "1")) == "1" and _rad_lr.get("ok") and _rad_lr.get("valeur"):
@@ -6923,7 +6923,7 @@ if __name__ == "__main__":
                     _qs_rt = dict(_up_rt.parse_qsl((scope.get("query_string") or b"").decode("utf-8", errors="ignore")))
                     def _compute_rt():
                         _iso_lr = str(_qs_rt.get("seance_iso") or "")
-                        _rad_lr = _wal_radar_last_tick_hf(_iso_lr)
+                        _rad_lr = _wal_radar_last_tick_hf(_iso_lr, str(_qs_rt.get("perimetre") or "actions"))
                         _val_lr = str(_qs_rt.get("valeur") or "AMEN BANK").split("[")[0].strip().upper()
                         _sw_lr = False
                         if str(_qs_rt.get("radar_on", "1")) == "1" and _rad_lr.get("ok") and _rad_lr.get("valeur"):
@@ -6933,7 +6933,7 @@ if __name__ == "__main__":
                                 _sw_lr = True
                         _ts_lr = _wal_ticks_seance_hf(_val_lr, _iso_lr)
                         return json.dumps({"ok": True, "radar": _rad_lr, "valeur_active": _val_lr, "switched": _sw_lr, "ticks_seance": _ts_lr}, ensure_ascii=False).encode("utf-8")
-                    _ck_rt = (_qs_rt.get("valeur", ""), _qs_rt.get("seance_iso", ""), _qs_rt.get("radar_on", "1"), _qs_rt.get("last_sig", ""))
+                    _ck_rt = (_qs_rt.get("valeur", ""), _qs_rt.get("seance_iso", ""), _qs_rt.get("radar_on", "1"), _qs_rt.get("last_sig", ""), _qs_rt.get("perimetre", "actions"))
                     _rt_cache = globals().setdefault("_ASGI_LIVE_RADAR_CACHE", {})
                     _hit_rt = _rt_cache.get(_ck_rt)
                     if _hit_rt and (time.monotonic() - _hit_rt[0]) < 1.5:
