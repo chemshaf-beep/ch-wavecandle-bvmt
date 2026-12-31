@@ -6268,9 +6268,10 @@ FROM carnet_ordres_audit;
                     from engine.ch_fast_cache import _ouvrir_lecture as _ouv_t_csv
                     _con_t_csv, _ = _ouv_t_csv(_db_wal)
                     try:
+                        _iso_t_csv = f"{_sc_code[4:8]}-{_sc_code[2:4]}-{_sc_code[0:2]}"
                         _rows_t_csv = _con_t_csv.execute(
-                            "SELECT seance,valeur,idx,heure,cours,variation,qte_seance,delta_qte,capitaux,ouverture,plus_haut,plus_bas,cloture_veille,statut,nature_operation,COALESCE(nature_operation,'COTATION'),'CONTINUATION','Normal','AAAAAH' FROM ticks_live WHERE seance=? ORDER BY idx ASC, heure ASC",
-                            (_sc_code,)
+                            "SELECT ?,valeur,idx,heure,cours,0,qte_seance,delta_qte,capitaux,cours,cours,cours,cours,statut,nature_operation,COALESCE(nature_operation,'COTATION'),'CONTINUATION','Normal','AAAAAH' FROM ticks_intraday_pro WHERE seance_iso=? ORDER BY idx ASC, heure ASC",
+                            (_sc_code, _iso_t_csv)
                         ).fetchall()
                         if _rows_t_csv:
                             _hdr = "Seance;Valeur;Idx;Heure;Cours;Variation;Qte_Seance;Delta_Qte;Capitaux;Ouverture;Plus_Haut;Plus_Bas;Cloture_Veille;Statut;Nature_Operation;Phase_Reglementaire;Alerte_Volatilis;Alerte_Seuil;Graph_Flash"

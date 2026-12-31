@@ -4,6 +4,7 @@ Methode Chemsi Hafedh : Lee-Ready T-1, Vagues Polygonales Natives, Carnet 5 Limi
 Processus de Hawkes HFT, 5 Regimes de Markov BVMT, Memoire Walk-Forward 5 ans & Scanner 77 Actions.
 """
 import json
+import os
 import math
 import sqlite3
 import time
@@ -222,7 +223,7 @@ def analyser_valeur_ia_bvmt(
     fb_qt_a = 0.0
     fb_qt_v = 0.0
 
-    if db_path.is_file():
+    if db_path.is_file() and not (os.environ.get("TURSO_DATABASE_URL") or "").strip():
         try:
             con = sqlite3.connect(str(db_path), timeout=3.0)
             con.row_factory = sqlite3.Row
