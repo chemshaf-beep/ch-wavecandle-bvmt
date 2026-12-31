@@ -5530,7 +5530,7 @@
       ]
     },
     "app.py": {
-      "lines": 7512,
+      "lines": 7514,
       "symbols": [
         {
           "name": "_filtered_stdout_write",
@@ -6082,103 +6082,103 @@
         },
         {
           "name": "_worker_sauvegarde_periodique_wal",
-          "line": 6778
+          "line": 6780
         },
         {
           "name": "__init__",
-          "line": 6859
-        },
-        {
-          "name": "__getattr__",
           "line": 6861
         },
         {
-          "name": "__call__",
+          "name": "__getattr__",
           "line": 6863
         },
         {
+          "name": "__call__",
+          "line": 6865
+        },
+        {
           "name": "send",
-          "line": 6881
+          "line": 6883
         },
         {
           "name": "_compute_rt",
-          "line": 6927
+          "line": 6929
         },
         {
           "name": "_compute_qds_asgi",
-          "line": 6965
+          "line": 6967
         },
         {
           "name": "_wrapped_create_app",
-          "line": 7119
+          "line": 7121
         },
         {
           "name": "_api_comm_fast",
-          "line": 7166
+          "line": 7168
         },
         {
           "name": "_ws_comm_live_endpoint",
-          "line": 7174
+          "line": 7176
         },
         {
           "name": "_api_health_keepalive_hf",
-          "line": 7202
+          "line": 7204
         },
         {
           "name": "_api_index_get",
-          "line": 7206
+          "line": 7208
         },
         {
           "name": "_api_ticks_seance_get",
-          "line": 7211
+          "line": 7213
         },
         {
           "name": "_api_sql_explorer_get",
-          "line": 7216
+          "line": 7218
         },
         {
           "name": "_api_logo_direct_file",
-          "line": 7224
+          "line": 7226
         },
         {
           "name": "_api_seance_instantanee_hf",
-          "line": 7233
+          "line": 7235
         },
         {
           "name": "_api_cron_cloture_bvmt_hf",
-          "line": 7238
+          "line": 7240
         },
         {
           "name": "_wal_exec_atomique",
-          "line": 7248
+          "line": 7250
         },
         {
           "name": "_importer_csv_vers_sqlite_wal",
-          "line": 7278
+          "line": 7280
         },
         {
           "name": "_flt",
-          "line": 7328
+          "line": 7330
         },
         {
           "name": "_score_synth",
-          "line": 7379
+          "line": 7381
         },
         {
           "name": "_tx_s",
-          "line": 7403
+          "line": 7405
         },
         {
           "name": "_quality",
-          "line": 7436
+          "line": 7438
         },
         {
           "name": "_bkt",
-          "line": 7472
+          "line": 7474
         },
         {
           "name": "_tx_i",
-          "line": 7498
+          "line": 7500
         }
       ]
     },
@@ -6497,7 +6497,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-31 08:34:49",
+  "updated_at": "2026-12-31 08:39:39",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9524,10 +9524,10 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 240,
-      "last_seen": "2026-12-31 08:34:49",
+      "count": 241,
+      "last_seen": "2026-12-31 08:39:39",
       "hits": [
-        "cible(py=False, html=True)"
+        "cible(py=True, html=True)"
       ]
     },
     "deploy:feat(v3.93-HF): storage_partition_manager Col": {
@@ -13743,6 +13743,14 @@
     "deploy:feat(v3.93-HF): synthese_cloture 64/64 aligne": {
       "count": 1,
       "last_seen": "2026-12-31 05:42:43",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "deploy:feat(v3.93-HF): IA Quant anti-blocage + Camem": {
+      "count": 1,
+      "last_seen": "2026-12-31 08:36:25",
       "hits": [
         "HafDev/ch-wavecandle",
         "chemshaf-beep/ch-wavecandle-bvmt"

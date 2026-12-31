@@ -6699,6 +6699,8 @@ if __name__ == "__main__":
 
     def _sauvegarder_wal_vers_dataset_atomique(motif="PERIODIQUE_5MIN"):
         global _CH_LAST_DS_BACKUP_TS
+        if bool((os.environ.get("TURSO_DATABASE_URL") or "").strip()):
+            return False
         if not _CH_DS_SYNC_LOCK.acquire(blocking=False):
             return False
         tmp_snap = "/tmp/bvmt_live_snapshot_upload.db"
