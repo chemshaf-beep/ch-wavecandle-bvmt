@@ -354,16 +354,22 @@ def servir_chandeliers_window(b: dict, db_path: str = None) -> str:
                     "ticks_ach": int(r[11] or 0), "ticks_ven": int(r[12] or 0), "ticks_neu": int(r[13] or 0),
                     "verrou": 0, "cmp": float(r[14] or r[5] or 0), "valeur": str(r[15] or val_u)
                 })
-            if not bougies_t and val_u and u_ut == "1J":
+            if len(bougies_t) < lim and val_u and u_ut == "1J":
+                _deja_isos = {x["date_iso"] for x in bougies_t}
                 rows_syn_cw = list(reversed(_turso_query_rows(
                     "SELECT seance_iso, '14:59', COALESCE(NULLIF(ouverture,0), cloture), COALESCE(NULLIF(plus_haut,0), cloture), COALESCE(NULLIF(plus_bas,0), cloture), cloture, volume, capitaux, 0, 0, 0, 1, 0, 0, cloture, valeur FROM synthese_cloture WHERE UPPER(valeur) = ? AND cloture > 0 ORDER BY seance_iso DESC LIMIT ?",
                     [val_u, lim],
                 )))
+                _extra_syn = []
                 for r in rows_syn_cw:
                     d_iso = str(r[0] or "")
+                    if d_iso in _deja_isos:
+                        continue
                     p_d = d_iso.split("-")
                     d_fr = f"{p_d[2]}/{p_d[1]}/{p_d[0]}" if len(p_d) == 3 else d_iso
-                    bougies_t.append({"seance": d_fr, "date_iso": d_iso, "heure": "14:59", "open": float(r[2] or 0), "high": float(r[3] or 0), "low": float(r[4] or 0), "close": float(r[5] or 0), "volume": float(r[6] or 0), "capitaux": float(r[7] or 0), "nb_ticks": 1, "qte_ach": 0.0, "qte_ven": 0.0, "qte_neu": 0.0, "ticks_ach": 1, "ticks_ven": 0, "ticks_neu": 0, "verrou": 0, "cmp": float(r[5] or 0), "valeur": str(r[15] or val_u)})
+                    _extra_syn.append({"seance": d_fr, "date_iso": d_iso, "heure": "14:59", "open": float(r[2] or 0), "high": float(r[3] or 0), "low": float(r[4] or 0), "close": float(r[5] or 0), "volume": float(r[6] or 0), "capitaux": float(r[7] or 0), "nb_ticks": 1, "qte_ach": 0.0, "qte_ven": 0.0, "qte_neu": 0.0, "ticks_ach": 1, "ticks_ven": 0, "ticks_neu": 0, "verrou": 0, "cmp": float(r[5] or 0), "valeur": str(r[15] or val_u)})
+                if _extra_syn:
+                    bougies_t = (_extra_syn + bougies_t)[-lim:]
             out_cw = json.dumps({"ok": True, "source": "TURSO_EDGE", "ut": u_ut, "bougies": bougies_t, "rows": bougies_t, "ms": round((time.perf_counter() - t0) * 1000, 2)}, ensure_ascii=False)
             _CH_CW_SERVER_CACHE[cw_key] = (time.time(), out_cw)
             return out_cw
