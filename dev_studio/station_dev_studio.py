@@ -281,8 +281,9 @@ def cmd_deploy(commit_msg: str, auto_ok: str = ""):
     ]
     _maj_sw_sha256_et_sri()
     assets_rel = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "assets").rglob("*") if p.is_file() and p.suffix.lower() in (".js", ".css", ".json")) if (ROOT / "assets").exists() else []
+    logos_rel = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "logos").rglob("*") if p.is_file() and p.suffix.lower() in (".png", ".jpg", ".jpeg", ".svg", ".webp")) if (ROOT / "logos").exists() else []
     api = ca.HfApi(token=hf_tok)
-    ops_hf = [CommitOperationAdd(path_in_repo=f, path_or_fileobj=str(ROOT / f)) for f in (files_hf_data + assets_rel) if (ROOT / f).is_file()]
+    ops_hf = [CommitOperationAdd(path_in_repo=f, path_or_fileobj=str(ROOT / f)) for f in (files_hf_data + assets_rel + logos_rel) if (ROOT / f).is_file()]
     try:
         existing_files = {s.rfilename for s in (api.space_info(ca.ADRESSES["HF_SPACE_FRONTAL"]).siblings or [])}
         if "CH-WaveCandle.html" in existing_files:
@@ -299,7 +300,7 @@ def cmd_deploy(commit_msg: str, auto_ok: str = ""):
     print(f"[HF-DATA-DEPLOY-OK] {ca.ADRESSES['HF_SPACE_FRONTAL']} -> {info.commit_url}")
 
     if (ROOT / "index.html").is_file() and "HF_SPACE_FRONTAL_PRO" in ca.ADRESSES:
-        ops_static = [CommitOperationAdd(path_in_repo=f, path_or_fileobj=str(ROOT / f)) for f in (["index.html", "sw.js"] + assets_rel) if (ROOT / f).is_file()]
+        ops_static = [CommitOperationAdd(path_in_repo=f, path_or_fileobj=str(ROOT / f)) for f in (["index.html", "sw.js"] + assets_rel + logos_rel) if (ROOT / f).is_file()]
         info_st = api.create_commit(repo_id=ca.ADRESSES["HF_SPACE_FRONTAL_PRO"], repo_type="space", operations=ops_static, commit_message=commit_msg)
         print(f"[HF-FRONTAL-CDN-OK] {ca.ADRESSES['HF_SPACE_FRONTAL_PRO']} -> {info_st.commit_url}")
 

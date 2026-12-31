@@ -214,6 +214,40 @@ def _lire_seance_via_turso_http(val_u: str, iso_in: str, today_iso: str) -> dict
             except Exception as _e_tbi:
                 _ch_log_exc("engine/ch_fast_cache.py:L196", _e_tbi)
                 _intel_turso = {"erreur_intel": str(_e_tbi)}
+            if not vagues and not bougies_5m and camembert.get("vol_total", 0) <= 0:
+                res_fb = cli.exec_batch([
+                    ("SELECT ticker, libelle, cours, cloture_veille, ouverture, plus_haut, plus_bas, variation_pct, COALESCE(heure_marche, '14:05') FROM indices_bvmt_live WHERE UPPER(ticker) = ? OR UPPER(libelle) = ? LIMIT 1", [val_u, val_u]),
+                    ("SELECT seance_iso, ouverture, plus_haut, plus_bas, cloture, volume, capitaux, variation, cloture_veille FROM synthese_cloture WHERE UPPER(valeur) = ? AND seance_iso <= ? AND (cloture > 0 OR ouverture > 0) ORDER BY seance_iso DESC LIMIT 1", [val_u, iso_q]),
+                ])
+                r_idx = res_fb[0].get("rows", []) if len(res_fb) > 0 else []
+                r_syn = res_fb[1].get("rows", []) if len(res_fb) > 1 else []
+                if r_idx:
+                    ri = r_idx[0]
+                    c_i = float(_val(ri[2]) or 0.0)
+                    o_i = float(_val(ri[4]) or _val(ri[3]) or c_i)
+                    if o_i > c_i * 5 or o_i <= 0:
+                        o_i = float(_val(ri[3]) or c_i)
+                    h_i = max(o_i, c_i, float(_val(ri[5]) or c_i))
+                    l_i = min(x for x in (o_i, c_i, float(_val(ri[6]) or c_i)) if x > 0)
+                    hr_i = str(_val(ri[8]) or "14:05")
+                    sns_i = "ACHAT" if c_i >= o_i else "VENTE"
+                    vagues = [{"num_vague": 1, "sens": sns_i, "heure_deb": "09:00", "heure_fin": hr_i, "prix_deb": o_i, "prix_fin": c_i, "prix_haut": h_i, "prix_bas": l_i, "volume_vague": 1.0, "capitaux_vague": c_i, "nb_ticks": 2, "nature_dominante": "INDICE_BVMT", "sommets": [["09:00", o_i, 1.0], [hr_i, c_i, 1.0]]}]
+                elif r_syn:
+                    rs = r_syn[0]
+                    iso_q = str(_val(rs[0]) or iso_q)
+                    c_s = float(_val(rs[4]) or 0.0)
+                    o_s = float(_val(rs[1]) or _val(rs[8]) or c_s)
+                    if o_s <= 0:
+                        o_s = c_s
+                    h_s = max(o_s, c_s, float(_val(rs[2]) or c_s))
+                    l_s = min(x for x in (o_s, c_s, float(_val(rs[3]) or c_s)) if x > 0)
+                    v_s = float(_val(rs[5]) or 1.0)
+                    cap_s = float(_val(rs[6]) or (c_s * v_s))
+                    sns_s = "ACHAT" if c_s >= o_s else "VENTE"
+                    vagues = [{"num_vague": 1, "sens": sns_s, "heure_deb": "11:30", "heure_fin": "14:05", "prix_deb": o_s, "prix_fin": c_s, "prix_haut": h_s, "prix_bas": l_s, "volume_vague": v_s, "capitaux_vague": cap_s, "nb_ticks": 2, "nature_dominante": "FIXING_SYNTHESE", "sommets": [["11:30", o_s, max(1.0, v_s / 2.0)], ["14:05", c_s, max(1.0, v_s / 2.0)]]}]
+                    camembert = {"vol_total": v_s, "cap_total": cap_s, "vol_ach": v_s if sns_s == "ACHAT" else 0.0, "cap_ach": cap_s if sns_s == "ACHAT" else 0.0, "vol_ven": v_s if sns_s == "VENTE" else 0.0, "cap_ven": cap_s if sns_s == "VENTE" else 0.0, "vol_neu": 0.0, "cap_neu": 0.0, "ticks_ach": 1 if sns_s == "ACHAT" else 0, "ticks_ven": 1 if sns_s == "VENTE" else 0, "ticks_neu": 0, "h_deb": "11:30", "h_fin": "14:05"}
+                else:
+                    return None
             return {"ok": True, "valeur": val_u, "seance_iso": iso_q, "prev_iso": prev_iso, "next_iso": next_iso, "vagues": vagues, "camembert": camembert, "bougies_5m": bougies_5m, "intelligence_blocs": _intel_turso, "cache": "TURSO_EDGE"}
         finally:
             cli.close()
