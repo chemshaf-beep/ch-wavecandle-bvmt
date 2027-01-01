@@ -496,11 +496,16 @@ def scanner_opportunites_ia_bvmt(db_path: Path, seance_iso: str = "", top_n: int
             if _c_sc:
                 preload_neon = {"ticks_by_val": {}, "carnets_by_isin": {}, "veille_by_isin": {}}
                 with _c_sc.cursor() as _cur_sc:
-                    _cur_sc.execute(
-                        "SELECT UPPER(valeur), cours, qte, sens_lr, nature_op, bid_ref, ask_ref, isin "
-                        "FROM ticks_intraday_pro WHERE seance_iso = %s ORDER BY seq_idx ASC",
-                        (seance_iso,),
-                    )
+                    if not seance_iso:
+                        _cur_sc.execute("SELECT MAX(seance_iso)::text FROM ticks_intraday_pro")
+                        _r_max_sc = _cur_sc.fetchone()
+                        seance_iso = str(_r_max_sc[0] or "") if _r_max_sc else ""
+                    if seance_iso:
+                        _cur_sc.execute(
+                            "SELECT UPPER(valeur), cours, qte, sens_lr, nature_op, bid_ref, ask_ref, isin "
+                            "FROM ticks_intraday_pro WHERE seance_iso = %s ORDER BY seq_idx ASC",
+                            (seance_iso,),
+                        )
                     _agg_sc: dict[str, dict[str, Any]] = {}
                     for _v_u, _cx, _qx, _sx, _nx, _bx, _ax, _ix in _cur_sc.fetchall():
                         _vk = str(_v_u or "").strip()

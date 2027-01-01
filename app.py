@@ -5664,7 +5664,7 @@ def _rpc_data(payload_json: str):
                     "2026-05-27", "2026-05-28", "2026-06-16", "2026-07-25",
                     "2026-08-13", "2026-08-25", "2026-10-15", "2026-12-17"
                 }
-                if _s_iso in _JOURS_FERIES_BVMT_2026 or _now_tn.weekday() >= 5:
+                if (_s_iso in _JOURS_FERIES_BVMT_2026) or est_jour_ferie_bvmt(_now_tn) or (_now_tn.weekday() >= 5):
                     return json.dumps({"ok": True, "ignored_holiday_or_weekend": _s_iso}, ensure_ascii=False)
                 _db_ing = os.path.join(_BASE_DIR, "Historique", "bvmt_live.db")
                 _marche_map = _pl.get("marche") if isinstance(_pl.get("marche"), dict) else {}
@@ -7236,6 +7236,38 @@ if __name__ == "__main__":
     def _api_cron_cloture_bvmt_hf(seance_iso: str = "", token: str = ""):
         from engine.ch_fast_cache import executer_cloture_bvmt
         return executer_cloture_bvmt(seance_iso=seance_iso, token=token)
+
+    @_fast_app.api_route("/api/cron/backup_github_23h", methods=["GET", "POST"])
+    def _api_cron_backup_github_23h(token: str = ""):
+        import base64 as _b64_bk
+        import gzip as _gz_bk
+
+        import config_adresses as _ca_bk
+        import storage_engine as _se_bk
+        sec = os.environ.get("CRON_SECRET", "").strip()
+        if sec and token.strip() != sec:
+            return Response(status_code=403)
+        pg = _se_bk.get_pg_conn()
+        dump_obj = {"exported_at": datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=1))).isoformat(), "tables": {}}
+        tables_bk = ("historique_5ans_bvmt", "chandeliers_multi_ut", "ticks_intraday_pro", "vagues_chemsi_hafedh", "valeurs_referentiel", "users_rbac", "ch_profiles")
+        with pg.cursor() as cur:
+            for tbl in tables_bk:
+                cur.execute(f"SELECT * FROM {tbl}")
+                cols = [d[0] for d in cur.description]
+                rows = [[v.isoformat() if hasattr(v, "isoformat") else v for v in r] for r in cur.fetchall()]
+                dump_obj["tables"][tbl] = {"cols": cols, "rows": rows}
+        gz_bytes = _gz_bk.compress(json.dumps(dump_obj, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), compresslevel=6)
+        repo_data = _ca_bk.ADRESSES["GH_REPO_DATA_CHUNKS"]
+        gh_tok, _ = _ca_bk.charger_tokens()
+        ref = _ca_bk.gh_req("GET", f"/repos/{repo_data}/git/ref/heads/main", gh_token=gh_tok)
+        base_sha = ref["object"]["sha"]
+        base_tree = _ca_bk.gh_req("GET", f"/repos/{repo_data}/git/commits/{base_sha}", gh_token=gh_tok)["tree"]["sha"]
+        bl = _ca_bk.gh_req("POST", f"/repos/{repo_data}/git/blobs", {"content": _b64_bk.b64encode(gz_bytes).decode("ascii"), "encoding": "base64"}, gh_token=gh_tok)
+        nt = _ca_bk.gh_req("POST", f"/repos/{repo_data}/git/trees", {"base_tree": base_tree, "tree": [{"path": "backup_neon_latest.json.gz", "mode": "100644", "type": "blob", "sha": bl["sha"]}]}, gh_token=gh_tok)
+        if nt["sha"] != base_tree:
+            cm = _ca_bk.gh_req("POST", f"/repos/{repo_data}/git/commits", {"message": f"backup(23h): snapshot Neon {dump_obj['exported_at'][:10]} ({len(gz_bytes)//1024} Ko)", "tree": nt["sha"], "parents": [base_sha]}, gh_token=gh_tok)
+            _ca_bk.gh_req("PATCH", f"/repos/{repo_data}/git/refs/heads/main", {"sha": cm["sha"], "force": False}, gh_token=gh_tok)
+        return {"ok": True, "repo": repo_data, "bytes_gz": len(gz_bytes), "exported_at": dump_obj["exported_at"]}
 
     _fast_app = gr.mount_gradio_app(_fast_app, demo, path="/", allowed_paths=[_BASE_DIR], ssr_mode=False)
     uvicorn.run(_fast_app, host="0.0.0.0", port=int(os.environ.get("PORT", "7860")), log_level="warning")

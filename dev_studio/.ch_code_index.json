@@ -3321,7 +3321,7 @@
   },
   "files": {
     "index.html": {
-      "lines": 27985,
+      "lines": 27943,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5477,64 +5477,64 @@
         },
         {
           "name": "ch-station-tiroirs-natifs-exact",
-          "line": 27523
+          "line": 27481
         },
         {
           "name": "mkBtn",
-          "line": 27528
+          "line": 27486
         },
         {
           "name": "corrigerPastilleEtFenetreBoom",
-          "line": 27544
+          "line": 27502
         },
         {
           "name": "synchroniserTiroirsNatifs",
-          "line": 27560
+          "line": 27518
         },
         {
           "name": "ch-detector-date-hist-drift",
-          "line": 27690
+          "line": 27648
         },
         {
           "name": "ch-opfs-hybrid-partitions-v1",
-          "line": 27738
+          "line": 27696
         },
         {
           "name": "sha256Hex",
-          "line": 27742
+          "line": 27700
         },
         {
           "name": "hydraterTrancheStreaming",
-          "line": 27748
+          "line": 27706
         },
         {
           "name": "hydraterJalonHotSilencieux",
-          "line": 27795
+          "line": 27753
         },
         {
           "name": "ch-salon-audio-video-module-v1",
-          "line": 27837
+          "line": 27795
         },
         {
           "name": "stopVoiceRecording",
-          "line": 27847
+          "line": 27805
         },
         {
           "name": "ch-comm-webrtc-deferred-loader",
-          "line": 27940
+          "line": 27898
         },
         {
           "name": "ch-gas-admin-live-ui",
-          "line": 27966
+          "line": 27924
         },
         {
           "name": "ch-quant-widgets-ext-js",
-          "line": 27982
+          "line": 27940
         }
       ]
     },
     "app.py": {
-      "lines": 7510,
+      "lines": 7542,
       "symbols": [
         {
           "name": "_filtered_stdout_write",
@@ -6153,41 +6153,45 @@
           "line": 7236
         },
         {
+          "name": "_api_cron_backup_github_23h",
+          "line": 7241
+        },
+        {
           "name": "_wal_exec_atomique",
-          "line": 7246
+          "line": 7278
         },
         {
           "name": "_importer_csv_vers_sqlite_wal",
-          "line": 7276
+          "line": 7308
         },
         {
           "name": "_flt",
-          "line": 7326
+          "line": 7358
         },
         {
           "name": "_score_synth",
-          "line": 7377
+          "line": 7409
         },
         {
           "name": "_tx_s",
-          "line": 7401
+          "line": 7433
         },
         {
           "name": "_quality",
-          "line": 7434
+          "line": 7466
         },
         {
           "name": "_bkt",
-          "line": 7470
+          "line": 7502
         },
         {
           "name": "_tx_i",
-          "line": 7496
+          "line": 7528
         }
       ]
     },
     "macsa_flux_live.py": {
-      "lines": 1638,
+      "lines": 1640,
       "symbols": [
         {
           "name": "ch_gerer_erreur",
@@ -6199,119 +6203,119 @@
         },
         {
           "name": "_archiver_boite_noire_10_seances_hf",
-          "line": 22
+          "line": 24
         },
         {
           "name": "_bn_worker_loop",
-          "line": 69
+          "line": 71
         },
         {
           "name": "_sauver_dump_seance_ram",
-          "line": 148
+          "line": 150
         },
         {
           "name": "_purger_operations_seance_achevee",
-          "line": 172
+          "line": 174
         },
         {
           "name": "init_sqlite_wal",
-          "line": 249
+          "line": 251
         },
         {
           "name": "_mac_frontal_loop",
-          "line": 355
+          "line": 357
         },
         {
           "name": "_vider_file_reessai_frontal",
-          "line": 388
+          "line": 390
         },
         {
           "name": "_relayer_tick_direct_frontal",
-          "line": 406
+          "line": 408
         },
         {
           "name": "_envoyer_unitaire_frontal",
-          "line": 427
+          "line": 429
         },
         {
           "name": "wal_upsert_marche",
-          "line": 447
+          "line": 449
         },
         {
           "name": "wal_sync_carnets_et_ticks",
-          "line": 476
+          "line": 478
         },
         {
           "name": "_signaler_lifecycle_collector",
-          "line": 585
+          "line": 587
         },
         {
           "name": "main",
-          "line": 625
+          "line": 627
         },
         {
           "name": "_decoder_prix",
-          "line": 634
+          "line": 636
         },
         {
           "name": "_heure_bvmt",
-          "line": 646
+          "line": 648
         },
         {
           "name": "traiter",
-          "line": 659
+          "line": 661
         },
         {
           "name": "_pf",
-          "line": 722
+          "line": 724
         },
         {
           "name": "sauvegarder_ram_json",
-          "line": 921
+          "line": 923
         },
         {
           "name": "_excel_time_num",
-          "line": 953
+          "line": 955
         },
         {
           "name": "exporter_excel",
-          "line": 962
+          "line": 964
         },
         {
           "name": "on_request",
-          "line": 1013
+          "line": 1015
         },
         {
           "name": "on_response",
-          "line": 1042
+          "line": 1044
         },
         {
           "name": "on_ws",
-          "line": 1059
+          "line": 1061
         },
         {
           "name": "on_frame",
-          "line": 1060
+          "line": 1062
         },
         {
           "name": "_pare_feu_lecture_seule",
-          "line": 1077
+          "line": 1079
         },
         {
           "name": "_tenter_auto_login",
-          "line": 1091
+          "line": 1093
         },
         {
           "name": "sync_carnets_actifs",
-          "line": 1160
+          "line": 1162
         },
         {
           "name": "_num",
-          "line": 1161
+          "line": 1163
         },
         {
           "name": "_num_l1",
-          "line": 1564
+          "line": 1566
         }
       ]
     },
@@ -6501,7 +6505,7 @@
       ]
     }
   },
-  "updated_at": "2026-12-31 13:04:22",
+  "updated_at": "2027-01-01 02:11:12",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9528,10 +9532,10 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 264,
-      "last_seen": "2026-12-31 13:04:22",
+      "count": 274,
+      "last_seen": "2027-01-01 02:11:12",
       "hits": [
-        "cible(py=False, html=True)"
+        "cible(py=True, html=True)"
       ]
     },
     "deploy:feat(v3.93-HF): storage_partition_manager Col": {
@@ -13879,7 +13883,15 @@
         "HafDev/ch-wavecandle",
         "chemshaf-beep/ch-wavecandle-bvmt"
       ]
+    },
+    "deploy:feat(v3.93-HF): bornes exactes bougies (09:00": {
+      "count": 1,
+      "last_seen": "2026-12-31 13:06:45",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
     }
   },
-  "last_deploy_ts": 1798716737.649399
+  "last_deploy_ts": 1798718897.9464393
 }

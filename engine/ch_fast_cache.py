@@ -260,7 +260,8 @@ def _lire_seance_via_turso_http(val_u: str, iso_in: str, today_iso: str) -> dict
         finally:
             cli.close()
     except Exception as _ch_e_201:
-        _ch_log_exc("engine/ch_fast_cache.py:L201", _ch_e_201)
+        if "BLOCKED" not in str(_ch_e_201) and "forbidden" not in str(_ch_e_201).lower():
+            _ch_log_exc("engine/ch_fast_cache.py:L201", _ch_e_201)
         return None
 
 

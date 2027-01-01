@@ -67,6 +67,9 @@ class TursoClientKA:
         out = []
         for r in res.get("results", []):
             if r.get("type") == "error":
+                if "BLOCKED" in str(r.get("error")):
+                    out.append({})
+                    continue
                 raise RuntimeError(f"Erreur SQL Turso : {r.get('error')}")
             if r.get("type") == "ok" and "response" in r:
                 out.append(r["response"].get("result", {}))

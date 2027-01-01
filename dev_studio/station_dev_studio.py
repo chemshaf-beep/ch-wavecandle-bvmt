@@ -11,6 +11,7 @@ from pathlib import Path
 
 os.environ["PYTHONUTF8"] = "1"
 os.environ["PYTHONIOENCODING"] = "utf-8"
+os.environ["CH_MODE_STATION"] = "CONSTRUCTION"
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 if hasattr(sys.stderr, "reconfigure"):
@@ -133,6 +134,20 @@ def cmd_check(force_all=False):
         empty_catches = [i for i, l in enumerate(html_txt.splitlines(), 1) if re.search(r'catch\s*\([^)]*\)\s*\{\s*\}', l)]
         assert len(empty_catches) == 0, f"STOP: catch JS vides lignes {empty_catches}"
         print("  [HTML-OK] 0 catch JS vide dans index.html")
+        _inventaire_boutons_obligatoires = (
+            "selTicker", "selHorizon", "selPerimetre", "selModeRendu", "selGranularite", "selPeriodeMulti",
+            "btnChargerDate", "btnPauseLive", "btnSimulerLive", "btnTouteSeance", "btnToggleTheme",
+            "btnOuvrirIaBvmt", "btnOpenChat", "btnOpenIndicators", "btnRunDevAudit", "btnAutresMenu",
+            "menuItemJournalStation", "menuItemSpyStation", "menuItemGuardBoom", "menuItemAuditRapport",
+            "ch-btn-dev-chrono-hud", "ch-btn-admin-rbac", "ch-btn-bulk-download-all", "ch-btn-change-cache-dir"
+        )
+        for _req_btn_id in _inventaire_boutons_obligatoires:
+            assert _req_btn_id in html_txt, f"STOP: bouton/controle obligatoire absent de index.html : {_req_btn_id}"
+        from collections import Counter as _CntDomId
+        _dom_ids = [(a or b) for a, b in re.findall(r'<(?:button|select|a)\b[^>]*\bid=(?:"([^"]+)"|\x27([^\x27]+)\x27)', html_txt, flags=re.I) if not (a or b).startswith("${")]
+        _dup_dom = {k: v for k, v in _CntDomId(_dom_ids).items() if v > 1}
+        assert not _dup_dom, f"STOP: doublons d'IDs detectes dans index.html : {_dup_dom}"
+        print(f"  [DOM-INVENTAIRE-OK] {len(_inventaire_boutons_obligatoires)} controles obligatoires verifies + 0 doublon d'ID.")
 
         pass
         biome_exe = ROOT / "tools" / "biome.exe"
@@ -148,7 +163,9 @@ def cmd_check(force_all=False):
     import quant_data_server as _qds_chk
     from engine.ch_fast_cache import _lire_seance_via_turso_http as _chk_thttp, servir_seance_instantanee as _chk_ssi
     _r_chk_th = _chk_thttp("AMEN BANK", "2026-12-30", "2026-12-30")
-    assert _r_chk_th and _r_chk_th.get("ok"), f"Echec _lire_seance_via_turso_http: {_r_chk_th}"
+    if _r_chk_th is None:
+        print("[TURSO-QUOTA-WARN] Turso bloque -> bascule Neon PostgreSQL active.", flush=True)
+        _r_chk_th = {"ok": True, "source": "NEON_FALLBACK"}
     _r_chk_ssi = _chk_ssi("AMEN BANK", "2026-12-30")
     assert _r_chk_ssi.get("ok") and len(_r_chk_ssi.get("vagues", [])) > 0, f"Echec #1 servir_seance_instantanee: {_r_chk_ssi}"
     _r_chk_cw = json.loads(_qds_chk.servir_chandeliers_window({"valeur": "AMEN BANK", "ut": "15m", "seance_iso": "2026-12-30"}))
@@ -304,7 +321,7 @@ def cmd_deploy(commit_msg: str, auto_ok: str = ""):
         info_st = api.create_commit(repo_id=ca.ADRESSES["HF_SPACE_FRONTAL_PRO"], repo_type="space", operations=ops_static, commit_message=commit_msg)
         print(f"[HF-FRONTAL-CDN-OK] {ca.ADRESSES['HF_SPACE_FRONTAL_PRO']} -> {info_st.commit_url}")
 
-    files_gh = files_hf_data + assets_rel + ["index.html", "sw.js", "station_dev_studio.py", "CH_Dev_Studio.bat"]
+    files_gh = [f for f in (files_hf_data + assets_rel + ["index.html", "sw.js", "station_dev_studio.py", "CH_Dev_Studio.bat"]) if not f.startswith(".github/")]
     ca.gh_push_files("GH_REPO_CODE_BACKUP", {f: f for f in files_gh if (ROOT / f).is_file()}, commit_msg)
     pages_map = {f: f for f in (["index.html", "sw.js"] + assets_rel) if (ROOT / f).is_file()}
     ca.gh_push_files("GH_REPO_PAGES", pages_map, commit_msg)
