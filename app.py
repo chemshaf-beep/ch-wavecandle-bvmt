@@ -116,14 +116,7 @@ if hasattr(time, "tzset"):
     except Exception as _ch_err:
         ch_gerer_erreur("app.py:L106", _ch_err)
 import gzip
-import os
-import time
 
-os.environ['TZ'] = 'Africa/Tunis'
-try:
-    time.tzset()
-except Exception as _ch_err:
-    ch_gerer_erreur("app.py:L112", _ch_err)
 # ==============================================================================
 # 🦅 STATION QUANTITATIVE MAC SA : NOYAU ANALYTIQUE MICROSTRUCTUREL REEL LIVE
 # # Version Révisée 100% Découplée - Conforme Système Atos NSC / Bourse de Tunis
@@ -3033,7 +3026,10 @@ def lancer_collecteur_bvmt():
 
 import traceback
 
-import gradio as gr
+try:
+    import gradio as gr
+except ImportError:
+    gr = None
 
 try:
     import spaces
@@ -3169,7 +3165,8 @@ def _generer_index_et_whitelist():
     }
     with open(_INDEX_FILE, "w", encoding="utf-8") as f:
         f.write(json.dumps(payload))
-    gr.set_static_paths(paths=fichiers_autorises)
+    if gr is not None:
+        gr.set_static_paths(paths=fichiers_autorises)
 
 # Rapatrier l'historique GitHub au demarrage puis generer index.json
 pass  # DESACTIVE (0 GITHUB-PULL)
@@ -6354,14 +6351,16 @@ FROM carnet_ordres_audit;
     except Exception as ex:
         return json.dumps({"status": 500, "err": str(ex)})
 
-with gr.Blocks(title="CH-WaveCandle HFT") as demo:
-    gr.HTML('<iframe src="/gradio_api/file=index.html" style="width:100vw;height:100vh;border:none;position:fixed;inset:0;z-index:9999;"></iframe>')
-    gr.Interface(fn=_rpc_register, inputs="text", outputs="text", api_name="bvmt_register", visible=False)
-    gr.Interface(fn=_rpc_verify, inputs="text", outputs="text", api_name="bvmt_verify", visible=False)
-    gr.Interface(fn=_rpc_login, inputs="text", outputs="text", api_name="bvmt_login", visible=False)
-    gr.Interface(fn=_rpc_data, inputs="text", outputs="text", api_name="bvmt_data", visible=False)
-    btn_ping = gr.Button("Ping", visible=False)
-    btn_ping.click(fn=_hf_gpu_ping, inputs=None, outputs=None)
+demo = None
+if gr is not None:
+    with gr.Blocks(title="CH-WaveCandle HFT") as demo:
+        gr.HTML('<iframe src="/gradio_api/file=index.html" style="width:100vw;height:100vh;border:none;position:fixed;inset:0;z-index:9999;"></iframe>')
+        gr.Interface(fn=_rpc_register, inputs="text", outputs="text", api_name="bvmt_register", visible=False)
+        gr.Interface(fn=_rpc_verify, inputs="text", outputs="text", api_name="bvmt_verify", visible=False)
+        gr.Interface(fn=_rpc_login, inputs="text", outputs="text", api_name="bvmt_login", visible=False)
+        gr.Interface(fn=_rpc_data, inputs="text", outputs="text", api_name="bvmt_data", visible=False)
+        btn_ping = gr.Button("Ping", visible=False)
+        btn_ping.click(fn=_hf_gpu_ping, inputs=None, outputs=None)
 
 
 
@@ -7179,6 +7178,12 @@ if __name__ == "__main__":
         res_str = _rpc_data(raw_b.decode("utf-8", errors="replace"))
         return JSONResponse(_j_comm_api.loads(res_str) if isinstance(res_str, str) else res_str)
 
+    @_fast_app.post("/api/rpc_data")
+    async def _api_rpc_data_direct(request: Request):
+        raw_b = await request.body()
+        res_str = _rpc_data(raw_b.decode("utf-8", errors="replace"))
+        return JSONResponse(_j_comm_api.loads(res_str) if isinstance(res_str, str) else res_str)
+
     _WS_ROOMS = {}
 
     @_fast_app.websocket("/ws/comm_live")
@@ -7282,7 +7287,23 @@ if __name__ == "__main__":
             _ca_bk.gh_req("PATCH", f"/repos/{repo_data}/git/refs/heads/main", {"sha": cm["sha"], "force": False}, gh_token=gh_tok)
         return {"ok": True, "repo": repo_data, "bytes_gz": len(gz_bytes), "exported_at": dump_obj["exported_at"]}
 
-    _fast_app = gr.mount_gradio_app(_fast_app, demo, path="/", allowed_paths=[_BASE_DIR], ssr_mode=False)
+    if gr is not None and "demo" in globals() and demo is not None:
+        _fast_app = gr.mount_gradio_app(_fast_app, demo, path="/", allowed_paths=[_BASE_DIR], ssr_mode=False)
+    else:
+        from fastapi.responses import FileResponse as _FastFileResp
+        @_fast_app.get("/")
+        async def _local_root_ui():
+            return _FastFileResp(os.path.join(_BASE_DIR, "index.html"))
+        @_fast_app.get("/sw.js")
+        async def _local_sw_js():
+            _swp = os.path.join(_BASE_DIR, "sw.js")
+            return _FastFileResp(_swp) if os.path.isfile(_swp) else JSONResponse({"ok": True})
+        @_fast_app.get("/{subpath:path}")
+        async def _local_static_or_api(subpath: str):
+            _cand = os.path.join(_BASE_DIR, subpath.replace("/", os.sep))
+            if os.path.isfile(_cand):
+                return _FastFileResp(_cand)
+            return JSONResponse({"ok": True})
     uvicorn.run(_fast_app, host="0.0.0.0", port=int(os.environ.get("PORT", "7860")), log_level="warning")
 
 

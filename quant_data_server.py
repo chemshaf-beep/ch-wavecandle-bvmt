@@ -257,10 +257,10 @@ def servir_seance_bulk(b: dict, db_path: str = None) -> str:
                             _rm = _cur_bk.fetchone()
                             _s_tgt = str(_rm[0] or "") if _rm else ""
                         if _s_tgt:
-                            _cur_bk.execute("SELECT UPPER(valeur), ts_epoch, open, high, low, close, volume FROM chandeliers_multi_ut WHERE ut = %s AND seance_iso = %s ORDER BY valeur, ts_epoch ASC", (u_ut, _s_tgt))
+                            _cur_bk.execute("SELECT UPPER(valeur), bucket_heure, ouverture, plus_haut, plus_bas, cloture, volume FROM chandeliers_multi_ut WHERE ut = %s AND seance_iso = %s ORDER BY valeur, bucket_heure ASC", (u_ut, _s_tgt))
                             _by_v = {}
-                            for _vu, _ep, _op, _hi, _lo, _cl, _vo in _cur_bk.fetchall():
-                                _by_v.setdefault(str(_vu or "").strip(), []).append([int(_ep or 0), float(_op or 0), float(_hi or 0), float(_lo or 0), float(_cl or 0), int(_vo or 0)])
+                            for _vu, _bh, _op, _hi, _lo, _cl, _vo in _cur_bk.fetchall():
+                                _by_v.setdefault(str(_vu or "").strip(), []).append([str(_bh or "09:00:00"), float(_op or 0), float(_hi or 0), float(_lo or 0), float(_cl or 0), int(_vo or 0)])
                             _out_pg = json.dumps({"ok": True, "ut": u_ut, "seance_iso": _s_tgt, "candles": _by_v, "source": "NEON_PG"}, ensure_ascii=False)
                             _CH_SEANCE_BULK_CACHE[bk] = (time.time(), _out_pg)
                             return _out_pg
@@ -360,6 +360,26 @@ def servir_chandeliers_window(b: dict, db_path: str = None) -> str:
             sql_t = f"SELECT seance_iso, bucket_heure, ouverture, plus_haut, plus_bas, cloture, volume, capitaux, qte_ach, qte_ven, qte_neu, ticks_ach, ticks_ven, ticks_neu, CASE WHEN volume > 0 THEN ROUND(capitaux / volume, 3) ELSE cloture END AS cmp, valeur FROM chandeliers_multi_ut WHERE {' AND '.join(where)} ORDER BY seance_iso DESC, bucket_heure DESC LIMIT ?"
             params.append(lim)
             rows_cw = list(reversed(_turso_query_rows(sql_t, params)))
+            import storage_engine as _se_cw
+            _pg_cw = _se_cw.get_pg_conn()
+            if _pg_cw:
+                try:
+                    with _pg_cw.cursor() as _cur_cw:
+                        _w_pg, _p_pg = ["ut = %s"], [u_ut]
+                        if val_u:
+                            _w_pg.append("UPPER(valeur) = %s"); _p_pg.append(val_u)
+                        if s_iso:
+                            _w_pg.append("seance_iso = %s"); _p_pg.append(s_iso)
+                        _p_pg.append(lim)
+                        _cur_cw.execute(f"SELECT seance_iso::text, bucket_heure, ouverture, plus_haut, plus_bas, cloture, volume, capitaux, COALESCE(qte_ach,0), COALESCE(qte_ven,0), COALESCE(qte_neu,0), 1, 0, 0, CASE WHEN volume > 0 THEN ROUND((capitaux / volume)::numeric, 3) ELSE cloture END, valeur FROM chandeliers_multi_ut WHERE {' AND '.join(_w_pg)} ORDER BY seance_iso DESC, bucket_heure DESC LIMIT %s", tuple(_p_pg))
+                        _pg_rows_rev = list(reversed(_cur_cw.fetchall()))
+                        if _pg_rows_rev:
+                            _by_key_cw = {(str(r[0]), str(r[1] or "14:59:00")[:5]): list(r) for r in rows_cw}
+                            for _pr in _pg_rows_rev:
+                                _by_key_cw[(str(_pr[0]), str(_pr[1] or "14:59:00")[:5])] = list(_pr)
+                            rows_cw = [_by_key_cw[k] for k in sorted(_by_key_cw.keys())][-lim:]
+                finally:
+                    _pg_cw.close()
             bougies_t = []
             for r in rows_cw:
                 d_iso = str(r[0] or "")
@@ -520,24 +540,70 @@ def servir_sql_explorer_rpc(b: dict, d: dict, host_globals: dict) -> str:
     _auth_fn = host_globals.get("_auth_check_role")
     if (not _is_read_only) and callable(_auth_fn) and (not _auth_fn(d.get("token"), ("admin", "dev"))):
         return json.dumps({"status": 401, "err": "Authentification Admin requise pour modification"}, ensure_ascii=False)
-    if bool((os.environ.get("TURSO_DATABASE_URL") or "").strip()) and _is_read_only:
-        from engine.ch_fast_cache import _ouvrir_lecture as _ouv_sql_t
-        _con_st, _ = _ouv_sql_t("Historique/bvmt_live.db")
+    _db_sq_fp = os.path.join(BASE_DIR, "Historique", "bvmt_live.db")
+    if _is_read_only and os.path.isfile(_db_sq_fp):
+        _t_sq0 = time.perf_counter()
+        _con_st = _open_ro_sqlite(_db_sq_fp)
         try:
             _tbl_req = re.sub(r"[^A-Za-z0-9_]", "", str(d.get("table") or "synthese_cloture")) or "synthese_cloture"
-            _lim_req = max(1, min(500, int(d.get("limit") or 150)))
+            _lim_req = max(1, min(5000, int(d.get("limit") or 150)))
             _tbls_all = [r[0] for r in _con_st.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").fetchall()]
+            _counts_map = {}
+            for _tb_n in _tbls_all:
+                if _tb_n.startswith("sqlite_"):
+                    continue
+                try:
+                    _counts_map[_tb_n] = int(_con_st.execute(f"SELECT COUNT(*) FROM {_tb_n}").fetchone()[0] or 0)
+                except Exception:
+                    _counts_map[_tb_n] = 0
+            _q_filt = str(d.get("q") or "").strip()
             if _sql_q_chk:
                 _sql_exec = str(d.get("sql") or "").strip().rstrip(";")
                 if "LIMIT " not in _sql_q_chk:
                     _sql_exec += f" LIMIT {_lim_req}"
+            elif _q_filt:
+                _pragma_q = [r[1] for r in _con_st.execute(f"PRAGMA table_info({_tbl_req})").fetchall()]
+                if _pragma_q:
+                    _like_w = " OR ".join([f"CAST({c} AS TEXT) LIKE ?" for c in _pragma_q[:8]])
+                    _sql_exec = f"SELECT * FROM {_tbl_req} WHERE {_like_w} LIMIT {_lim_req}"
+                else:
+                    _sql_exec = f"SELECT * FROM {_tbl_req} LIMIT {_lim_req}"
             else:
-                _sql_exec = f"SELECT * FROM {_tbl_req} LIMIT {_lim_req}"
-            _rows_st = _con_st.execute(_sql_exec).fetchall()
-            _pragma_c = [r[1] for r in _con_st.execute(f"PRAGMA table_info({_tbl_req})").fetchall()] if not _sql_q_chk else []
-            _cols_st = _pragma_c if (_pragma_c and _rows_st and len(_pragma_c) == len(_rows_st[0])) else ([f"col_{i}" for i in range(len(_rows_st[0]))] if _rows_st else [])
+                _order_col = "seance_iso DESC, idx DESC" if _tbl_req == "ticks_live" else ("seance_iso DESC" if _tbl_req in ("synthese_cloture", "chandeliers_multi_ut", "vagues_polygonales") else "rowid DESC")
+                _sql_exec = f"SELECT * FROM {_tbl_req} ORDER BY {_order_col} LIMIT {_lim_req}"
+            if (not _sql_q_chk) and _q_filt and "WHERE " in _sql_exec:
+                _pragma_q = [r[1] for r in _con_st.execute(f"PRAGMA table_info({_tbl_req})").fetchall()]
+                _cur_st = _con_st.execute(_sql_exec, [f"%{_q_filt}%" for _ in _pragma_q[:8]])
+            else:
+                _cur_st = _con_st.execute(_sql_exec)
+            _rows_st = _cur_st.fetchall()
+            _cols_st = [str(c[0]) for c in (_cur_st.description or [])]
+            if not _cols_st and _tbl_req in _tbls_all:
+                _cols_st = [r[1] for r in _con_st.execute(f"PRAGMA table_info({_tbl_req})").fetchall()]
+            _rows_list = [list(r) for r in _rows_st]
             _items_st = [dict(zip(_cols_st, r)) for r in _rows_st]
-            _res_sql = {"ok": True, "source": "TURSO_EDGE", "tables": _tbls_all, "table": _tbl_req, "columns": _cols_st, "rows": _items_st, "items": _items_st, "count": len(_items_st)}
+            _sz_mb = round(os.path.getsize(_db_sq_fp) / (1024.0 * 1024.0), 2)
+            _ms_sq = round((time.perf_counter() - _t_sq0) * 1000.0, 2)
+            _tot_tbl = _counts_map.get(_tbl_req, len(_rows_list)) if (not _sql_q_chk and not _q_filt) else len(_rows_list)
+            _res_sql = {
+                "ok": True,
+                "source": "SQLITE_WAL_LOCAL",
+                "db_name": "bvmt_live.db (SQLite WAL)",
+                "size_mo": f"{_sz_mb:.2f}",
+                "db_size_mb": _sz_mb,
+                "query_ms": _ms_sq,
+                "elapsed_ms": _ms_sq,
+                "duration_ms": _ms_sq,
+                "ms": _ms_sq,
+                "total_matched": _tot_tbl,
+                "tables": _tbls_all,
+                "counts": _counts_map,
+                "table": _tbl_req,
+                "columns": _cols_st,
+                "rows": _rows_list,
+                "items": _items_st,
+                "count": len(_rows_list),
+            }
         finally:
             _con_st.close()
     else:

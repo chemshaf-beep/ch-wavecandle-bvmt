@@ -1,6 +1,7 @@
 
 import json
 
+
 def _ch_log_exc(loc: str, err: Exception):
     import os as _os_e
     import sys as _sys_e
@@ -9,13 +10,13 @@ def _ch_log_exc(loc: str, err: Exception):
         raise
 
 """Moteur Optimal Phase 1 (0 Faute, Auto-Init HF & Local) : Sync Direct Neon, Pre-Calcul & Cache RAM LRU."""
-from collections import OrderedDict
-from datetime import datetime, timedelta, timezone
 import os
-from pathlib import Path
 import sqlite3
 import threading
 import time
+from collections import OrderedDict
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 from engine.ch_wavecandle_engine import calculer_vagues_et_camembert_seance, init_tables_moteur
 
@@ -137,6 +138,9 @@ def synchroniser_et_calculer_direct(db_path: str = "Historique/bvmt_live.db") ->
                 rec_s = {"seance": fr_dt, "seance_iso": s_iso, "valeur": val, "ouverture": r_o[0], "plus_haut": p_max, "plus_bas": p_min, "cloture": r_c[0], "variation": r_c[1] or 0.0, "volume": vol_tot or 0, "capitaux": cap_tot or 0.0}
                 use_s = [k for k in s_cols if k in rec_s]
                 con.execute(f"INSERT OR REPLACE INTO synthese_cloture ({','.join(use_s)}) VALUES ({','.join('?' for _ in use_s)})", [rec_s[k] for k in use_s])
+                rec_1j = {"valeur": str(val).upper(), "seance": fr_dt, "seance_iso": s_iso, "ut": "1J", "filtre_blocs": "TOUS", "bucket_heure": "14:59:00", "ouverture": r_o[0], "plus_haut": p_max, "plus_bas": p_min, "cloture": r_c[0], "volume": vol_tot or 0, "capitaux": cap_tot or 0.0, "nb_ticks": 1, "statut_verrou": 0}
+                use_1j = [k for k in c_cols if k in rec_1j]
+                con.execute(f"INSERT OR REPLACE INTO chandeliers_multi_ut ({','.join(use_1j)}) VALUES ({','.join('?' for _ in use_1j)})", [rec_1j[k] for k in use_1j])
 
             buckets = {}
             for val, hr, crs, dq, cap in con.execute("SELECT UPPER(valeur), heure, cours, COALESCE(delta_qte,0), COALESCE(capitaux,0) FROM ticks_live WHERE seance_iso=? AND cours > 0 ORDER BY UPPER(valeur) ASC, idx ASC", (s_iso,)).fetchall():
@@ -152,9 +156,43 @@ def synchroniser_et_calculer_direct(db_path: str = "Historique/bvmt_live.db") ->
                 use_5 = [k for k in c_cols if k in rec_5]
                 con.execute(f"INSERT OR REPLACE INTO chandeliers_multi_ut ({','.join(use_5)}) VALUES ({','.join('?' for _ in use_5)})", [rec_5[k] for k in use_5])
 
+        try:
+            _logos_dir = Path(db_p).resolve().parent.parent / "logos"
+            if _logos_dir.is_dir():
+                _m580_names = {str(r[0]).strip().upper(): str(r[0]).strip() for r in con.execute("SELECT valeur FROM marche_580").fetchall() if r[0]}
+                for _lf in _logos_dir.iterdir():
+                    if _lf.suffix.lower() in (".webp", ".jpg", ".jpeg", ".png"):
+                        _stem_u = _lf.stem.strip().upper()
+                        _ct = "image/webp" if _lf.suffix.lower() == ".webp" else ("image/png" if _lf.suffix.lower() == ".png" else "image/jpeg")
+                        _b_lg = _lf.read_bytes()
+                        con.execute("INSERT OR IGNORE INTO logos_bvmt (cle, dossier, nom_fichier, content_type, blob_data) VALUES (?, 'logos', ?, ?, ?)", (f"logos/{_lf.name}", _lf.name, _ct, _b_lg))
+                        for _vu_m, _v_orig in _m580_names.items():
+                            if _vu_m.startswith(_stem_u) and _vu_m != _stem_u:
+                                _canon = f"{_v_orig}{_lf.suffix.lower()}"
+                                con.execute("INSERT OR IGNORE INTO logos_bvmt (cle, dossier, nom_fichier, content_type, blob_data) VALUES (?, 'logos', ?, ?, ?)", (f"logos/{_canon}", _canon, _ct, _b_lg))
+        except Exception as _e_lg:
+            _ch_log_exc("engine/ch_fast_cache.py:sync_logos", _e_lg)
+        rows_1j_pg = con.execute("SELECT UPPER(valeur), seance_iso, ouverture, plus_haut, plus_bas, cloture, volume, capitaux FROM chandeliers_multi_ut WHERE ut='1J' AND seance_iso IN ({})".format(",".join("?" for _ in seances_imp)), seances_imp).fetchall() if seances_imp else []
+        rows_lr_pg = con.execute("SELECT seance_iso, UPPER(valeur), SUM(CASE WHEN statut='ACHAT' THEN COALESCE(delta_qte,0) ELSE 0 END), SUM(CASE WHEN statut='VENTE' THEN COALESCE(delta_qte,0) ELSE 0 END), SUM(CASE WHEN statut NOT IN ('ACHAT','VENTE') THEN COALESCE(delta_qte,0) ELSE 0 END) FROM ticks_live WHERE seance_iso IN ({}) GROUP BY seance_iso, UPPER(valeur)".format(",".join("?" for _ in seances_imp)), seances_imp).fetchall() if seances_imp else []
+        lr_map = {(r[0], r[1]): (float(r[2] or 0), float(r[3] or 0), float(r[4] or 0)) for r in rows_lr_pg}
         con.commit()
         con.close()
-        return {"ok": True, "ticks_sync": len(batch_tks), "seances": {s: executer_cloture_bvmt(s, db_path=str(db_p)) for s in seances_imp}}
+        if rows_1j_pg:
+            pg_w = se.get_pg_conn()
+            if pg_w:
+                try:
+                    with pg_w.cursor() as cur_w:
+                        for _vu, _si, _op, _hi, _lo, _cl, _vo, _ca in rows_1j_pg:
+                            _qa, _qv, _qn = lr_map.get((_si, _vu), (0.0, 0.0, 0.0))
+                            _tot_q = _qa + _qv + _qn
+                            _aggr = round((_qa / _tot_q) * 100.0, 2) if _tot_q > 0 else 50.0
+                            cur_w.execute("DELETE FROM chandeliers_multi_ut WHERE UPPER(valeur)=%s AND ut='1J' AND seance_iso=%s", (_vu, _si))
+                            cur_w.execute("INSERT INTO chandeliers_multi_ut (seance_iso, valeur, ut, bucket_heure, ouverture, plus_haut, plus_bas, cloture, volume, capitaux, qte_ach, qte_ven, qte_neu, agressivite_pct) VALUES (%s, %s, '1J', '14:59:00', %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)", (_si, _vu, float(_op or 0), float(_hi or 0), float(_lo or 0), float(_cl or 0), float(_vo or 0), float(_ca or 0), _qa, _qv, _qn, _aggr))
+                    pg_w.commit()
+                finally:
+                    pg_w.close()
+        _cron_int = (os.environ.get("CRON_SECRET") or "").strip()
+        return {"ok": True, "ticks_sync": len(batch_tks), "seances": {s: executer_cloture_bvmt(s, token=_cron_int, db_path=str(db_p)) for s in seances_imp}}
     finally:
         _WRITE_LOCK.release()
 
@@ -293,8 +331,7 @@ def _rafraichir_json_live_truth_neon() -> dict:
         touched = set()
         for seq_i, val, hr, crs, qt, cap, sens, nat, bloc in rows:
             s_i = int(seq_i or 0)
-            if s_i > max_s:
-                max_s = s_i
+            max_s = max(max_s, s_i)
             vu = str(val or "").strip().upper()
             if not vu:
                 continue
