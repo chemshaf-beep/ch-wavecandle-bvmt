@@ -158,8 +158,9 @@ def synchroniser_et_calculer_direct(db_path: str = "Historique/bvmt_live.db") ->
 
         try:
             _logos_dir = Path(db_p).resolve().parent.parent / "logos"
-            if _logos_dir.is_dir():
-                _m580_names = {str(r[0]).strip().upper(): str(r[0]).strip() for r in con.execute("SELECT valeur FROM marche_580").fetchall() if r[0]}
+            _tbls_lg = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('marche_580', 'logos_bvmt')").fetchall()}
+            if _logos_dir.is_dir() and "logos_bvmt" in _tbls_lg:
+                _m580_names = {str(r[0]).strip().upper(): str(r[0]).strip() for r in con.execute("SELECT valeur FROM marche_580").fetchall() if r[0]} if "marche_580" in _tbls_lg else {}
                 for _lf in _logos_dir.iterdir():
                     if _lf.suffix.lower() in (".webp", ".jpg", ".jpeg", ".png"):
                         _stem_u = _lf.stem.strip().upper()

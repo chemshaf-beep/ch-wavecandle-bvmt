@@ -6517,7 +6517,7 @@
       ]
     }
   },
-  "updated_at": "2027-01-01 05:42:28",
+  "updated_at": "2027-01-01 05:50:21",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9544,8 +9544,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 281,
-      "last_seen": "2027-01-01 05:42:28",
+      "count": 282,
+      "last_seen": "2027-01-01 05:50:21",
       "hits": [
         "cible(py=True, html=True)"
       ]
@@ -13947,6 +13947,14 @@
     "deploy:refactor(2027): unification showLiveMarketClo": {
       "count": 1,
       "last_seen": "2027-01-01 03:43:44",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "deploy:feat(2027): synchro atomique 1J Neon+SQLite l": {
+      "count": 1,
+      "last_seen": "2027-01-01 05:45:11",
       "hits": [
         "HafDev/ch-wavecandle",
         "chemshaf-beep/ch-wavecandle-bvmt"
