@@ -53,16 +53,40 @@ def diag_live():
         for c in res["cards"]:
             print(f"    - {c['id']:<20} : {c['titre']} ({c['w']}x{c['h']}px)")
         barre_ctrl = pg.evaluate("""() => {
-            const ids = ["selTicker", "selHorizon", "selCadenceLive", "btnOuvrirIaBvmt"];
-            return ids.map(id => {
+            const idsBarre = ["chUnifiedTickerBtn", "selHorizon", "selPerimetre", "selModeRendu", "btnChargerDate", "btnOuvrirIaBvmt", "btnOpenChat", "btnOpenIndicators", "btnAutresMenu"];
+            const resBarre = idsBarre.map(id => {
                 const el = document.getElementById(id);
                 const st = el ? window.getComputedStyle(el) : null;
                 return { id, ok: Boolean(el && st && st.display !== "none" && st.visibility !== "hidden" && el.getBoundingClientRect().width > 0) };
             });
+            const hdrDiag = document.querySelector("#ch-grp-4-diag .ch-autres-group-hdr");
+            if (hdrDiag) hdrDiag.click();
+            const idsDiag = ["menuItemJournalStation", "menuItemSpyStation", "menuItemGuardBoom", "menuItemAuditRapport", "ch-btn-dev-chrono-hud"];
+            const resDiag = idsDiag.map(id => {
+                const el = document.getElementById(id);
+                const st = el ? window.getComputedStyle(el) : null;
+                return { id, ok: Boolean(el && st && st.display !== "none" && st.visibility !== "hidden" && el.getBoundingClientRect().width > 0) };
+            });
+            const btnJ = document.getElementById("menuItemJournalStation");
+            const jl0 = document.getElementById("bootLog");
+            const vis0 = Boolean(jl0 && window.getComputedStyle(jl0).display !== "none");
+            if (btnJ) btnJ.click();
+            const jl1 = document.getElementById("bootLog");
+            const vis1 = Boolean(jl1 && window.getComputedStyle(jl1).display !== "none");
+            const journalFonctionnel = Boolean(btnJ && jl1 && (vis1 !== vis0 || vis1 === true));
+            const seen = new Set(), dups = [];
+            document.querySelectorAll("[id]").forEach(n => {
+                if (!n.id) return;
+                if (seen.has(n.id)) dups.push(n.id);
+                seen.add(n.id);
+            });
+            return { items: [...resBarre, ...resDiag], journalFonctionnel, dups };
         }""")
-        manquants = [x["id"] for x in barre_ctrl if not x["ok"]]
-        print(f"  * Verrou Barre Outils : {[x['id'] for x in barre_ctrl if x['ok']]} | Manquants={manquants}")
-        assert not manquants, f"STOP ANTI-REGRESSION : Controles masques ou absents dans la barre : {manquants}"
+        manquants = [x["id"] for x in barre_ctrl["items"] if not x["ok"]]
+        print(f"  * Verrou DOM Reel ({len(barre_ctrl['items'])} controles) : OK={len(barre_ctrl['items']) - len(manquants)} | Manquants={manquants} | JournalClic={barre_ctrl['journalFonctionnel']} | DoublonsDOM={barre_ctrl['dups']}")
+        assert not manquants, f"STOP ANTI-REGRESSION : Controles masques ou absents dans le DOM rendu : {manquants}"
+        assert barre_ctrl["journalFonctionnel"], "STOP ANTI-REGRESSION : Le bouton menuItemJournalStation n'ouvre pas #bootLog"
+        assert not barre_ctrl["dups"], f"STOP ANTI-REGRESSION : Doublons d'ID dans le DOM rendu : {barre_ctrl['dups']}"
         b.close()
 
 if __name__ == "__main__":

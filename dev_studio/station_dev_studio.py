@@ -143,6 +143,16 @@ def cmd_check(force_all=False):
         )
         for _req_btn_id in _inventaire_boutons_obligatoires:
             assert _req_btn_id in html_txt, f"STOP: bouton/controle obligatoire absent de index.html : {_req_btn_id}"
+        print(f"  [DOM-INVENTAIRE-OK] {len(_inventaire_boutons_obligatoires)} controles obligatoires verifies dans index.html.")
+        _inventaire_boutons_obligatoires = (
+            "selTicker", "selHorizon", "selPerimetre", "selModeRendu", "selGranularite", "selPeriodeMulti",
+            "btnChargerDate", "btnPauseLive", "btnSimulerLive", "btnTouteSeance", "btnToggleTheme",
+            "btnOuvrirIaBvmt", "btnOpenChat", "btnOpenIndicators", "btnRunDevAudit", "btnAutresMenu",
+            "menuItemJournalStation", "menuItemSpyStation", "menuItemGuardBoom", "menuItemAuditRapport",
+            "ch-btn-dev-chrono-hud", "ch-btn-admin-rbac", "ch-btn-bulk-download-all", "ch-btn-change-cache-dir"
+        )
+        for _req_btn_id in _inventaire_boutons_obligatoires:
+            assert _req_btn_id in html_txt, f"STOP: bouton/controle obligatoire absent de index.html : {_req_btn_id}"
         from collections import Counter as _CntDomId
         _dom_ids = [(a or b) for a, b in re.findall(r'<(?:button|select|a)\b[^>]*\bid=(?:"([^"]+)"|\x27([^\x27]+)\x27)', html_txt, flags=re.I) if not (a or b).startswith("${")]
         _dup_dom = {k: v for k, v in _CntDomId(_dom_ids).items() if v > 1}

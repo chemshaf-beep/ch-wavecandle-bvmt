@@ -34,7 +34,8 @@ def executer_pipeline(patch_json=None):
     from gas_email_audit import valider_et_suggerer_email
     info_db = inspecter_base_locale(ROOT / "Historique" / "bvmt_live.db")
     assert info_db.get("ok") and not valider_et_suggerer_email("test@gmial.com").get("ok")
-    print(f"[PIPELINE-OK] 7 serveurs + SHA-256 ({str(info_db.get('sha256',''))[:12]}...) + MX Guard validés (0 warning).")
+    subprocess.run([sys.executable, str(STUDIO / "station_diag_dom_live.py")], cwd=str(ROOT), env=env, check=True, timeout=45)
+    print(f"[PIPELINE-OK] 7 serveurs + SHA-256 ({str(info_db.get('sha256',''))[:12]}...) + MX Guard + DOM Playwright E2E validés (0 warning).")
 
 if __name__ == "__main__":
     executer_pipeline(sys.argv[1] if len(sys.argv) > 1 else None)
