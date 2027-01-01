@@ -86,16 +86,28 @@ def synchroniser_et_calculer_direct(db_path: str = "Historique/bvmt_live.db") ->
         db_p = Path(db_path)
         assurer_index_couvrants(str(db_p))
         pg = se.get_pg_conn()
+        if not pg:
+            return {"ok": True, "ticks_sync": 0, "seances": {}}
+        con_chk_s = sqlite3.connect(str(db_p), timeout=15.0)
+        loc_cnt_map = dict(con_chk_s.execute("SELECT seance_iso, COUNT(*) FROM ticks_live GROUP BY seance_iso").fetchall())
+        loc_vg_set = {r[0] for r in con_chk_s.execute("SELECT DISTINCT seance_iso FROM vagues_polygonales").fetchall()}
+        con_chk_s.close()
         with pg.cursor() as cur:
+            cur.execute("SELECT seance_iso::text, COUNT(*) FROM ticks_intraday_pro WHERE seance_iso >= (CURRENT_DATE - INTERVAL '3 days') AND cours > 0 GROUP BY seance_iso ORDER BY seance_iso ASC")
+            pg_sig_rows = cur.fetchall()
+            seances_a_sync = [s for s, cnt in pg_sig_rows if s and (int(cnt or 0) != int(loc_cnt_map.get(s, -1)) or s not in loc_vg_set)]
+            if not seances_a_sync:
+                pg.close()
+                return {"ok": True, "ticks_sync": 0, "skipped": "a_jour", "seances": {}}
             cur.execute("""
                 SELECT seance_iso::text, valeur, COALESCE(idx, seq_idx), heure, cours,
                        COALESCE(delta_qte, qte, 0), COALESCE(qte, 0), capitaux,
                        COALESCE(sens_lr, nature_op, 'ACHAT'), COALESCE(nature_op, 'ORDRE_DIRECT'),
                        bid_ref, ask_ref
                 FROM ticks_intraday_pro
-                WHERE seance_iso >= (CURRENT_DATE - INTERVAL '3 days') AND cours > 0
+                WHERE seance_iso::text = ANY(%s) AND cours > 0
                 ORDER BY seance_iso ASC, UPPER(valeur) ASC, COALESCE(idx, seq_idx) ASC
-            """)
+            """, (seances_a_sync,))
             rows_pg = cur.fetchall()
         pg.close()
         if not rows_pg:

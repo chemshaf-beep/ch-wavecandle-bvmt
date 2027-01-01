@@ -7232,10 +7232,30 @@ if __name__ == "__main__":
     async def _api_marche_580_hf(scope: str = "all", since: int = 0):
         import asyncio as _aio_m5
 
-        import quant_data_server as _qds_m5
-        raw_m5 = await _aio_m5.to_thread(_qds_m5.servir_sql_explorer_rpc, {}, {"table": "marche_580", "sql": "SELECT isin, valeur, compartiment, cours, cmp FROM marche_580 ORDER BY valeur ASC", "limit": 2000}, globals())
-        d_m5 = json.loads(raw_m5)
-        vals_m5 = [{"ISIN": r[0], "Valeur": r[1], "Compartiment": r[2], "Cours": r[3], "CMP": r[4]} for r in (d_m5.get("rows") or []) if isinstance(r, list) and len(r) >= 5]
+        def _fetch_m580_cloud_ou_local():
+            import storage_engine as _se_m5
+            pg_m5 = _se_m5.get_pg_conn()
+            if pg_m5:
+                try:
+                    with pg_m5.cursor() as cur_m5:
+                        cur_m5.execute("SELECT isin, valeur, compartiment, cours, cmp FROM marche_580 ORDER BY valeur ASC")
+                        rows_pg5 = cur_m5.fetchall()
+                        if rows_pg5:
+                            return [{"ISIN": r[0], "Valeur": r[1], "Compartiment": r[2], "Cours": float(r[3] or 0), "CMP": float(r[4] or 0)} for r in rows_pg5]
+                except Exception as _e_m5_pg:
+                    ch_gerer_erreur("app.py:_api_marche_580_pg", _e_m5_pg)
+                finally:
+                    pg_m5.close()
+            try:
+                import quant_data_server as _qds_m5
+                raw_m5 = _qds_m5.servir_sql_explorer_rpc({}, {"table": "marche_580", "sql": "SELECT isin, valeur, compartiment, cours, cmp FROM marche_580 ORDER BY valeur ASC", "limit": 2000}, globals())
+                d_m5 = json.loads(raw_m5)
+                return [{"ISIN": r[0], "Valeur": r[1], "Compartiment": r[2], "Cours": r[3], "CMP": r[4]} for r in (d_m5.get("rows") or []) if isinstance(r, list) and len(r) >= 5]
+            except Exception as _e_m5_sq:
+                ch_gerer_erreur("app.py:_api_marche_580_sq", _e_m5_sq)
+                return []
+
+        vals_m5 = await _aio_m5.to_thread(_fetch_m580_cloud_ou_local)
         return {"ok": True, "source": "HF_FASTAPI", "scope": scope, "valeurs": vals_m5}
 
     @_fast_app.get("/api/sql_explorer")

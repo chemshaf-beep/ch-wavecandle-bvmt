@@ -5530,7 +5530,7 @@
       ]
     },
     "app.py": {
-      "lines": 7586,
+      "lines": 7606,
       "symbols": [
         {
           "name": "_filtered_stdout_write",
@@ -6141,68 +6141,72 @@
           "line": 7232
         },
         {
+          "name": "_fetch_m580_cloud_ou_local",
+          "line": 7235
+        },
+        {
           "name": "_api_sql_explorer_get",
-          "line": 7242
+          "line": 7262
         },
         {
           "name": "_api_logo_direct_file",
-          "line": 7250
+          "line": 7270
         },
         {
           "name": "_api_seance_instantanee_hf",
-          "line": 7259
+          "line": 7279
         },
         {
           "name": "_api_cron_cloture_bvmt_hf",
-          "line": 7264
+          "line": 7284
         },
         {
           "name": "_api_cron_backup_github_23h",
-          "line": 7269
+          "line": 7289
         },
         {
           "name": "_local_root_ui",
-          "line": 7305
+          "line": 7325
         },
         {
           "name": "_local_sw_js",
-          "line": 7308
+          "line": 7328
         },
         {
           "name": "_local_static_or_api",
-          "line": 7312
+          "line": 7332
         },
         {
           "name": "_wal_exec_atomique",
-          "line": 7322
+          "line": 7342
         },
         {
           "name": "_importer_csv_vers_sqlite_wal",
-          "line": 7352
+          "line": 7372
         },
         {
           "name": "_flt",
-          "line": 7402
+          "line": 7422
         },
         {
           "name": "_score_synth",
-          "line": 7453
+          "line": 7473
         },
         {
           "name": "_tx_s",
-          "line": 7477
+          "line": 7497
         },
         {
           "name": "_quality",
-          "line": 7510
+          "line": 7530
         },
         {
           "name": "_bkt",
-          "line": 7546
+          "line": 7566
         },
         {
           "name": "_tx_i",
-          "line": 7572
+          "line": 7592
         }
       ]
     },
@@ -6521,7 +6525,7 @@
       ]
     }
   },
-  "updated_at": "2027-01-01 06:00:48",
+  "updated_at": "2027-01-01 07:12:19",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9548,8 +9552,8 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 283,
-      "last_seen": "2027-01-01 06:00:48",
+      "count": 284,
+      "last_seen": "2027-01-01 07:12:19",
       "hits": [
         "cible(py=True, html=True)"
       ]
@@ -13967,6 +13971,14 @@
     "deploy:fix(2027): garde-fou sync_logos sur SQLite ep": {
       "count": 1,
       "last_seen": "2027-01-01 05:57:04",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
+    },
+    "deploy:fix(2027): route /api/marche_580 sur FastAPI ": {
+      "count": 1,
+      "last_seen": "2027-01-01 06:04:54",
       "hits": [
         "HafDev/ch-wavecandle",
         "chemshaf-beep/ch-wavecandle-bvmt"
