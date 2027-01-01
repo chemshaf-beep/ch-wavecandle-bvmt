@@ -7233,27 +7233,31 @@ if __name__ == "__main__":
         import asyncio as _aio_m5
 
         def _fetch_m580_cloud_ou_local():
+            import sqlite3 as _sq_m5
+
             import storage_engine as _se_m5
+            _db_loc5 = os.path.join(_BASE_DIR, "Historique", "bvmt_live.db")
+            if os.path.isfile(_db_loc5):
+                _c5 = _sq_m5.connect(_db_loc5, timeout=5.0)
+                try:
+                    _has_m5 = _c5.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='marche_580'").fetchone()
+                    if _has_m5:
+                        _r5 = _c5.execute("SELECT isin, valeur, compartiment, cours, cmp FROM marche_580 ORDER BY valeur ASC").fetchall()
+                        if _r5:
+                            return [{"ISIN": r[0], "Valeur": r[1], "Compartiment": r[2], "Cours": float(r[3] or 0), "CMP": float(r[4] or 0)} for r in _r5]
+                finally:
+                    _c5.close()
             pg_m5 = _se_m5.get_pg_conn()
             if pg_m5:
                 try:
                     with pg_m5.cursor() as cur_m5:
-                        cur_m5.execute("SELECT isin, valeur, compartiment, cours, cmp FROM marche_580 ORDER BY valeur ASC")
+                        cur_m5.execute("SELECT DISTINCT UPPER(valeur) FROM chandeliers_multi_ut WHERE ut='1J' ORDER BY 1")
                         rows_pg5 = cur_m5.fetchall()
                         if rows_pg5:
-                            return [{"ISIN": r[0], "Valeur": r[1], "Compartiment": r[2], "Cours": float(r[3] or 0), "CMP": float(r[4] or 0)} for r in rows_pg5]
-                except Exception as _e_m5_pg:
-                    ch_gerer_erreur("app.py:_api_marche_580_pg", _e_m5_pg)
+                            return [{"ISIN": "", "Valeur": r[0], "Compartiment": "ACTIONS", "Cours": 0.0, "CMP": 0.0} for r in rows_pg5 if r[0]]
                 finally:
                     pg_m5.close()
-            try:
-                import quant_data_server as _qds_m5
-                raw_m5 = _qds_m5.servir_sql_explorer_rpc({}, {"table": "marche_580", "sql": "SELECT isin, valeur, compartiment, cours, cmp FROM marche_580 ORDER BY valeur ASC", "limit": 2000}, globals())
-                d_m5 = json.loads(raw_m5)
-                return [{"ISIN": r[0], "Valeur": r[1], "Compartiment": r[2], "Cours": r[3], "CMP": r[4]} for r in (d_m5.get("rows") or []) if isinstance(r, list) and len(r) >= 5]
-            except Exception as _e_m5_sq:
-                ch_gerer_erreur("app.py:_api_marche_580_sq", _e_m5_sq)
-                return []
+            return []
 
         vals_m5 = await _aio_m5.to_thread(_fetch_m580_cloud_ou_local)
         return {"ok": True, "source": "HF_FASTAPI", "scope": scope, "valeurs": vals_m5}
