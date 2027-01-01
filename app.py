@@ -3739,6 +3739,19 @@ def _construire_index():
                     return {"hist": _hist_t, "live": [_hist_t[0]], "source": "TURSO_EDGE"}
             finally:
                 _cli_i.close()
+        import storage_engine as _se_idx
+        _pg_idx = _se_idx.get_pg_conn()
+        if _pg_idx:
+            with _pg_idx.cursor() as _cur_idx:
+                _cur_idx.execute("SELECT DISTINCT seance_iso::text FROM ticks_intraday_pro UNION SELECT DISTINCT seance_iso::text FROM historique_5ans_bvmt ORDER BY 1 DESC LIMIT 180")
+                _hist_pg = []
+                for (_iso_pg,) in _cur_idx.fetchall():
+                    _s_pg = str(_iso_pg or "").strip()
+                    if len(_s_pg) == 10 and _s_pg[4] == "-":
+                        _p = _s_pg.split("-")
+                        _hist_pg.append(f"bourse_historique_reel_{_p[2]}{_p[1]}{_p[0]}.csv")
+                if _hist_pg:
+                    return {"hist": _hist_pg, "live": [_hist_pg[0]], "source": "NEON_PG"}
     except Exception as _e_idx:
         ch_gerer_erreur("app.py:_construire_index_turso", _e_idx)
 

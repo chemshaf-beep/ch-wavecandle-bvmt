@@ -244,6 +244,26 @@ def servir_seance_bulk(b: dict, db_path: str = None) -> str:
         try:
             if not s_iso:
                 r_mx = _turso_query_rows("SELECT MAX(seance_iso) FROM chandeliers_multi_ut WHERE ut = ?", [u_ut])
+            else:
+                r_mx = [[s_iso]]
+            if not r_mx or not r_mx[0] or not r_mx[0][0]:
+                import storage_engine as _se_bk
+                _pg_bk = _se_bk.get_pg_conn()
+                if _pg_bk:
+                    with _pg_bk.cursor() as _cur_bk:
+                        _s_tgt = s_iso
+                        if not _s_tgt:
+                            _cur_bk.execute("SELECT MAX(seance_iso)::text FROM chandeliers_multi_ut WHERE ut = %s", (u_ut,))
+                            _rm = _cur_bk.fetchone()
+                            _s_tgt = str(_rm[0] or "") if _rm else ""
+                        if _s_tgt:
+                            _cur_bk.execute("SELECT UPPER(valeur), ts_epoch, open, high, low, close, volume FROM chandeliers_multi_ut WHERE ut = %s AND seance_iso = %s ORDER BY valeur, ts_epoch ASC", (u_ut, _s_tgt))
+                            _by_v = {}
+                            for _vu, _ep, _op, _hi, _lo, _cl, _vo in _cur_bk.fetchall():
+                                _by_v.setdefault(str(_vu or "").strip(), []).append([int(_ep or 0), float(_op or 0), float(_hi or 0), float(_lo or 0), float(_cl or 0), int(_vo or 0)])
+                            _out_pg = json.dumps({"ok": True, "ut": u_ut, "seance_iso": _s_tgt, "candles": _by_v, "source": "NEON_PG"}, ensure_ascii=False)
+                            _CH_SEANCE_BULK_CACHE[bk] = (time.time(), _out_pg)
+                            return _out_pg
                 s_iso = str(r_mx[0][0] or "") if r_mx else ""
             rows_t = _turso_query_rows(
                 "SELECT valeur, bucket_heure, ouverture, plus_haut, plus_bas, cloture, volume, capitaux, qte_ach, qte_ven, qte_neu, ticks_ach, ticks_ven, ticks_neu, CASE WHEN volume > 0 THEN ROUND(capitaux / volume, 3) ELSE cloture END AS cmp FROM chandeliers_multi_ut WHERE ut = ? AND seance_iso = ? ORDER BY valeur ASC, bucket_heure ASC",
