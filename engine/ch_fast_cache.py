@@ -78,8 +78,6 @@ def _bucket_5m(heure_str: str) -> str:
         return "09:00:00"
 
 def synchroniser_et_calculer_direct(db_path: str = "Historique/bvmt_live.db") -> dict:
-    if bool((os.environ.get("TURSO_DATABASE_URL") or "").strip()):
-        return {"ok": True, "source": "TURSO_CLOUD_SKIP"}
     if not _WRITE_LOCK.acquire(blocking=False):
         return {"ok": True, "skipped": "sync_en_cours"}
     try:

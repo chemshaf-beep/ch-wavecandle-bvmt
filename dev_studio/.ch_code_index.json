@@ -3321,7 +3321,7 @@
   },
   "files": {
     "index.html": {
-      "lines": 27985,
+      "lines": 27992,
       "symbols": [
         {
           "name": "ch-construction-guard",
@@ -5429,107 +5429,107 @@
         },
         {
           "name": "ch-compteurs-zoom-stretch-v334",
-          "line": 26919
+          "line": 26926
         },
         {
           "name": "appliquerEchellesCompteursCockpit",
-          "line": 26952
+          "line": 26959
         },
         {
           "name": "obtenirElementSelectionne",
-          "line": 26969
+          "line": 26976
         },
         {
           "name": "obtenirEchelleSelection",
-          "line": 26984
+          "line": 26991
         },
         {
           "name": "definirEchelleSelection",
-          "line": 26992
+          "line": 26999
         },
         {
           "name": "nettoyerCadresSelection",
-          "line": 27016
+          "line": 27023
         },
         {
           "name": "positionnerPoigneeEtirement",
-          "line": 27030
+          "line": 27037
         },
         {
           "name": "afficherSelectionObjet",
-          "line": 27072
+          "line": 27079
         },
         {
           "name": "ch-autres-subgroups-organizer-v334",
-          "line": 27194
+          "line": 27201
         },
         {
           "name": "setDrawerOpen",
-          "line": 27198
-        },
-        {
-          "name": "majCompteurTiroir",
           "line": 27205
         },
         {
+          "name": "majCompteurTiroir",
+          "line": 27212
+        },
+        {
           "name": "classerDansTiroirStatique",
-          "line": 27214
+          "line": 27221
         },
         {
           "name": "ch-station-tiroirs-natifs-exact",
-          "line": 27495
+          "line": 27502
         },
         {
           "name": "mkBtn",
-          "line": 27500
+          "line": 27507
         },
         {
           "name": "corrigerPastilleEtFenetreBoom",
-          "line": 27516
+          "line": 27523
         },
         {
           "name": "synchroniserTiroirsNatifs",
-          "line": 27532
+          "line": 27539
         },
         {
           "name": "ch-detector-date-hist-drift",
-          "line": 27690
+          "line": 27697
         },
         {
           "name": "ch-opfs-hybrid-partitions-v1",
-          "line": 27738
+          "line": 27745
         },
         {
           "name": "sha256Hex",
-          "line": 27742
+          "line": 27749
         },
         {
           "name": "hydraterTrancheStreaming",
-          "line": 27748
+          "line": 27755
         },
         {
           "name": "hydraterJalonHotSilencieux",
-          "line": 27795
+          "line": 27802
         },
         {
           "name": "ch-salon-audio-video-module-v1",
-          "line": 27837
+          "line": 27844
         },
         {
           "name": "stopVoiceRecording",
-          "line": 27847
+          "line": 27854
         },
         {
           "name": "ch-comm-webrtc-deferred-loader",
-          "line": 27940
+          "line": 27947
         },
         {
           "name": "ch-gas-admin-live-ui",
-          "line": 27966
+          "line": 27973
         },
         {
           "name": "ch-quant-widgets-ext-js",
-          "line": 27982
+          "line": 27989
         }
       ]
     },
@@ -6505,7 +6505,7 @@
       ]
     }
   },
-  "updated_at": "2027-01-01 02:52:06",
+  "updated_at": "2027-01-01 03:08:34",
   "learned_queries": {
     "search:CH-WaveCandle.html:chpbhovertooltip": {
       "count": 2,
@@ -9532,10 +9532,10 @@
       ]
     },
     "check:banc_essai_intelligent_ok": {
-      "count": 277,
-      "last_seen": "2027-01-01 02:52:06",
+      "count": 278,
+      "last_seen": "2027-01-01 03:08:34",
       "hits": [
-        "cible(py=True, html=False)"
+        "cible(py=False, html=True)"
       ]
     },
     "deploy:feat(v3.93-HF): storage_partition_manager Col": {
@@ -13907,7 +13907,15 @@
         "HafDev/ch-wavecandle",
         "chemshaf-beep/ch-wavecandle-bvmt"
       ]
+    },
+    "deploy:fix(2027): repli direct Neon PostgreSQL dans ": {
+      "count": 1,
+      "last_seen": "2027-01-01 02:55:16",
+      "hits": [
+        "HafDev/ch-wavecandle",
+        "chemshaf-beep/ch-wavecandle-bvmt"
+      ]
     }
   },
-  "last_deploy_ts": 1798767962.7923748
+  "last_deploy_ts": 1798768606.8164914
 }
